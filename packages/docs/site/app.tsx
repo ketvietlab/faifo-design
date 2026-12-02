@@ -22,6 +22,7 @@ export const mainLinks = [
   { label: 'Design', href: '/design/' },
   { label: 'Develop', href: '/develop/' },
   { label: 'Components', href: '/components/' },
+  { label: 'Examples', href: '/examples/' },
   { label: 'Changelog', href: '/changelog/' },
 ] as const
 

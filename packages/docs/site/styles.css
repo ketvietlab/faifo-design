@@ -1035,6 +1035,15 @@ body {
   overflow: auto;
 }
 
+.example-frame {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 22rem;
+  border: 0;
+  border-block-start: 1px solid var(--faifo-panel-border);
+}
+
 .demo-code > summary {
   display: flex;
   align-items: center;

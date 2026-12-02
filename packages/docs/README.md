@@ -156,6 +156,8 @@ nothing when pressed.
   page-wide hydration skips: the application island turns them into hosts, starts them, and
   disposes them when the page changes. Other examples get their behaviour from the package
   runtime, which the application island attaches to each page.
+- The Examples section bundles each platform scenario into its own preview document and renders
+  source from the same files. See [the examples guide](../../examples/README.md) for authoring.
 - `site/demo-app.tsx` is the demo application the home page shows in a frame: a few screens
   under `/demo/`, built from the public components and outside the site shell. Its island
   (`site/demo-runtime.tsx`) attaches the runtime, follows the theme chosen on the site, filters
