@@ -1,7 +1,7 @@
 /* BarChart. Every chart hue is a `--faifo-chart-N` token; marks carry only a
    `data-series` slot, so a scheme change re-reads colour instead of baking it. */
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="bar-chart"] {
     display: grid;
     min-width: 0;

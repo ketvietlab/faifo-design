@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="icon"][data-size] {
     display: inline-block;
     flex: none;

@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="app-navigation"] {
     position: relative;
     height: 100%;
@@ -507,7 +507,7 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="navigation-toggle"] {
     display: none;
   }
@@ -544,7 +544,7 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   @media (width < 48rem) {
     :where([data-faifo-design])
       [data-ui="app-navigation"]

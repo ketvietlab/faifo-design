@@ -2,6 +2,10 @@
    below is the site's editorial chrome, built from the same tokens. Site rules are
    class-scoped so they never reach into a component an example renders. */
 @import "../../faifo-design/src/styles.css";
+/* Examples are catalogue specimens. The catalogue stylesheet carries what a specimen
+   needs beyond its components: the helpers it lays itself out with, and the size of an
+   application frame on a stage. */
+@import "../../faifo-design/src/catalogue/catalogue.css";
 
 :root {
   /* Site geometry, derived from the design system's scale. */
@@ -79,7 +83,7 @@ body {
 /* ---------------------------------------------------------------- Header */
 
 /* The island host must not become a box of its own: the header inside it is sticky. */
-[data-island="site-header"] {
+[data-island="site-app"] {
   display: contents;
 }
 
@@ -89,6 +93,37 @@ body {
   inset-block-start: 0;
   border-block-end: 1px solid var(--faifo-panel-border);
   background: var(--faifo-panel-bg);
+}
+
+/* A page that takes more than a moment to arrive says so on the header's lower edge. */
+.site-header::after {
+  position: absolute;
+  inset: auto 0 -1px;
+  block-size: var(--faifo-space-0-5);
+  background: var(--faifo-accent);
+  content: "";
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+:root[data-navigating] .site-header::after {
+  animation: site-navigating 1.2s var(--faifo-ease-out) both;
+  opacity: 1;
+}
+
+@keyframes site-navigating {
+  0% {
+    transform: scaleX(0);
+  }
+
+  60% {
+    transform: scaleX(0.7);
+  }
+
+  100% {
+    transform: scaleX(0.95);
+  }
 }
 
 .site-header-inner {
@@ -400,10 +435,13 @@ body {
   grid-template-columns: var(--site-sidebar-width) minmax(0, 1fr) var(--site-toc-width);
 }
 
+/* The main column is a size container, so an example can measure the column it is in
+   and not the narrower article (see "A wide example" below). */
 .site-main {
   box-sizing: border-box;
   min-inline-size: 0;
   padding: var(--faifo-space-8) var(--site-gutter) var(--faifo-space-16);
+  container: site-main / inline-size;
   outline: 0;
 }
 
@@ -540,8 +578,10 @@ body {
 
 /* ---------------------------------------------------------------- Article */
 
+/* The article keeps a readable measure and sits in the middle of the main column. */
 .doc {
   max-inline-size: var(--site-measure);
+  margin-inline: auto;
 }
 
 .site-main[data-wide="true"] .doc,
@@ -952,6 +992,18 @@ body {
   background: var(--faifo-panel-bg);
 }
 
+/* A wide example shows a whole application frame. It leaves the article's measure and
+   takes the main column, growing by the same amount on both sides. */
+.demo[data-stage="wide"] {
+  inline-size: 100cqi;
+  margin-inline: calc((100% - 100cqi) / 2);
+}
+
+/* The frame brings its own height and scrolls inside itself. */
+.demo[data-stage="wide"] .demo-stage {
+  max-block-size: none;
+}
+
 .demo-head {
   padding: var(--faifo-space-4) var(--faifo-space-4) var(--faifo-space-3);
 }
@@ -971,8 +1023,7 @@ body {
 
 /* The stage is a small page of its own: the canvas colour, its own stacking context,
    and a containing block so a specimen's fixed or sticky parts stay inside it. */
-.demo-stage,
-.hero-stage {
+.demo-stage {
   position: relative;
   box-sizing: border-box;
   max-block-size: 44rem;
@@ -1113,12 +1164,24 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* The home page: what the system is, then the system at work. */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  align-items: center;
-  gap: var(--faifo-space-10);
-  padding-block: var(--faifo-space-8) var(--faifo-space-12);
+  justify-items: center;
+  padding-block: var(--faifo-space-8) var(--faifo-space-10);
+  text-align: center;
+}
+
+.hero-copy {
+  max-inline-size: 52rem;
+}
+
+.hero .doc-lead {
+  margin-inline: auto;
+}
+
+.hero :is(.hero-actions, .hero-stats) {
+  justify-content: center;
 }
 
 .hero h1 {
@@ -1160,11 +1223,90 @@ body {
   line-height: var(--faifo-line-2xl);
 }
 
-.hero-stage {
-  display: grid;
-  gap: var(--faifo-space-3);
+.hero-demo {
+  padding-block-end: var(--faifo-space-12);
+}
+
+.hero-demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--faifo-space-2) var(--faifo-space-4);
+  margin-block-end: var(--faifo-space-3);
+}
+
+.hero-demo-bar h2 {
+  margin: 0;
+  color: var(--faifo-text-secondary);
+  font-size: var(--faifo-text-md);
+  font-weight: var(--faifo-weight-semibold);
+  line-height: var(--faifo-line-md);
+}
+
+.hero-demo-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--faifo-space-1);
+  color: var(--faifo-accent-text);
+  font-size: var(--faifo-text-sm);
+  font-weight: var(--faifo-weight-medium);
+  line-height: var(--faifo-line-sm);
+}
+
+/* The demo application is a document of its own in a frame, so its layout answers the
+   width of the frame and not of this page. The frame is never narrower than a desktop
+   (80rem by 50rem): in a narrower column the whole application is scaled down instead,
+   and in a wider one it grows. A ratio of two lengths has no unit only through
+   tan(atan2()), which is what turns the column width into a scale. */
+.hero-demo-frame {
   border: 1px solid var(--faifo-panel-border);
   border-radius: var(--faifo-radius-lg);
+  background: var(--faifo-page-bg);
+  box-shadow: var(--faifo-shadow-md);
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.hero-demo-view {
+  block-size: min(50rem, 62.5cqi);
+}
+
+.hero-demo-frame iframe {
+  display: block;
+  inline-size: max(80rem, 100cqi);
+  block-size: 50rem;
+  border: 0;
+  transform-origin: 0 0;
+  scale: min(1, tan(atan2(100cqi, 80rem)));
+}
+
+/* Below a small laptop a scaled desktop is too small to read. The frame then shows the
+   application at full size in the layout it has for that width. */
+@media (max-width: 63.9375rem) {
+  .hero-demo-view {
+    block-size: 42rem;
+  }
+
+  .hero-demo-frame iframe {
+    inline-size: 100%;
+    block-size: 100%;
+    scale: none;
+  }
+}
+
+.hero-demo-note {
+  max-inline-size: var(--site-measure);
+  margin: var(--faifo-space-4) auto 0;
+  color: var(--faifo-text-secondary);
+  font-size: var(--faifo-text-sm);
+  line-height: var(--faifo-line-sm);
+  text-align: center;
+}
+
+/* A page of the demo application: the shell fills the frame it is shown in. */
+:root:has(> body > .demo-app) {
+  scrollbar-gutter: auto;
 }
 
 .home-install,
@@ -1425,8 +1567,6 @@ body {
   }
 
   .hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--faifo-space-8);
     padding-block: var(--faifo-space-4) var(--faifo-space-8);
   }
 
@@ -1458,6 +1598,11 @@ body {
   .demo-code > summary::before,
   .overview-card {
     transition: none;
+  }
+
+  :root[data-navigating] .site-header::after {
+    animation: none;
+    transform: scaleX(0.7);
   }
 }
 

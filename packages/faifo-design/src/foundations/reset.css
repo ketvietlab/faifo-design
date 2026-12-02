@@ -1,4 +1,4 @@
-@layer ket.reset {
+@layer faifo.reset {
   html[data-faifo-navigation-open="true"] {
     overflow: hidden;
   }

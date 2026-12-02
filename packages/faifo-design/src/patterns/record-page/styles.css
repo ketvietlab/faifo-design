@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   /* RecordPage is the canonical public record surface. FormPage keeps this same
      rhythm as a compatibility adapter, but the hooks must remain distinct so
      application audits can tell new record screens from legacy form screens. */

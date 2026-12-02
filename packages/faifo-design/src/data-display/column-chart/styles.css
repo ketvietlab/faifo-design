@@ -1,7 +1,7 @@
 /* ColumnChart. Marks carry a `data-series` slot read from the `--faifo-chart-N`
    tokens, as in BarChart. The plot height is the component's own geometry. */
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="column-chart"] {
     --faifo-column-chart-height: 11rem;
     --faifo-column-chart-axis: 3.5rem;

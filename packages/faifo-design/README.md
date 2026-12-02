@@ -4,7 +4,8 @@ Faifo Design: public server-rendered components for dense operational applicatio
 
 Interface and display typography use Porto Faifo Sans, with automatic optical
 sizing and Inter as a fallback. Code uses Porto Faifo Mono with platform monospace
-fallbacks. The bundled fonts cover Vietnamese and ₫. See
+fallbacks. The bundled fonts cover Vietnamese and ₫. Until a brand font has loaded, text is
+drawn by a platform font fitted to its metrics, so nothing moves when it arrives. See
 [font provenance](src/foundations/fonts/README.md).
 
 The package depends only on `@ketvietlab/ketjs-view`. It does not know about

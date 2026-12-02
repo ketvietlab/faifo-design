@@ -1,5 +1,22 @@
 // Browser entries for the islands catalogue specimens render. They are imported from
 // the package source rather than its entry so the documentation bundle carries the two
 // islands and not the whole catalogue.
-export { faifoGrid as faifoGridIsland } from '../../faifo-design/src/interactions/faifo-grid/index.tsx'
-export { pictureGridDemo as pictureGridDemoIsland } from '../../faifo-design/src/catalogue/picture-grid-demo.tsx'
+import type { IslandRegistry } from '@ketvietlab/ketjs-view'
+import { pictureGridDemo } from '../../faifo-design/src/catalogue/picture-grid-demo.tsx'
+import { faifoGrid } from '../../faifo-design/src/interactions/faifo-grid/index.tsx'
+
+export { faifoGrid as faifoGridIsland, pictureGridDemo as pictureGridDemoIsland }
+
+/**
+ * The static pages write the host of an example island as this element in place of the
+ * island host, so the page-wide hydration passes over it. The application island turns
+ * it back into a host and hydrates it itself: it is what replaces a page without a
+ * document load, and only the manager that started an island can dispose it.
+ */
+export const DEFERRED_ISLAND_TAG = 'deferred-island'
+
+/** Every island an example may render, by the name ket-view.config.ts registers it under. */
+export const exampleIslands: IslandRegistry = {
+  'ds-faifo-grid': faifoGrid,
+  'ds-picture-grid-demo': pictureGridDemo,
+}

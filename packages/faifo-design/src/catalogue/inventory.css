@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   body:has([data-ui="inventory-page"]) {
     margin: 0;
     background: var(--faifo-color-canvas);

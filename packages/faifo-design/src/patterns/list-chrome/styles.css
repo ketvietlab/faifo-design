@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="list-chrome"][data-pattern="list-chrome"] {
     display: grid;
     gap: var(--faifo-space-2);

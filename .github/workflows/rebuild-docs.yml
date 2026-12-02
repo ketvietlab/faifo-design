@@ -1,0 +1,38 @@
+name: Rebuild documentation site
+
+# The site is built and deployed by Cloudflare Workers Builds on every push to main
+# (packages/docs/README.md). This workflow asks for the same build without a new commit,
+# for example after a build variable changed.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    name: request a Cloudflare build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+
+    steps:
+      - name: trigger Workers Builds
+        env:
+          DEPLOY_HOOK: ${{ secrets.FAIFO_DESIGN_DOCS_DEPLOY_HOOK }}
+        run: |
+          if [[ -z "$DEPLOY_HOOK" ]]; then
+            echo "::error::Set the FAIFO_DESIGN_DOCS_DEPLOY_HOOK repository secret."
+            exit 1
+          fi
+
+          if ! response=$(curl --fail --silent --max-time 30 --request POST "$DEPLOY_HOOK"); then
+            echo "::error::The Cloudflare deploy hook request failed."
+            exit 1
+          fi
+
+          if ! jq -e '.success == true' <<<"$response" >/dev/null 2>&1; then
+            echo "::error::Cloudflare did not confirm the build request."
+            exit 1
+          fi
+
+          echo "Cloudflare accepted the build request."

@@ -31,7 +31,7 @@ export const categories = [
  * @typedef {import('./api.mjs').ApiEntry} ApiEntry
  * @typedef {import('./demo-sources.mjs').DemoSource} DemoSource
  * @typedef {{ kind: 'design' | 'develop', slug: string, route: string, title: string, description: string, group: string, order: number, html: string, toc: TocItem[], text: string }} ArticlePage
- * @typedef {{ key: string, name: string, description: string, codeHtml: string, code: string }} PageDemo
+ * @typedef {{ key: string, name: string, description: string, codeHtml: string, stage: 'default' | 'wide', code: string }} PageDemo
  * @typedef {{ kind: 'components', slug: string, route: string, title: string, description: string, category: string, order: number, html: string, contractHtml: string, toc: TocItem[], text: string, sources: string[], entries: ApiEntry[], demos: PageDemo[], hooks: string[], importNames: string[] }} ComponentPage
  * @typedef {{ name: string, value: string, group: string, colour: boolean }} Token
  */
@@ -271,6 +271,12 @@ export function loadSite() {
         if (other) problems.push(`${entry.name} is documented on both ${other} and ${slug}`)
         documented.set(entry.name, slug)
       }
+      // Specimens that draw a whole application frame need more room than a column of prose.
+      /** @type {string[]} */
+      const wide = meta.wide ?? []
+      for (const key of wide)
+        if (!(meta.specimens ?? []).includes(key))
+          problems.push(`${label}: "wide" names ${key}, which is not one of its specimens`)
       /** @type {PageDemo[]} */
       const demos = []
       for (const key of /** @type {string[]} */ (meta.specimens ?? [])) {
@@ -286,6 +292,7 @@ export function loadSite() {
           description: demo.description,
           code: demo.code,
           codeHtml: highlight(demo.code, 'tsx'),
+          stage: wide.includes(key) ? 'wide' : 'default',
         })
       }
       /** @type {string[]} */

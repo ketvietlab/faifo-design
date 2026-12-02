@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   /* Faifo Design visual contract L7: a field stacks its label above its control at every width and
      in every container, with help and error below the control on the label's start edge. A lone
      checkbox or switch keeps its label beside the control. */
@@ -406,7 +406,7 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="field-input"] {
     display: flex;
     min-width: 0;
@@ -514,7 +514,7 @@
 
 /* Forced colours drop every box shadow, and the field stroke and focus halo are shadows.
    An outline inside the box redraws them without moving the layout. */
-@layer ket.app {
+@layer faifo.app {
   @media (forced-colors: active) {
     :where([data-faifo-design])
       :is(

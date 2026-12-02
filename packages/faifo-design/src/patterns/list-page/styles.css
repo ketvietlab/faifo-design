@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   /* Hidden action slots retain their forms but contribute no layout space. */
   :where([data-faifo-design]) :is([data-ui="list-page-actions"], [data-ui="list-page-tools"])[hidden] {
     display: none;
@@ -225,14 +225,14 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design][data-density="compact"])
     [data-ui="list-page"][data-variant="operational"]
     [data-ui="list-page-toolbar"] {
     padding-top: var(--faifo-space-2);
   }
 }
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="list-page"][data-dimmed="true"] > [data-ui="list-page-body"] {
     opacity: var(--faifo-opacity-pending);
   }

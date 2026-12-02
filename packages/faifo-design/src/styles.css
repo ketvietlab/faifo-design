@@ -1,4 +1,4 @@
-@layer ket.reset, ket.theme, ket.app, ket.user;
+@layer faifo.reset, faifo.theme, faifo.app, faifo.user;
 
 @import "./foundations/tokens.css";
 @import "./foundations/control-sizes.css";
