@@ -175,3 +175,24 @@ test('vanilla islands open a viewer, select a relation and destroy both controll
   assert.equal(owner.hasChildNodes(), false)
   assert.equal(dom.element('output').textContent, 'Controls unmounted.')
 })
+
+test('vanilla islands create a local owner and show the demo toast', async (t) => {
+  const dom = browser(t)
+  dom.mount(startIslands)
+  dom.element('[data-ui="relation-trigger"]').click()
+  await setImmediate()
+  const search = dom.element<HTMLInputElement>('[data-ui="relation-search"]')
+  search.value = '  Jordan Lee  '
+  search.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+  await setImmediate()
+
+  const create = dom.element('#owner-relation-create')
+  assert.equal(create.textContent?.trim(), 'Create “Jordan Lee”')
+  create.click()
+  await setImmediate()
+  assert.equal(dom.element('[data-ui="relation-value"]').textContent?.trim(), 'Jordan Lee')
+  assert.equal(
+    dom.element('[data-ui="toast"][role="status"]').textContent?.trim(),
+    'This is a demo: nothing was saved.',
+  )
+})
