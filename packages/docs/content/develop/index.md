@@ -16,17 +16,25 @@ The package depends only on `@ketvietlab/ketjs-view`. It knows nothing about rou
 translators, models, sessions or deployments: an application supplies data and translated
 labels, and the components own markup, spacing and behaviour.
 
-:::note[Renderer support]
-The root entry returns ketjs-view templates and supplies ketjs-view islands. The
-[HTML entry](/develop/vanilla/) returns strings for static components.
-:::
+## Renderer support
+
+| Use case | Components | Islands | Limits |
+| --- | --- | --- | --- |
+| ketjs-view (standard) | The full component catalogue as ketjs-view templates | Native ketjs-view islands | KetJS-specific integrations require a KetJS host. |
+| [Vanilla HTML](/develop/vanilla/) | Registered static components as HTML strings, such as `Button`, `DataTable` and the server-rendered `FaifoTable` | Standalone mounts for Lightbox, RelationSelect, SearchFilter, FaifoTable and FaifoGrid | Some catalogue exports are excluded. KetJS manager features and navigation stay with the KetJS host. |
+| [React](/develop/react/) | The same markup components as the HTML entry, rendered as React elements | React wrappers for the same five islands | The same standalone limitations apply. React and React DOM `^19.2.0` are optional peer dependencies. |
+
+Standalone mounts and React island wrappers are uncontrolled. They take initial
+configuration, keep their own local state and report changes through callbacks.
+Vue and Svelte are currently unsupported.
 
 ## Entry points
 
 | Import | What it gives you |
 | --- | --- |
 | `faifo-design` | Every component, type and helper |
-| `faifo-design/html` | Static components that return HTML strings |
+| `faifo-design/html` | Static components that return HTML strings and five island mount functions |
+| `faifo-design/react` | React markup components and five island wrappers |
 | `faifo-design/styles.css` | The whole stylesheet, with fonts embedded |
 | `faifo-design/tokens.css` | The tokens alone |
 | `faifo-design/runtime` | `attachDesignSystemInteractions` and the other runtime functions |

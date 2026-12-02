@@ -8,8 +8,10 @@ This repository holds Faifo Design only:
 
 - `packages/faifo-design`: the public package `faifo-design` (components, tokens, `data-ui` contract,
   runtime, catalogue). Its only runtime dependency is `@ketvietlab/ketjs-view`. The root entry
-  returns ketjs-view templates. Static components render to HTML strings through `faifo-design/html`
-  and React elements through `faifo-design/react`, which uses optional React peers.
+  is the standard entry for ketjs-view templates and islands. Use `faifo-design/html` for HTML
+  strings and five standalone island mounts. Use `faifo-design/react` for the same markup
+  components as React elements and five island wrappers. Standalone mounts and React wrappers
+  are uncontrolled. React and React DOM are optional peers. Vue and Svelte are currently unsupported.
 - `packages/docs`: the documentation site, a static ketjs-view site built with `ket-view build`.
 - `skills/faifo-design`: the agent skill for people building screens with the design system.
 - `test/`, `tools/`: the design-system tests and the build, inventory, governance and release tools.

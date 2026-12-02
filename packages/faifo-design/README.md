@@ -8,10 +8,15 @@ fallbacks. The bundled fonts cover Vietnamese and ₫. Until a brand font has lo
 drawn by a platform font fitted to its metrics, so nothing moves when it arrives. See
 [font provenance](src/foundations/fonts/README.md).
 
-The package depends only on `@ketvietlab/ketjs-view`. The `faifo-design/react`
-entry uses the optional React and React DOM peers (`^19.2.0`). It exposes the
-shared markup components as React components and uses the same CSS and DOM
-interaction runtime.
+The standard `faifo-design` entry returns ketjs-view templates and includes native
+ketjs-view islands. The `faifo-design/html` entry renders static components to HTML
+strings and exposes five standalone island mounts. The `faifo-design/react` entry
+renders the same markup components as React elements and wraps the same five islands.
+Standalone mounts and React wrappers are uncontrolled. All three entries share the
+CSS and DOM interaction runtime.
+
+The only runtime dependency is `@ketvietlab/ketjs-view`. React and React DOM
+(`^19.2.0`) are optional peers. Vue and Svelte are currently unsupported.
 
 Faifo Design does not know about
 KetSuite routes, translators, models, functions, sessions, or deployments.
