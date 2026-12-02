@@ -7,11 +7,11 @@ import {
   type TemplateResult,
 } from '@ketvietlab/ketjs-view'
 import { definePage, island, type PageDefinition } from '@ketvietlab/ketjs-view-tools'
-import { Badge, Icon, type IconName, LinkButton } from 'faifo-design'
+import { AppNavigation, Badge, Icon, type IconName, LinkButton, Text } from 'faifo-design'
 import { ApiReference, type TypeLinks } from './api-view.tsx'
 import { DEMO_START } from './demo-app.tsx'
 import { renderDemo } from './demos.tsx'
-import app, { mainLinks } from './app.tsx'
+import app, { mainLinks, SITE_NAVIGATION_ID } from './app.tsx'
 import { examplesIndex, type loadExamples } from './examples.mjs'
 import { highlight, slugify } from './markdown.mjs'
 import { categories, origin, repositoryUrl } from './site-data.mjs'
@@ -20,6 +20,39 @@ import type { ArticlePage, ComponentPage, TocItem, loadSite } from './site-data.
 export type Site = ReturnType<typeof loadSite>
 
 type SidebarGroup = { title: string; links: readonly { title: string; route: string }[] }
+
+const MobileNavigation = (props: { route: string; groups: readonly SidebarGroup[] }) => (
+  <div class="site-mobile-navigation">
+    <AppNavigation
+      id={SITE_NAVIGATION_ID}
+      label="Documentation navigation"
+      identity={<Text variant="headingMd">Navigation</Text>}
+      externalTrigger
+      groups={mainLinks.map((section) => {
+        const id = section.href.slice(1, -1)
+        const sectionGroups = props.route.startsWith(section.href) ? props.groups : []
+        return {
+          id,
+          caret: true,
+          items: [
+            { id, label: section.label, href: section.href, active: section.href === props.route },
+            ...sectionGroups.flatMap((group, index) => {
+              const children = group.links
+                .filter((link) => link.route !== section.href)
+                .map((link) => ({
+                  id: link.route,
+                  label: link.title,
+                  href: link.route,
+                  active: link.route === props.route,
+                }))
+              return children.length ? [{ id: `${id}-${index}`, label: group.title, children }] : []
+            }),
+          ],
+        }
+      })}
+    />
+  </div>
+)
 
 const head = (title: string, description: string, route: string): PageDefinition['head'] => ({
   title:
@@ -60,13 +93,6 @@ const Heading = (props: { level: 2 | 3; id: string; children: string }) => {
 
 const Sidebar = (props: { label: string; groups: readonly SidebarGroup[]; active: string }) => (
   <aside class="site-sidebar" id="site-sidebar" aria-label={props.label}>
-    <nav class="site-sidebar-main" aria-label="Sections">
-      {mainLinks.map((link) => (
-        <a href={link.href} aria-current={props.active.startsWith(link.href) ? 'page' : null}>
-          {link.label}
-        </a>
-      ))}
-    </nav>
     <nav aria-label={props.label}>
       {props.groups.map((group) => (
         <section class="site-sidebar-group">
@@ -137,12 +163,12 @@ const Shell = (props: {
       { key: [] },
     )}
     <div class="site-body">
+      <MobileNavigation route={props.route} groups={props.sidebar?.groups ?? []} />
       {props.sidebar ? (
         <Sidebar label={props.sidebar.label} groups={props.sidebar.groups} active={props.route} />
       ) : (
         <Sidebar label="Sections" groups={[]} active={props.route} />
       )}
-      <div class="site-scrim" aria-hidden="true" />
       <main class="site-main" id="main" tabindex="-1" data-wide={props.wide ? 'true' : null}>
         {props.children}
       </main>
