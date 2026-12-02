@@ -3258,19 +3258,51 @@ export const componentGroups: readonly ComponentGroup[] = [
                   },
                 }).view(),
               }),
-              // A typed name with no exact match can become a local option.
+              // Single with create: a name with no match offers “Create “{query}””, reached by the arrows.
               Field({
                 id: 'demo-relation-create',
                 name: 'unitId',
-                label: 'Unit',
+                label: 'Managed unit',
+                control: createRelationSelectView({
+                  id: 'demo-relation-create-picker',
+                  config: {
+                    ...relationSelectDemoConfig,
+                    name: 'unitId',
+                    ariaLabel: 'Managed unit',
+                    triggerId: 'demo-relation-create',
+                    value: null,
+                    options: ['Box', 'Kilogram', 'Piece'].map((label) => ({
+                      value: label.toLowerCase(),
+                      label,
+                    })),
+                    manager: {
+                      listFunction: 'catalog.listUnits',
+                      saveFunction: 'catalog.saveUnit',
+                      fields: [{ name: 'name', label: 'Unit name', required: true }],
+                    },
+                    labels: {
+                      ...relationSelectDemoConfig.labels,
+                      choose: 'Choose a unit',
+                      search: 'Search or create a unit',
+                      createTitle: 'New unit',
+                      createNamed: 'Create “{query}”',
+                    },
+                  },
+                }).view(),
+              }),
+              // A typed name with no exact match can become a local option.
+              Field({
+                id: 'demo-relation-create-local',
+                name: 'localUnitId',
+                label: 'Local unit',
                 control: createRelationSelectView(
                   {
-                    id: 'demo-relation-create-picker',
+                    id: 'demo-relation-create-local-picker',
                     config: {
                       ...relationSelectDemoConfig,
-                      name: 'unitId',
-                      ariaLabel: 'Unit',
-                      triggerId: 'demo-relation-create',
+                      name: 'localUnitId',
+                      ariaLabel: 'Local unit',
+                      triggerId: 'demo-relation-create-local',
                       value: null,
                       options: ['Box', 'Kilogram', 'Piece'].map((label) => ({
                         value: label.toLowerCase(),

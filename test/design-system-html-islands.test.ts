@@ -388,6 +388,69 @@ test('RelationSelect mount offers and selects a local creation using the latest 
   }
 })
 
+test('RelationSelect clears rejected creation feedback when the search or selection changes', async () => {
+  const dom = browser()
+  const host = dom.host()
+  const handle = html.mountRelationSelect(host, {
+    id: 'units',
+    config: {
+      ...relationConfig,
+      labels: { ...relationConfig.labels, createNamed: 'Create “{query}”' },
+    },
+    async onCreate() {
+      throw new Error('Could not create the unit')
+    },
+  })
+  try {
+    const click = (selector: string) => {
+      const button = host.querySelector<HTMLElement>(selector)
+      assert.ok(button, selector)
+      button.click()
+    }
+    const type = (value: string) => {
+      const input = host.querySelector<HTMLInputElement>('[data-ui="relation-search"]')
+      assert.ok(input)
+      input.value = value
+      input.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+    }
+    const feedback = () => host.querySelector('[data-ui="notice"][role="alert"]')
+    const rejectCreation = async () => {
+      click('#units-relation-create')
+      await setImmediate()
+      assert.equal(
+        feedback()?.querySelector('[data-ui="notice-title"]')?.textContent,
+        'Could not create the unit',
+      )
+    }
+
+    click('[data-ui="relation-trigger"]')
+    type('Carton')
+    await rejectCreation()
+    type('Crate')
+    assert.equal(Boolean(feedback()), false)
+
+    click('#units-relation-create')
+    type('Coop')
+    await setImmediate()
+    assert.equal(Boolean(feedback()), false)
+
+    await rejectCreation()
+    click('[data-ui="relation-option"]')
+    assert.equal(Boolean(feedback()), false)
+
+    click('[data-ui="relation-trigger"]')
+    type('Pallet')
+    await rejectCreation()
+    click('[data-ui="relation-trigger"]')
+    click('[data-ui="relation-trigger"]')
+    assert.equal(Boolean(feedback()), false)
+  } finally {
+    handle.destroy()
+    await setImmediate()
+    dom.restore()
+  }
+})
+
 test('Lightbox restores focus when replacing or destroying the focused viewer', async () => {
   const dom = browser()
   const elementPrototype = dom.window.HTMLElement.prototype

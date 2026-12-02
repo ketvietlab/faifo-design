@@ -265,6 +265,21 @@ export function createRelationSelectView(
   const error = signal('')
   const creating = signal(false)
   const createError = signal('')
+  let createContext = 0
+  const resetCreateFeedback = (): void => {
+    createContext += 1
+    createError.set('')
+  }
+  const closePicker = (): void => {
+    resetCreateFeedback()
+    open.set(false)
+  }
+  const setQuery = (next: string): void => {
+    if (next !== query()) resetCreateFeedback()
+    query.set(next)
+  }
+  const createFeedback = () =>
+    createError() ? Notice({ title: createError(), message: '', tone: 'danger' }) : null
   // Whether `error` is a save or a removal the server refused, rather than a list that did not load.
   const refused = signal(false)
   const editor = signal<RelationEditor | null>(null)
@@ -310,6 +325,7 @@ export function createRelationSelectView(
 
   const choose = (value: unknown, label: unknown, description: unknown = ''): void => {
     if (disabled()) return
+    resetCreateFeedback()
     const id = string(value)
     if (!options().some((entry) => string(entry.value) === id)) {
       const option = { value: id, label: string(label), description: string(description) }
@@ -320,8 +336,8 @@ export function createRelationSelectView(
       chosen.set(isChosen(id) ? chosen().filter((held) => held !== id) : [...chosen(), id])
       // A tag picker closes on a choice and keeps focus in its input for the next one.
       if (tags) {
-        open.set(false)
-        query.set('')
+        closePicker()
+        setQuery('')
         active.set(0)
       }
       callbacks.onSelect?.({ value: id, label: string(label), description: string(description) })
@@ -330,10 +346,10 @@ export function createRelationSelectView(
     // A choice made in the dropdown or the dialog hands the keyboard back to the field.
     const returning = open() || dialog()
     chosen.set(id ? [id] : [])
-    open.set(false)
+    closePicker()
     dialog.set(false)
     active.set(0)
-    query.set('')
+    setQuery('')
     editor.set(null)
     pendingRemove.set('')
     if (callbacks.resetAfterSelect) chosen.set([])
@@ -384,7 +400,7 @@ export function createRelationSelectView(
   }
 
   const openDialog = async (): Promise<void> => {
-    open.set(false)
+    closePicker()
     dialog.set(true)
     editor.set(null)
     pendingRemove.set('')
@@ -436,18 +452,21 @@ export function createRelationSelectView(
     const onCreate = callbacks.onCreate
     if (!onCreate || disabled() || creating()) return
     creating.set(true)
-    createError.set('')
+    resetCreateFeedback()
+    const context = createContext
     try {
       const result = onCreate(query().trim())
       const option = result && (await result)
-      if (disposed) return
+      if (disposed || context !== createContext) return
       if (option) choose(option.value, option.label, option.description)
       else {
-        open.set(false)
-        query.set('')
+        closePicker()
+        setQuery('')
       }
     } catch (caught) {
-      if (!disposed) createError.set(caught instanceof Error ? caught.message : labels.loadError)
+      if (!disposed && context === createContext) {
+        createError.set(caught instanceof Error ? caught.message : labels.loadError)
+      }
     } finally {
       if (!disposed) creating.set(false)
     }
@@ -456,8 +475,8 @@ export function createRelationSelectView(
     if (disabled()) return
     const name = query().trim()
     if (manager?.saveFunction && manager.fields?.length) {
-      open.set(false)
-      query.set('')
+      closePicker()
+      setQuery('')
       quick.set(true)
       dialog.set(true)
       pendingRemove.set('')
@@ -471,7 +490,7 @@ export function createRelationSelectView(
 
   const searchManager = (event: Event): void => {
     if (!(event.currentTarget instanceof HTMLInputElement)) return
-    query.set(event.currentTarget.value)
+    setQuery(event.currentTarget.value)
     rowMenu.set(null)
     pendingRemove.set('')
     activeRequest?.abort()
@@ -917,7 +936,7 @@ export function createRelationSelectView(
     const trigger = (event.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>(
       '[data-ui="relation-trigger"], [data-ui="relation-input"]',
     )
-    open.set(false)
+    closePicker()
     closeDialog()
     trigger?.focus()
   }
@@ -982,7 +1001,7 @@ export function createRelationSelectView(
   const tagInput = (event: Event): void => {
     if (!(event.currentTarget instanceof HTMLInputElement)) return
     if (manager?.searchInDropdown) searchManager(event)
-    else query.set(event.currentTarget.value)
+    else setQuery(event.currentTarget.value)
     active.set(0)
     if (!open() && !disabled()) open.set(true)
   }
@@ -1013,7 +1032,7 @@ export function createRelationSelectView(
       unchoose(chosen().at(-1))
       return
     }
-    if (event.key === 'Tab') open.set(false)
+    if (event.key === 'Tab') closePicker()
   }
   const tagsView = (): TemplateResult => (
     <div
@@ -1053,7 +1072,7 @@ export function createRelationSelectView(
           if (target?.closest?.('[data-ui="relation-chip-clear"], [data-ui="relation-clear-all"]')) return
           const box = event.currentTarget as HTMLElement | null
           box?.querySelector<HTMLElement>('[data-ui="relation-input"]')?.focus()
-          if (open() && target?.getAttribute?.('data-ui') !== 'relation-input') open.set(false)
+          if (open() && target?.getAttribute?.('data-ui') !== 'relation-input') closePicker()
           else openTags()
         }}
       >
@@ -1194,6 +1213,7 @@ export function createRelationSelectView(
               ) : null}
             </footer>
           ) : null}
+          {createFeedback()}
         </div>
       ) : null}
       {dialog() ? dialogView() : null}
@@ -1249,7 +1269,8 @@ export function createRelationSelectView(
             aria-controls={`${islandId}-relation-menu`}
             disabled={disabled()}
             onClick={(event) => {
-              open.set(!open())
+              if (open()) closePicker()
+              else open.set(true)
               if (open() && manager?.searchInDropdown) void loadRows()
               // Opening is the start of a search: typing goes straight to the filter.
               const group = (event.currentTarget as HTMLElement | null)?.parentElement
@@ -1309,7 +1330,7 @@ export function createRelationSelectView(
                     active.set(0)
                     if (manager?.searchInDropdown) searchManager(event)
                     else if (event.currentTarget instanceof HTMLInputElement)
-                      query.set(event.currentTarget.value)
+                      setQuery(event.currentTarget.value)
                   }}
                   onKeydown={searchKeydown}
                 />
@@ -1400,12 +1421,8 @@ export function createRelationSelectView(
                   ) : null}
                 </footer>
               ) : null}
+              {createFeedback()}
             </div>
-          ) : null}
-          {createError() ? (
-            <p data-ui="relation-empty" role="alert">
-              {createError()}
-            </p>
           ) : null}
           {dialog() ? dialogView() : null}
         </div>
@@ -1475,8 +1492,8 @@ export function createRelationSelectView(
           clearTimeout(searchTimer)
           loading.set(false)
           error.set('')
-          query.set('')
-          open.set(false)
+          setQuery('')
+          closePicker()
           dialog.set(false)
           rows.set([])
           dropdownRows.set(null)
@@ -1644,7 +1661,7 @@ export function createRelationSelectView(
           )
             return
           const next = event.relatedTarget
-          if (next instanceof Node && !root.contains(next)) open.set(false)
+          if (next instanceof Node && !root.contains(next)) closePicker()
         },
         { signal: lifetime },
       )
@@ -1658,7 +1675,7 @@ export function createRelationSelectView(
           if (!open()) return
           const target = event.target
           if (target instanceof Node && (root as unknown as Node).contains(target)) return
-          open.set(false)
+          closePicker()
         },
         { signal: lifetime },
       )

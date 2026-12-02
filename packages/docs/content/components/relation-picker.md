@@ -30,6 +30,7 @@ In React, use `RelationSelectIsland` to [mount the standalone island](/develop/r
   arrow keys and Enter reach it without leaving the search.
 - With local options, pass `onCreate(query)` to `createRelationSelectView`, `mountRelationSelect`,
   or `RelationSelectIsland` and set `labels.createNamed` to a label such as `Create “{query}”`.
-  A single picker offers the
-  command for a nonempty name with no exact match. Return the new option to add and select it,
+  A single picker offers the command for a nonempty name with no exact match. Return the new option to add and select it,
   or return a promise for the option when creation needs a server call.
+- If creation fails, the open picker shows the error. Changing the search, selecting an option,
+  or closing the picker clears that feedback.

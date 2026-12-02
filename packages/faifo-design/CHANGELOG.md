@@ -12,9 +12,11 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ### Local RelationSelect creation
 
-Pass `onCreate` to the HTML mount or React island to create an option from a typed
-name and select it. The callback can return the option directly or asynchronously
-and can be updated while the picker retains its state.
+Pass `onCreate` to the HTML mount or React island and update it while the picker
+retains its state. These entry points and `createRelationSelectView` accept options
+returned directly or asynchronously and select the returned option. In a single
+picker with `labels.createNamed`, the named command replaces the generic create
+button and appears for a new typed name.
 
 ### React island components
 
