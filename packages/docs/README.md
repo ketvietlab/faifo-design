@@ -34,36 +34,40 @@ canonical links, `sitemap.xml` and `robots.txt`.
 
 ## Deployment
 
-Production is the Cloudflare Worker `faifo-design-docs`, which serves `dist/` as static assets
-and has no code of its own. [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)
+The site's address is <https://design.faifo.app>. Production is the Cloudflare Worker
+`faifo-design-docs`, which serves `dist/` as static assets and has no code of its own. [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)
 builds it from this repository with `main` as its production branch, so the site documents
 released code and follows a release merge. A build reports a `Workers Builds: faifo-design-docs`
 check on the commit it built.
 
-In **Workers & Pages → Create application**, connect `ketvietlab/faifo-design` to a Worker with
-these build settings.
+In **Workers & Pages → Create application**, connect `ketvietlab/faifo-design` to a Worker. The
+form opens with Cloudflare's defaults; replace them with these.
 
 | Field | Value |
 | --- | --- |
-| Project name | `faifo-design-docs` |
-| Production branch | `main` |
-| Root directory | empty (the repository root) |
+| Project name | `faifo-design-docs`, the `name` in the Wrangler configuration |
 | Build command | `npm ci --ignore-scripts && npm run build && npm run docs:check && npm run docs:build` |
 | Deploy command | `npx --yes wrangler@4.168.0 deploy --config packages/docs/wrangler.jsonc` |
-| Builds for non-production branches | Off |
+| Preview command | The default; it never runs while preview builds are off |
+| Enable Preview builds | Off |
 | Protect with Cloudflare Access | Off |
+| Path (root directory), under **Advanced settings** | `/`, the repository root |
 
 The root directory is the repository root because the site is a workspace that renders the
 package from its build: `npm run build` writes `packages/faifo-design/dist` before the site is
-built. Under **Build variables and secrets**, set:
+built. Under **Advanced settings**, add these build variables:
 
 | Variable | Value |
 | --- | --- |
 | `NODE_VERSION` | `26.13.1` |
 | `SKIP_DEPENDENCY_INSTALL` | `true` (the build command installs) |
-| `FAIFO_DOCS_ORIGIN` | The public address, such as `https://docs.example.com`, once the site has one |
+| `FAIFO_DOCS_ORIGIN` | `https://design.faifo.app` |
 
-All dependencies are public; the build needs no token.
+All dependencies are public; the build needs no token of its own. The API token the form asks
+for is the one Cloudflare deploys with: let it create one for this Worker.
+
+Once the Worker exists, check under **Settings → Build** that **Git branch** is `main`. The
+repository's default branch is `integration`, which must not be what the public site shows.
 
 [The Wrangler configuration](wrangler.jsonc) serves `dist/` with canonical directory addresses
 (`/design` redirects to `/design/`) and answers an unknown address with `404.html` and status
@@ -72,8 +76,10 @@ each use. There is no `_headers` rule that keeps `/assets/` for good, because th
 the same header on the 404 it answers for a name under `/assets/` that is gone.
 `compatibility_date` must be a date the pinned Wrangler knows: raise the two together.
 
-After the first deployment, add the site's domain under **Settings → Domains & Routes**, set
-`FAIFO_DOCS_ORIGIN` to it and rebuild.
+After the first deployment, add `design.faifo.app` under **Settings → Domains & Routes → Add →
+Custom Domain**. The `faifo.app` zone must be in the same Cloudflare account, and the name must
+not already have a CNAME record. `FAIFO_DOCS_ORIGIN` only writes the address into canonical
+links, `sitemap.xml` and `robots.txt`, so it can be set before the domain answers.
 
 To rebuild without a new commit, create a **Deploy Hook** for `main` in the Worker's build
 settings and save its address as the GitHub Actions repository secret
@@ -119,7 +125,9 @@ After the build, `site/verify.mjs` reads `dist/` and fails on a link to a page t
 built, a fragment no element answers, a missing asset, a duplicated anchor, a page without a
 heading, a page navigation could not replace in place (no site regions, no application island,
 an example island that is not deferred to it) and a button of the demo application that does
-nothing when pressed.
+nothing when pressed. It also checks what the host relies on: `404.html` is the page built at
+`/404/`, that page asks search engines to leave it out, and no name under `/assets/` holds a
+character the host answers with a redirect.
 
 ## Content
 

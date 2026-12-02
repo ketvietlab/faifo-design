@@ -104,6 +104,12 @@ const notFound = join(dist, '404.html')
 if (!existsSync(notFound)) problems.push('404.html is missing: the host has no page for an unknown address')
 else if (readFileSync(notFound, 'utf8') !== pages.get('/404/')?.html)
   problems.push('404.html is not the page built at /404/')
+// That page is also served at /404/ with status 200, where a search engine would take it
+// for a page of the site.
+const notFoundHtml = pages.get('/404/')?.html ?? ''
+if (!/<meta name="robots" content="noindex">/u.test(notFoundHtml))
+  problems.push('/404/ does not ask search engines to leave it out (robots noindex)')
+if (/<link rel="canonical"/u.test(notFoundHtml)) problems.push('/404/ names a canonical address')
 // A browser asks for "[" and "," as written, and the host redirects that address to the
 // encoded one: a request more for every reader.
 for (const name of readdirSync(join(dist, 'assets')))

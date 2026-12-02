@@ -20,6 +20,8 @@ export type Site = ReturnType<typeof loadSite>
 
 type SidebarGroup = { title: string; links: readonly { title: string; route: string }[] }
 
+const NOT_FOUND = '/404/'
+
 const head = (title: string, description: string, route: string): PageDefinition['head'] => ({
   title:
     route === '/' ? 'Faifo Design: a design system for operational applications' : `${title} · Faifo Design`,
@@ -28,9 +30,11 @@ const head = (title: string, description: string, route: string): PageDefinition
   scripts: [{ src: '/theme-init.js' }],
   links: [
     { rel: 'icon', href: '/_generated/brand/faifo-design-mark-96.png', type: 'image/png' },
-    ...(origin ? [{ rel: 'canonical', href: `${origin}${route}` }] : []),
+    ...(origin && route !== NOT_FOUND ? [{ rel: 'canonical', href: `${origin}${route}` }] : []),
   ],
   meta: [
+    // The host answers every unknown address with this page: it is not one to index.
+    ...(route === NOT_FOUND ? [{ name: 'robots', content: 'noindex' }] : []),
     { property: 'og:title', content: `${title} · Faifo Design` },
     { property: 'og:description', content: description },
     { property: 'og:type', content: 'website' },
@@ -545,10 +549,10 @@ export function homePage(site: Site): PageDefinition {
 
 export function notFoundPage(site: Site): PageDefinition {
   return definePage({
-    path: '/404/',
-    head: head('Page not found', 'This address has no page.', '/404/'),
+    path: NOT_FOUND,
+    head: head('Page not found', 'This address has no page.', NOT_FOUND),
     view: () => (
-      <Shell site={site} route="/404/">
+      <Shell site={site} route={NOT_FOUND}>
         <article class="doc doc-narrow">
           <PageHeader
             kicker="404"
