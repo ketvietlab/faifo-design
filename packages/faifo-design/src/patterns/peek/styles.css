@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   /*
    * The view and its peek are two cards on the canvas: the layout owns the gap between them,
    * the peek owns its frame. The aside column appears only while it holds a peek.

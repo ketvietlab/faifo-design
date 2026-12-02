@@ -8,7 +8,8 @@ sources:
 specimens:
   - status/typography-icons
 ---
-`Icon` draws one symbol from the bundled Porto Faifo Symbols set. Each symbol has a drawing for 16,
+`Icon` draws one symbol from the bundled
+[Porto Faifo Symbols](https://portofaifo.com/symbols/) set. Each symbol has a drawing for 16,
 20 and 24 pixels, so a small icon is not a scaled-down large one. An icon takes the colour of the
 text around it unless a `tone` says otherwise.
 

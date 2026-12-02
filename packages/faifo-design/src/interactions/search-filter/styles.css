@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   /* Compact popups and expanded independent menus reuse the public menu geometry. */
   :where([data-faifo-design]) [data-ui="search-filter"] {
     position: relative;

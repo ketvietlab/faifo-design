@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   /* Header filter owns a readable range width; surrounding page owns wrapping. */
   :where([data-faifo-design]) [data-ui="date-range"][data-variant="filter"] {
     font-size: var(--faifo-input-font-size);
@@ -267,7 +267,7 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="field"][data-label-hidden="true"] > [data-ui="date-field-control"],
   :where([data-faifo-design]) [data-ui="field"][data-label-hidden="true"] > [data-ui="date-time-controls"] {
     grid-column: 1;
@@ -275,7 +275,7 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="date-time-picker"],
   :where([data-faifo-design]) [data-ui="date-time-controls"] {
     min-width: 0;

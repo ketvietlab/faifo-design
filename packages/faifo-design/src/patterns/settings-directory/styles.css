@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   /*
    * The page owns the gap between the search and each section card. A section is
    * one card; its modules sit on it without frames of their own, so the card is

@@ -57,8 +57,10 @@ change the specimen.
 - a page that names a specimen, a source module, an export or a README section that does not exist.
 
 After the build, `site/verify.mjs` reads `dist/` and fails on a link to a page that was not
-built, a fragment no element answers, a missing asset, a duplicated anchor or a page without a
-heading.
+built, a fragment no element answers, a missing asset, a duplicated anchor, a page without a
+heading, a page navigation could not replace in place (no site regions, no application island,
+an example island that is not deferred to it) and a button of the demo application that does
+nothing when pressed.
 
 ## Content
 
@@ -69,6 +71,8 @@ heading.
     `src/index.ts` (`primitives/actions`, `interactions/faifo-grid`);
   - `only`: optional list of export names, when one module is split across pages;
   - `specimens`: catalogue specimens to render, as `group/example`;
+  - `wide`: optional list of those specimens whose example may be wider than the article and
+    take the whole main column, for a layout that needs room (an application shell);
   - `readme`: optional README section titles to quote under **Contract**.
 - Placeholders on a line of their own: a README section, a token table (optionally one family)
   and the icon gallery. The pages under `content/design` show each form.
@@ -77,15 +81,32 @@ heading.
 ## Rendering
 
 - `pages/index.tsx` returns one `definePages()` collection; `site/pages.tsx` holds the views.
-- `site/header.tsx` is the site's own island: navigation, search, theme, the phone drawer, copy
-  buttons and the "On this page" marker. Everything else is static HTML.
-- Examples that are islands in the catalogue (`FaifoGrid`, the picture grid) hydrate through the
-  entries in `ket-view.config.ts`; `site/demos.tsx` renames their hosts to the kebab-case names
-  the static builder takes. Other examples get their behaviour from the package runtime, bundled
-  into `public/_generated/` by `site/assets.mjs`.
+- `site/app.tsx` is the application island, the one part of the site that outlives a page. Its
+  view is the header (navigation, search, theme, the phone drawer); its `mount` owns everything
+  that runs in the browser: navigation between pages, the package runtime, the islands of the
+  examples, copy buttons and the "On this page" marker. Everything else is static HTML.
+- `site/navigation.ts` moves between pages without a document load: a click on a link of the
+  site fetches the next document and replaces the title, the description and the body of the
+  site in place, so the stylesheet, the fonts and the scripts stay loaded. Every page remains a
+  complete document, so links work without script, and a document from another build (other
+  stylesheet or script addresses) is loaded the ordinary way. History entries carry their scroll
+  position.
+- Examples that are islands in the catalogue (`FaifoGrid`, the picture grid) are registered in
+  `ket-view.config.ts` and listed in `site/islands.ts`. `site/demos.tsx` renames their hosts to
+  the kebab-case names the static builder takes and writes them as `<deferred-island>`, which the
+  page-wide hydration skips: the application island turns them into hosts, starts them, and
+  disposes them when the page changes. Other examples get their behaviour from the package
+  runtime, which the application island attaches to each page.
+- `site/demo-app.tsx` is the demo application the home page shows in a frame: a few screens
+  under `/demo/`, built from the public components and outside the site shell. Its island
+  (`site/demo-runtime.tsx`) attaches the runtime, follows the theme chosen on the site, filters
+  a list for its search form and answers a sample command with a notice. A button that the demo
+  cannot carry out carries `name={SAMPLE_COMMAND}` and the sentence to show as its `value`; the
+  build fails on a demo button without one.
 - `site/styles.css` imports the package stylesheet from source, so fonts are emitted as files,
   and styles the site with the same tokens. Its rules are class-scoped: they never select an
-  element a component renders.
+  element a component renders. It also imports the catalogue stylesheet, which the specimens'
+  own helper markup needs; an example stage is marked `data-ui="catalogue-stage"` for it.
 
 `typescript/unstable/sync` is the checker API of TypeScript 7. It is pinned by the lockfile and
 `test/api.test.mjs` holds the shapes the extractor relies on, so an upgrade that changes them

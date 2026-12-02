@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="activity-timeline"],
   :where([data-faifo-design]) [data-ui="audit-log"] {
     display: grid;

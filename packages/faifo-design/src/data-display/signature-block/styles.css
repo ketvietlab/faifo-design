@@ -2,7 +2,7 @@
    by hand, then the name, or a line to write it on. The room to sign is the component's own geometry, the
    same on screen and on paper; a parent Grid owns the gap between blocks. */
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="signature-block"] {
     --faifo-signature-block-room: var(--faifo-space-16);
     display: grid;

@@ -5,15 +5,41 @@ group: "Foundations"
 order: 3
 ---
 
-Interface and display text use **Porto Faifo Sans** with automatic optical sizing, and Inter as
-the fallback. Code uses **Porto Faifo Mono** with the platform monospace as its fallback. The
+Interface and display text use **[Porto Faifo Sans](https://portofaifo.com/sans/)** with
+automatic optical sizing, and Inter as the fallback. Code uses
+**[Porto Faifo Mono](https://portofaifo.com/mono/)** with the platform monospace as its fallback. The
 bundled fonts cover Vietnamese and the ₫ sign, are licensed under SIL OFL 1.1, and are embedded
 in `faifo-design/styles.css`, so a page needs no font route.
+
+A page that serves the fonts as files paints before they arrive. Until then text is drawn by a
+platform font fitted to the brand face: `Porto Faifo Sans Fallback` and
+`Porto Faifo Mono Fallback` sit directly after the brand families in `--faifo-font-sans` and
+`--faifo-font-mono`, with the brand face's average advance, ascent and descent. Lines keep their
+breaks and their baseline when the brand face replaces them, and a host does nothing for it.
 
 :::note[Content security policy]
 A page that loads the bundled stylesheet must allow `data:` in `font-src`, because the WOFF2
 files are embedded in `@font-face` rules.
 :::
+
+## Porto Faifo
+
+The typefaces come from [Porto Faifo](https://portofaifo.com/), an open type collection for
+digital interfaces with full Vietnamese support. It has three parts made as one system, and the
+whole collection is published under the SIL Open Font License 1.1 for personal and commercial
+use.
+
+| Part | What the collection provides | Its role here |
+| --- | --- | --- |
+| [Porto Faifo Sans](https://portofaifo.com/sans/) | One variable font for interfaces and longer reading: weight 300–900, from Light to Black, and optical size 8–72 for small text through display, with tabular and proportional figures | Interface, reading and display text |
+| [Porto Faifo Mono](https://portofaifo.com/mono/) | A fixed-width companion at 0.576 em a cell, in weights 400 and 500; Vietnamese letters, digits and spaces share one grid | Code and aligned figures |
+| [Porto Faifo Symbols](https://portofaifo.com/symbols/) | 322 interface symbols drawn to match the strokes of the typefaces | Every [icon](/design/icons/) |
+
+The figures are the ones the collection states for its version 1.1.0. Specimens, a symbol search
+and the downloads are on [portofaifo.com](https://portofaifo.com/); the source and the releases
+are on [GitHub](https://github.com/ketvietlab/porto-faifo). The package bundles the two typefaces
+as WOFF2 and records the exact revision in its
+[font provenance](https://github.com/ketvietlab/faifo-design/blob/main/packages/faifo-design/src/foundations/fonts/README.md).
 
 ## Roles, not sizes
 

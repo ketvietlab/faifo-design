@@ -23,16 +23,22 @@ repository and the package are public (MIT).
 
 The design system is **Faifo Design**; its package, CLI prefix, skill, token prefix and scope
 attribute all say `faifo`: `faifo-design`, `faifo-design-atlas`, `faifo-design-layout-audit`,
-`--faifo-*`, `data-faifo-design`, `FaifoGrid`, `FaifoTable`, `faifo:*` events. Do not reintroduce
-the former names. Identifiers that belong to the KetJS framework keep the framework's spelling:
-`@ketvietlab/ketjs-view`, the `ket.reset|theme|app|user` cascade layers, `data-ket-*` fragment
-attributes and `ket:navigation-*` events.
+`--faifo-*`, `data-faifo-design`, `FaifoGrid`, `FaifoTable`, `faifo:*` events and the
+`faifo.reset|theme|app|user` cascade layers. Do not reintroduce the former names.
+
+A name another project defines keeps that project's spelling, and only such a name does. Before
+keeping a `ket` spelling, find where it is defined: the package `@ketvietlab/ketjs-view` and its
+island host (`ket-island`, `data-ket-island`) come from the dependency; `data-ket-slot`,
+`data-ket-reload`, `data-ket-preserve-context`, `ket-fragments`, `ket:navigation-*` and `_ket/fn`
+are the protocol of a KetJS host that some components speak to.
 
 ## Language
 
-- Everything stored in the repository is in English: code, comments, documentation, commit
-  messages and branch names. Vietnamese remains correct for product strings and specimen copy.
-- Pull request descriptions are written in Vietnamese; titles stay in English.
+- The repository uses English only: code, comments, documentation, commit messages, branch
+  names, and the titles and descriptions of pull requests, issues and review comments.
+- Specimen, demo and fixture copy is English too. Vietnamese appears only where it is the
+  subject: the strings of the Vietnamese locale, and examples and tests of how Vietnamese text
+  and numbers are handled.
 - Conversation with a maintainer follows the language they use.
 - Do not add an agent `Co-Authored-By` trailer to commits or a "Generated with" line to pull
   requests and comments.

@@ -134,3 +134,23 @@ test('site styles never select into an example stage', async () => {
   }
   assert.deepEqual(offenders, [])
 })
+
+// The application island starts the islands of examples (so it can dispose them when the
+// page changes), from its own registry. A name ket-view.config.ts registers and that
+// registry lacks would pass the build and fail in the browser.
+test('the application island can start every island the site registers for examples', async () => {
+  const { readFileSync } = await import('node:fs')
+  const read = (/** @type {string} */ path) => readFileSync(new URL(path, import.meta.url), 'utf8')
+  const names = (/** @type {string} */ source) =>
+    [...source.matchAll(/^\s*'(ds-[a-z0-9-]+)':/gmu)].map((match) => match[1]).sort()
+  const registered = names(read('../ket-view.config.ts'))
+  assert.ok(registered.length > 0)
+  assert.deepEqual(names(read('../site/islands.ts')), registered)
+})
+
+test('a wide example is one of the specimens its page shows', () => {
+  const wide = site.components.flatMap((page) => page.demos.filter((demo) => demo.stage === 'wide'))
+  assert.ok(wide.some((demo) => demo.key === 'application-structure/app-shell'))
+  for (const page of site.components)
+    for (const demo of page.demos) assert.match(demo.stage, /^(?:default|wide)$/u)
+})

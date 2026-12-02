@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   /* Boards spend their space on the operational surface. Context, identity and
      global controls stay in compact horizontal bands; the specialised board
      owns its internal columns, timeline and scrolling behavior. */

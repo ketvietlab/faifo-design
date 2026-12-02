@@ -5,9 +5,18 @@ group: "Foundations"
 order: 6
 ---
 
-`Icon` draws from **Porto Faifo Symbols**, bundled with the package. Each symbol has its own
-drawing at 16, 20 and 24 pixels, so a small icon is not a large one scaled down, and every
-drawing sits on the pixel grid.
+`Icon` draws from **[Porto Faifo Symbols](https://portofaifo.com/symbols/)**, bundled with the
+package. Each symbol has its own drawing at 16, 20 and 24 pixels, so a small icon is not a large
+one scaled down, and every drawing sits on the pixel grid.
+
+The set is one of the three parts of [Porto Faifo](https://portofaifo.com/), an open collection
+of typefaces and interface symbols under the SIL Open Font License 1.1. Its symbols are drawn to
+match the strokes of [Porto Faifo Sans](/design/typography/), which is why an icon and the label
+beside it read as one thing. As of version 1.1.0 the collection has 322 symbols in four weights
+(Light, Regular, Medium and Bold), each with its own drawing at 14, 16, 20 and 24 pixels. Faifo
+Design bundles the Regular weight at 16, 20 and 24. The collection's site lets you search every
+symbol by name, alias or category, and the source is on
+[GitHub](https://github.com/ketvietlab/porto-faifo).
 
 ```tsx
 import { Icon } from 'faifo-design'

@@ -1,11 +1,22 @@
-// The header is the site's one persistent island: main navigation, search, theme and
-// the phone navigation. Its view is the same markup the static build renders; `mount`
-// adds behaviour and removes it with the island's lifetime.
-import type { IslandFactory } from '@ketvietlab/ketjs-view'
+// The application island: the one part of the site that outlives a page. Its view is
+// the header (main navigation, search, theme, phone navigation), the same markup the
+// static build renders. `mount` makes it the owner of everything that runs in the
+// browser: it moves between pages without a document load, attaches the design-system
+// runtime to each page, and starts and disposes the islands of its examples.
+import {
+  createIslandManager,
+  domHost,
+  ISLAND_TAG,
+  type IslandElement,
+  type IslandFactory,
+} from '@ketvietlab/ketjs-view'
 import { Badge, Icon, IconButton, Text } from 'faifo-design'
+import { attachDesignSystemInteractions } from 'faifo-design/runtime'
+import { DEFERRED_ISLAND_TAG, exampleIslands } from './islands.ts'
+import { startNavigation } from './navigation.ts'
 import { searchItems, type SearchItem } from './search.ts'
 
-export type HeaderProps = { active: string; version: string; repository: string }
+export type AppProps = { active: string; version: string; repository: string }
 
 export const mainLinks = [
   { label: 'Design', href: '/design/' },
@@ -16,7 +27,7 @@ export const mainLinks = [
 
 const THEME_KEY = 'faifo-design-docs.theme'
 
-const header: IslandFactory<HeaderProps> = (props) => ({
+const app: IslandFactory<AppProps> = (props) => ({
   view: () => (
     <>
       <a class="skip-link" href="#main">
@@ -109,12 +120,55 @@ const header: IslandFactory<HeaderProps> = (props) => ({
         </p>
         <ul class="site-search-results" id="site-search-results" aria-label="Search results" />
       </dialog>
+      <p class="sr-only" id="site-route-status" role="status" aria-live="polite" />
     </>
   ),
   mount({ root, lifetime }) {
     if (!(root instanceof HTMLElement)) return
     const listen = { signal: lifetime }
     const html = document.documentElement
+
+    // What belongs to the page on screen: the islands of its examples, the runtime's
+    // bindings to its components and the "On this page" marker. `enterPage` starts
+    // them and `leavePage` releases them, around each change of page.
+    const examples = createIslandManager(domHost(document), exampleIslands)
+    // The manager is typed for any host; in the browser its elements are DOM elements.
+    const hostElement = (element: HTMLElement) => element as unknown as IslandElement
+    const mainLinkElements = [...root.querySelectorAll<HTMLAnchorElement>('.site-nav a')]
+    const routeStatus = root.querySelector<HTMLElement>('#site-route-status')
+    let detachRuntime: (() => void) | null = null
+    let page = new AbortController()
+    const leavePage = () => {
+      page.abort()
+      detachRuntime?.()
+      detachRuntime = null
+      const body = document.querySelector<HTMLElement>('.site-body')
+      if (body) examples.dispose(hostElement(body))
+    }
+    const enterPage = () => {
+      page = new AbortController()
+      const body = document.querySelector<HTMLElement>('.site-body')
+      if (body) {
+        // The static pages write example islands as deferred elements so that this
+        // island, and not the page-wide hydration, owns them and can dispose them with
+        // their page. Each becomes a host here, keeping its attributes and its nodes.
+        for (const deferred of body.querySelectorAll(DEFERRED_ISLAND_TAG)) {
+          const host = document.createElement(ISLAND_TAG)
+          for (const attribute of deferred.attributes) host.setAttribute(attribute.name, attribute.value)
+          host.append(...deferred.childNodes)
+          deferred.replaceWith(host)
+        }
+        examples.hydrate(hostElement(body))
+      }
+      detachRuntime = attachDesignSystemInteractions(document)
+      html.dataset.faifoInteractions = 'attached'
+      for (const link of mainLinkElements)
+        if (location.pathname.startsWith(new URL(link.href).pathname))
+          link.setAttribute('aria-current', 'page')
+        else link.removeAttribute('aria-current')
+      markTableOfContents(page.signal)
+    }
+    lifetime.addEventListener('abort', leavePage)
 
     // Theme: explicit choice wins, otherwise the stylesheet follows the system.
     const themeButton = root.querySelector<HTMLButtonElement>('#theme-toggle')
@@ -229,7 +283,7 @@ const header: IslandFactory<HeaderProps> = (props) => ({
           results?.querySelector<HTMLAnchorElement>('a')?.focus()
         } else if (event.key === 'Enter') {
           const first = results?.querySelector<HTMLAnchorElement>('a')
-          if (first) location.assign(first.href)
+          if (first) navigation.navigate(first.href)
         }
       },
       listen,
@@ -304,24 +358,39 @@ const header: IslandFactory<HeaderProps> = (props) => ({
       listen,
     )
 
-    // The heading in view is marked in "On this page".
-    const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('.site-toc a[href^="#"]')]
-    const targets = tocLinks
-      .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
-      .filter((target): target is HTMLElement => target !== null)
-    if (targets.length) {
-      const mark = () => {
-        const line = 96
-        let current = targets[0]
-        for (const target of targets) if (target.getBoundingClientRect().top <= line) current = target
-        for (const link of tocLinks)
-          if (link.hash === `#${current?.id}`) link.setAttribute('aria-current', 'location')
-          else link.removeAttribute('aria-current')
-      }
-      mark()
-      document.addEventListener('scroll', mark, { passive: true, signal: lifetime })
-    }
+    const navigation = startNavigation({
+      lifetime,
+      // A link inside an example belongs to the specimen's imaginary application.
+      ignore: '.demo-stage',
+      leave: leavePage,
+      enter: () => {
+        if (dialog?.open) dialog.close()
+        setMenu(false)
+        enterPage()
+        if (routeStatus) routeStatus.textContent = document.title
+      },
+    })
+    enterPage()
   },
 })
 
-export default header
+/** Mark the heading in view in "On this page" until `until` aborts. */
+function markTableOfContents(until: AbortSignal): void {
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.site-toc a[href^="#"]')]
+  const targets = links
+    .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+    .filter((target): target is HTMLElement => target !== null)
+  if (!targets.length) return
+  const mark = () => {
+    const line = 96
+    let current = targets[0]
+    for (const target of targets) if (target.getBoundingClientRect().top <= line) current = target
+    for (const link of links)
+      if (link.hash === `#${current?.id}`) link.setAttribute('aria-current', 'location')
+      else link.removeAttribute('aria-current')
+  }
+  mark()
+  document.addEventListener('scroll', mark, { passive: true, signal: until })
+}
+
+export default app

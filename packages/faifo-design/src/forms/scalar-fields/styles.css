@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="switch-control"] {
     grid-column: 2;
     display: inline-flex;
@@ -72,7 +72,7 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="switch-control"]:has(input:disabled) {
     cursor: not-allowed;
   }
