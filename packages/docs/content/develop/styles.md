@@ -46,6 +46,9 @@ The stylesheet is written in cascade layers, declared in this order on its first
 | `faifo.app` | Component rules | No |
 | `faifo.user` | Nothing from the design system | Yes |
 
+The `@ketvietlab/ketjs` host declares its own `ket.*` layers and determines their
+order relative to the `faifo.*` layers.
+
 A later layer wins over an earlier one whatever the specificity of the selectors, and CSS
 outside any layer wins over every layer. So a rule of yours never needs `!important` or a
 longer selector to beat the design system: it needs to be in `faifo.user`, in a layer you

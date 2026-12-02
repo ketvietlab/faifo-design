@@ -5,8 +5,12 @@ lists, records, forms, grids and the shell around them. Components render plain 
 `data-ui` hooks, one stylesheet carries the tokens and every component rule, and a small runtime
 adds the interactions that HTML cannot express.
 
-The root entry returns [ketjs-view](https://www.npmjs.com/package/@ketvietlab/ketjs-view)
-templates. The `faifo-design/html` entry renders static components to HTML strings.
+The standard `faifo-design` entry returns [ketjs-view](https://www.npmjs.com/package/@ketvietlab/ketjs-view)
+templates and includes the native ketjs-view islands. For vanilla apps, `faifo-design/html`
+renders static components to HTML strings and provides five standalone island mounts.
+`faifo-design/react` renders the same markup components as React elements and provides five
+island wrappers. Standalone islands and React wrappers manage their own state. React and
+React DOM are optional peer dependencies. Vue and Svelte are currently unsupported.
 
 ```tsx
 // File: src/pages/orders.tsx
