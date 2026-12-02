@@ -122,9 +122,10 @@ Read [the skill](skills/faifo-design/SKILL.md) before UI work. The contracts liv
 
 ## Documentation site
 
-`packages/docs` renders three sections the way component libraries usually do: **Design**
+`packages/docs` renders four sections the way component libraries usually do: **Design**
 (principles and foundations), **Develop** (installation, usage, theming, contributing) and
 **Components** (one page per component family: when to use it, live examples with their source,
-and an API reference). The API tables and example sources are generated from
+and an API reference), and **Examples** (platform scenarios with live previews and source).
+The site builds platform examples from `examples/`. The component API tables and specimen sources are generated from
 `packages/faifo-design/src` at build time, so they cannot drift from the code; the prose is the
 Markdown under `packages/docs/content`. See [packages/docs/README.md](packages/docs/README.md).

@@ -12,6 +12,7 @@ import { ApiReference, type TypeLinks } from './api-view.tsx'
 import { DEMO_START } from './demo-app.tsx'
 import { renderDemo } from './demos.tsx'
 import app, { mainLinks } from './app.tsx'
+import { examplesIndex, type loadExamples } from './examples.mjs'
 import { highlight, slugify } from './markdown.mjs'
 import { categories, origin, repositoryUrl } from './site-data.mjs'
 import type { ArticlePage, ComponentPage, TocItem, loadSite } from './site-data.mjs'
@@ -173,9 +174,9 @@ const componentGroups = (site: Site): SidebarGroup[] => [
     .filter((group) => group.links.length > 0),
 ]
 
-const PageHeader = (props: { kicker: string; title: string; description: string }) => (
+const PageHeader = (props: { kicker?: string; title: string; description: string }) => (
   <header class="doc-header">
-    <p class="doc-kicker">{props.kicker}</p>
+    {props.kicker && <p class="doc-kicker">{props.kicker}</p>}
     <h1>{props.title}</h1>
     <p class="doc-lead">{props.description}</p>
   </header>
@@ -377,6 +378,112 @@ export function componentsOverview(site: Site): PageDefinition {
   })
 }
 
+type ExamplePlatforms = ReturnType<typeof loadExamples>
+type ExamplePlatform = ExamplePlatforms[number]
+type ExampleScenario = ExamplePlatform['scenarios'][number]
+
+const ScenarioLinks = ({ scenarios }: { scenarios: ExamplePlatform['scenarios'] }) => (
+  <ul class="overview-grid">
+    {scenarios.map((scenario) => (
+      <li>
+        <a class="overview-card" href={scenario.route}>
+          <strong>{scenario.title}</strong>
+          <span>{scenario.description}</span>
+          {!scenario.example && <span>Coming soon</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+)
+
+export function examplePages(site: Site, platforms: ExamplePlatforms): PageDefinition[] {
+  const sidebar = {
+    label: 'Examples',
+    groups: [
+      { title: 'Overview', links: [examplesIndex] },
+      ...platforms.map((platform) => ({ title: platform.title, links: [platform, ...platform.scenarios] })),
+    ],
+  }
+  const page = (
+    { title, description, route }: { title: string; description: string; route: string },
+    content: JSXChild,
+  ) =>
+    definePage({
+      path: route,
+      head: head(title, description, route),
+      view: () => (
+        <Shell site={site} route={route} sidebar={sidebar}>
+          <article class="doc">
+            <PageHeader title={title} description={description} />
+            {content}
+          </article>
+        </Shell>
+      ),
+    })
+
+  const scenarioPage = (platform: ExamplePlatform, scenario: ExampleScenario) =>
+    page(
+      { ...scenario, title: `${scenario.title} in ${platform.title}` },
+      scenario.example ? (
+        <>
+          <section class="demo" aria-labelledby="example-preview">
+            <header class="demo-head">
+              <Heading level={2} id="example-preview">
+                Live preview
+              </Heading>
+              <a href={scenario.example.frame} target="_blank" rel="noopener">
+                Open preview in a new tab
+              </a>
+            </header>
+            <iframe
+              class="example-frame"
+              title={`${scenario.title} in ${platform.title}`}
+              src={scenario.example.frame}
+            />
+          </section>
+          <section aria-labelledby="example-source">
+            <Heading level={2} id="example-source">
+              Source code
+            </Heading>
+            {scenario.example.files.map((file, index) => (
+              <section class="demo">
+                <header class="demo-head">
+                  <h3>{file.name}</h3>
+                </header>
+                <div class="demo-code-body">
+                  <button type="button" class="copy-button" data-copy={`example-source-${index}`}>
+                    <span data-copy-label="">Copy</span>
+                  </button>
+                  <div id={`example-source-${index}`}>{trustedMarkup(file.html)}</div>
+                </div>
+              </section>
+            ))}
+          </section>
+        </>
+      ) : (
+        <p>This example is coming soon.</p>
+      ),
+    )
+
+  return [
+    page(
+      examplesIndex,
+      platforms.map((platform) => (
+        <section class="overview-group" aria-labelledby={`platform-${platform.id}`}>
+          <h2 id={`platform-${platform.id}`}>
+            <a href={platform.route}>{platform.title}</a>
+          </h2>
+          <ScenarioLinks scenarios={platform.scenarios} />
+        </section>
+      )),
+    ),
+    ...platforms.flatMap((platform) => [
+      page(platform, <ScenarioLinks scenarios={platform.scenarios} />),
+      ...platform.scenarios.map((scenario) => scenarioPage(platform, scenario)),
+    ]),
+  ]
+}
+
 export function changelogPage(site: Site): PageDefinition {
   const route = '/changelog/'
   const description = 'What changed in each release of faifo-design, and what is waiting for the next one.'
@@ -417,6 +524,12 @@ const homeSections = [
     href: '/components/',
     icon: 'layout-grid',
     text: 'Every component with when to use it, live examples and an API reference generated from the source.',
+  },
+  {
+    title: 'Examples',
+    href: '/examples/',
+    icon: 'bookmark',
+    text: 'Run the same scenarios in ketjs-view, vanilla and React and read their source.',
   },
 ] as const
 
