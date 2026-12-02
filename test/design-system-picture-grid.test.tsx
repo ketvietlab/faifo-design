@@ -37,6 +37,21 @@ test('picture grid SSR associates one native picker and all field messages', () 
   assert.doesNotMatch(html, /data-picture-id=/)
 })
 
+test('an upload control names the form it submits with only when asked', () => {
+  const grid = renderToStaticString(
+    <DropZone {...gallery} variant="picture-grid" form="product-image-add" />,
+  ).match(/<input[^>]+>/g)
+  assert.match(grid![0], /\bform="product-image-add"/)
+  const zone = renderToStaticString(<DropZone {...gallery} form="product-image-add" />).match(/<input[^>]+>/g)
+  assert.match(zone![0], /\bform="product-image-add"/)
+  const linkedUpload = renderToStaticString(<FileUpload {...gallery} form="product-image-add" />).match(
+    /<input[^>]+>/g,
+  )
+  assert.match(linkedUpload![0], /\bform="product-image-add"/)
+  const upload = renderToStaticString(<FileUpload {...gallery} />).match(/<input[^>]+>/g)
+  assert.doesNotMatch(upload![0], /\bform=/)
+})
+
 test('picture grid renders stable items, actions, progress modes and item error on the server', () => {
   const noop = () => {}
   const html = renderToStaticString(

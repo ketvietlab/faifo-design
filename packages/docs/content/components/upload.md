@@ -19,3 +19,5 @@ actions.
 - The native input owns submission. The application owns transport, storage and the URLs of stored
   files.
 - Use `ImageDropZone` when the files are pictures the reader arranges.
+- Set `form` to the target form's ID when a `FileUpload` or `DropZone` input belongs to
+  a separate form. The example links the invoice picker to a multipart form by ID.

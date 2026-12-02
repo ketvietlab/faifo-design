@@ -294,6 +294,7 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
             id={props.id}
             type="file"
             name={props.name}
+            form={props.form}
             accept={accept}
             multiple={multiple}
             required={props.required === true && items.length === 0}

@@ -1136,7 +1136,8 @@ fields or a generic `Grid`:
 Use `<DropZone variant="picture-grid" id="gallery" name="photos" label="Gallery" multiple />`
 to show an image field as a responsive list of cards with a native picker. The default
 `accept` is `image/*`. Pass `span="full"` when the field should take a whole form row.
-The default DropZone frame, `ImageDropZone` and `FileUpload` keep their existing APIs.
+`FileUpload` and both `DropZone` variants accept `form`, the ID of the form that owns the
+native input. Use it to submit the file with a separate form. Omit it to use the enclosing form.
 
 - Supply `items` as a controlled array of `DropZonePictureItem`. `id` must be unique and
   stay stable through upload, retry and replacement. `name` is the visible filename and

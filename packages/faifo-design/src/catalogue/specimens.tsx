@@ -3470,7 +3470,14 @@ export const componentGroups: readonly ComponentGroup[] = [
                   />
                 }
               />,
-              <FileUpload id="invoice" name="invoice" label="Invoice" accept="application/pdf" />,
+              <form id="invoice-upload" method="post" enctype="multipart/form-data" hidden />,
+              <FileUpload
+                id="invoice"
+                name="invoice"
+                label="Invoice"
+                accept="application/pdf"
+                form="invoice-upload"
+              />,
               <DropZone
                 id="photos"
                 name="photos"
