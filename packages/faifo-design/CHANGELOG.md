@@ -22,6 +22,11 @@ The `app-shell` specimen ("Collection shell") no longer fills the right rail wit
 panel: the list workspace is shown with its sidebar and the page alone. `AppShell` still takes
 `rightRail`, and the workspace specimens still show it.
 
+### Upload controls name their form
+
+`FileUpload` and both `DropZone` variants accept `form`, the ID of the form that
+owns the native input. Omitting it keeps the input associated with the enclosing form.
+
 ### Metric-matched fallback fonts
 
 Text no longer moves when a brand font arrives. The brand faces load with `font-display: swap`,

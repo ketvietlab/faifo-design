@@ -43,6 +43,11 @@ export type FileUploadProps = {
   issues?: readonly FieldIssue[]
   status?: JSXChild
   span?: 'half' | 'full'
+  /**
+   * The id of the form the native input submits with, when that form is not the element around
+   * it: a picker shown inside one form (a record page's save) that sends its own command.
+   */
+  form?: string
 }
 
 export type DropZoneProps = FileUploadProps &
@@ -74,6 +79,7 @@ const uploadControl = (props: DropZoneProps, error: string | null, drop: boolean
       id={props.id}
       type="file"
       name={props.name}
+      form={props.form}
       accept={props.accept}
       multiple={props.multiple === true}
       required={props.required === true}
