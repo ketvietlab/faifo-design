@@ -7,8 +7,8 @@ This file is the canonical guide for coding agents and contributors. `AGENT.md` 
 This repository holds Faifo Design only:
 
 - `packages/faifo-design`: the public package `faifo-design` (components, tokens, `data-ui` contract,
-  runtime, catalogue). Its only runtime dependency is `@ketvietlab/ketjs-view`; the first release
-  line supports ketjs-view and no other renderer.
+  runtime, catalogue). Its only runtime dependency is `@ketvietlab/ketjs-view`. The root entry
+  returns ketjs-view templates, and `faifo-design/html` returns HTML strings for static components.
 - `packages/docs`: the documentation site, a static ketjs-view site built with `ket-view build`.
 - `skills/faifo-design`: the agent skill for people building screens with the design system.
 - `test/`, `tools/`: the design-system tests and the build, inventory, governance and release tools.

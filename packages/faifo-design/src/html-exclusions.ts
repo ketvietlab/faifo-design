@@ -1,0 +1,22 @@
+// Registered catalogue exports that have no HTML-string counterpart.
+export const htmlExclusions = {
+  AppSwitcher: 'Emits KetJS fragment slots and reload directives.',
+  AppShell: 'Renders AppSwitcher when configured with applications.',
+  AppNavigation: 'Renders NavigationDrawer and forwards its KetJS fragment slot.',
+  NavigationDrawer: 'Emits a KetJS fragment slot.',
+  ListPage: 'Emits KetJS navigation context directives.',
+  RecordPage: 'Emits KetJS fragment responses and slots.',
+  FormPage: 'Uses the RecordPage fragment protocol.',
+  createSearchFilterView: 'Creates a stateful island controller that calls KetJS host functions.',
+  searchFilter: 'Mounts the stateful search filter island.',
+  createFaifoTableView: 'Creates a stateful island controller that calls KetJS host functions.',
+  faifoTable: 'Mounts the stateful table island.',
+  createFaifoGrid: 'Creates a stateful island controller that can call KetJS host functions.',
+  faifoGrid: 'Mounts the stateful grid island.',
+  createRelationSelectView: 'Creates a stateful island controller that calls KetJS host functions.',
+  relationSelect: 'Mounts the stateful relation select island.',
+  createLightbox: 'Creates a stateful lightbox controller.',
+  createLightboxView: 'Creates a stateful lightbox island controller.',
+  lightbox: 'Mounts the stateful lightbox island.',
+  LightboxThumb: 'Opens a lightbox through a live controller callback.',
+} as const

@@ -7,7 +7,7 @@ order: 1
 
 `faifo-design` is one npm package with three parts that are meant to be used together:
 
-1. **Components** that return ketjs-view templates: plain HTML with stable `data-ui` hooks.
+1. **Components** that render plain HTML with stable `data-ui` hooks.
 2. **One stylesheet** that carries the tokens, the fonts and the rules of every component.
 3. **A small runtime** that binds the interactions HTML cannot express: menus, dialogs, date
    pickers, dependent fields, number entry.
@@ -17,8 +17,8 @@ translators, models, sessions or deployments: an application supplies data and t
 labels, and the components own markup, spacing and behaviour.
 
 :::note[Renderer support]
-This release line supports ketjs-view only. Components are ketjs-view functions and islands are
-ketjs-view islands; there is no React, Vue or Web Components build.
+The root entry returns ketjs-view templates and supplies ketjs-view islands. The
+[HTML entry](/develop/vanilla/) returns strings for static components.
 :::
 
 ## Entry points
@@ -26,6 +26,7 @@ ketjs-view islands; there is no React, Vue or Web Components build.
 | Import | What it gives you |
 | --- | --- |
 | `faifo-design` | Every component, type and helper |
+| `faifo-design/html` | Static components that return HTML strings |
 | `faifo-design/styles.css` | The whole stylesheet, with fonts embedded |
 | `faifo-design/tokens.css` | The tokens alone |
 | `faifo-design/runtime` | `attachDesignSystemInteractions` and the other runtime functions |

@@ -10,6 +10,12 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### HTML string entry
+
+Use `faifo-design/html` to render static components to HTML strings. Compose
+component output with `htmlFragment` and enable browser behavior with the
+existing stylesheet and `data-ui` runtime.
+
 ### Collection shell specimen without the context rail
 
 The `app-shell` specimen ("Collection shell") no longer fills the right rail with a "Context"
