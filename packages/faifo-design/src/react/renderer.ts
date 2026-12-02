@@ -20,6 +20,7 @@ const attributeNames = new Map(
     autocomplete: 'autoComplete',
     class: 'className',
     datetime: 'dateTime',
+    enctype: 'encType',
     for: 'htmlFor',
     'font-family': 'fontFamily',
     'font-size': 'fontSize',

@@ -300,3 +300,15 @@ export type {
   FaifoTableServerProps,
 } from '../interactions/faifo-table/index.tsx'
 export { FaifoGridPlaceholder } from '../interactions/faifo-grid/placeholder.tsx'
+export {
+  FaifoGridIsland,
+  type FaifoGridMountProps,
+  FaifoTableIsland,
+  type FaifoTableMountProps,
+  LightboxIsland,
+  type LightboxMountProps,
+  RelationSelectIsland,
+  type RelationSelectMountProps,
+  SearchFilterIsland,
+  type SearchFilterMountProps,
+} from './islands.ts'

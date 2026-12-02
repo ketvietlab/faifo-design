@@ -18,6 +18,8 @@ filtered by permission; it performs no lookup itself. `relationSelect` is the ke
 the same job: it owns its state, searches a manager function as the reader types, and can create a
 record in place.
 
+In React, use `RelationSelectIsland` to [mount the standalone island](/develop/react/#mount-stateful-islands).
+
 ## When to use
 
 - Use it for a field that points at another record: a customer, a product, a warehouse.

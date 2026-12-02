@@ -7,6 +7,7 @@ import { renderToStaticString } from '@ketvietlab/ketjs-view'
 import { Fragment } from '@ketvietlab/ketjs-view/jsx-runtime'
 import { parse } from 'css-tree'
 import { build } from 'esbuild'
+import * as react from 'faifo-design/react'
 import { JSDOM } from 'jsdom'
 import { act, createElement, isValidElement, type ReactNode } from 'react'
 import { hydrateRoot } from 'react-dom/client'
@@ -20,7 +21,6 @@ import { reactMarkup } from '../tools/build-design-system-react.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const specimenSource = 'packages/faifo-design/src/catalogue/specimens.tsx'
-const entrySource = 'packages/faifo-design/src/react/index.ts'
 
 const islandExamples = new Set([
   'search-filter',
@@ -46,6 +46,31 @@ const booleanAttributes = new Set([
   'required',
   'selected',
 ])
+
+test('consumer bundles include ketjs-view only when importing a React island', async () => {
+  const bundles = await Promise.all(
+    ['Button', 'LightboxIsland'].map((component) =>
+      build({
+        stdin: { contents: `export { ${component} } from 'faifo-design/react'`, resolveDir: root },
+        bundle: true,
+        minify: true,
+        format: 'esm',
+        platform: 'browser',
+        external: ['react', 'react/*'],
+        write: false,
+        metafile: true,
+      }),
+    ),
+  )
+  const includesKetjsView = bundles.map(({ metafile }) =>
+    Object.values(metafile.outputs).some(({ inputs }) =>
+      Object.entries(inputs).some(
+        ([path, { bytesInOutput }]) => path.includes('/@ketvietlab/ketjs-view/') && bytesInOutput > 0,
+      ),
+    ),
+  )
+  assert.deepEqual(includesKetjsView, [false, true])
+})
 
 // HTML parsing accounts for void syntax and equivalent escapes. Attribute order
 // is immaterial. Only boolean spelling, CSS delimiter whitespace, and React's
@@ -161,18 +186,16 @@ test('React SSR matches markup catalogue specimens without warnings', async (t) 
     ...common,
     external: [...common.external],
     plugins: [...common.plugins],
-    entryPoints: { specimens: specimenSource, entry: entrySource },
+    entryPoints: { specimens: specimenSource },
     outdir: temp,
   })
-  const react = (await import(
-    pathToFileURL(join(temp, 'entry.mjs')).href
-  )) as typeof import('../packages/faifo-design/src/react/index.ts')
-  await t.test('exposes the same markup components as the HTML entry', () => {
+  await t.test('matches the HTML markup and standalone island exports', () => {
     const htmlHelpers = new Set(['htmlFragment', 'qrSvg', 'searchFilterRuleLabel'])
     assert.deepEqual(
       Object.keys(react).sort(),
       Object.keys(html)
-        .filter((name) => !htmlHelpers.has(name) && !name.startsWith('mount'))
+        .filter((name) => !htmlHelpers.has(name))
+        .map((name) => (name.startsWith('mount') ? `${name.slice(5)}Island` : name))
         .sort(),
     )
   })

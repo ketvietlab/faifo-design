@@ -18,6 +18,8 @@ rows with their own pagers, and a bounded height with a sticky header. `faifoTab
 view island and `createFaifoTableView` renders the first page on the server. Rows come from manager
 functions or from native URL navigation.
 
+In React, use `FaifoTableIsland` to [mount the standalone island](/develop/react/#mount-stateful-islands).
+
 ## When to use
 
 - Use it for the main table of a collection screen.

@@ -16,6 +16,8 @@ Tab goes to the next editable cell, and a block can be pasted from a spreadsheet
 only `FaifoGridPlaceholder`; the `faifoGrid` island draws the grid, and `createFaifoGrid` builds one
 in a container an application owns.
 
+In React, use `FaifoGridIsland` to [mount the standalone island](/develop/react/#mount-stateful-islands).
+
 ## When to use
 
 - Use it for the lines of a document: an order, a bill, a count.

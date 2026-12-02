@@ -1,0 +1,270 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { setImmediate } from 'node:timers/promises'
+import {
+  FaifoGridIsland,
+  type FaifoGridMountProps,
+  FaifoTableIsland,
+  LightboxIsland,
+  RelationSelectIsland,
+  SearchFilterIsland,
+} from 'faifo-design/react'
+import { JSDOM } from 'jsdom'
+import { act, createElement, type ReactElement, StrictMode } from 'react'
+import { createRoot, hydrateRoot } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
+import { componentRegistry, reactIslandRegistry } from '../packages/faifo-design/src/catalogue/registry.ts'
+import type { FaifoGridApi } from '../packages/faifo-design/src/interactions/faifo-grid/runtime.ts'
+import { faifoTableDemoConfig } from '../packages/faifo-design/src/interactions/faifo-table/demo.ts'
+import { lightboxDemoConfig } from '../packages/faifo-design/src/interactions/lightbox/demo.ts'
+import { relationSelectDemoConfig } from '../packages/faifo-design/src/interactions/relation-select/demo.ts'
+import { searchFilterDemoConfig } from '../packages/faifo-design/src/interactions/search-filter/demo.ts'
+
+const { manager: _tableManager, ...tableConfig } = faifoTableDemoConfig
+const { manager: _relationManager, ...relationConfig } = relationSelectDemoConfig
+const { manager: _searchManager, ...searchConfig } = searchFilterDemoConfig
+const gridConfig: FaifoGridMountProps['config'] = {
+  name: 'lines',
+  label: 'Order lines',
+  columns: [{ key: 'name', label: 'Name', type: 'text' }],
+  rows: [{ id: '1', name: 'Tea' }],
+}
+const grids = new WeakMap<EventTarget, FaifoGridApi>()
+
+function gridAt(host: HTMLElement) {
+  const grid = grids.get(get(host, '[data-ui="faifo-grid-island"]'))
+  assert.ok(grid)
+  return grid
+}
+
+function get<T extends HTMLElement = HTMLElement>(host: HTMLElement, selector: string) {
+  const element = host.querySelector<T>(selector)
+  assert.ok(element, selector)
+  return element
+}
+
+type Fixture = {
+  view: (id: string, notify: (value: unknown) => void) => ReactElement
+  activate: (host: HTMLElement) => void
+  active: (host: HTMLElement) => boolean
+  replacement?: readonly unknown[]
+}
+
+const fixtures: Record<string, Fixture> = {
+  FaifoGridIsland: {
+    view: (id) => createElement(FaifoGridIsland, { id, config: gridConfig }),
+    activate: (host) => gridAt(host).patch('1', { name: 'Coffee' }),
+    active: (host) => gridAt(host).dirty(),
+  },
+  FaifoTableIsland: {
+    view: (id, notify) =>
+      createElement(FaifoTableIsland, { id, config: tableConfig, onSelectionChange: notify }),
+    activate: (host) => get(host, '[data-ui="ft-row-select"]').click(),
+    active: (host) => get<HTMLInputElement>(host, '[data-ui="ft-row-select"]').checked,
+    replacement: [[]],
+  },
+  LightboxIsland: {
+    view: (id, notify) => createElement(LightboxIsland, { id, config: lightboxDemoConfig, onChange: notify }),
+    activate: (host) => get(host, '[data-ui="lightbox-thumb"]').click(),
+    active: (host) => host.querySelector('[role="dialog"]') !== null,
+    replacement: [null],
+  },
+  RelationSelectIsland: {
+    view: (id, notify) =>
+      createElement(RelationSelectIsland, { id, config: relationConfig, onChange: notify }),
+    activate: (host) => get(host, '[data-ui="relation-trigger"]').click(),
+    active: (host) => get(host, '[data-ui="relation-trigger"]').getAttribute('aria-expanded') === 'true',
+    replacement: [[relationConfig.value]],
+  },
+  SearchFilterIsland: {
+    view: (id, notify) => createElement(SearchFilterIsland, { id, config: searchConfig, onApply: notify }),
+    activate: (host) => get(host, '[data-ui="search-filter-facet"][data-type="filter"] button').click(),
+    active: (host) => !host.querySelector('[data-ui="search-filter-facet"][data-type="filter"]'),
+  },
+}
+
+test('the React inventory, catalogue and documentation list exactly the supported wrappers', () => {
+  const policy = JSON.parse(
+    readFileSync(
+      new URL('../packages/faifo-design/src/catalogue/inventory-policy.json', import.meta.url),
+      'utf8',
+    ),
+  )
+  const docs = readFileSync(new URL('../packages/docs/content/develop/react.md', import.meta.url), 'utf8')
+  const names = Object.keys(fixtures)
+  assert.deepEqual(policy.entryPoints['./react'].islandComponents, names)
+  assert.deepEqual(Object.keys(reactIslandRegistry), names)
+  for (const name of Object.values(reactIslandRegistry)) {
+    assert.ok(
+      componentRegistry.some((entry) => entry.name === name),
+      name,
+    )
+  }
+  assert.deepEqual(
+    [...docs.matchAll(/^\| `(\w+Island)` \|/gm)].map((match) => match[1]),
+    names,
+  )
+})
+
+function installGlobals(window: JSDOM['window']) {
+  const values = { window, document: window.document, IS_REACT_ACT_ENVIRONMENT: true }
+  const names = [
+    ...Object.keys(values),
+    'AbortController',
+    'CustomEvent',
+    'Element',
+    'Event',
+    'HTMLDetailsElement',
+    'HTMLElement',
+    'HTMLFormElement',
+    'HTMLInputElement',
+    'HTMLSelectElement',
+    'MutationObserver',
+    'Node',
+    'cancelAnimationFrame',
+    'requestAnimationFrame',
+  ]
+  const previous = names.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)] as const)
+  for (const name of names) {
+    Object.defineProperty(globalThis, name, {
+      configurable: true,
+      value: Object.hasOwn(values, name) ? Reflect.get(values, name) : Reflect.get(window, name),
+    })
+  }
+  return () => {
+    for (const [name, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, name, descriptor)
+      else Reflect.deleteProperty(globalThis, name)
+    }
+  }
+}
+
+for (const [name, fixture] of Object.entries(fixtures)) {
+  test(`${name} hydrates, preserves local state, replaces on update and disposes in Strict Mode`, async (t) => {
+    const dom = new JSDOM('<main></main>', { pretendToBeVisual: true })
+    const { window } = dom
+    Object.defineProperty(window, 'matchMedia', {
+      value: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+    })
+    const container = get(window.document.body, 'main')
+    container.addEventListener('faifo:grid-ready', (event) => {
+      assert.ok(event.target)
+      grids.set(event.target, (event as CustomEvent<{ grid: FaifoGridApi }>).detail.grid)
+    })
+    const warnings = t.mock.method(console, 'error', () => {})
+    const registrations = [window, window.document].map((target) =>
+      t.mock.method(target as EventTarget, 'addEventListener'),
+    )
+    const lifetimes = () =>
+      registrations.flatMap(({ mock }) =>
+        mock.calls.flatMap(({ arguments: [, , options] }) =>
+          typeof options === 'object' && options.signal ? [options.signal] : [],
+        ),
+      )
+    const oldEvents: unknown[] = []
+    const newEvents: unknown[] = []
+    const view = (id: string, version: number, notify: (value: unknown) => void) =>
+      createElement(
+        StrictMode,
+        null,
+        createElement('section', { 'data-version': version }, fixture.view(id, notify)),
+      )
+
+    container.innerHTML = renderToString(view('example', 0, (value) => oldEvents.push(value)))
+    const serverHost = get(container, 'section > div')
+    assert.equal(serverHost.childNodes.length, 0)
+    const restore = installGlobals(window)
+    let root: ReturnType<typeof hydrateRoot> | undefined
+    const hydrationErrors: unknown[] = []
+    try {
+      await act(() => {
+        root = hydrateRoot(
+          container,
+          view('example', 0, (value) => oldEvents.push(value)),
+          {
+            onRecoverableError: (error) => hydrationErrors.push(error),
+          },
+        )
+      })
+      assert.deepEqual(hydrationErrors, [])
+      assert.equal(warnings.mock.callCount(), 0)
+      assert.equal(get(container, 'section > div'), serverHost)
+      assert.ok(serverHost.firstElementChild)
+      await act(() => root?.unmount())
+      assert.equal(serverHost.childNodes.length, 0)
+      assert.ok(lifetimes().every((signal) => signal.aborted))
+      for (const { mock } of registrations) mock.resetCalls()
+
+      await act(() => {
+        root = createRoot(container)
+        root.render(view('example', 0, (value) => oldEvents.push(value)))
+      })
+      const host = get(container, 'section > div')
+      const firstInstance = host.firstElementChild
+      assert.ok(firstInstance)
+      const registered = lifetimes()
+      const live = registered.filter((signal) => !signal.aborted)
+      assert.ok(live.length > 0)
+      assert.equal(registered.length, live.length * 2)
+
+      assert.equal(fixture.active(host), false)
+      await act(async () => {
+        fixture.activate(host)
+        await setImmediate()
+      })
+      assert.equal(fixture.active(host), true)
+      await act(() => root?.render(view('example', 1, (value) => newEvents.push(value))))
+      assert.equal(host.parentElement?.dataset.version, '1')
+      assert.equal(host.firstElementChild, firstInstance)
+      assert.equal(fixture.active(host), true)
+      assert.deepEqual(lifetimes(), registered)
+
+      const previousEvents = [...oldEvents]
+      if (name === 'LightboxIsland') {
+        await act(() => get(host, '[data-direction="next"]').click())
+        assert.deepEqual(oldEvents, previousEvents)
+        assert.deepEqual(newEvents, [1])
+        newEvents.length = 0
+      }
+      await act(() => root?.render(view('replacement', 2, (value) => newEvents.push(value))))
+      assert.equal(get(container, 'section > div'), host)
+      assert.notEqual(host.firstElementChild, firstInstance)
+      assert.equal(fixture.active(host), false)
+      assert.ok(live.every((signal) => signal.aborted))
+      assert.equal(lifetimes().filter((signal) => !signal.aborted).length, live.length)
+      assert.deepEqual(oldEvents, previousEvents)
+      assert.deepEqual(newEvents, fixture.replacement ?? [])
+      if (name === 'LightboxIsland') {
+        assert.equal(window.document.activeElement, get(host, '[data-ui="lightbox-thumb"]'))
+        await act(() =>
+          root?.render(
+            createElement(
+              StrictMode,
+              null,
+              createElement(
+                'section',
+                null,
+                createElement(LightboxIsland, {
+                  id: 'replacement',
+                  config: { ...lightboxDemoConfig, items: [] },
+                }),
+              ),
+            ),
+          ),
+        )
+        assert.ok(get(host, '[data-ui="lightbox-empty"]'))
+        assert.equal(window.document.activeElement, host)
+      }
+
+      await act(() => root?.unmount())
+      root = undefined
+      assert.equal(host.childNodes.length, 0)
+      assert.ok(lifetimes().every((signal) => signal.aborted))
+    } finally {
+      await act(() => root?.unmount())
+      restore()
+      window.close()
+    }
+  })
+}
