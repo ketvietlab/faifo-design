@@ -194,8 +194,11 @@ const app: IslandFactory<AppProps> = (props) => ({
     )
 
     const closeDrawer = () => {
-      const navigation = document.querySelector<HTMLDetailsElement>('.site-mobile-navigation > details')
-      if (navigation?.open) navigation.open = false
+      document
+        .querySelector<HTMLButtonElement>(
+          '.site-mobile-navigation > details[open] [data-ui="navigation-close"]',
+        )
+        ?.click()
     }
 
     // Search: the index is fetched the first time the dialog opens.

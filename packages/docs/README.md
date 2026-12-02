@@ -148,8 +148,10 @@ nothing when pressed.
   drawer. Each page renders the drawer from its route and sidebar data. Wide articles occupy
   the full single column at this breakpoint, which `npm run docs:test` checks.
 - For a browser layout check, copy `test/mobile-navigation.html` into a served local build and
-  open `/mobile-navigation.html`. The fixture runs the Components → Button flow at 390 × 844
-  and displays the result. It has been exercised in Chromium and is outside the production build.
+  open `/mobile-navigation.html`. The fixture runs the Components → Button flow and checks that
+  Ctrl+K moves focus from the drawer to search at 390 × 844. Use `?width=768` or `?width=880` to
+  check the header navigation and overflow at tablet widths. The fixture is outside the
+  production build.
 - `site/navigation.ts` moves between pages without a document load: a click on a link of the
   site fetches the next document and replaces the title, the description and the body of the
   site in place, so the stylesheet, the fonts and the scripts stay loaded. Every page remains a

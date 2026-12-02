@@ -18,6 +18,9 @@ class Element extends EventTarget {
   disabled = false
   visible = true
   isConnected = true
+  scrollTop = 0
+  bounds = { top: 0, bottom: 0 }
+  focusCalls: (FocusOptions | undefined)[] = []
   tabIndex: number
   readonly tag: string
   constructor(tag: string) {
@@ -101,8 +104,14 @@ class Element extends EventTarget {
     // Chromium can retain rects for children of a closed details element.
     return [{}]
   }
-  focus(): void {
-    if (!this.disabled && !this.closest('[inert]')) browserDocument.activeElement = this
+  getBoundingClientRect(): { top: number; bottom: number } {
+    return this.bounds
+  }
+  focus(options?: FocusOptions): void {
+    if (!this.disabled && !this.closest('[inert]')) {
+      this.focusCalls.push(options)
+      browserDocument.activeElement = this
+    }
   }
 }
 
@@ -344,6 +353,96 @@ test('mobile shell keeps the same SSR app rail inside the drawer focus loop and 
     cleanup.pop()
     assert.equal(rail.parentElement, shell)
     assert.equal(shell.children[0], rail)
+  }, true)
+})
+
+function standaloneNavigation(document: BrowserDocument, cleanup: (() => void)[]) {
+  const scope = new Element('div')
+  const header = new Element('header')
+  const layout = new Element('div')
+  const main = new Element('main')
+  const outside = new Element('aside')
+  const alreadyInert = new Element('aside')
+  alreadyInert.inert = true
+  const navigation = Reflect.construct(globalThis.HTMLDetailsElement, ['details']) as Element & {
+    open: boolean
+  }
+  navigation.open = false
+  const trigger = new Element('summary')
+  const opener = new Element('button')
+  const drawer = Object.assign(new Element('div'), { id: 'docs-drawer' })
+  const groups = new Element('nav')
+  const current = new Element('a')
+  header.append(opener)
+  groups.append(current)
+  drawer.append(groups)
+  navigation.append(trigger, drawer)
+  layout.append(navigation, main, alreadyInert)
+  scope.append(header, layout)
+  document.append(scope, outside)
+  document.queries.set('[data-ui="app-navigation"]', [navigation])
+  document.queries.set('[data-ui="navigation-toggle"]', [opener])
+  navigation.queries.set('[data-ui="navigation-trigger"]', [trigger])
+  navigation.queries.set('[data-ui="navigation-drawer"]', [drawer])
+  navigation.ancestors.set('[data-faifo-design]', scope)
+  opener.setAttribute('aria-controls', drawer.id)
+  opener.ancestors.set('[data-ui="navigation-toggle"]', opener)
+  drawer.queries.set('[data-ui="navigation-groups"]', [groups])
+  drawer.queries.set('[data-ui="navigation-item"][aria-current="page"]', [current])
+  cleanup.push(attachDesignSystemInteractions(document as unknown as Document))
+  const open = () => {
+    const click = new Event('click')
+    Object.defineProperty(click, 'target', { value: opener })
+    document.dispatchEvent(click)
+  }
+  return { open, header, main, alreadyInert, outside, groups, current, opener }
+}
+
+test('a mobile drawer outside AppShell makes only its surrounding scope inert and restores it', (context) => {
+  context.mock.method(globalThis, 'queueMicrotask', (callback: VoidFunction) => callback())
+  browser((document, cleanup) => {
+    const { open, header, main, alreadyInert, outside } = standaloneNavigation(document, cleanup)
+    open()
+    assert.equal(header.inert, true)
+    assert.equal(main.inert, true)
+    assert.equal(outside.inert, false)
+    press(document, 'Escape')
+    assert.equal(header.inert, false)
+    assert.equal(main.inert, false)
+    assert.equal(alreadyInert.inert, true)
+  }, true)
+})
+
+test('a mobile drawer reveals its current link by scrolling only the navigation groups', (context) => {
+  context.mock.method(globalThis, 'queueMicrotask', (callback: VoidFunction) => callback())
+  browser((document, cleanup) => {
+    const { open, groups, current } = standaloneNavigation(document, cleanup)
+    document.documentElement.scrollTop = 90
+    groups.scrollTop = 10
+    groups.bounds = { top: 20, bottom: 120 }
+    current.bounds = { top: 150, bottom: 194 }
+    open()
+    assert.equal(groups.scrollTop, 84)
+    assert.equal(document.documentElement.scrollTop, 90)
+    press(document, 'Escape')
+
+    current.bounds = { top: 12, bottom: 56 }
+    open()
+    assert.equal(groups.scrollTop, 76)
+    assert.equal(document.documentElement.scrollTop, 90)
+  }, true)
+})
+
+test('a mobile drawer focuses its current link and returns to its opener without scrolling', (context) => {
+  context.mock.method(globalThis, 'queueMicrotask', (callback: VoidFunction) => callback())
+  browser((document, cleanup) => {
+    const { open, current, opener } = standaloneNavigation(document, cleanup)
+    open()
+    assert.equal(document.activeElement, current)
+    assert.deepEqual(current.focusCalls, [{ preventScroll: true }])
+    press(document, 'Escape')
+    assert.equal(document.activeElement, opener)
+    assert.deepEqual(opener.focusCalls, [{ preventScroll: true }, { preventScroll: true }])
   }, true)
 })
 

@@ -11,6 +11,8 @@
   <script type="module">
     const frame = document.querySelector('iframe')
     const result = document.querySelector('#result')
+    const tabletWidth = Number(new URLSearchParams(location.search).get('width'))
+    const tablet = tabletWidth === 768 || tabletWidth === 880
     const assert = (condition, message) => {
       if (!condition) throw new Error(message)
     }
@@ -22,6 +24,31 @@
       }
     }
     const nextPaint = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    const checkTablet = async (doc) => {
+      const header = doc.querySelector('.site-header')
+      const link = header.querySelector('.site-nav a[href="/components/"]')
+      const bounds = link.getBoundingClientRect()
+      assert(bounds.width > 0 && bounds.left >= 0 && bounds.right <= tabletWidth, 'Components link is offscreen')
+      link.click()
+      await until(() => frame.contentWindow.location.pathname === '/components/')
+      await nextPaint()
+      const pageWidth = frame.contentDocument.scrollingElement.scrollWidth
+      assert(header.scrollWidth <= tabletWidth, `Header overflow: ${header.scrollWidth} > ${tabletWidth}`)
+      assert(pageWidth <= tabletWidth, `Page overflow: ${pageWidth} > ${tabletWidth}`)
+      return `PASS: viewport ${tabletWidth}px, header ${header.scrollWidth}px, page ${pageWidth}px, Components navigated`
+    }
+    const checkSearchShortcut = (doc) => {
+      const trigger = doc.querySelector('[aria-controls="site-navigation-drawer"]')
+      if (!trigger) return
+      const search = doc.querySelector('#site-search')
+      trigger.click()
+      assert(doc.querySelector('main').inert, 'Opening the drawer must lock page content')
+      const shortcut = new doc.defaultView.KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true })
+      doc.activeElement.dispatchEvent(shortcut)
+      assert(!doc.querySelector('main').inert, 'Ctrl+K must unlock the page synchronously')
+      assert(search.open && doc.activeElement.id === 'site-search-input', 'Ctrl+K must focus the search input')
+      search.close()
+    }
     const checkWidth = (doc, route) => {
       const root = doc.scrollingElement
       const body = doc.querySelector('.site-body').getBoundingClientRect()
@@ -34,31 +61,36 @@
     }
 
     try {
+      if (tablet) frame.style.width = `${tabletWidth}px`
       frame.src = '/'
       await until(() => frame.contentDocument.documentElement.dataset.faifoInteractions === 'attached')
-      for (const path of ['/components/', '/components/button/']) {
-        const doc = frame.contentDocument
-        const trigger = doc.querySelector('[aria-controls="site-navigation-drawer"], #menu-toggle')
-        assert(trigger, 'Missing navigation trigger')
-        trigger.click()
-        const navigation = doc.querySelector(
-          '.site-mobile-navigation > details[open], :root[data-navigation-open] .site-sidebar',
-        )
-        assert(navigation, 'Opening the menu must expose its navigation')
-        if (navigation.matches('[data-ui="app-navigation"]'))
-          assert(doc.querySelector('main').inert, 'The open drawer must make the page content inert')
-        const link = navigation.querySelector(`a[href="${path}"]`)
-        assert(link, `Missing ${path} link in the menu`)
-        const branch = link.closest('details[data-ui="navigation-branch"]')
-        if (branch && !branch.open) branch.querySelector('summary').click()
-        link.click()
-        await until(() => frame.contentWindow.location.pathname === path)
-        await nextPaint()
-        await nextPaint()
-        assert(!frame.contentDocument.querySelector('main').inert, 'Navigation must restore the page content')
-        checkWidth(frame.contentDocument, path)
+      if (tablet) result.textContent = await checkTablet(frame.contentDocument)
+      else {
+        checkSearchShortcut(frame.contentDocument)
+        for (const path of ['/components/', '/components/button/']) {
+          const doc = frame.contentDocument
+          const trigger = doc.querySelector('[aria-controls="site-navigation-drawer"], #menu-toggle')
+          assert(trigger, 'Missing navigation trigger')
+          trigger.click()
+          const navigation = doc.querySelector(
+            '.site-mobile-navigation > details[open], :root[data-navigation-open] .site-sidebar',
+          )
+          assert(navigation, 'Opening the menu must expose its navigation')
+          if (navigation.matches('[data-ui="app-navigation"]'))
+            assert(doc.querySelector('main').inert, 'The open drawer must make the page content inert')
+          const link = navigation.querySelector(`a[href="${path}"]`)
+          assert(link, `Missing ${path} link in the menu`)
+          const branch = link.closest('details[data-ui="navigation-branch"]')
+          if (branch && !branch.open) branch.querySelector('summary').click()
+          link.click()
+          await until(() => frame.contentWindow.location.pathname === path)
+          await nextPaint()
+          await nextPaint()
+          assert(!frame.contentDocument.querySelector('main').inert, 'Navigation must restore the page content')
+          checkWidth(frame.contentDocument, path)
+        }
+        result.textContent = 'PASS: Components and Button fill the mobile viewport without horizontal scrolling'
       }
-      result.textContent = 'PASS: Components and Button fill the mobile viewport without horizontal scrolling'
     } catch (error) {
       result.textContent = `FAIL: ${error.message}`
       throw error
