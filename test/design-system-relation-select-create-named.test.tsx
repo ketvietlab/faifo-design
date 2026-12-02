@@ -131,6 +131,42 @@ test('relation select: a typed name with no match offers its create command, rea
   })
 })
 
+test('relation select: a standalone view offers named creation with a callback and no manager', () => {
+  withDom((keydown) => {
+    const queries: string[] = []
+    const controller = createRelationSelectView(
+      { id: 'uom', config: config(undefined) },
+      {
+        onCreate(query) {
+          queries.push(query)
+        },
+      },
+    )
+    const host = countingHost()
+    const root = host.root()
+    const view = mount(host, root, controller.view)
+    try {
+      host.fire(byUi(root, 'relation-trigger')[0]!, 'click', { currentTarget: null })
+      const search = () => byUi(root, 'relation-search')[0]!
+      const createActions = () =>
+        byUi(root, 'relation-footer').flatMap((footer) => byUi(footer, 'action').map(textOf))
+
+      typeInto(host, search(), 'box')
+      assert.deepEqual(createActions(), [])
+      typeInto(host, search(), '  Carton  ')
+      assert.deepEqual(createActions(), ['Create “Carton”'])
+      assert.equal(search().attrs?.['aria-activedescendant'], 'uom-relation-create')
+
+      host.fire(search(), 'keydown', keydown('Enter'))
+      assert.deepEqual(queries, ['Carton'])
+      assert.equal(byUi(root, 'relation-menu').length, 0)
+    } finally {
+      view.dispose()
+      controller.dispose?.()
+    }
+  })
+})
+
 test('relation select: Enter in the search takes the match it stands on and closes the list', () => {
   withDom((keydown) => {
     const controller = createRelationSelectView({
