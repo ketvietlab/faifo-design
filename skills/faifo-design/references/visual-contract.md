@@ -318,6 +318,7 @@ For an editable collection, `DropZone variant="picture-grid"` owns the responsiv
 cards, add tile, native picker, selection feedback and action focus. The host owns
 item identity, image sources, progress and mutations. See the design-system README's
 **Picture-grid uploads** for the controlled contract.
+Use `readOnly` to show the cards and their available item actions without the add tile.
 
 ### Scannable codes
 

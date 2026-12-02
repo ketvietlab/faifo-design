@@ -21,6 +21,11 @@ panel: the list workspace is shown with its sidebar and the page alone. `AppShel
 `FileUpload` and both `DropZone` variants accept `form`, the ID of the form that
 owns the native input. Omitting it keeps the input associated with the enclosing form.
 
+### Read-only picture grids
+
+`DropZone variant="picture-grid"` accepts `readOnly` to show its pictures without the
+add tile, picker or drop target. Preview and actions supplied by the host remain available.
+
 ### Metric-matched fallback fonts
 
 Text no longer moves when a brand font arrives. The brand faces load with `font-display: swap`,
