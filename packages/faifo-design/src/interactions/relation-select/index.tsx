@@ -287,17 +287,20 @@ export function createRelationSelectView(
   const selectedLabel = (): string =>
     options().find((entry) => string(entry.value) === selected())?.label ?? labels.choose
 
-  const filteredOptions = (): RelationOption[] => {
-    if (manager?.searchInDropdown && dropdownRows()?.query === query().trim())
-      return dropdownRows()!.options.slice(0, 7)
+  // Every loaded match of the typed text, before the dropdown's limit.
+  const matchingOptions = (): RelationOption[] => {
+    if (manager?.searchInDropdown && dropdownRows()?.query === query().trim()) return dropdownRows()!.options
     if (manager?.searchInDropdown && query().trim()) return []
     // Typed as people type, often without accents: "bong" finds "Bông", as the grid does.
     const needle = searchText(query())
-    const held = needle
+    return needle
       ? availableOptions().filter((entry) =>
           searchText(`${string(entry.label)} ${string(entry.description)}`).includes(needle),
         )
       : availableOptions()
+  }
+  const filteredOptions = (): RelationOption[] => {
+    const held = matchingOptions()
     // Only a manager can browse past the dropdown; a local picker lists every match.
     return callbacks.options || !manager ? held : held.slice(0, 7)
   }
@@ -901,14 +904,19 @@ export function createRelationSelectView(
   // Enter takes the one they stand on and never submits the form around the picker.
   // A multiple list keeps its dropdown as it was: no create command, no keyboard path.
   // A name that is already a record's label offers no create command: it would duplicate it.
+  // A server search must have answered for this very text first; while it is pending or
+  // has failed, nobody knows whether the name exists.
   const createOffered = (): boolean => {
     const typed = query().trim()
     if (multiple || !typed || !canCreate() || callbacks.onCreate) return false
+    if (manager?.searchInDropdown && (loading() || error() || dropdownRows()?.query !== typed)) return false
     const needle = searchText(typed)
-    return !filteredOptions().some((entry) => searchText(string(entry.label)) === needle)
+    return !matchingOptions().some((entry) => searchText(string(entry.label)) === needle)
   }
   const searchKeydown = (event: Event): void => {
     if (multiple || !(event instanceof KeyboardEvent)) return
+    // Keys that confirm an input method's composition belong to it, not to the list.
+    if (event.isComposing || event.keyCode === 229) return
     const list = filteredOptions()
     const last = list.length - (createOffered() ? 0 : 1)
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {

@@ -20,12 +20,16 @@ const units = [
   { value: 'u-kg', label: 'Kg' },
 ]
 
-const withDom = (run: (keydown: (key: string) => { key: string; defaultPrevented: boolean }) => void) => {
+type Keydown = (key: string) => { key: string; defaultPrevented: boolean; isComposing: boolean }
+
+const installDom = (): { keydown: Keydown; restore: () => void } => {
   class Input {
     value = ''
   }
   class KeyboardEvent {
     key = ''
+    isComposing = false
+    keyCode = 0
     defaultPrevented = false
     preventDefault() {
       this.defaultPrevented = true
@@ -36,12 +40,22 @@ const withDom = (run: (keydown: (key: string) => { key: string; defaultPrevented
   const previous = { HTMLInputElement: globals.HTMLInputElement, KeyboardEvent: globals.KeyboardEvent }
   globals.HTMLInputElement = Input
   globals.KeyboardEvent = KeyboardEvent
+  return {
+    keydown: (key) => Object.assign(new KeyboardEvent(), { key }),
+    restore: () => {
+      for (const [name, value] of Object.entries(previous))
+        if (value === undefined) delete globals[name]
+        else globals[name] = value
+    },
+  }
+}
+
+const withDom = (run: (keydown: Keydown) => void) => {
+  const dom = installDom()
   try {
-    run((key) => Object.assign(new KeyboardEvent(), { key }))
+    run(dom.keydown)
   } finally {
-    for (const [name, value] of Object.entries(previous))
-      if (value === undefined) delete globals[name]
-      else globals[name] = value
+    dom.restore()
   }
 }
 
@@ -386,4 +400,134 @@ test('relation select: a multiple list keeps its dropdown without create or keyb
       controller.dispose?.()
     }
   })
+})
+
+test('relation select: a name past the dropdown limit is still a match, not a create', () => {
+  withDom(() => {
+    const boxes = [...Array.from({ length: 8 }, (_, index) => `Box ${index + 1}`), 'Box'].map((label) => ({
+      value: label.toLowerCase().replace(' ', '-'),
+      label,
+    }))
+    const controller = createRelationSelectView({
+      id: 'uom',
+      config: {
+        ...config({
+          listFunction: 'uom.listUnits',
+          saveFunction: 'uom.saveUnit',
+          fields: [{ name: 'name', label: 'Unit name', required: true }],
+        }),
+        options: boxes,
+      },
+    })
+    const host = countingHost()
+    const root = host.root()
+    const view = mount(host, root, controller.view)
+    try {
+      host.fire(byUi(root, 'relation-trigger')[0]!, 'click', { currentTarget: null })
+      typeInto(host, byUi(root, 'relation-search')[0]!, 'box')
+      // The dropdown shows seven boxes; "Box" itself is the ninth match and already exists.
+      assert.equal(byUi(root, 'relation-option').length, 7)
+      assert.doesNotMatch(textOf(byUi(root, 'relation-footer')[0]!), /Create “/)
+    } finally {
+      view.dispose()
+      controller.dispose?.()
+    }
+  })
+})
+
+test('relation select: Enter that confirms an input method composition leaves the list alone', () => {
+  withDom((keydown) => {
+    const controller = createRelationSelectView({
+      id: 'uom',
+      config: config({
+        listFunction: 'uom.listUnits',
+        saveFunction: 'uom.saveUnit',
+        fields: [{ name: 'name', label: 'Unit name', required: true }],
+      }),
+    })
+    const host = countingHost()
+    const root = host.root()
+    const view = mount(host, root, controller.view)
+    try {
+      host.fire(byUi(root, 'relation-trigger')[0]!, 'click', { currentTarget: null })
+      const search = () => byUi(root, 'relation-search')[0]!
+      for (const typed of ['kg', 'Crate']) {
+        typeInto(host, search(), typed)
+        for (const key of ['ArrowDown', 'Enter']) {
+          const composing = Object.assign(keydown(key), { isComposing: true })
+          host.fire(search(), 'keydown', composing)
+          assert.equal(composing.defaultPrevented, false)
+        }
+      }
+      assert.deepEqual(controller.getSelectedValues(), [])
+      assert.equal(byUi(root, 'modal-sheet').length, 0)
+      assert.equal(byUi(root, 'relation-menu').length, 1)
+    } finally {
+      view.dispose()
+      controller.dispose?.()
+    }
+  })
+})
+
+test('relation select: a server search offers create only once it has answered for the typed name', async () => {
+  const answers: Array<() => { ok: boolean; status: number; payload: unknown }> = []
+  const globals = globalThis as unknown as Record<string, unknown>
+  const previousFetch = globals.fetch
+  globals.fetch = async () => {
+    const answer = answers.shift()!()
+    return { ok: answer.ok, status: answer.status, json: async () => answer.payload }
+  }
+  const dom = installDom()
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 260))
+  const controller = createRelationSelectView({
+    id: 'uom',
+    config: config({
+      listFunction: 'uom.listUnits',
+      saveFunction: 'uom.saveUnit',
+      fields: [{ name: 'name', label: 'Unit name', required: true }],
+      searchInDropdown: true,
+    }),
+  })
+  const host = countingHost()
+  const root = host.root()
+  const view = mount(host, root, controller.view)
+  try {
+    host.fire(byUi(root, 'relation-trigger')[0]!, 'click', { currentTarget: null })
+    const search = () => byUi(root, 'relation-search')[0]!
+    const footer = () => textOf(byUi(root, 'relation-footer')[0]!)
+    // While the lookup waits, the name may exist: no create command, and Enter makes nothing.
+    answers.push(() => ({
+      ok: true,
+      status: 200,
+      payload: { ok: true, value: [{ id: 'u-crate', name: 'Crate' }] },
+    }))
+    typeInto(host, search(), 'Crate')
+    assert.doesNotMatch(footer(), /Create “/)
+    const early = dom.keydown('Enter')
+    host.fire(search(), 'keydown', early)
+    assert.equal(early.defaultPrevented, true)
+    assert.equal(byUi(root, 'modal-sheet').length, 0)
+    // The answer names it: still no create command.
+    await settle()
+    assert.doesNotMatch(footer(), /Create “/)
+    // A failed lookup leaves the question open: no create command either.
+    answers.push(() => ({ ok: false, status: 500, payload: { ok: false, message: 'Unavailable' } }))
+    typeInto(host, search(), 'Pallet')
+    await settle()
+    assert.doesNotMatch(footer(), /Create “/)
+    // An answer without the name offers it.
+    answers.push(() => ({ ok: true, status: 200, payload: { ok: true, value: [] } }))
+    typeInto(host, search(), 'Drum')
+    await settle()
+    assert.match(footer(), /Create “Drum”/)
+    host.fire(search(), 'keydown', dom.keydown('Enter'))
+    assert.equal(byUi(root, 'modal-sheet')[0]?.attrs?.['data-size'], 'small')
+    assert.equal(answers.length, 0, 'every lookup was asked')
+  } finally {
+    view.dispose()
+    controller.dispose?.()
+    dom.restore()
+    if (previousFetch === undefined) delete globals.fetch
+    else globals.fetch = previousFetch
+  }
 })

@@ -26,7 +26,9 @@ methods, with callbacks for application-visible changes.
 A single (not `multiple`) `RelationSelect` whose `manager` has `saveFunction` and `fields`
 offers `labels.createNamed` in its dropdown footer when a name is typed, and opens the small
 create dialog with that name; the saved record becomes the choice. A name that already
-matches a record's label offers no create command. The dropdown search now
+matches a loaded record's label offers no create command, and with `searchInDropdown` the
+command waits for the server search to answer for the typed text. Keys that confirm an
+input method composition are left to it. The dropdown search now
 moves the active option with Arrow Up and Down, takes it with Enter without submitting the
 form, and returns focus to the trigger after a choice. Tag pickers, `multiple` list pickers and
 pickers that create through `callbacks.onCreate` are unchanged.

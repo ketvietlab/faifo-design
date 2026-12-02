@@ -1320,7 +1320,11 @@ With a `manager` that has `saveFunction` and `fields`, a typed name adds
 matches; the arrows reach it last, and Enter takes it at once when nothing
 matches. A name that already is a match's label (ignoring case, accents and
 surrounding spaces) offers no create command, so the arrows cannot reach a
-duplicate. It opens the same small create dialog as the tags presentation, its label
+duplicate; every loaded match counts, not only the seven the dropdown shows. With
+`searchInDropdown`, the command waits until the server search has answered for the
+typed text: while it is pending, or after it failed, Enter creates nothing. Arrow
+and Enter presses that confirm an input method composition (`isComposing`) are
+left to the input method. It opens the same small create dialog as the tags presentation, its label
 field filled with the typed name, and the record the save function returns becomes
 the choice. A picker without a save function, or one whose host creates through
 `callbacks.onCreate`, keeps its footer as it was. A `multiple` picker in the default
