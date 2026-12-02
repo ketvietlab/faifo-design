@@ -1318,10 +1318,14 @@ dialog also hands focus back to the trigger.
 With a `manager` that has `saveFunction` and `fields`, a typed name adds
 `labels.createNamed` (`{query}` is what was typed) to the footer, after the
 matches; the arrows reach it last, and Enter takes it at once when nothing
-matches. It opens the same small create dialog as the tags presentation, its label
+matches. A name that already is a match's label (ignoring case, accents and
+surrounding spaces) offers no create command, so the arrows cannot reach a
+duplicate. It opens the same small create dialog as the tags presentation, its label
 field filled with the typed name, and the record the save function returns becomes
 the choice. A picker without a save function, or one whose host creates through
-`callbacks.onCreate`, keeps its footer as it was.
+`callbacks.onCreate`, keeps its footer as it was. A `multiple` picker in the default
+list presentation keeps its dropdown unchanged: no create command and no arrow or
+Enter handling in its search.
 
 #### Tags presentation
 

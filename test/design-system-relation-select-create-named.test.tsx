@@ -317,3 +317,73 @@ test('relation select: the tags presentation keeps its single create command', (
     }
   })
 })
+
+test('relation select: a name that is already a record offers no create command', () => {
+  withDom((keydown) => {
+    const controller = createRelationSelectView({
+      id: 'uom',
+      config: config({
+        listFunction: 'uom.listUnits',
+        saveFunction: 'uom.saveUnit',
+        fields: [{ name: 'name', label: 'Unit name', required: true }],
+      }),
+    })
+    const host = countingHost()
+    const root = host.root()
+    const view = mount(host, root, controller.view)
+    try {
+      host.fire(byUi(root, 'relation-trigger')[0]!, 'click', { currentTarget: null })
+      const search = () => byUi(root, 'relation-search')[0]!
+      // Case and spacing aside, "kg " names the unit that exists.
+      typeInto(host, search(), 'kg ')
+      assert.doesNotMatch(textOf(byUi(root, 'relation-footer')[0]!), /Create “/)
+      // The arrows stop on the match, so Enter takes it rather than creating a twin.
+      host.fire(search(), 'keydown', keydown('ArrowDown'))
+      host.fire(search(), 'keydown', keydown('Enter'))
+      assert.equal(byUi(root, 'modal-sheet').length, 0)
+      assert.deepEqual(controller.getSelectedValues(), ['u-kg'])
+    } finally {
+      view.dispose()
+      controller.dispose?.()
+    }
+  })
+})
+
+test('relation select: a multiple list keeps its dropdown without create or keyboard path', () => {
+  withDom((keydown) => {
+    const controller = createRelationSelectView({
+      id: 'uom',
+      config: {
+        ...config({
+          listFunction: 'uom.listUnits',
+          saveFunction: 'uom.saveUnit',
+          fields: [{ name: 'name', label: 'Unit name', required: true }],
+        }),
+        multiple: true,
+      },
+    })
+    const host = countingHost()
+    const root = host.root()
+    const view = mount(host, root, controller.view)
+    try {
+      host.fire(byUi(root, 'relation-trigger')[0]!, 'click', { currentTarget: null })
+      const search = () => byUi(root, 'relation-search')[0]!
+      typeInto(host, search(), 'Zz')
+      assert.doesNotMatch(textOf(byUi(root, 'relation-footer')[0]!), /Create “/)
+      typeInto(host, search(), 'o')
+      assert.equal(search().attrs?.['aria-activedescendant'], undefined)
+      assert.ok(byUi(root, 'relation-option').every((node) => node.attrs?.['data-active'] === 'false'))
+      const down = keydown('ArrowDown')
+      host.fire(search(), 'keydown', down)
+      const enter = keydown('Enter')
+      host.fire(search(), 'keydown', enter)
+      assert.equal(down.defaultPrevented, false)
+      assert.equal(enter.defaultPrevented, false)
+      assert.deepEqual(controller.getSelectedValues(), [])
+      assert.equal(byUi(root, 'relation-menu').length, 1)
+    } finally {
+      view.dispose()
+      controller.dispose?.()
+    }
+  })
+})

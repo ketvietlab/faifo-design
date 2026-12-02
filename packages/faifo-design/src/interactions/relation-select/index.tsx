@@ -899,9 +899,16 @@ export function createRelationSelectView(
   // ── The single picker's search ─────────────────────────────────────────────
   // The arrows walk the matches and, after them, the command creating what was typed;
   // Enter takes the one they stand on and never submits the form around the picker.
-  const createOffered = (): boolean => Boolean(query().trim()) && canCreate() && !callbacks.onCreate
+  // A multiple list keeps its dropdown as it was: no create command, no keyboard path.
+  // A name that is already a record's label offers no create command: it would duplicate it.
+  const createOffered = (): boolean => {
+    const typed = query().trim()
+    if (multiple || !typed || !canCreate() || callbacks.onCreate) return false
+    const needle = searchText(typed)
+    return !filteredOptions().some((entry) => searchText(string(entry.label)) === needle)
+  }
   const searchKeydown = (event: Event): void => {
-    if (!(event instanceof KeyboardEvent)) return
+    if (multiple || !(event instanceof KeyboardEvent)) return
     const list = filteredOptions()
     const last = list.length - (createOffered() ? 0 : 1)
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -918,6 +925,7 @@ export function createRelationSelectView(
   }
   const createId = `${islandId}-relation-create`
   const activeId = (): string | undefined => {
+    if (multiple) return undefined
     const list = filteredOptions()
     if (active() < list.length) return list.length ? optionId(active()) : undefined
     return createOffered() ? createId : undefined
@@ -1309,7 +1317,7 @@ export function createRelationSelectView(
                         id={optionId(index)}
                         type="button"
                         role="option"
-                        data-active={String(index === active())}
+                        data-active={String(!multiple && index === active())}
                         data-selected={String(isChosen(entry.value))}
                         aria-selected={String(isChosen(entry.value))}
                         onClick={() => choose(entry.value, entry.label, entry.description)}
