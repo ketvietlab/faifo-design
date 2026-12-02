@@ -451,6 +451,64 @@ test('RelationSelect clears rejected creation feedback when the search or select
   }
 })
 
+for (const action of ['changing the search', 'closing the picker'] as const) {
+  test(`RelationSelect keeps a successful creation after ${action}`, async () => {
+    const dom = browser()
+    const host = dom.host()
+    const pending = Promise.withResolvers<{ value: string; label: string }>()
+    const events: string[][] = []
+    const handle = html.mountRelationSelect(host, {
+      id: 'units',
+      config: {
+        ...relationConfig,
+        labels: { ...relationConfig.labels, createNamed: 'Create “{query}”' },
+      },
+      onCreate: () => pending.promise,
+      onChange: (values) => events.push(values),
+    })
+    try {
+      const trigger = host.querySelector<HTMLElement>('[data-ui="relation-trigger"]')
+      assert.ok(trigger)
+      const selection = trigger.querySelector('[data-ui="relation-value"]')?.textContent
+      const type = (value: string) => {
+        const search = host.querySelector<HTMLInputElement>('[data-ui="relation-search"]')
+        assert.ok(search)
+        search.value = value
+        search.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+      }
+      trigger.click()
+      type('Carton')
+      const create = host.querySelector<HTMLElement>('#units-relation-create')
+      assert.ok(create)
+      create.click()
+
+      if (action === 'closing the picker') trigger.click()
+      else type('Coop')
+      pending.resolve({ value: 'unit-carton', label: 'Carton' })
+      await setImmediate()
+
+      assert.deepEqual(events, [])
+      assert.equal(trigger.querySelector('[data-ui="relation-value"]')?.textContent, selection)
+      if (action === 'closing the picker') {
+        assert.equal(trigger.getAttribute('aria-expanded'), 'false')
+      } else {
+        assert.equal(host.querySelector<HTMLInputElement>('[data-ui="relation-search"]')?.value, 'Coop')
+        trigger.click()
+      }
+      trigger.click()
+      type('Carton')
+      const option = host.querySelector('[data-ui="relation-option"]')
+      assert.equal(option?.textContent?.trim(), 'Carton')
+      assert.ok(option)
+      assert.equal(option.getAttribute('aria-selected'), 'false')
+    } finally {
+      handle.destroy()
+      await setImmediate()
+      dom.restore()
+    }
+  })
+}
+
 test('Lightbox restores focus when replacing or destroying the focused viewer', async () => {
   const dom = browser()
   const elementPrototype = dom.window.HTMLElement.prototype

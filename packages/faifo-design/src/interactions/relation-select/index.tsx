@@ -323,15 +323,19 @@ export function createRelationSelectView(
     return callbacks.options || !manager ? held : held.slice(0, 7)
   }
 
+  const rememberOption = (option: RelationOption): void => {
+    if (!options().some((entry) => string(entry.value) === option.value)) {
+      options.set([...options(), option])
+      if (learnedKey && option.value) learnOption(learnedKey, option)
+    }
+  }
+
   const choose = (value: unknown, label: unknown, description: unknown = ''): void => {
     if (disabled()) return
     resetCreateFeedback()
     const id = string(value)
-    if (!options().some((entry) => string(entry.value) === id)) {
-      const option = { value: id, label: string(label), description: string(description) }
-      options.set([...options(), option])
-      if (learnedKey && id) learnOption(learnedKey, option)
-    }
+    const option = { value: id, label: string(label), description: string(description) }
+    rememberOption(option)
     if (multiple) {
       chosen.set(isChosen(id) ? chosen().filter((held) => held !== id) : [...chosen(), id])
       // A tag picker closes on a choice and keeps focus in its input for the next one.
@@ -340,7 +344,7 @@ export function createRelationSelectView(
         setQuery('')
         active.set(0)
       }
-      callbacks.onSelect?.({ value: id, label: string(label), description: string(description) })
+      callbacks.onSelect?.(option)
       return
     }
     // A choice made in the dropdown or the dialog hands the keyboard back to the field.
@@ -353,7 +357,7 @@ export function createRelationSelectView(
     editor.set(null)
     pendingRemove.set('')
     if (callbacks.resetAfterSelect) chosen.set([])
-    callbacks.onSelect?.({ value: id, label: string(label), description: string(description) })
+    callbacks.onSelect?.(option)
     if (returning) focusInput()
   }
 
@@ -457,7 +461,11 @@ export function createRelationSelectView(
     try {
       const result = onCreate(query().trim())
       const option = result && (await result)
-      if (disposed || context !== createContext) return
+      if (disposed) return
+      if (context !== createContext) {
+        if (option) rememberOption(option)
+        return
+      }
       if (option) choose(option.value, option.label, option.description)
       else {
         closePicker()
