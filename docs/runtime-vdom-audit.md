@@ -29,9 +29,35 @@ delegates to it. Keep an explicit mount and destroy pair for that boundary.
 
 ## Shared runtime
 
+### Multiple framework roots
+
+`attachDesignSystemInteractions(root)` combines subtree work with global event
+handlers. It passes `document` to apply-on-input and number entry (`runtime/index.js:201–208`).
+Apply-on-input listens for `input`, `change` and captured `submit`
+(`runtime/apply-on-input.js:128–130`). Number entry captures `focusout` and
+`formdata` (`runtime/number-entry.js:156–157`). The wrapper also registers
+document `change`, `keydown` and `click`, plus window `resize`
+(`runtime/index.js:325–326,802,833–834`). Global search adds another document
+`keydown` handler (`runtime/index.js:190`), and help adds document `click`,
+`pointerdown` and `keydown` handlers (`runtime/help.js:174–178`).
+
+Attaching the wrapper for each root can register duplicate global listeners and
+let one root's handlers respond to events from another. Apply-on-input guards
+its `input` and `change` handling per event, while each attachment registers a
+submit handler (`runtime/apply-on-input.js:92–116,128–130`). Number entry
+deduplicates by document, but cleanup from the first attachment removes the
+handlers even if another root still needs them (`runtime/number-entry.js:124–162`).
+
+For a multi-root adapter, the host should own one shared registration for
+document-wide behaviours per document, with reference-counted cleanup after the
+last consumer unmounts. Attach subtree behaviours to each mounted root and
+route root-specific events to the owning root. This split requires selective
+attachment or a runtime API change. If the first adapter reuses the current
+wrapper, mount it once on the document with the host managing its lifetime.
+
 | Effect | Behaviour and source | Tree risk and first adapter treatment |
 | --- | --- | --- |
-| A, E | Automatic document attach and attached marker, `runtime/auto.js:2–5`. Root bootstrap and disposal, `runtime/index.js:201–218,835–867`. | Mount selected behaviours with scoped cleanup after hydration. Avoid automatic document attach on a framework root. |
+| A, E | Automatic document attach and attached marker, `runtime/auto.js:2–5`. Bootstrap and disposal, `runtime/index.js:201–218,835–867`. | Attach after hydration. Use the host-owned document lifetime described above for the existing wrapper and scoped cleanup for subtree behaviours. |
 | A, S, E | Client modal inert siblings, autofocus, Escape and Tab handling, and cleanup with focus restoration, `runtime/client-modal.js:22–85`. Route modal initial focus, shell lock and Escape/Tab, `runtime/index.js:41–53,210–218,716–751,852–866`. | Render the layer from modal state. Use a ref for focus and a shared lock for overlays. |
 | A, S, E | Menu and list-filter positioning against viewport/scroll bounds, popover enhancement and resize observation, `runtime/index.js:57–81,221–326,478–505`. | Measure a committed panel ref. Derive placement and visibility from the current open state. |
 | A, E | Menu keyboard traversal, disclosure open/close, Escape layering, outside click and selection dismissal, `runtime/index.js:642–715,805–832`. Includes the existing non-menu disclosures named at `runtime/index.js:84–89`. | Preserve native disclosure and focus semantics. Route close requests through the controller of each disclosure. |
