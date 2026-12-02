@@ -26,5 +26,13 @@ In React, use `RelationSelectIsland` to [mount the standalone island](/develop/r
 - With only `options` and no manager, the island is a local autocomplete over the options given.
 - The island debounces, cancels stale requests and shows an error with a retry.
 - When a reader may add the record they are looking for (a new unit, say), give the manager a
-  `saveFunction` and `fields`: typing a name offers **Create “name”** after the matches, and the
+  `saveFunction` and `fields`. Typing a name offers **Create “name”** after the matches, and the
   arrow keys and Enter reach it without leaving the search.
+- With local options, pass `onCreate(query)` to `createRelationSelectView`, `mountRelationSelect`,
+  or `RelationSelectIsland` and set `labels.createNamed` to a label such as `Create “{query}”`.
+  A single picker offers the command for a nonempty name with no exact match. Return the new option to
+  add and select it, or return a promise for the option when creation needs a server call. If the
+  search or selection changes or the picker closes while creation is pending, the successful result
+  still joins the available options and the current selection is preserved.
+- If creation fails, the open picker shows the error. Changing the search, selecting an option,
+  or closing the picker clears that feedback.

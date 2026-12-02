@@ -3262,13 +3262,13 @@ export const componentGroups: readonly ComponentGroup[] = [
               Field({
                 id: 'demo-relation-create',
                 name: 'unitId',
-                label: 'Unit',
+                label: 'Managed unit',
                 control: createRelationSelectView({
                   id: 'demo-relation-create-picker',
                   config: {
                     ...relationSelectDemoConfig,
                     name: 'unitId',
-                    ariaLabel: 'Unit',
+                    ariaLabel: 'Managed unit',
                     triggerId: 'demo-relation-create',
                     value: null,
                     options: ['Box', 'Kilogram', 'Piece'].map((label) => ({
@@ -3289,6 +3289,35 @@ export const componentGroups: readonly ComponentGroup[] = [
                     },
                   },
                 }).view(),
+              }),
+              // A typed name with no exact match can become a local option.
+              Field({
+                id: 'demo-relation-create-local',
+                name: 'localUnitId',
+                label: 'Local unit',
+                control: createRelationSelectView(
+                  {
+                    id: 'demo-relation-create-local-picker',
+                    config: {
+                      ...relationSelectDemoConfig,
+                      name: 'localUnitId',
+                      ariaLabel: 'Local unit',
+                      triggerId: 'demo-relation-create-local',
+                      value: null,
+                      options: ['Box', 'Kilogram', 'Piece'].map((label) => ({
+                        value: label.toLowerCase(),
+                        label,
+                      })),
+                      labels: {
+                        ...relationSelectDemoConfig.labels,
+                        choose: 'Choose a unit',
+                        search: 'Search or create a unit',
+                        createNamed: 'Create “{query}”',
+                      },
+                    },
+                  },
+                  { onCreate: (query) => ({ value: query.toLowerCase(), label: query }) },
+                ).view(),
               }),
               // Tags: chips inside the control, searched as typed; a row of a product's attributes.
               Field({

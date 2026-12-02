@@ -1,10 +1,11 @@
-import { domHost, type IslandController, type IslandElement, mount } from '@ketvietlab/ketjs-view'
+import { domHost, type IslandController, type IslandElement, mount, signal } from '@ketvietlab/ketjs-view'
 import { type FaifoGridIslandConfig, faifoGrid } from './interactions/faifo-grid/index.tsx'
 import type { FaifoGridOptions } from './interactions/faifo-grid/runtime.ts'
 import { createFaifoTableView, type FaifoTableConfig } from './interactions/faifo-table/index.tsx'
 import { createLightboxView, type LightboxIslandProps } from './interactions/lightbox/index.tsx'
 import {
   createRelationSelectView,
+  type RelationOption,
   type RelationSelectConfig,
   relationSelectInitialValues,
 } from './interactions/relation-select/index.tsx'
@@ -27,6 +28,7 @@ export type RelationSelectMountProps = {
   id: string
   config: Omit<RelationSelectConfig, 'manager'> & { manager?: never }
   onChange?: (values: string[]) => void
+  onCreate?: (query: string) => RelationOption | Promise<RelationOption>
 }
 
 export type SearchFilterMountProps = {
@@ -68,7 +70,7 @@ function mountIsland<Props extends { id: string; config: object }>(
   const browser = document.defaultView
   if (!browser) throw new Error('A Faifo Design island requires a browser document.')
 
-  let current = props
+  const current = signal(props)
   let dispose: (() => void) | undefined
   let destroyed = false
   let disposing = false
@@ -80,13 +82,13 @@ function mountIsland<Props extends { id: string; config: object }>(
       pending = next
       return
     }
-    if (dispose && next.id === current.id && next.config === current.config) {
-      current = next
+    if (dispose && next.id === current().id && next.config === current().config) {
+      current.set(next)
       return
     }
 
     // Validate the new configuration before disposing the current instance.
-    const controller = create(next, () => current)
+    const controller = create(next, current)
     const replacing = dispose !== undefined
     const restoreFocus = lifecycle?.restoreFocus
     const hadFocus = restoreFocus && element.contains(document.activeElement)
@@ -99,7 +101,7 @@ function mountIsland<Props extends { id: string; config: object }>(
       update(requested)
       return
     }
-    current = next
+    current.set(next)
     const lifetime = new browser.AbortController()
     let view: ReturnType<typeof mount> | undefined
     dispose = () => {
@@ -132,7 +134,7 @@ function mountIsland<Props extends { id: string; config: object }>(
     }
     if (replacing && !lifetime.signal.aborted) {
       if (hadFocus) restoreFocus()
-      if (!lifetime.signal.aborted) lifecycle?.onReplace?.(current)
+      if (!lifetime.signal.aborted) lifecycle?.onReplace?.(current())
     }
   }
 
@@ -199,7 +201,12 @@ export function mountRelationSelect(
     props,
     (initial, latest) => {
       requireLocalConfig('RelationSelect', initial.config.manager)
-      return createRelationSelectView(initial, { onChange: (values) => latest().onChange?.(values) })
+      return createRelationSelectView(initial, {
+        onChange: (values) => latest().onChange?.(values),
+        get onCreate() {
+          return latest().onCreate
+        },
+      })
     },
     { onReplace: (next) => next.onChange?.(relationSelectInitialValues(next.config)) },
   )

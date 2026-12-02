@@ -55,6 +55,7 @@ function browser() {
     Node: window.Node,
     HTMLElement: window.HTMLElement,
     HTMLSelectElement: window.HTMLSelectElement,
+    HTMLInputElement: window.HTMLInputElement,
     HTMLFormElement: window.HTMLFormElement,
     Event: window.Event,
     CustomEvent: window.CustomEvent,
@@ -337,6 +338,176 @@ test('RelationSelect replacement reports its configured selection to the new cal
     dom.restore()
   }
 })
+
+test('RelationSelect mount offers and selects a local creation using the latest callback', async () => {
+  const dom = browser()
+  let handle: html.IslandHandle<html.RelationSelectMountProps> | undefined
+  try {
+    const host = dom.host()
+    const events: string[][] = []
+    const props: html.RelationSelectMountProps = {
+      id: 'units',
+      config: {
+        ...relationConfig,
+        value: null,
+        labels: { ...relationConfig.labels, createNamed: 'Create “{query}”' },
+      },
+      onChange: (values) => events.push(values),
+    }
+    handle = html.mountRelationSelect(host, props)
+    const trigger = host.querySelector<HTMLElement>('[data-ui="relation-trigger"]')
+    assert.ok(trigger)
+    trigger.click()
+    const search = host.querySelector<HTMLInputElement>('[data-ui="relation-search"]')
+    assert.ok(search)
+    search.value = '  Carton  '
+    search.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+    assert.equal(host.querySelector('#units-relation-create'), null)
+
+    const queries: string[] = []
+    handle.update({
+      ...props,
+      onCreate(query) {
+        queries.push(query)
+        return { value: 'unit-carton', label: query }
+      },
+    })
+    assert.equal(host.querySelector('[data-ui="relation-search"]'), search)
+    const create = host.querySelector<HTMLElement>('#units-relation-create')
+    assert.ok(create)
+    assert.equal(create?.textContent?.trim(), 'Create “Carton”')
+    create.click()
+    await setImmediate()
+    assert.deepEqual(queries, ['Carton'])
+    assert.deepEqual(events, [['unit-carton']])
+    assert.equal(host.querySelector('[data-ui="relation-value"]')?.textContent, 'Carton')
+  } finally {
+    handle?.destroy()
+    await setImmediate()
+    dom.restore()
+  }
+})
+
+test('RelationSelect clears rejected creation feedback when the search or selection changes', async () => {
+  const dom = browser()
+  const host = dom.host()
+  const handle = html.mountRelationSelect(host, {
+    id: 'units',
+    config: {
+      ...relationConfig,
+      labels: { ...relationConfig.labels, createNamed: 'Create “{query}”' },
+    },
+    async onCreate() {
+      throw new Error('Could not create the unit')
+    },
+  })
+  try {
+    const click = (selector: string) => {
+      const button = host.querySelector<HTMLElement>(selector)
+      assert.ok(button, selector)
+      button.click()
+    }
+    const type = (value: string) => {
+      const input = host.querySelector<HTMLInputElement>('[data-ui="relation-search"]')
+      assert.ok(input)
+      input.value = value
+      input.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+    }
+    const feedback = () => host.querySelector('[data-ui="notice"][role="alert"]')
+    const rejectCreation = async () => {
+      click('#units-relation-create')
+      await setImmediate()
+      assert.equal(
+        feedback()?.querySelector('[data-ui="notice-title"]')?.textContent,
+        'Could not create the unit',
+      )
+    }
+
+    click('[data-ui="relation-trigger"]')
+    type('Carton')
+    await rejectCreation()
+    type('Crate')
+    assert.equal(Boolean(feedback()), false)
+
+    click('#units-relation-create')
+    type('Coop')
+    await setImmediate()
+    assert.equal(Boolean(feedback()), false)
+
+    await rejectCreation()
+    click('[data-ui="relation-option"]')
+    assert.equal(Boolean(feedback()), false)
+
+    click('[data-ui="relation-trigger"]')
+    type('Pallet')
+    await rejectCreation()
+    click('[data-ui="relation-trigger"]')
+    click('[data-ui="relation-trigger"]')
+    assert.equal(Boolean(feedback()), false)
+  } finally {
+    handle.destroy()
+    await setImmediate()
+    dom.restore()
+  }
+})
+
+for (const action of ['changing the search', 'closing the picker'] as const) {
+  test(`RelationSelect keeps a successful creation after ${action}`, async () => {
+    const dom = browser()
+    const host = dom.host()
+    const pending = Promise.withResolvers<{ value: string; label: string }>()
+    const events: string[][] = []
+    const handle = html.mountRelationSelect(host, {
+      id: 'units',
+      config: {
+        ...relationConfig,
+        labels: { ...relationConfig.labels, createNamed: 'Create “{query}”' },
+      },
+      onCreate: () => pending.promise,
+      onChange: (values) => events.push(values),
+    })
+    try {
+      const trigger = host.querySelector<HTMLElement>('[data-ui="relation-trigger"]')
+      assert.ok(trigger)
+      const selection = trigger.querySelector('[data-ui="relation-value"]')?.textContent
+      const type = (value: string) => {
+        const search = host.querySelector<HTMLInputElement>('[data-ui="relation-search"]')
+        assert.ok(search)
+        search.value = value
+        search.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+      }
+      trigger.click()
+      type('Carton')
+      const create = host.querySelector<HTMLElement>('#units-relation-create')
+      assert.ok(create)
+      create.click()
+
+      if (action === 'closing the picker') trigger.click()
+      else type('Coop')
+      pending.resolve({ value: 'unit-carton', label: 'Carton' })
+      await setImmediate()
+
+      assert.deepEqual(events, [])
+      assert.equal(trigger.querySelector('[data-ui="relation-value"]')?.textContent, selection)
+      if (action === 'closing the picker') {
+        assert.equal(trigger.getAttribute('aria-expanded'), 'false')
+      } else {
+        assert.equal(host.querySelector<HTMLInputElement>('[data-ui="relation-search"]')?.value, 'Coop')
+        trigger.click()
+      }
+      trigger.click()
+      type('Carton')
+      const option = host.querySelector('[data-ui="relation-option"]')
+      assert.equal(option?.textContent?.trim(), 'Carton')
+      assert.ok(option)
+      assert.equal(option.getAttribute('aria-selected'), 'false')
+    } finally {
+      handle.destroy()
+      await setImmediate()
+      dom.restore()
+    }
+  })
+}
 
 test('Lightbox restores focus when replacing or destroying the focused viewer', async () => {
   const dom = browser()

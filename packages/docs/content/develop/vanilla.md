@@ -114,10 +114,17 @@ reuse. Subsequent calls to either method on the destroyed handle have no effect.
 | Mount | Local configuration and feedback | Excluded host behavior |
 | --- | --- | --- |
 | `mountLightbox` | Images and labels. `onChange(index)` reports the active image (zero-based), or `null` on close. | None. |
-| `mountRelationSelect` | Static options and initial values. `onChange(values)` reports the selected IDs. | KetJS manager lookup, resolution and record writes. |
+| `mountRelationSelect` | Local options and initial values. `onChange(values)` reports the selected IDs. Optional `onCreate(query)` returns a new option to add and select. | KetJS manager lookup, resolution and record writes. |
 | `mountSearchFilter` | Local filters, grouping, custom rules and supplied favorites. Required `onApply(input, signal)` handles application of changes, and the signal aborts when an apply is superseded or the instance is destroyed. | KetJS manager apply, favorite writes, fragment replacement and KetJS navigation. |
 | `mountFaifoTable` | Supplied rows or preloaded groups. `onSelectionChange(ids)` reports selection when configured. For server-driven sorting and paging, use the static `FaifoTable` HTML entry with links and application-supplied rows. | KetJS manager row and group fetches. |
 | `mountFaifoGrid` | Local rows and columns, including static choices. `onChange(change)` reports edits and the existing `faifo:grid-ready` event exposes the grid controller. | KetJS column search functions. |
+
+For a single RelationSelect, set `config.labels.createNamed` to a label such as
+`Create “{query}”` and supply `onCreate` alongside `config`. The callback receives
+the trimmed query and returns `{ value, label, description? }` or a promise for
+that option. The picker adds and selects it, then reports its ID through `onChange`.
+The application owns persistence. Use `update()` with the same `id` and `config`
+to add, replace, or remove the callback while preserving the picker state.
 
 The mount functions reject KetJS manager and remote column search configuration
 where those are excluded. The catalogue controller exports (`create*View`,
