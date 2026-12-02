@@ -62,6 +62,8 @@ components. This covers primitives, layouts, forms, and display components such 
 and displays the state supplied by the application. For DOM behavior, the HTML entry uses
 the [data-ui runtime](/develop/runtime/). JavaScript callbacks carried by a ketjs-view
 template are discarded when the template is rendered to static HTML.
+The `qrSvg` and `searchFilterRuleLabel` helpers keep their original signatures and return
+an SVG string and a plain text label, respectively.
 
 The package's [HTML exclusions](https://github.com/ketvietlab/faifo-design/blob/main/packages/faifo-design/src/html-exclusions.ts)
 record the reason for each omitted catalogue export. These include the stateful island

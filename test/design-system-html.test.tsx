@@ -30,6 +30,7 @@ test('catalogue specimens keep their exact markup through the HTML entry', async
   // The JSX around those calls still renders the specimen's surrounding markup. The bridge
   // treats each returned string as a fragment so it can also occupy a slot in another component.
   // The island demos keep their original views and hydration markers.
+  const helpers = new Set(['qrSvg', 'searchFilterRuleLabel'])
   const source = fileURLToPath(new URL('../packages/faifo-design/src', import.meta.url))
   const { outputFiles } = await build({
     stdin: {
@@ -64,7 +65,7 @@ test('catalogue specimens keep their exact markup through the HTML entry', async
                   .split(',')
                   .map((name) => name.trim())
                   .filter((name) => {
-                    if (name !== 'qrSvg' && name !== 'htmlFragment' && Object.hasOwn(html, name)) {
+                    if (name !== 'htmlFragment' && Object.hasOwn(html, name)) {
                       components.add(name)
                       return false
                     }
@@ -74,8 +75,10 @@ test('catalogue specimens keep their exact markup through the HTML entry', async
                 return remaining.length ? `import { ${remaining.join(', ')} } from ${from}` : ''
               },
             )
-            const bridge = [...components].map(
-              (name) => `const ${name} = (...args) => html.htmlFragment(html.${name}(...args))`,
+            const bridge = [...components].map((name) =>
+              helpers.has(name)
+                ? `const ${name} = html.${name}`
+                : `const ${name} = (...args) => html.htmlFragment(html.${name}(...args))`,
             )
             return {
               contents: ["import * as html from 'faifo-design/html'", ...bridge, contents].join('\n'),
@@ -108,9 +111,9 @@ test('catalogue specimens keep their exact markup through the HTML entry', async
 })
 
 test('HTML checkbox markup is enhanced by the data-ui runtime', async () => {
+  // The guide imports the stylesheet for presentation. The runtime behavior only needs the DOM.
   const { document, window } = parseHTML(`<!doctype html>
     <html lang="en">
-      <head><link rel="stylesheet" href="faifo-design/styles.css"></head>
       <body data-faifo-design>${html.Checkbox({
         id: 'select-orders',
         name: 'all',

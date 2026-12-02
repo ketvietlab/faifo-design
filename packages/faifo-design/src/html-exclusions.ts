@@ -9,7 +9,6 @@ export const htmlExclusions = {
   FormPage: 'Uses the RecordPage fragment protocol.',
   createSearchFilterView: 'Creates a stateful island controller that calls KetJS host functions.',
   searchFilter: 'Mounts the stateful search filter island.',
-  searchFilterRuleLabel: 'Formats a text label.',
   createFaifoTableView: 'Creates a stateful island controller that calls KetJS host functions.',
   faifoTable: 'Mounts the stateful table island.',
   createFaifoGrid: 'Creates a stateful island controller that can call KetJS host functions.',
