@@ -98,9 +98,23 @@ for (const [route, page] of pages) {
 for (const required of ['/', '/design/', '/develop/', '/components/', '/changelog/', '/404/', '/demo/'])
   if (!pages.has(required)) problems.push(`the page ${required} was not built`)
 
+// What the static host relies on (wrangler.jsonc): the page it answers an unknown address
+// with, and asset names it serves as they are asked for.
+const notFound = join(dist, '404.html')
+if (!existsSync(notFound)) problems.push('404.html is missing: the host has no page for an unknown address')
+else if (readFileSync(notFound, 'utf8') !== pages.get('/404/')?.html)
+  problems.push('404.html is not the page built at /404/')
+// A browser asks for "[" and "," as written, and the host redirects that address to the
+// encoded one: a request more for every reader.
+for (const name of readdirSync(join(dist, 'assets')))
+  if (/[^A-Za-z0-9._-]/u.test(name))
+    problems.push(`/assets/${name} has a character a host answers with a redirect; rename the source file`)
+
 if (problems.length) {
   console.error(`The built site has ${problems.length} problem${problems.length === 1 ? '' : 's'}:`)
   for (const problem of problems.slice(0, 80)) console.error(`- ${problem}`)
   process.exit(1)
 }
-console.log(`Verified ${pages.size} pages: links, fragments, assets, landmarks and navigation regions.`)
+console.log(
+  `Verified ${pages.size} pages: links, fragments, assets, landmarks, navigation regions and host files.`,
+)
