@@ -1312,6 +1312,30 @@ instead of acting at once, and a refused save or removal is reported in a notice
 with the server's reason, while a failed load offers **Retry**. Escape steps back one
 layer at a time: the row menu, then a pending removal, then the dialog.
 
+#### Single picker search and create
+
+The search in a single picker's dropdown drives the list from the keyboard. Arrow
+Up and Down move the active option (`aria-activedescendant`, drawn as `data-active`),
+Enter takes it and never submits the form around the picker, and Escape closes the
+dropdown and returns focus to the trigger. A choice made in the dropdown or the
+dialog also hands focus back to the trigger.
+
+With a `manager` that has `saveFunction` and `fields`, a typed name adds
+`labels.createNamed` (`{query}` is what was typed) to the footer, after the
+matches; the arrows reach it last, and Enter takes it at once when nothing
+matches. A name that already is a match's label (ignoring case, accents and
+surrounding spaces) offers no create command, so the arrows cannot reach a
+duplicate; every loaded match counts, not only the seven the dropdown shows. With
+`searchInDropdown`, the command waits until the server search has answered for the
+typed text: while it is pending, or after it failed, Enter creates nothing. Arrow
+and Enter presses that confirm an input method composition (`isComposing`) are
+left to the input method. It opens the same small create dialog as the tags presentation, its label
+field filled with the typed name, and the record the save function returns becomes
+the choice. A picker without a save function, or one whose host creates through
+`callbacks.onCreate`, keeps its footer as it was. A `multiple` picker in the default
+list presentation keeps its dropdown unchanged: no create command and no arrow or
+Enter handling in its search.
+
 #### Tags presentation
 
 A multiple picker set to `presentation: 'tags'` is a combobox. Its chips sit

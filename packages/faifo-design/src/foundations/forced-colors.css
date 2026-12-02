@@ -127,6 +127,13 @@
       outline-offset: -3px;
     }
 
+    /* The option or create command the arrow keys stand on; focus stays in the search. */
+    :where([data-faifo-design]) [data-ui="relation-option"][data-active="true"],
+    :where([data-faifo-design]) [data-ui="relation-footer"] [data-ui="action"][data-active="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
     :where([data-faifo-design]) [data-ui="relation-trigger"]:disabled {
       outline-color: GrayText;
       color: GrayText;
