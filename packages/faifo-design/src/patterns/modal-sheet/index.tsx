@@ -84,7 +84,9 @@ export const ModalSheet = (props: {
         data-size={props.size ?? 'default'}
         data-height={props.height === 'fixed' ? 'fixed' : null}
         style={
-          props.height === 'fixed' && props.fixedHeight ? `--faifo-modal-fixed-height: ${props.fixedHeight}` : ''
+          props.height === 'fixed' && props.fixedHeight
+            ? `--faifo-modal-fixed-height: ${props.fixedHeight}`
+            : ''
         }
         {...(props.dialogSemantics === 'parent'
           ? {}

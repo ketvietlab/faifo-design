@@ -10,12 +10,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const designRoot = join(root, 'packages/faifo-design')
-// The KetSuite compatibility layer is audited where KetSuite lives. This repository
-// holds only the public package, so a checkout without that layer reports no
-// compatibility rows; a workspace that vendors both still gets the full inventory.
-const compatibilityRoot = join(root, 'packages/ketsuite/src/ui')
-const consumerRoot = join(root, 'packages/ketsuite/src/modules')
-const hasCompatibilityLayer = existsSync(join(compatibilityRoot, 'index.ts'))
 const policyPath = join(designRoot, 'src/catalogue/inventory-policy.json')
 const outputPath = join(designRoot, 'src/catalogue/inventory.generated.ts')
 const jsonOutputPath = join(designRoot, 'src/catalogue/inventory.generated.json')
@@ -35,7 +29,6 @@ const repositorySourceFiles = (() => {
           '-z',
           '--',
           'packages/faifo-design/src',
-          'packages/ketsuite/src/modules',
           'test',
         ],
         { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
@@ -113,7 +106,10 @@ export function collectDesignSystemInventory() {
   // has no test evidence to read; the repository always has it.
   const testRoot = join(root, 'test')
   const testFiles = existsSync(testRoot) ? walk(testRoot, ['.test.ts', '.test.tsx']) : []
-  const consumerFiles = existsSync(consumerRoot) ? walk(consumerRoot, ['.ts', '.tsx']) : []
+  // This repository holds only the public package. An application that keeps a compatibility
+  // layer over it inventories that layer in its own repository, so these stay empty here.
+  /** @type {string[]} */
+  const consumerFiles = []
   const publicExports = parseExports(read(join(designRoot, 'src/index.ts')))
   const registeredNames = new Set(
     [...read(join(designRoot, 'src/catalogue/registry.ts')).matchAll(/entry\(\s*'([^']+)'/gu)].map(
@@ -128,9 +124,8 @@ export function collectDesignSystemInventory() {
       source.includes('mode="all"')
     )
   })
-  const compatibilityExports = hasCompatibilityLayer
-    ? parseExports(read(join(compatibilityRoot, 'index.ts'))).filter((entry) => entry.source.startsWith('./'))
-    : []
+  /** @type {ExportEntry[]} */
+  const compatibilityExports = []
 
   /** @param {Record<string, ModulePolicy>} policies @param {string} source */
   const sourcePolicy = (policies, source) =>
@@ -235,13 +230,8 @@ export function collectDesignSystemInventory() {
     }))
     .sort((a, b) => a.wave - b.wave || lexical(a.name, b.name))
 
-  const cssFiles = [
-    ...walk(join(designRoot, 'src'), ['.css']).map((path) => ({ layer: 'public', path })),
-    ...(existsSync(join(consumerRoot, 'backend/design'))
-      ? walk(join(consumerRoot, 'backend/design'), ['.css'])
-      : []
-    ).map((path) => ({ layer: 'compatibility', path })),
-  ].map(({ layer, path }) => {
+  const cssFiles = walk(join(designRoot, 'src'), ['.css']).map((path) => {
+    const layer = 'public'
     const source = read(path)
     return {
       layer,
@@ -260,7 +250,6 @@ export function collectDesignSystemInventory() {
     generatedFrom: [
       'packages/faifo-design/src/index.ts',
       'packages/faifo-design/src/catalogue/inventory-policy.json',
-      ...(hasCompatibilityLayer ? ['packages/ketsuite/src/ui/index.ts'] : []),
     ],
     summary: {
       publicExports: publicRows.length,

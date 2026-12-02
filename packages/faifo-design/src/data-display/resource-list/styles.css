@@ -18,8 +18,7 @@
   }
 
   /* Without a selection box the link takes the free column, not the leading auto one. */
-  :where([data-faifo-design])
-  [data-ui="resource-list-item"]:not(:has(> [data-ui="resource-list-select"])) {
+  :where([data-faifo-design]) [data-ui="resource-list-item"]:not(:has(> [data-ui="resource-list-select"])) {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 

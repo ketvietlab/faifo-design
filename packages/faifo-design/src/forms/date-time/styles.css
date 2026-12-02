@@ -137,9 +137,7 @@
     gap: var(--faifo-space-5);
     padding: var(--faifo-space-4);
   }
-  :where([data-faifo-design])
-    [data-ui="date-calendar"][data-months="2"]
-    [data-ui="date-calendar-months"] {
+  :where([data-faifo-design]) [data-ui="date-calendar"][data-months="2"] [data-ui="date-calendar-months"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   :where([data-faifo-design]) [data-ui="date-month"] {
@@ -270,12 +268,8 @@
 }
 
 @layer ket.app {
-  :where([data-faifo-design])
-    [data-ui="field"][data-label-hidden="true"]
-    > [data-ui="date-field-control"],
-  :where([data-faifo-design])
-    [data-ui="field"][data-label-hidden="true"]
-    > [data-ui="date-time-controls"] {
+  :where([data-faifo-design]) [data-ui="field"][data-label-hidden="true"] > [data-ui="date-field-control"],
+  :where([data-faifo-design]) [data-ui="field"][data-label-hidden="true"] > [data-ui="date-time-controls"] {
     grid-column: 1;
     grid-row: 1;
   }

@@ -13,14 +13,14 @@ White labels retain at least 5.58:1 contrast. Readable accent text has its own r
 palette lives in `packages/faifo-design/src/foundations/tokens.css`; selection, focus,
 topbar and chart roles consume it. Azure/cyan/deep reference colours are for identity
 and illustration. Success, warning and danger retain their semantic colours.
-Két uses Porto Faifo Sans for interface and display text, Porto Faifo Mono for
+Faifo Design uses Porto Faifo Sans for interface and display text, Porto Faifo Mono for
 monospace text, and Inter as the sans fallback. The 400/500/600/700 weight roles
 use their corresponding weights in Porto Faifo Sans. Use the `Icon` primitive for
 functional glyphs. It renders Porto Faifo Symbols with 16, 20 and 24 optical sizes
 and inherits `currentColor`. The KetSuite helper retains the Lucide ISC glyphs
-for `handshake` and `fingerprint` until Porto Faifo has equivalents. Két retains
+for `handshake` and `fingerprint` until Porto Faifo has equivalents. Faifo Design retains
 native navigation and ERP composition. Desktop density and side
-labels are Két policy, not a claim of complete Shopify parity.
+labels are Faifo policy, not a claim of complete Shopify parity.
 
 ## Typography
 
@@ -90,7 +90,7 @@ geometry. Loading keeps the button's label/icon footprint and accessible name.
 
 24px is the gap between form columns; the page gutter uses `--faifo-layout-gap`: 12px on desktop and 8px below
 768px, including below a record body. The form-column
-gap is Két policy (Polaris FormLayout.Group uses 12px); it separates complete fields,
+gap is Faifo policy (Polaris FormLayout.Group uses 12px); it separates complete fields,
 not a label from its input. Form rows remain 16px; working-section gaps use `--faifo-layout-gap`. Stack gap aliases
 are none=0, tight=4, compact=8, column=12, default/loose=12 desktop and 8 mobile. The last two are
 compatibility aliases, not distinct density levels. Use pattern defaults before
@@ -138,7 +138,7 @@ The list result footer is metadata on the canvas, not another framed surface.
 ## Application navigation
 
 AppNavigation owns menu geometry, including NavigationToggle and the mobile drawer.
-These are Két navigation roles, not a requirement to give every component one size.
+These are Faifo navigation roles, not a requirement to give every component one size.
 Navigation groups default to exclusive accordions. Set `NavigationGroupData.exclusive`
 to `false` for independently collapsible branches, and set each branch's `expanded`
 to `true` to open all of them initially. This also applies to nested branches and
@@ -185,7 +185,7 @@ and current-row marks follow `dir="rtl"`.
 
 | Level | Component | Treatment |
 | --- | --- | --- |
-| Canvas | Page/list/workspace | Két canvas colour; no frame around the entire page |
+| Canvas | Page/list/workspace | Faifo canvas colour; no frame around the entire page |
 | Working surface | Surface/titled table on canvas | Surface fill, one subtle token border/radius, no default shadow |
 | Overlay | Modal/Dialog/Popover | One outer surface with its component's elevation and backdrop behavior |
 
@@ -233,7 +233,7 @@ Keep title and body on the same inset. Use the relevant semantic tokens for each
 - **State:** focus/selected/invalid, owned by the interactive component.
 
 Focus, selection and error must not shift geometry. Use component-owned rings or
-reserved borders, Két state tokens and accessible state attributes. A control border
+reserved borders, Faifo state tokens and accessible state attributes. A control border
 does not count as an extra working surface. A shadow expresses overlay elevation;
 do not add shadows to make ordinary groups look more important.
 

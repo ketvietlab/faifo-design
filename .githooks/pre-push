@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Feature and fix work reaches the long-lived branches through pull requests:
+# integration takes feature pull requests, develop takes the promotion from
+# integration, main takes releases. A direct push to one of them is almost
+# always a mistake, so it stops here. A maintainer who really means it (the
+# first push of a new repository, a back-merge they own) pushes with --no-verify.
+set -euo pipefail
+zero=0000000000000000000000000000000000000000
+while read -r _local_ref local_sha remote_ref _remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  case "$remote_ref" in
+    refs/heads/main | refs/heads/develop | refs/heads/integration)
+      echo "pre-push: ${remote_ref#refs/heads/} takes pull requests, not direct pushes (see AGENTS.md)." >&2
+      echo "pre-push: open a pull request, or push with --no-verify if you own this exception." >&2
+      exit 1
+      ;;
+  esac
+done
+exit 0

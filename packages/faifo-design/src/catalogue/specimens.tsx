@@ -167,8 +167,8 @@ const DemoSidebar = (props: {
   <AppNavigation
     id={`demo-navigation-${props.id}`}
     externalTrigger={props.externalTrigger}
-    label="KétSuite workspace"
-    identity={<AppBrand label="KétSuite" href="#app-shell" />}
+    label="Faifo workspace"
+    identity={<AppBrand label="Faifo" href="#app-shell" />}
     context="Operations workspace"
     menuLabel="Workspace menu"
     tools={{
@@ -710,7 +710,13 @@ export const componentGroups: readonly ComponentGroup[] = [
               <Grid
                 columns={2}
                 items={[
-                  <Field id="company-name" name="company" label="Company name" value="Két Việt" required />,
+                  <Field
+                    id="company-name"
+                    name="company"
+                    label="Company name"
+                    value="Faifo Trading"
+                    required
+                  />,
                   <Field
                     id="deployment"
                     name="deployment"
@@ -3052,7 +3058,7 @@ export const componentGroups: readonly ComponentGroup[] = [
       },
       {
         id: 'faifo-table',
-        name: 'Ket table',
+        name: 'Faifo table',
         description:
           'Selectable table island with either manager RPCs or native URL navigation. Shown flat, grouped with preloaded rows, URL-driven with an active sort, and with the row the reader came back to marked current beside a selected row. The last specimen delegates paging to its surrounding toolbar. Demo links target this catalogue section; production routes supply real sort, group and page URLs.',
         render: () => (
@@ -3164,7 +3170,10 @@ export const componentGroups: readonly ComponentGroup[] = [
                 Native record links carry the measured row position and table scroll in returnTo. Back and the
                 record header restore that position; unmeasured links centre the row.
               </Text>,
-              createFaifoTableView({ id: 'demo-faifo-table-grouped', config: faifoTableGroupedDemoConfig }).view(),
+              createFaifoTableView({
+                id: 'demo-faifo-table-grouped',
+                config: faifoTableGroupedDemoConfig,
+              }).view(),
               createFaifoTableView({
                 id: 'demo-faifo-table-navigation',
                 config: {
@@ -3671,7 +3680,7 @@ export const componentGroups: readonly ComponentGroup[] = [
       },
       {
         id: 'faifo-grid',
-        name: 'Ket grid',
+        name: 'Faifo grid',
         description:
           'Editable grid drawn entirely in the browser: the server renders only its loading placeholder. Arrow keys move, Enter or F2 or typing edits, Tab moves to the next editable cell, Ctrl+C/V copies and pastes ranges with spreadsheets, Ctrl+D fills down, Ctrl+Z undoes, Alt+↑/↓ or the handle reorders. Cells the reader may edit are light green and an edited cell turns light yellow until the host saves; a row is filled whole only when every cell is (sections, notes, a new or moved row). The order lines show sections and notes, a delivered (read-only) line, a pinned subtotal and its total; the stock list draws 500 rows by drawing only those in view.',
         render: () => (

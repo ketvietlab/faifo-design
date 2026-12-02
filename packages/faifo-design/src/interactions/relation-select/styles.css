@@ -342,8 +342,8 @@
   }
   /* Own box, own icon: the field itself is a plain [data-ui="field-control"] (the
      same portable box every other design-system text input uses — this used to be
-     the ketsuite-only "form-control" hook, which had no styling once relation-select
-     moved somewhere ketsuite's own stylesheet is not loaded), with a leading glyph
+     the application-only "form-control" hook, which had no styling once relation-select
+     moved somewhere the application's own stylesheet is not loaded), with a leading glyph
      that needs the input's own inline-start padding pushed over to make room. */
   :where([data-faifo-design]) [data-ui="relation-search-field"] {
     position: relative;
@@ -483,9 +483,7 @@
     /* Two short words: the panel is as wide as its longest command, not a menu's usual width. */
     min-width: 5rem;
   }
-  :where([data-faifo-design])
-    [data-ui="relation-row-menu"][data-placement="top"]
-    > [data-ui="menu-panel"] {
+  :where([data-faifo-design]) [data-ui="relation-row-menu"][data-placement="top"] > [data-ui="menu-panel"] {
     top: auto;
     bottom: calc(100% + var(--faifo-space-1));
   }
@@ -513,7 +511,8 @@
     inline-size: 100%;
     min-inline-size: 0;
     min-block-size: var(--faifo-control-height);
-    padding: var(--faifo-space-0-5, 0.125rem) var(--faifo-space-2) var(--faifo-space-0-5, 0.125rem) var(--faifo-space-1);
+    padding: var(--faifo-space-0-5, 0.125rem) var(--faifo-space-2) var(--faifo-space-0-5, 0.125rem)
+      var(--faifo-space-1);
     box-shadow: inset 0 0 0 1px var(--faifo-relation-stroke);
     border-radius: var(--faifo-control-radius);
     background: var(--faifo-input-bg, var(--faifo-panel-bg));
@@ -528,14 +527,10 @@
       inset 0 0 0 1px var(--faifo-relation-stroke),
       var(--faifo-input-ring, 0 0 0 3px var(--faifo-color-focus-ring));
   }
-  :where([data-faifo-design])
-    [data-presentation="tags"]
-    [data-ui="relation-control"][data-invalid="true"] {
+  :where([data-faifo-design]) [data-presentation="tags"] [data-ui="relation-control"][data-invalid="true"] {
     --faifo-relation-stroke: var(--faifo-color-danger);
   }
-  :where([data-faifo-design])
-    [data-presentation="tags"]
-    [data-ui="relation-control"][data-disabled="true"] {
+  :where([data-faifo-design]) [data-presentation="tags"] [data-ui="relation-control"][data-disabled="true"] {
     --faifo-relation-stroke: var(--faifo-panel-border);
     background: var(--faifo-interactive-disabled);
     color: var(--faifo-text-disabled);

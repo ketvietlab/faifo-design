@@ -779,7 +779,7 @@ test('design system: application navigation shares one semantic model across bre
     <AppNavigation
       id="workspace-navigation"
       label="Workspace"
-      identity="KétSuite"
+      identity="Faifo"
       context="Công ty Mùa Hạ"
       menuLabel="Open workspace menu"
       closeLabel="Close workspace menu"
@@ -1209,7 +1209,10 @@ test('design system: a flow workspace toolbar sits on the page gutter', () => {
 test('design system: light page surfaces use component roles without changing the palette', () => {
   const tokens = readFileSync('packages/faifo-design/src/foundations/tokens.css', 'utf8')
   const patterns = patternCss
-  assert.match(tokens, /--faifo-page-chrome-bg: light-dark\(var\(--faifo-page-bg\), var\(--faifo-panel-bg\)\)/)
+  assert.match(
+    tokens,
+    /--faifo-page-chrome-bg: light-dark\(var\(--faifo-page-bg\), var\(--faifo-panel-bg\)\)/,
+  )
   assert.match(tokens, /--faifo-page-content-bg: var\(--faifo-page-bg\)/)
   assert.match(tokens, /--faifo-table-bg: light-dark\(var\(--faifo-panel-bg\), transparent\)/)
   for (const kind of ['list-page', 'record-page', 'form-page', 'dashboard-page', 'board-page']) {
@@ -1694,17 +1697,13 @@ test('design system: form rows collapse while a lone switch keeps its label besi
   const primitives = primitiveCss
   assert.match(primitives, /grid-template-columns: minmax\(0, min\(35%, 9rem\)\) minmax\(0, 1fr\)/)
   const patterns = patternCss
-  const compatibility = readFileSync('packages/ketsuite/src/modules/backend/design/forms.css', 'utf8')
-  const partner = readFileSync('packages/ketsuite/src/modules/partner_backend/client/partner.css', 'utf8')
-  for (const source of [patterns, compatibility]) {
+  for (const source of [patterns]) {
     assert.match(source, /@media \(max-width: 47\.9375rem\)/)
     assert.match(source, /grid-template-columns: minmax\(0, 1fr\)/)
   }
   // A full-row field no longer aligns a label track with the half-row fields: every label stacks.
   assert.doesNotMatch(patterns, /min\(9rem, calc\(\(100% - var\(--faifo-gap-form-column\)\) \* 0\.175\)\)/)
   assert.doesNotMatch(patterns, /minmax\(5\.25rem, 6\.25rem\)/)
-  assert.doesNotMatch(compatibility, /minmax\(5\.25rem, 6\.25rem\)/)
-  assert.doesNotMatch(partner, /\[data-ui="form-field"\]/)
 })
 
 test('design system: controls preserve their native semantics and accessible state', () => {
@@ -1911,7 +1910,10 @@ test('design system: modal sheets expose route metadata and become fullscreen on
     css.match(
       /\[data-ui="modal-layer"\]\[data-presentation="dialog"\]\s+\[data-ui="modal-sheet"\]\[data-height="fixed"\]\s*\{(?<body>[^}]+)\}/,
     )?.groups?.body ?? ''
-  assert.match(fixedDialog, /height: var\(--faifo-modal-fixed-height, calc\(100dvh - var\(--faifo-space-12\)\)\)/)
+  assert.match(
+    fixedDialog,
+    /height: var\(--faifo-modal-fixed-height, calc\(100dvh - var\(--faifo-space-12\)\)\)/,
+  )
 
   // A module whose own content is shorter than the viewport caps the fixed height instead.
   // The custom property caps desktop only; the mobile full-screen rule still owns height.
@@ -1926,7 +1928,10 @@ test('design system: modal sheets expose route metadata and become fullscreen on
       body="Template tabs"
     />,
   )
-  assert.match(capped, /style="--faifo-modal-fixed-height: min\(48rem, calc\(100dvh - var\(--faifo-space-12\)\)\)"/)
+  assert.match(
+    capped,
+    /style="--faifo-modal-fixed-height: min\(48rem, calc\(100dvh - var\(--faifo-space-12\)\)\)"/,
+  )
   // Ignored outside `height: 'fixed'` — a content-sized dialog has nothing to cap.
   const contentSized = renderToString(
     <ModalSheet
@@ -1950,7 +1955,7 @@ test('design system: action labels leave room for Vietnamese diacritics while tr
   assert.match(rule, /text-overflow: ellipsis/)
 })
 
-test('design system: generic patterns need no translator or KetSuite domain', () => {
+test('design system: generic patterns need no translator or application domain', () => {
   const listPage = renderToString(
     <ListPage
       eyebrow="Catalogue"
@@ -2123,91 +2128,6 @@ test('design system: generic patterns need no translator or KetSuite domain', ()
   assert.match(form, /method="post"/)
   assert.match(form, /data-ui="field"/)
   assert.match(form, />Save</)
-})
-
-test('design system: every KetSuite ListPage consumer uses the operational workspace and page context', () => {
-  let consumers = 0
-  for (const path of globSync('packages/ketsuite/src/modules/**/*.tsx')) {
-    const source = readFileSync(path, 'utf8')
-    const calls = [...source.matchAll(/<ListPage\b/g)].length
-    if (!calls) continue
-    consumers += calls
-    const operational = [...source.matchAll(/<ListPage\s+variant="operational"/g)].length
-    assert.equal(operational, calls, path)
-    const contextual = [...source.matchAll(/<ListPage\s+variant="operational"\s+(?:frame|context)=/g)].length
-    assert.equal(contextual, calls, path)
-  }
-  assert.ok(consumers > 0)
-})
-
-test('design system: every KetSuite FormPage consumer uses the operational workspace and page context', () => {
-  let consumers = 0
-  for (const path of globSync('packages/ketsuite/src/modules/**/*.tsx')) {
-    const source = readFileSync(path, 'utf8')
-    const calls = [...source.matchAll(/<FormPage\b/g)].length
-    if (!calls) continue
-    consumers += calls
-    const operational = [...source.matchAll(/<FormPage\s+variant="operational"/g)].length
-    assert.equal(operational, calls, path)
-    const contextual = [...source.matchAll(/<FormPage\s+variant="operational"\s+(?:frame|context)=/g)].length
-    assert.equal(contextual, calls, path)
-  }
-  assert.ok(consumers > 0)
-})
-
-test('design system: every KetSuite DashboardPage consumer uses the operational workspace and page context', () => {
-  let consumers = 0
-  for (const path of globSync('packages/ketsuite/src/modules/**/*.tsx')) {
-    const source = readFileSync(path, 'utf8')
-    const calls = [...source.matchAll(/<DashboardPage\b/g)].length
-    if (!calls) continue
-    consumers += calls
-    const operational = [...source.matchAll(/<DashboardPage\s+variant="operational"/g)].length
-    assert.equal(operational, calls, path)
-    const contextual = [...source.matchAll(/<DashboardPage\s+variant="operational"\s+(?:frame|context)=/g)]
-      .length
-    assert.equal(contextual, calls, path)
-  }
-  assert.equal(consumers, 3)
-})
-
-test('design system: every KetSuite WorkspacePage consumer uses the operational workspace and page context', () => {
-  let consumers = 0
-  for (const path of globSync('packages/ketsuite/src/modules/**/*.tsx')) {
-    const source = readFileSync(path, 'utf8')
-    const calls = [...source.matchAll(/<WorkspacePage\b/g)].length
-    if (!calls) continue
-    consumers += calls
-    const operational = [...source.matchAll(/<WorkspacePage\s+variant="operational"/g)].length
-    assert.equal(operational, calls, path)
-    const contextual = [
-      ...source.matchAll(
-        /<WorkspacePage\s+variant="operational"(?:\s+layout="[a-z]+")?\s+(?:frame|context)=/g,
-      ),
-    ].length
-    assert.equal(contextual, calls, path)
-  }
-  // Sales, purchase and stock overviews, the sales analysis, the deliveries workspace, the manufacturing
-  // operator skills grid and make-to-order workspace, and the hospitality room plan's canvas (with and
-  // without a property).
-  assert.equal(consumers, 9)
-})
-
-test('design system: every KetSuite BoardPage consumer uses the operational workspace and page context', () => {
-  let consumers = 0
-  for (const path of globSync('packages/ketsuite/src/modules/**/*.tsx')) {
-    const source = readFileSync(path, 'utf8')
-    const calls = [...source.matchAll(/<BoardPage\b/g)].length
-    if (!calls) continue
-    consumers += calls
-    const operational = [...source.matchAll(/<BoardPage\s+variant="operational"/g)].length
-    assert.equal(operational, calls, path)
-    const contextual = [...source.matchAll(/<BoardPage\s+variant="operational"\s+(?:frame|context)=/g)].length
-    assert.equal(contextual, calls, path)
-  }
-  // Four: the CRM pipeline is drawn by the `crm.sales-screen` island, and the
-  // hospitality room plan is a WorkspacePage canvas.
-  assert.equal(consumers, 4)
 })
 
 test('design system: navigation and progress expose semantic state', () => {
@@ -2980,12 +2900,13 @@ test('design system: density, layer, focus, motion and container tokens are cont
   assert.match(reset, /outline: 2px solid var\(--faifo-color-focus\)/)
 })
 
-test('design system: inventory classifies every public and compatibility export', () => {
-  assert.equal(designSystemInventory.summary.publicExports, 402)
+test('design system: inventory classifies every public export', () => {
+  assert.equal(designSystemInventory.summary.publicExports, 405)
   assert.equal(designSystemInventory.summary.runtimeExports, 184)
   assert.equal(designSystemInventory.summary.plannedComponents, 0)
-  assert.equal(designSystemInventory.summary.compatibilityModules, 45)
-  assert.ok(designSystemInventory.rows.length > designSystemInventory.summary.publicExports)
+  // A consumer inventories its own compatibility layer; this repository holds only the public package.
+  assert.equal(designSystemInventory.summary.compatibilityModules, 0)
+  assert.equal(designSystemInventory.rows.length, designSystemInventory.summary.publicExports)
   assert.deepEqual(
     designSystemInventory.rows.filter((row) => !row.owner || !row.decision || !row.gapTask),
     [],
@@ -3011,21 +2932,7 @@ test('design system: inventory is an SSR review surface with URL-owned filters',
   assert.doesNotMatch(inventory, /FormPage<\/code>/)
 })
 
-test('design system: KetSuite consumes the public package without a copied stylesheet', () => {
-  const packageJson = readFileSync('packages/ketsuite/package.json', 'utf8')
-  const backend = readFileSync('packages/ketsuite/src/modules/backend/index.ts', 'utf8')
-  const aliases = readFileSync('packages/ketsuite/src/modules/backend/design/tokens.css', 'utf8')
-  // The version this repository ships, not a literal. A release moves five
-  // package.json files and two scaffolds at once, and the release checker
-  // already refuses drift between them; an eighth copy here would only be one
-  // more thing to remember, and the kind of failure whose repair is mechanical.
-  const shipped = JSON.parse(readFileSync('package.json', 'utf8')).version as string
-  assert.match(packageJson, new RegExp(`"faifo-design": "${shipped}"`, 'u'))
-  assert.match(backend, /import\.meta\.resolve\('faifo-design\/styles\.css'\)/)
-  assert.match(backend, /styles:\s*\[\s*designSystemStyles,/)
-  assert.doesNotMatch(backend, /'design-system\.css'/)
-  assert.match(aliases, /--admin-bg: var\(--faifo-page-bg\)/)
-  assert.match(aliases, /--color-primary: var\(--faifo-accent\)/)
+test('design system: the published stylesheet is one generated bundle without imports', () => {
   const publishedStyles = readFileSync('packages/faifo-design/dist/styles.css', 'utf8')
   assert.match(publishedStyles, /Generated from faifo-design\/src\/styles\.css/)
   assert.doesNotMatch(publishedStyles, /@import\s/)
@@ -3104,11 +3011,6 @@ test('design system: pages share the responsive layout gutter on every side of a
   const mobile = tokens.slice(tokens.indexOf('@media (max-width: 47.9375rem)'))
   assert.match(mobile, /--faifo-layout-gap: 0\.5rem;/u)
   assert.match(mobile, /--faifo-surface-inset: var\(--faifo-space-3\);/u)
-  // KetSuite compatibility styles must leave default Surface spacing to the DS.
-  for (const name of ['forms', 'content']) {
-    const css = readFileSync(`packages/ketsuite/src/modules/backend/design/${name}.css`, 'utf8')
-    assert.doesNotMatch(css, /\[data-ui="surface"\]\[data-padding="default"\]/u, name)
-  }
   for (const pattern of ['record-page', 'form-page']) {
     const css = readFileSync(`packages/faifo-design/src/patterns/${pattern}/styles.css`, 'utf8')
     const body = css.match(new RegExp(`\\[data-ui="${pattern}-body"\\] \\{[^}]*\\}`, 'u'))?.[0] ?? ''
@@ -3125,7 +3027,7 @@ test('design system: a record rail sits beside the wide record column and stacks
   assert.match(rule('\\[data-ui="record-page"\\]'), /container: record-page \/ inline-size;/u)
   assert.match(
     rule('\\[data-ui="record-page-layout"\\]'),
-    /grid-template-columns: minmax\(0, calc\(68\.75rem \+ var\(--faifo-page-padding-x\) \* 2\)\) var\(--faifo-right-rail-width\);/u,
+    /grid-template-columns: minmax\(0, calc\(68\.75rem \+ var\(--faifo-page-padding-x\) \* 2\)\) var\( ?--faifo-right-rail-width ?\);/u,
   )
   // The page's own width decides, so a navigation sidebar beside it counts.
   const stack = css.slice(css.indexOf('@container record-page (max-width: 61.25rem)'))
@@ -3792,14 +3694,9 @@ test('design system: modal bands stay toolbar-dense and a checkbox hangs from it
   assert.match(checkbox, /align-content: center/, 'a one-line checkbox stays level with the inputs beside it')
   const box = 'margin: calc((var(--faifo-line-sm) - 1rem) / 2) 0 0'
   assert.ok(
-    rule(field, ':where([data-faifo-design]) input[type="checkbox"][data-ui="field-control"]').includes(
-      box,
-    ),
+    rule(field, ':where([data-faifo-design]) input[type="checkbox"][data-ui="field-control"]').includes(box),
   )
-  assert.match(
-    rule(field, ':where([data-faifo-design]) [data-ui="field-option"]'),
-    /align-items: flex-start/,
-  )
+  assert.match(rule(field, ':where([data-faifo-design]) [data-ui="field-option"]'), /align-items: flex-start/)
   assert.ok(rule(field, ':where([data-faifo-design]) [data-ui="field-option-input"]').includes(box))
 })
 
@@ -3872,7 +3769,11 @@ test('design system: first and last page destinations keep their anchors when di
 
 test('design system: a bounded table keeps scrolling and headings in the table owner', () => {
   const markup = renderToString(
-    createFaifoTableView({ id: 'bounded', config: faifoTableDemoConfig }, {}, { maxBlockSize: '320px' }).view(),
+    createFaifoTableView(
+      { id: 'bounded', config: faifoTableDemoConfig },
+      {},
+      { maxBlockSize: '320px' },
+    ).view(),
   )
   assert.match(markup, /data-bounded="true"/)
   assert.match(markup, /max-block-size: 320px/)
@@ -3881,22 +3782,4 @@ test('design system: a bounded table keeps scrolling and headings in the table o
   const css = readFileSync('packages/faifo-design/src/interactions/faifo-table/styles.css', 'utf8')
   assert.match(css, /\[data-bounded="true"\][^{]*\{[^}]*overflow-y: auto/s)
   assert.match(css, /\[data-bounded="true"\][^{]*\[data-ui="ft-col"\][^{]*\{[^}]*position: sticky/s)
-})
-
-test('a form of one button in an actions slot is an inline form, so its button keeps its width', () => {
-  // A default record form measures nothing as a container. In a section, card or page head the
-  // slot is sized by its content, so the form collapses and its button spills past the edge (#1995).
-  const offenders: string[] = []
-  for (const path of [
-    ...globSync('packages/ketsuite/src/modules/**/*.tsx'),
-    ...globSync('../apps/ketsuite/modules/*/src/**/*.tsx'),
-  ]) {
-    const source = readFileSync(path, 'utf8')
-    for (const match of source.matchAll(/actions=\{\s*<RecordForm([\s\S]*?)\/>/gu)) {
-      const props = match[1] ?? ''
-      if (props.includes('fields={[]}') && !props.includes('layout="inline"'))
-        offenders.push(`${path}:${source.slice(0, match.index).split('\n').length}`)
-    }
-  }
-  assert.deepEqual(offenders, [])
 })

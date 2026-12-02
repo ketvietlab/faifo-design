@@ -11,7 +11,6 @@ import {
   createMermaidTheme,
   hasMermaidOverrides,
 } from '../packages/faifo-design/src/runtime/mermaid-theme.js'
-import { createDemo2Routes } from '../apps/design-system/demo.tsx'
 
 const labels = {
   table: 'Reference table',
@@ -92,24 +91,13 @@ test('Markdown URLs reject executable, protocol-relative and control-character d
   assert.equal(safeMarkdownHref('#workflow'), '#workflow')
   assert.equal(safeMarkdownHref('https://example.test'), 'https://example.test')
 })
-test('help drawer is closed SSR chrome; demo content fragments own the current screen guide', () => {
+test('help drawer is closed SSR chrome', () => {
   const html = renderToString(
     <HelpDrawer id="guide" label="Help" title="Sales" closeLabel="Close" body="Content" />,
   )
   assert.match(html, /<dialog data-ui="help-drawer" id="guide" aria-labelledby="guide-title">/)
   assert.doesNotMatch(html, / open/)
   assert.match(html, /data-ui="help-close"/)
-  const routes = createDemo2Routes()
-  for (const lang of ['vi', 'en']) {
-    const fragment = String(
-      routes['/demo2'](new URL(`http://localhost/demo2?view=orders&lang=${lang}`), {
-        headers: { 'x-ket-navigation': 'fragment-v1' },
-      }).body,
-    )
-    assert.match(fragment, /data-ui="help-drawer"/)
-    assert.match(fragment, lang === 'vi' ? /Đang vẽ sơ đồ/ : /Rendering diagram/)
-    assert.doesNotMatch(fragment, /data-ui="app-switcher"/)
-  }
 })
 test('canonical Mermaid theme maps the same palette across diagram families and locks content overrides', () => {
   const palette = {

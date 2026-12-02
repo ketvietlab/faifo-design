@@ -1,6 +1,6 @@
 ---
 name: faifo-design
-description: Build, standardize and review Két ERP interfaces using the public Faifo Design. Apply to component selection, typography, spacing, surface and border hierarchy, responsive behavior, and KetSuite list or record screens.
+description: Build, standardize and review operational ERP interfaces using the public Faifo Design system. Apply to component selection, typography, spacing, surface and border hierarchy, responsive behavior, and KetSuite list or record screens.
 metadata:
   short-description: Faifo Design rules and component contracts
 ---
@@ -19,7 +19,7 @@ requirements retain their authority. Using this skill does not authorize publica
 deployment, deleting documents, or rewriting unrelated screens.
 
 The outcome is an operational interface whose component choice determines its
-typography, spacing, surface/border level and responsive behavior. Keep Két colours,
+typography, spacing, surface/border level and responsive behavior. Keep Faifo colours,
 Porto Faifo Sans, Porto Faifo Mono and Porto Faifo Symbols. Desktop is dense. Read [the visual contract](references/visual-contract.md)
 for every UI task. Read [KetSuite composition](references/ketsuite.md) for Suite screens,
 and [Flow compatibility](references/flow.md) only when touching Flow.
@@ -65,7 +65,7 @@ fitting pattern. Follow this order: reuse -> compose -> extend -> add.
 Keep shared visual/interaction mechanics in the public DS; a domain-specific recipe
 may live with the product when it composes public components and owns business data.
 A specialized canvas/editor/chart can have its own documented geometry; it still
-uses Két tokens, clear surface/spacing ownership and accessible interactions.
+uses Faifo tokens, clear surface/spacing ownership and accessible interactions.
 State the unmet need and why existing contracts cannot express it; define the new
 slots/states and their type/spacing/border owners, add an example and focused checks.
 Update this skill when introducing a new reusable rule instead of copying a local
@@ -73,7 +73,7 @@ rulebook. Do not use arbitrary CSS/private descendant overrides as the extension
 
 The numeric defaults describe the standard roles, not every possible future widget.
 A new role may differ where function requires it; document that scoped decision and
-preserve standard roles elsewhere. Do not replace the Két palette, typefaces or icon set,
+preserve standard roles elsewhere. Do not replace the Faifo palette, typefaces or icon set,
 or change global dense defaults as an incidental workaround.
 
 ## Compose one complete contract

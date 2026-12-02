@@ -20,9 +20,7 @@
       "faifo-design/runtime": ["./packages/faifo-design/src/runtime/index.js"],
       "faifo-design/help/runtime": ["./packages/faifo-design/src/runtime/help.js"],
       "faifo-design/date-picker": ["./packages/faifo-design/src/forms/date-time/index.tsx"],
-      "faifo-design/date-picker/runtime": [
-        "./packages/faifo-design/src/forms/date-time/runtime.js"
-      ]
+      "faifo-design/date-picker/runtime": ["./packages/faifo-design/src/forms/date-time/runtime.js"]
     },
     "jsx": "react-jsx",
     "jsxImportSource": "@ketvietlab/ketjs-view"

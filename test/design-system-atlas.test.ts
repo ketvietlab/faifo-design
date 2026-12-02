@@ -54,11 +54,7 @@ test('design system: KetAtlas materialization is complete and reproducible', () 
     assert.equal(lock.registeredComponents, componentRegistry.length)
     assert.deepEqual(
       lock.files.map((file) => file.path),
-      [
-        'assets/faifo-design.css',
-        'assets/faifo-design-contracts.js',
-        'assets/faifo-design-runtime.js',
-      ],
+      ['assets/faifo-design.css', 'assets/faifo-design-contracts.js', 'assets/faifo-design-runtime.js'],
     )
 
     writeFileSync(join(directory, 'assets/faifo-design.css'), `${css}/* stale */\n`)

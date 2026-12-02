@@ -93,9 +93,7 @@
     flex-wrap: nowrap;
   }
 
-  :where([data-faifo-design])
-    [data-ui="list-chrome"][data-pattern="list-chrome"]
-    [data-ui="list-search"] {
+  :where([data-faifo-design]) [data-ui="list-chrome"][data-pattern="list-chrome"] [data-ui="list-search"] {
     display: flex;
     flex: 1 1 16rem;
     align-items: stretch;
@@ -266,17 +264,13 @@
     pointer-events: none;
   }
 
-  :where([data-faifo-design])
-    [data-ui="list-chrome"][data-pattern="list-chrome"]
-    [data-ui="list-status"] {
+  :where([data-faifo-design]) [data-ui="list-chrome"][data-pattern="list-chrome"] [data-ui="list-status"] {
     color: var(--faifo-text-muted);
     font-size: var(--faifo-text-sm);
     line-height: var(--faifo-line-sm);
   }
 
-  :where([data-faifo-design])
-    [data-ui="list-chrome"][data-pattern="list-chrome"]
-    [data-ui="list-actions"] {
+  :where([data-faifo-design]) [data-ui="list-chrome"][data-pattern="list-chrome"] [data-ui="list-actions"] {
     display: inline-flex;
     flex-wrap: wrap;
     justify-content: flex-end;
@@ -332,9 +326,7 @@
   }
 
   :where([data-faifo-design]) [data-ui="bulk-summary"],
-  :where([data-faifo-design])
-    [data-ui="list-chrome"][data-pattern="list-chrome"]
-    [data-ui="pager-summary"] {
+  :where([data-faifo-design]) [data-ui="list-chrome"][data-pattern="list-chrome"] [data-ui="pager-summary"] {
     display: inline-flex;
     flex-wrap: nowrap;
     align-items: center;
@@ -355,9 +347,7 @@
    * used to set `min-width: 0` with three attribute selectors, and an unscoped
    * `[data-ui="pager-summary"]` rule lost to it despite coming later.
    */
-  :where([data-faifo-design])
-    [data-ui="list-chrome"][data-pattern="list-chrome"]
-    [data-ui="pager-summary"] {
+  :where([data-faifo-design]) [data-ui="list-chrome"][data-pattern="list-chrome"] [data-ui="pager-summary"] {
     justify-content: flex-end;
     min-width: 14ch;
     font-variant-numeric: tabular-nums;
@@ -365,12 +355,8 @@
   }
 
   :where([data-faifo-design]) [data-ui="bulk-action-list"],
-  :where([data-faifo-design])
-    [data-ui="list-chrome"][data-pattern="list-chrome"]
-    [data-ui="pager-actions"],
-  :where([data-faifo-design])
-    [data-ui="list-chrome"][data-pattern="list-chrome"]
-    [data-ui="pager-pages"] {
+  :where([data-faifo-design]) [data-ui="list-chrome"][data-pattern="list-chrome"] [data-ui="pager-actions"],
+  :where([data-faifo-design]) [data-ui="list-chrome"][data-pattern="list-chrome"] [data-ui="pager-pages"] {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
@@ -409,9 +395,7 @@
 
   /* A toolbar can fold its filters into one disclosure. The toggle is a control
      beside the search; it only shows where the filters do not fit, see below. */
-  :where([data-faifo-design])
-    [data-ui="list-chrome"][data-pattern="list-chrome"]
-    [data-ui="list-filters"] {
+  :where([data-faifo-design]) [data-ui="list-chrome"][data-pattern="list-chrome"] [data-ui="list-filters"] {
     flex: 0 1 auto;
     min-width: 0;
   }
@@ -492,9 +476,7 @@
        facets were pushed past the screen edge and stacked into a tall empty band.
        Search takes its own line, facets wrap on the next, and the last line holds
        the status and actions at the start and the pager at the end. */
-    :where([data-faifo-design])
-      [data-ui="list-chrome"][data-pattern="list-chrome"]
-      [data-ui="list-search"] {
+    :where([data-faifo-design]) [data-ui="list-chrome"][data-pattern="list-chrome"] [data-ui="list-search"] {
       flex-basis: 100%;
       min-width: 0;
       max-width: none;
@@ -542,9 +524,7 @@
       margin-left: auto;
     }
 
-    :where([data-faifo-design])
-      [data-ui="list-chrome"][data-pattern="list-chrome"]
-      [data-ui="list-sort"] {
+    :where([data-faifo-design]) [data-ui="list-chrome"][data-pattern="list-chrome"] [data-ui="list-sort"] {
       flex: 1 1 8rem;
       grid-template-columns: minmax(0, 1fr) auto;
       min-width: 0;
@@ -565,9 +545,7 @@
       flex: 1 1 8rem;
     }
 
-    :where([data-faifo-design])
-      [data-ui="list-chrome"][data-pattern="list-chrome"]
-      [data-ui="list-filters"] {
+    :where([data-faifo-design]) [data-ui="list-chrome"][data-pattern="list-chrome"] [data-ui="list-filters"] {
       position: relative;
       flex: 0 0 auto;
     }

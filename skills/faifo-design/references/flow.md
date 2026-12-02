@@ -1,7 +1,7 @@
 # Flow compatibility
 
 Flow UI is an existing compact work-management kit, scoped under data-flow-ui.
-Flow owns its UI kit and inherits Két's design DNA. User decision (2026-10-08):
+Flow owns its UI kit and inherits Faifo Design's design DNA. User decision (2026-10-08):
 changes inside flow-ui are not limited by its current dimensions or Suite page/form
 patterns. Evolve Flow components, layout and interactions in their owning package;
 document and measure each changed contract. The dimensions below are the current

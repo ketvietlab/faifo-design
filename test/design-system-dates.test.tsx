@@ -125,7 +125,10 @@ test('DatePicker retains native field semantics with a separately labelled dialo
   assert.match(html, /popover="auto" role="dialog" aria-labelledby="day-calendar-title"/)
   assert.doesNotMatch(html, /<label[^>]*>[\s\S]*?<button[\s\S]*?<\/label>/)
   for (const state of [{ disabled: true }, { readOnly: true }])
-    assert.match(render(<DatePicker {...props} {...state} />), /<button[^>]*name="faifo-date-open"[^>]*disabled/)
+    assert.match(
+      render(<DatePicker {...props} {...state} />),
+      /<button[^>]*name="faifo-date-open"[^>]*disabled/,
+    )
 })
 
 test('DateRangePicker exposes seven Vietnamese presets without extra submitted values', () => {
@@ -281,10 +284,6 @@ test('a record date field uses its resolved screen locale for both date and date
 test('record form full-span rules do not reach into date/time parts', () => {
   const css = readFileSync('packages/faifo-design/src/patterns/record-form/styles.css', 'utf8')
   assert.doesNotMatch(css, /\[data-ui="form-grid"\] \[data-ui="field"\]/)
-  const auth = readFileSync('packages/ketsuite/src/modules/backend/design/auth.css', 'utf8')
-  assert.doesNotMatch(auth, /^ {2}\[data-ui="field"\]/m)
-  const forms = readFileSync('packages/ketsuite/src/modules/backend/design/forms.css', 'utf8')
-  assert.doesNotMatch(forms, /\[data-ui="date-picker"\](?!:not\(\[data-date-mode\]\))/)
 })
 
 test('#1676 days are written and typed in the order of the language the reader chose', () => {

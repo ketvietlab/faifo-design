@@ -64,10 +64,8 @@ test('a filter section panel is as wide as its values, not the 26rem the forms n
   assert.match(css, /\[data-ui="menu-panel"\] \{[^}]*inline-size: min\(26rem, 100cqi\);/)
 })
 
-test('a between-aligned Inline spreads across its row in the backend kit', () => {
-  // The kit no longer overrides the public Inline, whose own rule is a full-width flex row.
-  const css = readFileSync('packages/ketsuite/src/modules/backend/design/controls.css', 'utf8')
-  assert.doesNotMatch(css, /\[data-ui="inline"\]/)
+test('a between-aligned Inline spreads across its row', () => {
+  // The public Inline is a full-width flex row by its own rule.
   const layout = readFileSync('packages/faifo-design/src/layouts/layout/styles.css', 'utf8')
   assert.match(layout, /\[data-ui="inline"\] \{\s*display: flex;/)
 })

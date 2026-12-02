@@ -5,7 +5,35 @@ entry under **Unreleased**. A release renames that heading to its version number
 (see *Changelog* in the README). A version without a heading below has no
 recorded entry.
 
+Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
+with today's identifiers, so a name below can be searched for in the current source.
+
 ## Unreleased
+
+### Renamed to faifo-design
+
+The design system is now the package `faifo-design`, developed in its own repository. This is a
+breaking rename for every consumer; no component behaviour changes with it.
+
+- Package and entry points: `@ketvietlab/design-system` → `faifo-design` (`/styles.css`,
+  `/tokens.css`, `/runtime`, `/runtime/auto.js`, `/contract`, `/catalogue`, `/date-picker`,
+  `/help/runtime`).
+- Tokens: `--kv-*` → `--faifo-*`. Attributes: `data-kv-*` → `data-faifo-*`; the scope attribute
+  `data-kv-design-system` → `data-faifo-design`.
+- Components: `KetGrid`, `KetTable` and every type, helper and island named after them →
+  `FaifoGrid`, `FaifoTable` (`createFaifoGrid`, `createFaifoTableView`, `faifoGridOptions`,
+  `FAIFO_GRID_NO_CHANGES`, …). Their hooks move from `kg-*`/`kt-*` to `fg-*`/`ft-*`, and
+  `ket-grid-island` → `faifo-grid-island`.
+- Events: `ket:screen-help-request`, `ket:relation-created`, `ket:grid-ready`,
+  `ket:search-filter-navigate` and `ket:records-changed` → `faifo:*`. The reorder drag type is
+  `application/x-faifo-reorder`; the apply-on-input focus key is
+  `faifo-design.apply-on-input.focus`; keyframes and Mermaid classes use the `faifo-` prefix.
+- Commands: `ket-design-system-atlas` → `faifo-design-atlas`, `ket-design-system-layout-audit` →
+  `faifo-design-layout-audit`; materialized KetAtlas assets are `assets/faifo-design*.{css,js}`.
+  The skill is `faifo-design`.
+- Unchanged, because the KetJS framework owns them: `@ketvietlab/ketjs-view`, the
+  `ket.reset|theme|app|user` cascade layers, `data-ket-*` fragment attributes and
+  `ket:navigation-*` events.
 
 ### Elevation, control states and finish
 
@@ -134,13 +162,13 @@ prop, export, `data-ui` hook or token changes.
 - Standardize Text roles, shared Lucide Icon, inline Link, independent action tone/variant and stable loading geometry.
 - Consolidate Field/FieldFrame label/help/error ownership; add supported scalar props, affixes, native search clear, textarea rows/resize, money currency/precision, and checked/value separation with mixed choice state.
 - Extend token-based responsive layouts, badge progress/icons, native removable tag commands, avatar image fallback, shared loading indicators, progress sizes and accessible tooltip triggers/Escape.
-- Preserve Két colours, Lucide, 32/36px default controls, native navigation, side labels, and compatibility aliases. CountBadge announcements now require `announce`; Notice supports an explicit announcement policy.
+- Preserve Faifo colours, Lucide, 32/36px default controls, native navigation, side labels, and compatibility aliases. CountBadge announcements now require `announce`; Notice supports an explicit announcement policy.
 - Expand `/primitives` and the normalization matrix in README, hook inventory, rendering contracts and browser interaction/geometry checks.
 
 ### Shared visual rhythm
 
-- Pin typography, spacing, button and input dimensions to Polaris React 13.9.5 / tokens 9.4.2. Default actions use large (32px desktop / 36px mobile) to align with inputs; compact is 28/32px. Preserve Két colours, weights, Lucide and field layout.
-- Apply Polaris grouping and spacing principles through Két roles: common page gutters, surface/table/modal insets, and heading gaps; retain Két colours and Lucide.
+- Pin typography, spacing, button and input dimensions to Polaris React 13.9.5 / tokens 9.4.2. Default actions use large (32px desktop / 36px mobile) to align with inputs; compact is 28/32px. Preserve Faifo colours, weights, Lucide and field layout.
+- Apply Polaris grouping and spacing principles through Faifo roles: common page gutters, surface/table/modal insets, and heading gaps; retain Faifo colours and Lucide.
 - Keep desktop table rows at 40px across density presets, with 6px cell padding; mobile retains larger rows.
 - Remove grouped-presentation and page-body overrides of composed layout spacing.
 - Migration: grouped pages now use the same spacing as default pages. Use public Stack gap variants for deliberate grouping; remove local spacing compensations. To roll back, revert this rhythm change as a unit, not individual module overrides.

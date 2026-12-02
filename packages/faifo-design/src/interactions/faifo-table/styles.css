@@ -258,9 +258,7 @@
     inset: 0;
     content: "";
   }
-  :where([data-faifo-design])
-    [data-ui="ft-cell"]
-    :is(a:not([data-primary="true"]), button, input, select) {
+  :where([data-faifo-design]) [data-ui="ft-cell"] :is(a:not([data-primary="true"]), button, input, select) {
     position: relative;
     z-index: var(--faifo-layer-local-raised);
   }
@@ -403,9 +401,7 @@
     padding: var(--faifo-space-2);
     border-bottom: 1px solid var(--faifo-table-border);
   }
-  :where([data-faifo-design])
-    [data-ui="faifo-table"][data-responsive="stack"]
-    [data-ui="ft-row"]:last-child {
+  :where([data-faifo-design]) [data-ui="faifo-table"][data-responsive="stack"] [data-ui="ft-row"]:last-child {
     border-bottom: 0;
   }
   /* A stacked row is one block, so the bar runs along the whole row rather than its first line. */

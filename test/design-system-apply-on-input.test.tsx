@@ -329,11 +329,7 @@ test('apply on input: an island redrawing the form in place gives the new field 
   redraw()
   assert.equal(fresh.focused, true)
   assert.deepEqual(fresh.selection, [5, 5])
-  assert.equal(
-    storage.getItem('faifo-design.apply-on-input.focus'),
-    null,
-    'a later reload does not refocus',
-  )
+  assert.equal(storage.getItem('faifo-design.apply-on-input.focus'), null, 'a later reload does not refocus')
 })
 
 test('apply on input: focus is not pulled back once the reader has left the typed field', () => {

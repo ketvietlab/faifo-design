@@ -11,10 +11,7 @@ import {
   encodeQr,
   reedSolomon,
 } from '../packages/faifo-design/src/data-display/qr-code/encode.ts'
-import type {
-  QrErrorCorrection,
-  QrMatrix,
-} from '../packages/faifo-design/src/data-display/qr-code/encode.ts'
+import type { QrErrorCorrection, QrMatrix } from '../packages/faifo-design/src/data-display/qr-code/encode.ts'
 
 // The checks below read a symbol back the way a scanner does, from the standard's tables and
 // placement rules, rather than repeating the encoder's own arithmetic.
@@ -202,12 +199,12 @@ test('qr code: format and version information are the standard BCH codes, drawn 
     ['H', 0b001011010001001],
   ]
   for (const [level, bits] of known) {
-    const matrix = encodeQr('KET', { errorCorrection: level, mask: 0 })
+    const matrix = encodeQr('FAIFO', { errorCorrection: level, mask: 0 })
     assert.deepEqual(readFormat(matrix.modules), { first: bits, second: bits }, level)
   }
   for (const level of ['L', 'M', 'Q', 'H'] as const)
     for (let mask = 0; mask < 8; mask++) {
-      const matrix = encodeQr('KET', { errorCorrection: level, mask })
+      const matrix = encodeQr('FAIFO', { errorCorrection: level, mask })
       const expected = bch(({ L: 1, M: 0, Q: 3, H: 2 }[level] << 3) | mask, 10, 0x537) ^ 0x5412
       assert.deepEqual(readFormat(matrix.modules), { first: expected, second: expected }, `${level}${mask}`)
       assert.equal(matrix.mask, mask)

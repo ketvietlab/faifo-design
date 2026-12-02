@@ -1,7 +1,13 @@
 // A column as the consumer declares it, and the same column with every default filled in, which is
 // what the model and the runtime read.
 
-import type { FaifoGridColumnType, FaifoGridOption, FaifoGridValue, ParseResult, ValueSpec } from './values.ts'
+import type {
+  FaifoGridColumnType,
+  FaifoGridOption,
+  FaifoGridValue,
+  ParseResult,
+  ValueSpec,
+} from './values.ts'
 import { formatValue, isBlank, parseValue } from './values.ts'
 
 export type FaifoGridRow = Record<string, unknown>

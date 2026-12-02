@@ -70,7 +70,9 @@ test('design system: the layer scale orders menu < popover < dialog < dock < toa
     layer(`var(--faifo-layer-${name})`),
   )
   assert.deepEqual(page, [0, 10, 40, 50, 100, 150, 200])
-  const local = ['below', 'raised', 'overlay', 'edge'].map((name) => layer(`var(--faifo-layer-local-${name})`))
+  const local = ['below', 'raised', 'overlay', 'edge'].map((name) =>
+    layer(`var(--faifo-layer-local-${name})`),
+  )
   assert.deepEqual(local, [-1, 1, 2, 3])
   assert.ok(Math.max(...local) < layer('var(--faifo-layer-sticky)'))
 })

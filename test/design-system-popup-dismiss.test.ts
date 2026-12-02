@@ -3,14 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const runtime = readFileSync('packages/faifo-design/src/runtime/index.js', 'utf8')
-const timeframe = readFileSync(
-  'packages/faifo-design/src/data-operations/timeframe-filter/index.tsx',
-  'utf8',
-)
-const listControls = readFileSync(
-  'packages/faifo-design/src/data-operations/list-controls/index.tsx',
-  'utf8',
-)
+const timeframe = readFileSync('packages/faifo-design/src/data-operations/timeframe-filter/index.tsx', 'utf8')
+const listControls = readFileSync('packages/faifo-design/src/data-operations/list-controls/index.tsx', 'utf8')
 const searchFilter = readFileSync('packages/faifo-design/src/interactions/search-filter/index.tsx', 'utf8')
 
 test('design system: popups built on details close on an outside click and on Escape', () => {

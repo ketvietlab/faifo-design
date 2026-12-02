@@ -47,11 +47,6 @@ test('an embedded page takes the height the location bar leaves and lets the fra
   assert.match(css, /\[data-ui="embedded-page"\] \{[^}]*flex: 1 1 auto;[^}]*min-block-size: 24rem;/)
   assert.doesNotMatch(css, /\[data-ui="embedded-page"\] \{[^}]*block-size: calc/)
   assert.match(css, /\[data-ui="embedded-page-frame"\] \{[^}]*flex: 1;[^}]*border: 0;/)
-  const backend = readFileSync('packages/ketsuite/src/modules/backend/design/lists.css', 'utf8')
-  assert.match(
-    backend,
-    /\[data-ui="content"\]:has\(> \[data-ui="embedded-page"\]\) \{[^}]*display: flex;[^}]*flex: 1 1 auto;[^}]*flex-direction: column;[^}]*padding: 0;/,
-  )
   const all = readFileSync('packages/faifo-design/src/styles.css', 'utf8')
   assert.match(all, /@import "\.\/patterns\/embedded-page\/styles\.css";/)
 })

@@ -1,0 +1,118 @@
+# Faifo Design agent rules
+
+This file is the canonical guide for coding agents and contributors. `AGENT.md` points here.
+
+## Repository scope
+
+This repository holds Faifo Design only:
+
+- `packages/faifo-design`: the public package `faifo-design` (components, tokens, `data-ui` contract,
+  runtime, catalogue). Its only runtime dependency is `@ketvietlab/ketjs-view`; the first release
+  line supports ketjs-view and no other renderer.
+- `packages/docs`: the documentation site, a static ketjs-view site built with `ket-view build`.
+- `skills/faifo-design`: the agent skill for people building screens with the design system.
+- `test/`, `tools/`: the design-system tests and the build, inventory, governance and release tools.
+
+Applications that consume the design system live in their own repositories and adopt a published
+version. Nothing here may name a customer, an internal domain or host, a secret or real data: the
+repository and the package are public (MIT).
+
+`UPSTREAM.json` records the revision this repository was split from. It is a record, not a pin.
+
+## Names
+
+The design system is **Faifo Design**; its package, CLI prefix, skill, token prefix and scope
+attribute all say `faifo`: `faifo-design`, `faifo-design-atlas`, `faifo-design-layout-audit`,
+`--faifo-*`, `data-faifo-design`, `FaifoGrid`, `FaifoTable`, `faifo:*` events. Do not reintroduce
+the former names. Identifiers that belong to the KetJS framework keep the framework's spelling:
+`@ketvietlab/ketjs-view`, the `ket.reset|theme|app|user` cascade layers, `data-ket-*` fragment
+attributes and `ket:navigation-*` events.
+
+## Language
+
+- Everything stored in the repository is in English: code, comments, documentation, commit
+  messages and branch names. Vietnamese remains correct for product strings and specimen copy.
+- Pull request descriptions are written in Vietnamese; titles stay in English.
+- Conversation with a maintainer follows the language they use.
+- Do not add an agent `Co-Authored-By` trailer to commits or a "Generated with" line to pull
+  requests and comments.
+
+## Branches and pull requests
+
+Three long-lived branches, in the order a change travels:
+
+| Branch        | Takes                                             | Gate                                   |
+| ------------- | ------------------------------------------------- | -------------------------------------- |
+| `integration` | every feature and fix pull request                | author's focused local checks          |
+| `develop`     | only the promotion pull request from `integration`| `verify` (the whole suite)             |
+| `main`        | `release/<version>` and `hotfix/<version>`        | `verify`, then the owner releases      |
+
+- Branch from `origin/integration`. Name branches `feat/…`, `fix/…`, `docs/…` or `chore/…`; no
+  agent-specific prefixes.
+- A feature or fix pull request targets **`integration`**. Only a pull request whose head is
+  `integration` targets `develop`.
+- A release is cut as `release/<version>` from `develop` and merged into `main`. `main` is the
+  code the published package and the public documentation site come from. A `hotfix/<version>`
+  branches from `main`, merges into `main`, and is merged back into `integration`.
+- **Never merge a pull request without the maintainer's explicit permission in the session.** After
+  a merge, confirm the commit is on the target (`git merge-base --is-ancestor`). When a pull request
+  merged before later commits were pushed, open a new pull request for the rest.
+- The `pre-push` hook refuses a direct push to `main`, `develop` or `integration`.
+- Do not work in the main checkout. Create a linked worktree beside it
+  (`faifo-design-<type>-<name>`), and remove it once its pull request is opened, reviewed or merged.
+  Never use a bare `git stash`.
+- Publishing to npm and deploying the documentation site are the owner's decisions; an agent does
+  neither on its own.
+
+## Local verification
+
+Integration carries no broad CI, so the author runs the checks for what changed and writes the
+commands and results in the pull request. Say what ran locally; do not call it "CI green".
+
+```bash
+# Run from: repository root
+npm ci
+npm run build                       # packages/faifo-design/dist, needed by the docs site
+npm run check                       # inventory + type-check
+npm run test:one -- test/design-system-actions.test.tsx   # the tests for what you changed
+npm run format:check && npm run lint
+npm run design:governance:check
+```
+
+- Tests run from source through tsx; `npm test` runs every file in a few seconds.
+- A new test must be proven by mutation: it fails on the code before the change.
+- Do not pipe a verification command through `tail` or `grep` and lose its exit status; write the
+  log to a file and read it.
+- The `pre-commit` hook runs Biome on staged files plus the inventory and governance checks. Do
+  not bypass it with `--no-verify`; `npm run format` fixes formatting.
+- A change to the documentation site runs `npm run docs:check`, `npm run docs:test` and
+  `npm run docs:build` (the build verifies links and that every component has its page).
+- `npm run verify` is the whole gate the promotion into `develop` runs.
+
+## Design-system rules
+
+Read [the skill](skills/faifo-design/SKILL.md) before UI work. The contracts live in
+[the package README](packages/faifo-design/README.md); the short version:
+
+- The package is the only source of tokens, typography, primitives, layouts, patterns and the
+  `data-ui` contract. Do not copy or fork its CSS, add local tokens or draw your own shadows.
+- Tokens have three tiers, all declared in `foundations/tokens.css`: reference `--faifo-ref-*`
+  (read only by `tokens.css`) → semantic → component. Component CSS uses no `--faifo-ref-*`, no
+  hex colour and no numeric `z-index`; layering comes from `--faifo-layer-*`, elevation from
+  `--faifo-shadow-*`.
+- A missing capability or a defect is fixed in the component, with a specimen and a test in the
+  same pull request. A new public export needs an entry in `catalogue/inventory-policy.json`, a
+  registration in `catalogue/registry.ts` when it is a component, and a documentation page under
+  `packages/docs/content/components`.
+- Every pull request that changes the API or behaviour of the package adds a `###` entry under
+  the single `## Unreleased` heading of `packages/faifo-design/CHANGELOG.md`.
+- Every behaviour, contract or workflow change updates its documentation in the same change.
+
+## Documentation site
+
+`packages/docs` renders three sections the way component libraries usually do: **Design**
+(principles and foundations), **Develop** (installation, usage, theming, contributing) and
+**Components** (one page per component family: when to use it, live examples with their source,
+and an API reference). The API tables and example sources are generated from
+`packages/faifo-design/src` at build time, so they cannot drift from the code; the prose is the
+Markdown under `packages/docs/content`. See [packages/docs/README.md](packages/docs/README.md).

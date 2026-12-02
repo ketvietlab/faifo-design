@@ -81,17 +81,17 @@ test('a native select keeps its chevron on the control row below the label', () 
   )
   assert.match(html, /data-kind="select"/)
   const css = readFileSync(
-    new URL('../../packages/faifo-design/src/primitives/field/styles.css', import.meta.url),
+    new URL('../packages/faifo-design/src/primitives/field/styles.css', import.meta.url),
     'utf8',
   )
   assert.match(css, /\[data-kind="select"\] > select\[data-ui="field-control"\] \{\s+grid-row: 2;/)
   assert.match(
     css,
-    /\[data-kind="select"\]:has\(> select\)::after \{\s+content: "";\s+grid-column: 1;\s+grid-row: 2;/,
+    /\[data-kind="select"\] > select \+ \[data-ui="icon"\] \{\s+grid-column: 1;\s+grid-row: 2;/,
   )
   // A hidden label leaves the select on the first row, chevron included.
   assert.match(
     css,
-    /\[data-label-hidden="true"\]\[data-kind="select"\]:has\(> select\)::after \{\s+grid-column: 1;\s+grid-row: 1;/,
+    /\[data-label-hidden="true"\]\[data-kind="select"\]\s+> select\s+\+ \[data-ui="icon"\] \{\s+grid-column: 1;\s+grid-row: 1;/,
   )
 })

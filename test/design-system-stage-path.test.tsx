@@ -58,11 +58,8 @@ test('a closed outcome takes its tone once it is the current step', () => {
 test('the chevron is drawn behind the step, so a focus ring is never clipped', () => {
   const shape = rule(':where([data-faifo-design]) [data-ui="stage-path-label"]::before')
   assert.match(shape, /clip-path: polygon\(/)
-  assert.match(shape, /z-index: -1;/)
-  assert.doesNotMatch(
-    rule(':where([data-faifo-design]) [data-ui="stage-path-label"]'),
-    /clip-path|overflow/,
-  )
+  assert.match(shape, /z-index: var\(--faifo-layer-local-below\);/)
+  assert.doesNotMatch(rule(':where([data-faifo-design]) [data-ui="stage-path-label"]'), /clip-path|overflow/)
   assert.match(
     rule(':where([data-faifo-design]) a[data-ui="stage-path-label"]:focus-visible'),
     /outline: 2px solid var\(--faifo-color-focus\);/,

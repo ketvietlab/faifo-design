@@ -1,8 +1,7 @@
 // Builds the public package stylesheet from its canonical CSS import graph.
 //
-// Consumers resolve faifo-design/styles.css directly. Keeping the
-// bundle in the design-system package (rather than copying it into KetSuite)
-// preserves one source of truth and gives the complete graph one cache identity.
+// Consumers resolve faifo-design/styles.css directly. Keeping the bundle in the
+// package preserves one source of truth and gives the complete graph one cache identity.
 
 import { mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -22,7 +21,7 @@ export async function buildDesignSystemStyles(output) {
     minify: true,
     platform: 'browser',
     target: 'es2022',
-    // Runtime CSS is served at a content-addressed URL by KetJS. Embedding the
+    // Runtime CSS is served at a content-addressed URL by a KetJS host. Embedding the
     // fonts keeps that bundle relocatable without a separate font asset route.
     loader: { '.woff2': 'dataurl' },
     banner: {

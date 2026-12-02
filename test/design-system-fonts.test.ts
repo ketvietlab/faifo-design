@@ -42,9 +42,6 @@ test('public stylesheet embeds the Porto Faifo and Inter faces when served at a 
     assert.match(css, /--faifo-font-display: var\(--faifo-font-sans\)/u)
     assert.match(css, /--faifo-font-mono: "Porto Faifo Mono", /u)
     assert.match(css, /font-optical-sizing:auto/u)
-    const backend = await readFile('packages/ketsuite/src/modules/backend/index.ts', 'utf8')
-    assert.match(backend, /import\.meta\.resolve\('faifo-design\/styles\.css'\)/u)
-    assert.match(backend, /styles:\s*\[\s*designSystemStyles,/u)
   } finally {
     await rm(dir, { recursive: true, force: true })
   }

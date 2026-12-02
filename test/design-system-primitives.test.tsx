@@ -3,12 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { Icon } from 'faifo-design'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import {
-  CataloguePage,
-  PrimitiveHarness,
-  componentRegistry,
-  primitiveSections,
-} from 'faifo-design/catalogue'
+import { CataloguePage, PrimitiveHarness, componentRegistry, primitiveSections } from 'faifo-design/catalogue'
 
 const render = (view: Parameters<typeof renderToString>[0]) =>
   renderToString(view).replace(/<!--.*?-->/gs, '')
@@ -265,7 +260,9 @@ test('elevation picks its colour per scheme and controls keep their state edges'
     for (const state of ['hover', 'active'])
       assert.match(
         actions,
-        new RegExp(`${filled}:${state}:not\\(:disabled\\) \\{\\s*--faifo-action-stroke: [^;]+;\\s*background: `),
+        new RegExp(
+          `${filled}:${state}:not\\(:disabled\\) \\{\\s*--faifo-action-stroke: [^;]+;\\s*background: `,
+        ),
       )
   }
   // Pressed and unavailable actions are flat; a chromeless one never had depth.

@@ -194,10 +194,7 @@
   }
 
   /* A sized select keeps its chevron at its own end, not at the end of the column. */
-  :where([data-faifo-design])
-    [data-ui="field"][data-kind="select"][data-width]
-    > select
-    + [data-ui="icon"] {
+  :where([data-faifo-design]) [data-ui="field"][data-kind="select"][data-width] > select + [data-ui="icon"] {
     justify-self: start;
     margin-inline: calc(min(100%, var(--faifo-field-width)) - var(--faifo-space-3) - var(--faifo-space-4)) 0;
   }

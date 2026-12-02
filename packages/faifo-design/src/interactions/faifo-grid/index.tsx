@@ -285,7 +285,8 @@ const held = (value: unknown): boolean =>
 /** The island's JSON config as `createFaifoGrid` options. */
 export const faifoGridOptions = (config: FaifoGridIslandConfig): FaifoGridOptions => {
   const idField = config.idField ?? 'id'
-  const locked = (row: FaifoGridRow): boolean => (config.lockedField ? row[config.lockedField] === true : false)
+  const locked = (row: FaifoGridRow): boolean =>
+    config.lockedField ? row[config.lockedField] === true : false
   const belowMin = config.labels?.belowMin ?? defaultFaifoGridLabels.belowMin
   const aboveMax = config.labels?.aboveMax ?? defaultFaifoGridLabels.aboveMax
   const number = new Intl.NumberFormat(config.locale)
@@ -548,7 +549,9 @@ export const faifoGrid = (props: IslandProps): IslandController => {
       </div>
     ),
     mount: ({ root }) => {
-      const host = (root as unknown as HTMLElement).querySelector<HTMLElement>('[data-ui="faifo-grid-island"]')
+      const host = (root as unknown as HTMLElement).querySelector<HTMLElement>(
+        '[data-ui="faifo-grid-island"]',
+      )
       if (!host) return
       const placeholder = host.querySelector<HTMLElement>('[data-ui="fg-placeholder"]')
       if (placeholder) placeholder.hidden = true

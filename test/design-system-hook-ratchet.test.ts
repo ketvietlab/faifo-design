@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
   designSystemHookRestyles,
@@ -12,27 +10,8 @@ import {
   hookRestyleRatchet,
 } from '../packages/faifo-design/src/contract/index.ts'
 
-/**
- * Stylesheets in this workspace that restyle a design-system element may only
- * become fewer. The hook list is the design system's own `HOOKS`, so a new
- * component is covered the day it ships.
- *
- * Scope: every stylesheet under `packages/` except the design system itself and
- * the Flow kit. `flow-ui` and `flow-client` are an owner-approved exception
- * (26-11-2026): Flow keeps its own stylesheet for the open-core kit and is not
- * part of the design-system refactor. Application modules outside this workspace
- * run the same check against their own baseline.
- */
-const BASELINE = 'test/design-system-hook-baseline.json'
-/** The target branch the baseline may only shrink against; CI sets it on pull requests. */
-const BASE_REF = process.env.HOOK_BASELINE_BASE_REF
-/**
- * The commit that introduced the baselines. Until the target branch has one, growth
- * is measured against this fixed copy, never against the baseline the change itself
- * brings. Merge the change that carries it with a merge commit so it stays reachable.
- */
-const BOOTSTRAP_COMMIT = 'c9f0e17bde9f39249420ea1f9744e18577416e05'
-const OUT_OF_SCOPE = /^packages\/(design-system|flow-ui|flow-client)\//u
+// The ratchet is the contract a consumer runs over its own stylesheets with its own
+// baseline. These tests hold the rule itself; no application stylesheet lives here.
 
 const hooks = (css: string, known: readonly string[] = HOOKS) =>
   designSystemHookRestyles(css, known).map((restyle) => `${restyle.hook}:${restyle.line}`)
@@ -194,9 +173,9 @@ test('hook restyles: a comment between simple selectors is not a descendant comb
 })
 
 test('hook ratchet: a comment joining a hook and a class in an application stylesheet fails', () => {
-  const file = 'packages/ketsuite/src/modules/backend/design/auth.css'
-  const source = readFileSync(file, 'utf8')
-  const baseline = JSON.parse(readFileSync(BASELINE, 'utf8')) as HookBaseline
+  const file = 'app/screens.css'
+  const source = '.login {\n  color: red;\n}\n'
+  const baseline: HookBaseline = {}
   assert.ok(!baseline[file]?.includes('badge'), `${file} must not list badge for this check to mean anything`)
   const line = source.split('\n').length + (source.endsWith('\n') ? 0 : 1)
   const ratchet = (rule: string) =>
@@ -208,9 +187,9 @@ test('hook ratchet: a comment joining a hook and a class in an application style
 })
 
 test('hook ratchet: a new pair after an emoji comment in an application stylesheet fails', () => {
-  const file = 'packages/ketsuite/src/modules/backend/design/auth.css'
-  const source = readFileSync(file, 'utf8')
-  const baseline = JSON.parse(readFileSync(BASELINE, 'utf8')) as HookBaseline
+  const file = 'app/screens.css'
+  const source = '.login {\n  color: red;\n}\n'
+  const baseline: HookBaseline = {}
   assert.ok(!baseline[file]?.includes('badge'), `${file} must not list badge for this check to mean anything`)
   const line = source.split('\n').length + (source.endsWith('\n') ? 0 : 1)
   for (const comment of ['/* theme */', '/* 🎨 */']) {
@@ -349,67 +328,4 @@ test('hook baseline: an entry the target branch does not list fails, naming it',
   assert.match(message, /a\.css {2}badge/)
   assert.match(message, /packages\/faifo-design/)
   assert.equal(formatHookBaselineGrowth([], 'baseline.json', 'origin/develop'), '')
-})
-
-test('stylesheets outside the design system only restyle its elements where the baseline allows', () => {
-  // Tracked stylesheets only: the build writes generated CSS into ignored source
-  // directories, and the ratchet must read the same files before and after a build.
-  const files = execFileSync('git', ['ls-files', '-z', '--', 'packages/**/*.css'], {
-    encoding: 'utf8',
-  })
-    .split('\0')
-    .filter((file) => file && !OUT_OF_SCOPE.test(file))
-    .sort()
-  assert.ok(files.length > 0, 'the scan found no stylesheet; the glob or the working directory moved')
-  assert.ok(
-    files.every((file) => !/^packages\/(design-system|flow-ui|flow-client)\//u.test(file)),
-    'out-of-scope packages leaked into the scan',
-  )
-  const baseline = JSON.parse(readFileSync(BASELINE, 'utf8')) as HookBaseline
-  for (const [file, listed] of Object.entries(baseline))
-    assert.deepEqual(
-      listed,
-      [...new Set(listed)].sort(),
-      `${BASELINE}: ${file} must list unique hooks in order`,
-    )
-  const report = hookRestyleRatchet(
-    files.map((file) => ({ file, source: readFileSync(file, 'utf8') })),
-    HOOKS,
-    baseline,
-  )
-  assert.equal(formatHookRatchet(report, BASELINE), '')
-})
-
-test('the hook baseline only shrinks against the target branch', (t) => {
-  if (!BASE_REF) {
-    t.skip('HOOK_BASELINE_BASE_REF is not set; CI sets it to the pull request target branch')
-    return
-  }
-  const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8', stdio: 'pipe' })
-  const exists = (args: string[]) => {
-    try {
-      git(args)
-      return true
-    } catch {
-      return false
-    }
-  }
-  // The merge base is what this change started from: an entry it does not list was
-  // added by this change, whatever the target branch did since.
-  const mergeBase = git(['merge-base', 'HEAD', BASE_REF]).trim()
-  let reference = mergeBase
-  let label = `the merge base with ${BASE_REF}`
-  if (!exists(['cat-file', '-e', `${mergeBase}:./${BASELINE}`])) {
-    assert.ok(
-      exists(['merge-base', '--is-ancestor', BOOTSTRAP_COMMIT, 'HEAD']) &&
-        exists(['cat-file', '-e', `${BOOTSTRAP_COMMIT}:./${BASELINE}`]),
-      `${BASE_REF} has no ${BASELINE} and the bootstrap commit ${BOOTSTRAP_COMMIT} with its baseline is not ` +
-        'in this history, so the baseline has nothing to shrink against. Fetch full history, or restore the commit.',
-    )
-    reference = BOOTSTRAP_COMMIT
-    label = `the bootstrap baseline at ${BOOTSTRAP_COMMIT.slice(0, 9)}`
-  }
-  const base = JSON.parse(git(['show', `${reference}:./${BASELINE}`])) as HookBaseline
-  const baseline = JSON.parse(readFileSync(BASELINE, 'utf8')) as HookBaseline
-  assert.equal(formatHookBaselineGrowth(hookBaselineGrowth(baseline, base), BASELINE, label), '')
 })

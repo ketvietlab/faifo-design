@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { DataTable, EmptyState } from 'faifo-design'
+import { DataTable, EmptyState, Icon, type IconName } from 'faifo-design'
 
 const SRC = 'packages/faifo-design/src'
 const css = readFileSync(`${SRC}/primitives/feedback/styles.css`, 'utf8')
@@ -15,6 +15,12 @@ const rule = (selector: string) => {
   return found
 }
 const badge = (markup: string) => markup.match(/data-ui="empty-mark"[^>]*>([\s\S]*?)<\/span>/)?.[1] ?? ''
+// The symbol set owns the drawing; the badge must carry the path the named symbol renders.
+const glyph = (name: IconName) => {
+  const path = renderToString(<Icon name={name} size="small" />).match(/<path d="([^"]+)"/)?.[1]
+  assert.ok(path, `${name} has no path`)
+  return path
+}
 
 test('EmptyState draws one decorative illustration whose badge names why the region is empty', () => {
   const markup = renderToString(<EmptyState title="No orders" message="Clear the filters." />)
@@ -23,22 +29,18 @@ test('EmptyState draws one decorative illustration whose badge names why the reg
   for (const part of ['backdrop', 'sheet-back', 'sheet', 'heading', 'text'])
     assert.match(markup, new RegExp(`data-part="${part}"`))
   // The default badge is the neutral inbox; each reason has its own glyph.
-  assert.match(badge(markup), /M22 12h-6l-2 3h-4l-2-3H2/)
-  const glyphs = {
-    start: 'M12 5v14M5 12h14',
-    search: 'm21 21-4.3-4.3',
-    done: 'm20 6-11 11-5-5',
-    locked: 'M7 11V7a5 5 0 0 1 10 0v4',
-  } as const
-  for (const [visual, path] of Object.entries(glyphs)) {
+  assert.ok(badge(markup).includes(glyph('inbox')), 'empty badge')
+  const glyphs = { start: 'plus', search: 'search', done: 'check', locked: 'lock' } as const
+  for (const [visual, name] of Object.entries(glyphs)) {
     const html = renderToString(<EmptyState visual={visual as keyof typeof glyphs} title="T" message="M" />)
     assert.match(html, new RegExp(`data-visual="${visual}"`))
-    assert.ok(badge(html).includes(path), `${visual} badge`)
+    assert.ok(badge(html).includes(glyph(name)), `${visual} badge`)
   }
+  assert.equal(new Set(['inbox', ...Object.values(glyphs)].map((name) => glyph(name as IconName))).size, 5)
   // A caller's icon replaces only the glyph, not the reason.
   const custom = renderToString(<EmptyState visual="search" icon="package" title="T" message="M" />)
   assert.match(custom, /data-visual="search"/)
-  assert.ok(badge(custom).includes('m3.29 7 8.71 5 8.71-5'))
+  assert.ok(badge(custom).includes(glyph('package')))
 })
 
 test('EmptyState owns one frame and size that outranks the legacy backend empty rule', () => {
@@ -74,7 +76,7 @@ test('EmptyState owns one frame and size that outranks the legacy backend empty 
   assert.deepEqual(others, [])
 })
 
-test('EmptyState illustration and badge take Két tokens so both themes follow', () => {
+test('EmptyState illustration and badge take Faifo tokens so both themes follow', () => {
   for (const part of ['backdrop', 'sheet', 'sheet-back', 'text'])
     assert.match(css, new RegExp(`\\[data-part="${part}"\\][^{]*\\{[^}]*fill: var\\(--faifo-color-`))
   const mark = rule('[data-ui="empty"][data-visual] [data-ui="empty-mark"]')
@@ -105,19 +107,4 @@ test('a titled DataTable keeps the panel inset while empty and runs rows edge to
     )
   assert.match(table([]), /data-ui="surface"[^>]*data-padding="default"[\s\S]*data-ui="empty"/)
   assert.match(table([{ id: 'A' }]), /data-ui="surface"[^>]*data-padding="none"/)
-})
-
-test('the backend emptyState helper renders the public EmptyState, so legacy screens share its frame', async () => {
-  const { emptyState } = await import('../packages/ketsuite/src/ui/state.tsx')
-  const markup = renderToString(emptyState('No lots', 'Receive stock to create a lot.', { visual: 'start' }))
-  assert.match(markup, /data-ui="empty" data-visual="start" role="status"/)
-  assert.match(
-    markup,
-    /data-ui="empty-title"[\s\S]*No lots[\s\S]*data-ui="empty-message"[\s\S]*Receive stock/,
-  )
-  assert.doesNotMatch(markup, /data-ui="empty-(?:hint|icon)"/)
-  // Subject icons from older call sites no longer replace the reason badge.
-  const legacy = renderToString(emptyState('Empty', 'Nothing here', { icon: '★' }))
-  assert.match(legacy, /data-visual="empty"/)
-  assert.doesNotMatch(legacy, /★/)
 })

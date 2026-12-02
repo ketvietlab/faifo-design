@@ -94,8 +94,8 @@ export const LayeringPreview = (props: {
       gap="loose"
       items={[
         <Section
-          title="Nhịp và phân cấp của Két"
-          description="Cùng vai trò, cùng khoảng cách ở mọi màn hình. Màu Két và icon Porto Faifo được giữ nguyên."
+          title="Nhịp và phân cấp của Faifo"
+          description="Cùng vai trò, cùng khoảng cách ở mọi màn hình. Màu Faifo và icon Porto Faifo được giữ nguyên."
           body={
             <Grid
               columns={3}
@@ -123,7 +123,7 @@ export const LayeringPreview = (props: {
           name="dimensions"
           body={
             <Surface
-              title="Kích thước Polaris · màu Két"
+              title="Kích thước Polaris · màu Faifo"
               description="Polaris React 13.9.5: chữ 13/20, input 32 px và button large 32 px trên desktop. Dưới 768 px: input 16/24 và cả hai cao 36 px. Density không làm lệch cặp nút–input."
               body={
                 <Stack

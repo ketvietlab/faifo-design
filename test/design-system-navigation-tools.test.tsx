@@ -15,7 +15,7 @@ test('navigation tools are SSR chrome with associated search and a separate rail
         newTabLabel: 'New tab',
         activeId: 'sales',
         items: [],
-        brand: { label: 'KetSuite', href: '/admin', image: '/brand.png' },
+        brand: { label: 'Faifo', href: '/admin', image: '/brand.png' },
         navigation: { controls: 'sales-drawer', label: 'Expand menu' },
       },
       sidebar: AppNavigation({

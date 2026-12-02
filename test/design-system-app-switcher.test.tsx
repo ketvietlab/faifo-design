@@ -4,7 +4,6 @@ import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
 import { AppShell, AppSwitcher } from 'faifo-design'
 import { exampleApplications } from '../packages/faifo-design/src/catalogue/application-switcher.ts'
-import { createDemo2Routes } from '../apps/design-system/demo.tsx'
 
 test('application switcher is SSR chrome with one active app and native same-tab links', () => {
   const html = renderToString(
@@ -47,21 +46,6 @@ test('application switcher is SSR chrome with one active app and native same-tab
   assert.doesNotMatch(escaped, /<unsafe>/)
   assert.match(escaped, /&lt;unsafe&gt;/)
   assert.match(escaped, /href="\/\?x=1&amp;y=2"/)
-})
-
-test('demo app placeholders preserve selection through menu navigation and stay outside fragments', () => {
-  const routes = createDemo2Routes()
-  for (const locale of ['vi', 'en']) {
-    const url = new URL(`http://localhost/demo2?app=stay&lang=${locale}&theme=dark`)
-    const html = String(routes['/demo2'](url).body)
-    assert.match(html, /data-app-id="stay" data-active="true"/)
-    assert.match(html, /data-app-id="sales"[^>]*href="[^"]+" data-ket-reload=""/)
-    assert.match(html, /href="\/demo2\?theme=dark[^"<>]*app=stay[^"<>]*view=orders/)
-    assert.match(html, locale === 'en' ? /Accounting/ : /Kế toán/)
-    assert.match(html, locale === 'en' ? /aria-label="Settings"/ : /aria-label="Cài đặt"/)
-    const fragment = String(routes['/demo2'](url, { headers: { 'x-ket-navigation': 'fragment-v1' } }).body)
-    assert.doesNotMatch(fragment, /data-ui="app-switcher"/)
-  }
 })
 
 test('switcher layout keeps a dark desktop rail and reveals it only with the mobile drawer', () => {

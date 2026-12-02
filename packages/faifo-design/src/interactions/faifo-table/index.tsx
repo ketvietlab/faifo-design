@@ -100,7 +100,7 @@ export type FaifoTableManager = {
 /**
  * Targets an *external* form by id — e.g. a screen's existing bulk-action
  * form. Each selected row becomes a hidden `{fieldName}.{id}` input targeting
- * that form, the same "selected.<id>" convention ketsuite's own bulk-action
+ * that form, the same "selected.<id>" convention a host application's bulk-action
  * forms already parse — so a form built for that convention needs no change.
  */
 export type FaifoTableSelection = {
@@ -110,7 +110,7 @@ export type FaifoTableSelection = {
 
 /**
  * One group level's node. Reuses the same shape design-system's SSR
- * `TableGroup` and ketsuite's `loadListGroups` already return — `children`
+ * `TableGroup` and a host's `loadListGroups` already return — `children`
  * (subgroups) or `rows` (a leaf group's rows) are absent until that node is
  * expanded and fetched, or until the caller pre-populates them statically
  * (a manager-less demo can supply an already-open tree with no RPC needed).
@@ -473,7 +473,7 @@ export function createFaifoTableView(
     error.set('')
     try {
       // `limit`/`offset`, not `page`/`pageSize` — the same pagination shape
-      // ketsuite's other manager RPCs (e.g. `relation-select`'s) already use.
+      // other manager RPCs (e.g. `relation-select`'s) already use.
       const input = {
         ...(manager.listInput ?? {}),
         ...sortParams(),

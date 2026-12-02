@@ -1,7 +1,7 @@
 # Faifo Design
 
-An agent skill for Két ERP components, typography, spacing, surface/border levels,
-responsive behavior and verification. Uses Két colours and Porto Faifo Symbols while pinning
+An agent skill for Faifo Design components, typography, spacing, surface/border levels,
+responsive behavior and verification. Uses Faifo colours and Porto Faifo Symbols while pinning
 control/type dimensions to Polaris React 13.9.5 / tokens 9.4.2.
 
 ## Install

@@ -35,9 +35,7 @@
     border-bottom: 1px solid var(--faifo-panel-divider);
   }
 
-  :where([data-faifo-design])
-    [data-ui="form-page"][data-variant="operational"]
-    [data-ui="form-page-header"] {
+  :where([data-faifo-design]) [data-ui="form-page"][data-variant="operational"] [data-ui="form-page-header"] {
     background: var(--faifo-page-chrome-bg);
   }
 

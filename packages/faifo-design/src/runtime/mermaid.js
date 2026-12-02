@@ -120,9 +120,7 @@ export const attachMermaidDiagrams = (root = document) => {
     document.documentElement,
     ...figures.map(
       (figure) =>
-        figure.closest('[data-theme]') ??
-        figure.closest('[data-faifo-design]') ??
-        document.documentElement,
+        figure.closest('[data-theme]') ?? figure.closest('[data-faifo-design]') ?? document.documentElement,
     ),
   ])
   const observer = new MutationObserver(() => {

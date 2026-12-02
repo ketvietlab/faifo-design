@@ -1,4 +1,4 @@
 interface:
   display_name: "Faifo Design"
-  short_description: "Chuẩn hoá component, typo, spacing và surface Két"
+  short_description: "Chuẩn hoá component, typo, spacing và surface Faifo"
   default_prompt: "Use $faifo-design to standardize this screen and verify its component, typography, spacing and surface contracts."

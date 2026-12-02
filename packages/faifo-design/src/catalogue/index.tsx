@@ -203,7 +203,7 @@ const Overview = (props: {
     <header data-ui="catalogue-hero">
       <div>
         <p data-ui="catalogue-kicker">SSR-first · operational · accessible</p>
-        <h1 data-ui="catalogue-title">The interface language for Két applications.</h1>
+        <h1 data-ui="catalogue-title">The interface language for operational applications.</h1>
         <p data-ui="catalogue-intro">
           Reusable contracts for dense business software—designed to remain useful before JavaScript arrives
           and predictable when the workflow gets complicated.

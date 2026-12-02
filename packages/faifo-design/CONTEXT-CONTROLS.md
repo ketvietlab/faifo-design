@@ -30,12 +30,12 @@ and slots to this public DOM. They must consume the public CSS and runtime, not
 recreate the hooks or restyle descendants. The catalogue `context-button` specimen
 covers selected, unselected and unavailable contexts.
 
-Focused verification for the KétChat consuming deployment:
+Focused verification for a consuming chat deployment:
 
 - `node --import tsx --test test/design-system-context-controls.test.tsx`: 3 pass.
 - `node --test test/design-system-client-modal.test.mjs`: focus lifetime assertions.
 - Scoped JavaScript type check of `runtime/client-modal.js`, inventory and governance.
-- KetPlus Chromium, 1024×768, light: two-line context measured 48px; opening the
+- Chromium, 1024×768, light: two-line context measured 48px; opening the
   public client sheet focuses Close; Tab cycles Input → Last → Close; Shift+Tab
   from Close returns to Last; Escape closes and returns focus to the opener.
   Background content disappears from the actionable accessibility observation

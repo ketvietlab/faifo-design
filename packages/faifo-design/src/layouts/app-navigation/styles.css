@@ -26,9 +26,7 @@
     inset: 0;
   }
 
-  :where([data-faifo-design])
-    details[data-ui="app-navigation"]:not([open])
-    > [data-ui="navigation-layer"] {
+  :where([data-faifo-design]) details[data-ui="app-navigation"]:not([open]) > [data-ui="navigation-layer"] {
     display: block;
   }
 
@@ -247,8 +245,7 @@
     display: none;
   }
 
-  :where([data-faifo-design])
-    :is([data-ui="navigation-item"], [data-ui="navigation-branch-trigger"]):hover {
+  :where([data-faifo-design]) :is([data-ui="navigation-item"], [data-ui="navigation-branch-trigger"]):hover {
     background: var(--faifo-surface-hover);
     color: var(--faifo-text-main);
   }
@@ -459,9 +456,7 @@
       background: currentcolor;
     }
 
-    :where([data-faifo-design])
-      details[data-ui="app-navigation"]:not([open])
-      > [data-ui="navigation-layer"] {
+    :where([data-faifo-design]) details[data-ui="app-navigation"]:not([open]) > [data-ui="navigation-layer"] {
       display: none;
     }
 

@@ -1,5 +1,5 @@
 /*
- * KétSuite public token contract.
+ * Faifo Design public token contract.
  *
  * Three levels stay deliberately separate:
  *   reference palette -> semantic roles -> component roles.
@@ -133,7 +133,7 @@
     --faifo-ref-status-overdue-bg: rgb(240 100 92 / 14%);
 
     /* Semantic application roles. Light values preserve the package's two-scheme
-       contract; dark values are the canonical KetSuite palette. */
+       contract; dark values are the canonical dark palette. */
     --faifo-page-bg: light-dark(#f0eeee, var(--faifo-ref-bg-app));
     --faifo-app-bg: light-dark(#f0eeee, var(--faifo-ref-bg-app));
     --faifo-sidebar-bg: light-dark(#f7f5f5, var(--faifo-ref-bg-sidebar));
@@ -242,7 +242,7 @@
     --faifo-font-display: var(--faifo-font-sans);
     --faifo-font-mono: "Porto Faifo Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
     /* Dimension reference: Polaris React 13.9.5 / tokens 9.4.2, standard theme.
-       Két keeps its font family, weights, palette and Lucide icons. */
+       Faifo Design keeps its font family, weights, palette and Lucide icons. */
     --faifo-text-2xs: 0.6875rem;
     --faifo-text-xs: 0.75rem;
     --faifo-text-sm: 0.8125rem;
@@ -430,7 +430,10 @@
     --faifo-grouped-app-bg: light-dark(#efeff1, var(--faifo-ref-bg-app));
     --faifo-grouped-sidebar-bg: light-dark(#f7f5f5, var(--faifo-ref-bg-sidebar));
     --faifo-grouped-nav-selected: light-dark(var(--faifo-ref-primary-50), var(--faifo-ref-nav-selected));
-    --faifo-grouped-nav-selected-hover: light-dark(var(--faifo-ref-primary-100), var(--faifo-ref-nav-selected-hover));
+    --faifo-grouped-nav-selected-hover: light-dark(
+      var(--faifo-ref-primary-100),
+      var(--faifo-ref-nav-selected-hover)
+    );
     --faifo-grouped-panel-bg-subtle: light-dark(#f3f3f5, var(--faifo-ref-surface-0));
     --faifo-grouped-surface-raised: light-dark(#fcfcfd, var(--faifo-ref-surface-2));
     --faifo-grouped-surface-hover: light-dark(#f0f1f3, var(--faifo-ref-surface-3));

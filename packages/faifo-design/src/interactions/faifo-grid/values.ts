@@ -210,7 +210,10 @@ export const parseBoolean = (input: string, spec?: Pick<ValueSpec, 'yes' | 'no'>
 }
 
 /** The option whose value or label (ignoring case and accents) is this text. */
-export const matchOption = (input: string, options: readonly FaifoGridOption[]): FaifoGridOption | undefined => {
+export const matchOption = (
+  input: string,
+  options: readonly FaifoGridOption[],
+): FaifoGridOption | undefined => {
   const text = input.trim()
   const exact = options.find((option) => option.value === text)
   if (exact) return exact

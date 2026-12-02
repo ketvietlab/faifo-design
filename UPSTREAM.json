@@ -21,10 +21,11 @@
     "ketsuite/LICENSE": "LICENSE",
     "ketsuite/.nvmrc": ".nvmrc"
   },
-  "notStarted": [
+  "leftUpstream": [
     "ketsuite/apps/design-system",
     "ketsuite/tools/design-system-browser-e2e.ts",
     "ketsuite/tools/design-system-consumer-admission.mjs",
     "ketsuite/tools/build-design-system-mermaid.mjs"
-  ]
+  ],
+  "renamed": "After the import the design system was renamed to faifo-design; the paths on the right of \"paths\" are the import locations, before that rename."
 }

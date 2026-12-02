@@ -59,21 +59,15 @@
     background: var(--faifo-color-info);
   }
 
-  :where([data-faifo-design])
-    [data-ui="pipeline-step"][data-tone="positive"]
-    [data-ui="pipeline-step-node"] {
+  :where([data-faifo-design]) [data-ui="pipeline-step"][data-tone="positive"] [data-ui="pipeline-step-node"] {
     background: var(--faifo-color-positive);
   }
 
-  :where([data-faifo-design])
-    [data-ui="pipeline-step"][data-tone="warning"]
-    [data-ui="pipeline-step-node"] {
+  :where([data-faifo-design]) [data-ui="pipeline-step"][data-tone="warning"] [data-ui="pipeline-step-node"] {
     background: var(--faifo-color-warning);
   }
 
-  :where([data-faifo-design])
-    [data-ui="pipeline-step"][data-tone="danger"]
-    [data-ui="pipeline-step-node"] {
+  :where([data-faifo-design]) [data-ui="pipeline-step"][data-tone="danger"] [data-ui="pipeline-step-node"] {
     background: var(--faifo-color-danger);
   }
 

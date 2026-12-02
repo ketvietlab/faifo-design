@@ -10,8 +10,7 @@
     gap: var(--faifo-layout-gap);
   }
 
-  :where([data-faifo-design])
-    [data-ui="peek-layout"]:has(> [data-ui="peek-layout-aside"] [data-ui="peek"]) {
+  :where([data-faifo-design]) [data-ui="peek-layout"]:has(> [data-ui="peek-layout-aside"] [data-ui="peek"]) {
     /* A peek is a rail beside the work, not a record form: it takes the right-rail width. */
     grid-template-columns: minmax(0, 1fr) var(--faifo-right-rail-width);
   }
@@ -151,9 +150,7 @@
       padding-block-end: var(--faifo-peek-sheet-max-height);
     }
 
-    :where([data-faifo-design])
-      [data-ui="peek-layout"][data-mode="docked"]
-      > [data-ui="peek-layout-aside"] {
+    :where([data-faifo-design]) [data-ui="peek-layout"][data-mode="docked"] > [data-ui="peek-layout-aside"] {
       position: fixed;
       z-index: var(--faifo-layer-popover);
       inset-inline: 0;

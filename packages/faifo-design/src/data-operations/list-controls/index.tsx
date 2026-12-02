@@ -19,7 +19,7 @@ export const withQueryState = (
   href: string,
   changes: Readonly<Record<string, string | number | boolean | null | undefined>>,
 ): string => {
-  const url = new URL(href, 'http://ket.local')
+  const url = new URL(href, 'http://faifo.local')
   for (const [key, value] of Object.entries(changes)) {
     if (value === null || value === undefined || value === '') url.searchParams.delete(key)
     else url.searchParams.set(key, String(value))

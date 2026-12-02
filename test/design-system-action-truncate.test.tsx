@@ -5,7 +5,7 @@ import { renderToString } from '@ketvietlab/ketjs-view'
 import { Button, LinkButton } from 'faifo-design'
 
 test('record-value actions truncate without losing their accessible label or full-value tooltip', () => {
-  const label = 'Ngọc Trâm · Công ty Phân phối Trái cây và Thực phẩm Két Việt'
+  const label = 'Ngọc Trâm · Công ty Phân phối Trái cây và Thực phẩm Faifo'
   for (const view of [
     <Button label={label} truncateLabel />,
     <LinkButton label={label} href="/customer" truncateLabel />,

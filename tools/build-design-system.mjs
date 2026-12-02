@@ -1,6 +1,6 @@
-// Scoped producer build for native consumers (Phoenix) and the KetAtlas renderer.
-// It uses canonical source and emits the same public package, without compiling
-// unrelated KetSuite deployments. Never copies a second component implementation.
+// Builds the public package from canonical source: generated inventory, the KetAtlas
+// island runtime, compiled modules with declarations, copied assets and the bundled
+// stylesheet. Never copies a second component implementation.
 import { cpSync, mkdirSync, readdirSync, rmSync, chmodSync } from 'node:fs'
 import { dirname, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'

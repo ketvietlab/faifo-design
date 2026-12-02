@@ -1,25 +1,26 @@
 {
   "name": "faifo-design",
   "version": "0.1.44",
-  "description": "Faifo Design, K\u00e9t Vi\u1ec7t's public, server-rendered operational design system.",
+  "description": "Faifo Design: a public, server-rendered operational design system for ketjs-view.",
   "type": "module",
   "license": "MIT AND ISC AND OFL-1.1",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ketvietlab/ketsuite.git",
+    "url": "git+https://github.com/ketvietlab/faifo-design.git",
     "directory": "packages/faifo-design"
   },
-  "homepage": "https://github.com/ketvietlab/ketsuite#readme",
+  "homepage": "https://github.com/ketvietlab/faifo-design#readme",
   "bugs": {
-    "url": "https://github.com/ketvietlab/ketsuite/issues"
+    "url": "https://github.com/ketvietlab/faifo-design/issues"
   },
   "keywords": [
     "design-system",
     "components",
     "ssr",
-    "ketjs"
+    "ketjs-view",
+    "faifo"
   ],
   "engines": {
     "node": ">=24.0.0"

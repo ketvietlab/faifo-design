@@ -430,9 +430,7 @@
          the viewport's spare height belongs to main, not a blank navigation row. */
       grid-template-rows: 0 minmax(0, 1fr);
     }
-    :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-location="true"]
-      > [data-ui="app-sidebar"] {
+    :where([data-faifo-design]) [data-ui="app-shell"][data-has-location="true"] > [data-ui="app-sidebar"] {
       height: 0;
       min-height: 0;
       border: 0;
@@ -523,10 +521,7 @@
     /* Keep the wordmark clipped when mobile enlarges only the hit target. */
     clip-path: inset(0 calc(100% - 36px) 0 0);
   }
-  :where([data-faifo-design])
-    [data-ui="app-shell"]
-    [data-ui="app-switcher"]
-    [data-ui="app-switcher-expand"] {
+  :where([data-faifo-design]) [data-ui="app-shell"] [data-ui="app-switcher"] [data-ui="app-switcher-expand"] {
     display: none;
     margin-block-end: var(--faifo-space-2);
   }
@@ -711,9 +706,7 @@
       > [data-ui="app-sidebar"] {
       grid-column: 1;
     }
-    :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-applications="false"]
-      > [data-ui="app-main"] {
+    :where([data-faifo-design]) [data-ui="app-shell"][data-has-applications="false"] > [data-ui="app-main"] {
       grid-column: 2;
     }
     :where([data-faifo-design])
@@ -773,8 +766,7 @@
       ) {
       grid-column: 1;
     }
-    :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-applications="false"][data-has-topbar="true"] {
+    :where([data-faifo-design]) [data-ui="app-shell"][data-has-applications="false"][data-has-topbar="true"] {
       grid-template-rows: var(--faifo-app-topbar-height) auto minmax(0, 1fr);
     }
     :where([data-faifo-design])

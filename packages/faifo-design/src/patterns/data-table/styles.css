@@ -29,9 +29,7 @@
     background: transparent;
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="table-caption"] {
+  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="table-caption"] {
     padding: var(--faifo-space-3);
     color: var(--faifo-text-muted);
     font-size: var(--faifo-text-xs);
@@ -55,9 +53,7 @@
   }
 
   :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="select-col"],
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="select-cell"] {
+  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="select-cell"] {
     width: 3.5rem;
     min-width: 3.5rem;
     max-width: 3.5rem;
@@ -72,9 +68,7 @@
     background: var(--faifo-table-header-bg);
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="select-cell"] {
+  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="select-cell"] {
     min-width: 3.5rem;
     height: var(--faifo-row-height);
     padding: var(--faifo-space-1-5) var(--faifo-space-3);
@@ -190,17 +184,13 @@
     text-underline-offset: 0.15em;
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="group-indent"] {
+  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="group-indent"] {
     display: inline-block;
     width: calc(var(--faifo-group-depth, 0) * var(--faifo-space-5));
     min-width: 0;
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="group-count"] {
+  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="group-count"] {
     display: inline-grid;
     min-width: 1.625rem;
     margin-left: var(--faifo-space-2);
@@ -214,10 +204,7 @@
     text-align: center;
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="group-pager"]
-    td {
+  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="group-pager"] td {
     padding: var(--faifo-space-2) var(--faifo-space-3);
     border-bottom: 1px solid var(--faifo-table-border);
     background: var(--faifo-table-row-bg);
@@ -299,10 +286,7 @@
   }
 
   /* `strong` defaults to `bolder`, which pushed the semibold primary cell to 800+. */
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="cell"]
-    strong {
+  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="cell"] strong {
     font-weight: var(--faifo-weight-semibold);
   }
 
@@ -322,9 +306,7 @@
     gap: var(--faifo-space-1);
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="row-link"]:hover {
+  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="row-link"]:hover {
     color: var(--faifo-accent-text);
     text-decoration: underline;
     text-underline-offset: 0.15em;
@@ -456,8 +438,7 @@
      table rules above; scoped to the attribute alone they lost to them, and each
      cell kept its fixed row height and drew over the next. */
   @media (max-width: 47.9375rem) {
-    :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"] {
+    :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"] {
       overflow: hidden;
     }
 

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Installed by `npm install`'s `prepare` script (`git config core.hooksPath
+# .githooks`), so it runs for every contributor without anyone opting in. The
+# checks, and which changes trigger each one, live in tools/precommit.mjs.
+# Anything that needs a build or the test suite stays with the author's focused
+# run and the promotion gate. Do not bypass it with --no-verify to dodge a
+# formatting failure; `npm run format` rewrites the files.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+exec node tools/precommit.mjs --staged

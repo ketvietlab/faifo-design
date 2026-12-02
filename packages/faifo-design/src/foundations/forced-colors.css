@@ -25,8 +25,7 @@
 @layer ket.app {
   @media (forced-colors: active) {
     /* Focus. Several controls draw focus only with a shadow and set `outline: none`. */
-    :where([data-faifo-design])
-      :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+    :where([data-faifo-design]) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
     :where([data-faifo-design]) [data-ui="field-control"]:focus-visible,
     :where([data-faifo-design])
       [data-ui="table-scroll"][data-pattern="data-table"]
@@ -34,10 +33,7 @@
     :where([data-faifo-design])
       [data-ui="list-chrome"][data-pattern="list-chrome"]
       [data-ui="list-search-input"]:focus-visible,
-    :where([data-faifo-design])
-      [data-ui="switch-control"]
-      input:focus-visible
-      + [data-ui="switch-track"] {
+    :where([data-faifo-design]) [data-ui="switch-control"] input:focus-visible + [data-ui="switch-track"] {
       outline: 2px solid Highlight;
       outline-offset: 2px;
     }
@@ -88,8 +84,7 @@
       color: GrayText;
     }
 
-    :where([data-faifo-design])
-      [data-ui="field-control"]:is([aria-invalid="true"], [data-invalid="true"]),
+    :where([data-faifo-design]) [data-ui="field-control"]:is([aria-invalid="true"], [data-invalid="true"]),
     :where([data-faifo-design]) [data-ui="field"][data-invalid="true"] [data-ui="field-control"] {
       outline: 3px double CanvasText;
       outline-offset: -3px;
@@ -157,10 +152,7 @@
       background: Highlight;
     }
 
-    :where([data-faifo-design])
-      [data-ui="switch-control"]
-      input:checked
-      + [data-ui="switch-track"]::after {
+    :where([data-faifo-design]) [data-ui="switch-control"] input:checked + [data-ui="switch-track"]::after {
       background: HighlightText;
     }
 
@@ -169,10 +161,7 @@
       background: Canvas;
     }
 
-    :where([data-faifo-design])
-      [data-ui="switch-control"]
-      input:disabled
-      + [data-ui="switch-track"]::after {
+    :where([data-faifo-design]) [data-ui="switch-control"] input:disabled + [data-ui="switch-track"]::after {
       background: GrayText;
     }
 
@@ -192,9 +181,7 @@
       background: Highlight;
     }
 
-    :where([data-faifo-design])
-      [data-ui="tabs"][data-pattern="tabs"]
-      [data-ui="tab"][data-active="true"] {
+    :where([data-faifo-design]) [data-ui="tabs"][data-pattern="tabs"] [data-ui="tab"][data-active="true"] {
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
@@ -285,9 +272,7 @@
 
     /* Focus on a control that already shows a state. Last, and more specific than either rule. */
     :where([data-faifo-design]) [data-ui="action"][aria-pressed="true"]:focus-visible,
-    :where([data-faifo-design])
-      [data-ui="menu"][data-active="true"]
-      [data-ui="menu-trigger"]:focus-visible,
+    :where([data-faifo-design]) [data-ui="menu"][data-active="true"] [data-ui="menu-trigger"]:focus-visible,
     :where([data-faifo-design])
       [data-ui="tabs"][data-pattern="tabs"]
       [data-ui="tab"][data-active="true"]:focus-visible,

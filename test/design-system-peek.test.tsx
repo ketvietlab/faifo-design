@@ -128,7 +128,7 @@ test('peek layout CSS: a rail beside the view, sticky when docked, a sheet below
   )
   assert.match(
     phone,
-    /\[data-mode="docked"\]\s+>\s+\[data-ui="peek-layout-aside"\] \{\s*position: fixed;\s*z-index: var\(--faifo-z-popover\);/,
+    /\[data-mode="docked"\]\s+>\s+\[data-ui="peek-layout-aside"\] \{\s*position: fixed;\s*z-index: var\(--faifo-layer-popover\);/,
   )
   assert.match(phone, /max-height: var\(--faifo-peek-sheet-max-height\);/)
   assert.match(

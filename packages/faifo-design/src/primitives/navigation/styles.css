@@ -104,10 +104,7 @@
     white-space: nowrap;
   }
 
-  :where([data-faifo-design])
-    [data-ui="breadcrumbs"][data-pattern="breadcrumbs"]
-    [data-ui="breadcrumb"]
-    a {
+  :where([data-faifo-design]) [data-ui="breadcrumbs"][data-pattern="breadcrumbs"] [data-ui="breadcrumb"] a {
     text-decoration: none;
   }
 

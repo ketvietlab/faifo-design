@@ -39,13 +39,11 @@
     block-size: 100%;
     object-fit: cover;
   }
-  :where([data-faifo-design])
-    :is([data-ui="lightbox-thumb"], [data-ui="lightbox-empty"])[data-size="small"] {
+  :where([data-faifo-design]) :is([data-ui="lightbox-thumb"], [data-ui="lightbox-empty"])[data-size="small"] {
     --lightbox-thumb-size: 2.5rem;
     border-radius: var(--faifo-radius-sm);
   }
-  :where([data-faifo-design])
-    :is([data-ui="lightbox-thumb"], [data-ui="lightbox-empty"])[data-size="large"] {
+  :where([data-faifo-design]) :is([data-ui="lightbox-thumb"], [data-ui="lightbox-empty"])[data-size="large"] {
     --lightbox-thumb-size: 9rem;
   }
 

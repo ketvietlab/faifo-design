@@ -1,5 +1,4 @@
-import { auditCompatibilityConsumers } from './design-system-consumer-admission.mjs'
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -19,19 +18,19 @@ const policy = json('packages/faifo-design/src/catalogue/inventory-policy.json')
 /** @type {{ summary: { plannedComponents: number, typeGaps: number }, rows: InventoryRow[] }} */
 const inventory = json('packages/faifo-design/src/catalogue/inventory.generated.json')
 const registry = read('packages/faifo-design/src/catalogue/registry.ts')
-const rootPackage = json('package.json')
 const designPackage = json('packages/faifo-design/package.json')
 
 assert(policy.plannedComponents.length === 0, 'planned component catalogue is not empty')
 assert(inventory.summary.plannedComponents === 0, 'generated inventory is stale or still has planned work')
-assert(rootPackage.version === designPackage.version, 'design-system and workspace versions differ')
+const changelog = read('packages/faifo-design/CHANGELOG.md')
+const released = [...changelog.matchAll(/^## (.+)$/gmu)].map((match) => match[1])
 assert(
-  read('docs/src/content/docs/ketsuite/design-system-migration.md').includes('KETJS.lock'),
-  'migration notes omit the private pin flow',
+  released.filter((heading) => heading === 'Unreleased').length <= 1,
+  'the changelog has more than one Unreleased heading',
 )
 assert(
-  read('tasks/design-system/wave-6-closure.md').includes('prior exact pin'),
-  'closure report omits rollback rehearsal',
+  released.includes(designPackage.version) || released.includes('Unreleased'),
+  `the changelog has no entry for ${designPackage.version}`,
 )
 
 const deprecated = ['FormPage', 'DashboardPage', 'BoardPage']
@@ -108,20 +107,6 @@ assert(
   'runtime infrastructure allowlist is stale',
 )
 
-const addedDeprecatedUses = existsSync(join(root, '.git'))
-  ? auditCompatibilityConsumers(root, process.env.DESIGN_SYSTEM_AUDIT_BASE ?? 'origin/develop')
-  : []
-if (!existsSync(join(root, '.git')))
-  process.stdout.write('Source archive detected; skipped the Git consumer-admission check.\n')
-assert(
-  addedDeprecatedUses.length === 0,
-  `new compatibility page consumers are forbidden:\n${addedDeprecatedUses.join('\n')}`,
-)
-
-const classifications = read('tasks/design-system/wave-6-closure.md')
-for (const capability of ['Gantt', 'Charts', 'Product media workflows', 'User workflow'])
-  assert(classifications.includes(`| ${capability} |`), `missing classification for ${capability}`)
-
 process.stdout.write(
-  `Design-system release gate passed: ${designPackage.version}, ${registeredNames.length} registered components with specimens and tests, ${inventory.summary.typeGaps} type-evidence gaps reported, deprecated-page admission locked.\n`,
+  `Design-system release gate passed: ${designPackage.version}, ${registeredNames.length} registered components with specimens and tests, ${inventory.summary.typeGaps} type-evidence gaps reported.\n`,
 )

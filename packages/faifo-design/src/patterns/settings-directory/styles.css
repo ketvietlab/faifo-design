@@ -167,9 +167,7 @@
   :where([data-faifo-design])
     [data-ui="settings-directory-link"]:is(:hover, :focus-visible)
     > [data-ui="icon"],
-  :where([data-faifo-design])
-    [data-ui="settings-directory-link"][aria-current="page"]
-    > [data-ui="icon"] {
+  :where([data-faifo-design]) [data-ui="settings-directory-link"][aria-current="page"] > [data-ui="icon"] {
     opacity: 1;
   }
 

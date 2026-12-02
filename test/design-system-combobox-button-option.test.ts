@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
-// Server-rendered hosts (the KétChat LiveView bridge) emit combobox options as buttons; they
+// Server-rendered hosts (a LiveView bridge, for one) emit combobox options as buttons; they
 // must lose the native button chrome and read like the link options the component renders.
 test('combobox button options keep the link option layout', () => {
   const css = readFileSync(

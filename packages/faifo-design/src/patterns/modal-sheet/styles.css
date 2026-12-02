@@ -27,7 +27,11 @@
     place-items: center;
     border-radius: var(--faifo-radius-md);
     background:
-      linear-gradient(135deg, color-mix(in srgb, var(--faifo-color-accent-soft) 60%, transparent), transparent),
+      linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--faifo-color-accent-soft) 60%, transparent),
+        transparent
+      ),
       var(--faifo-color-canvas);
   }
 
@@ -79,9 +83,7 @@
     width: min(56rem, 100vw);
   }
 
-  :where([data-faifo-design])
-    [data-ui="modal-layer"][data-presentation="dialog"]
-    [data-ui="modal-sheet"] {
+  :where([data-faifo-design]) [data-ui="modal-layer"][data-presentation="dialog"] [data-ui="modal-sheet"] {
     width: min(56rem, 100%);
     height: auto;
     max-height: calc(100dvh - var(--faifo-space-12));
@@ -232,9 +234,7 @@
       justify-items: stretch;
     }
 
-    :where([data-faifo-design])
-      [data-ui="modal-layer"]:not([data-mode="embedded"])
-      [data-ui="modal-sheet"],
+    :where([data-faifo-design]) [data-ui="modal-layer"]:not([data-mode="embedded"]) [data-ui="modal-sheet"],
     :where([data-faifo-design])
       [data-ui="modal-layer"]:not([data-mode="embedded"])
       [data-ui="modal-sheet"][data-size],
@@ -269,7 +269,8 @@
 
     :where([data-faifo-design]) [data-ui="modal-actions"] {
       justify-content: stretch;
-      padding: var(--faifo-space-3) var(--faifo-space-4) max(var(--faifo-space-3), env(safe-area-inset-bottom));
+      padding: var(--faifo-space-3) var(--faifo-space-4)
+        max(var(--faifo-space-3), env(safe-area-inset-bottom));
     }
 
     :where([data-faifo-design]) [data-ui="modal-actions"] > [data-ui="action"] {

@@ -115,13 +115,13 @@
   :where([data-faifo-design]) [data-ui="record-page-layout"] {
     display: grid;
     min-width: 0;
-    grid-template-columns: minmax(0, calc(68.75rem + var(--faifo-page-padding-x) * 2)) var(--faifo-right-rail-width);
+    grid-template-columns: minmax(0, calc(68.75rem + var(--faifo-page-padding-x) * 2)) var(
+        --faifo-right-rail-width
+      );
     align-items: start;
   }
 
-  :where([data-faifo-design])
-    [data-ui="record-page"][data-has-aside="false"]
-    [data-ui="record-page-layout"] {
+  :where([data-faifo-design]) [data-ui="record-page"][data-has-aside="false"] [data-ui="record-page-layout"] {
     grid-template-columns: minmax(0, 56rem);
   }
 

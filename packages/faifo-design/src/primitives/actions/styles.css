@@ -283,8 +283,7 @@
   }
   /* A filled status action is one colour edge to edge: its stroke follows the fill in every
      state, like the accent fill does. */
-  :where([data-faifo-design])
-  [data-ui="action"][data-variant="primary"][data-tone="danger"]:not(:disabled) {
+  :where([data-faifo-design]) [data-ui="action"][data-variant="primary"][data-tone="danger"]:not(:disabled) {
     --faifo-action-stroke: var(--faifo-danger);
     background: var(--faifo-danger);
     color: var(--faifo-action-status-ink);

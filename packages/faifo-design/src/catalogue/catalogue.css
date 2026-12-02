@@ -523,9 +523,7 @@
       flex-direction: column;
     }
 
-    :where([data-faifo-design])
-      [data-ui="catalogue-stage"]
-      > [data-ui="app-shell"][data-mode="embedded"] {
+    :where([data-faifo-design]) [data-ui="catalogue-stage"] > [data-ui="app-shell"][data-mode="embedded"] {
       height: auto;
       min-height: 0;
       overflow: visible;

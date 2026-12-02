@@ -412,7 +412,7 @@ Specimen: `code-block` under Status.
 
 ### Terminal colours
 
-A terminal emulator (KetPlus Terminal, an embedded shell) draws the 16 ANSI colours
+A terminal emulator (an embedded shell) draws the 16 ANSI colours
 from `--faifo-terminal-ansi-0` … `--faifo-terminal-ansi-15`, in the usual order (black, red,
 green, yellow, blue, magenta, cyan, white, then the bright variants). Text sits on
 `--faifo-page-bg` in `--faifo-text-main`. Each colour reads at 4.5:1 or more on that background
@@ -541,7 +541,7 @@ this way; an existing server-rendered list moves to it when it is next changed.
   `clear-selection` command. A collection clears page-local selection on each new answer.
   `ListChrome bulkPresentation="replace"` replaces the query toolbar while controlled
   selection is nonempty and restores its query controls when selection clears.
-  Danger badges use `--faifo-badge-danger-text`: the existing Két red in light mode and
+  Danger badges use `--faifo-badge-danger-text`: the existing Faifo red in light mode and
   its lighter palette step in dark mode, keeping small status text above AA contrast
   on table and record surfaces without changing global danger colors.
   Badge owns its intrinsic inline size (`inline-size: fit-content`), so short labels stay
