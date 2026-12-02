@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -82,6 +82,10 @@ export async function buildDesignSystemReact(stage) {
   const ketjs = Object.keys(metafile.inputs).filter((path) => path.includes('/@ketvietlab/ketjs-view/'))
   if (ketjs.length) throw new Error(`React entry includes ketjs-view: ${ketjs.join(', ')}`)
   writeReactDeclarations(stage)
+  // The bundle replaces the JavaScript emitted by TypeScript for this entry.
+  for (const file of readdirSync(dirname(entry))) {
+    if (file.endsWith('.js') || file.endsWith('.js.map')) rmSync(join(dirname(entry), file))
+  }
   const [bundle] = outputFiles
   writeFileSync(entry, bundle.contents)
   const cssTree = dirname(require.resolve('css-tree/package.json'))

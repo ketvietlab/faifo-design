@@ -40,6 +40,10 @@ stable React keys. Form values and checked states supplied to Faifo components
 are initial values. Native controls and browser form submission own subsequent
 edits. The React markup entry omits ketjs-view island controllers.
 
+The React entry exports markup components. For string helpers, import
+`qrSvg` and `searchFilterRuleLabel` from `faifo-design/html`. Use a React
+fragment to group React nodes.
+
 Use your framework's server renderer and hydration entry points. Attach the
 same [DOM interaction runtime](/develop/runtime/) after hydration commits. An
 effect in the React root can attach it and return its cleanup function.

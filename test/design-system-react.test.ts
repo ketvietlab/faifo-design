@@ -8,12 +8,12 @@ import { Fragment } from '@ketvietlab/ketjs-view/jsx-runtime'
 import { parse } from 'css-tree'
 import { build } from 'esbuild'
 import { JSDOM } from 'jsdom'
-import { act, createElement, type ReactNode } from 'react'
+import { act, createElement, isValidElement, type ReactNode } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToStaticMarkup, renderToString } from 'react-dom/server'
 import * as html from '../packages/faifo-design/src/html.ts'
 import { componentGroups } from '../packages/faifo-design/src/catalogue/specimens.tsx'
-import { jsx as faifoJsx } from '../packages/faifo-design/src/react/renderer.ts'
+import { each, jsx as faifoJsx, jsxs as faifoJsxs } from '../packages/faifo-design/src/react/renderer.ts'
 import { Checkbox } from '../packages/faifo-design/src/forms/scalar-fields/index.tsx'
 import { attachDesignSystemInteractions } from '../packages/faifo-design/src/runtime/index.js'
 import { reactMarkup } from '../tools/build-design-system-react.mjs'
@@ -106,20 +106,41 @@ function markup(document: Document, html: string, react = false) {
   return nodes(template.content)
 }
 
-test('React adapter preserves semicolons in CSS values', () => {
+test('React adapter preserves semicolons and declaration priority in SSR styles', () => {
   const dom = new JSDOM()
   try {
-    const source = 'content: "a; b:c"; --custom: url("data:text/plain;a"); width: 2rem;'
+    const source = 'content: "a; b:c"; --custom: url("data:text/plain;a"); width: 2rem !important;'
     const markup = renderToStaticMarkup(faifoJsx('span', { style: source }))
     const template = dom.window.document.createElement('template')
     template.innerHTML = markup
     assert.equal(
       template.content.firstElementChild?.getAttribute('style'),
-      'content:"a; b:c";--custom:url("data:text/plain;a");width:2rem',
+      'content:"a; b:c";--custom:url("data:text/plain;a");width:2rem !important',
     )
   } finally {
     dom.window.close()
   }
+})
+
+test('React adapter keeps each keys when items move in a JSX slot', () => {
+  function slotKeys(ids: string[]) {
+    const list = each(
+      ids,
+      (id) => id,
+      (id) => faifoJsx('li', { children: id }),
+    )
+    const listElement = faifoJsxs('ul', {
+      children: [faifoJsx('li', { children: 'Header' }), list],
+    })
+    const children = listElement.props.children[1] as ReactNode[]
+    return children.map((child) => {
+      assert.ok(isValidElement(child))
+      return child.key
+    })
+  }
+
+  assert.deepEqual(slotKeys(['item-b', 'item-a']), ['item-b', 'item-a'])
+  assert.deepEqual(slotKeys(['item-a', 'item-b']), ['item-a', 'item-b'])
 })
 
 test('React SSR matches markup catalogue specimens without warnings', async (t) => {
