@@ -16,6 +16,9 @@ only:
 specimens:
   - application-structure/app-shell
   - application-structure/standalone-app-shell
+wide:
+  - application-structure/app-shell
+  - application-structure/standalone-app-shell
 ---
 `AppShell` places the application switcher, the top bar, the navigation and the main column, and
 keeps them in place while a screen changes. `AppTopbar` carries the application identity and the

@@ -23,18 +23,19 @@ a component behaves changed with the rename.
 | `data-ui="kg-*"`, `data-ui="kt-*"`, `ket-grid-island` | `fg-*`, `ft-*`, `faifo-grid-island` |
 | `ket:screen-help-request`, `ket:relation-created`, `ket:grid-ready`, `ket:search-filter-navigate`, `ket:records-changed` | The same names with the `faifo:` prefix |
 | `application/x-ket-reorder` drag type | `application/x-faifo-reorder` |
+| Cascade layers `ket.reset`, `ket.theme`, `ket.app`, `ket.user` | `faifo.reset`, `faifo.theme`, `faifo.app`, `faifo.user` |
 | `ket-design-system-atlas`, `ket-design-system-layout-audit` | `faifo-design-atlas`, `faifo-design-layout-audit` |
 | `assets/ket-design-system*.{css,js}` in a KetAtlas bundle | `assets/faifo-design*.{css,js}` |
 | The `ket-design-system` skill | The `faifo-design` skill |
 
 ## What did not change
 
-These belong to the KetJS framework and keep its spelling:
+These are defined by another project and keep its spelling:
 
-- the package `@ketvietlab/ketjs-view`;
-- the cascade layers `ket.reset`, `ket.theme`, `ket.app`, `ket.user`;
-- the fragment attributes `data-ket-slot`, `data-ket-reload`, `data-ket-preserve-context`;
-- the events `ket:navigation-start` and `ket:navigation-complete`.
+- the package `@ketvietlab/ketjs-view` and its island host, `ket-island` and `data-ket-island`;
+- the protocol of a KetJS host that some components speak to: the fragment attributes
+  `data-ket-slot`, `data-ket-reload` and `data-ket-preserve-context`, the events
+  `ket:navigation-start` and `ket:navigation-complete`, and the `_ket/fn` route.
 
 ## Apply the rename
 
@@ -48,6 +49,9 @@ shorter one it contains, to source, stylesheets, tests and stored KetAtlas bundl
    `ket-table`, then the hook prefixes `kg-` and `kt-` where they stand at the start of a
    `data-ui` value.
 5. Events and the drag type.
+6. Cascade layers: `@layer ket.` to `@layer faifo.` in the rules that override the design system.
+   A host with layers of its own keeps them, and states where they stand:
+   `@layer faifo.reset, faifo.theme, faifo.app, app.screens, faifo.user;`.
 
 Then re-materialize KetAtlas bundles (`faifo-design-atlas materialize`), rebuild, and run your
 tests: a selector or a token that was missed fails loudly rather than silently.

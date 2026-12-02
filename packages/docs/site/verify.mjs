@@ -1,6 +1,6 @@
 // Runs after `ket-view build`: reads the built site as a visitor's browser would and
 // fails on a link that leads nowhere, a fragment no element answers, a missing asset,
-// or a page that lost its content.
+// a page that lost its content, or a page navigation could not replace in place.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -44,9 +44,7 @@ for (const [route, page] of pages) {
 
   // Links and sources the site itself wrote. Markup inside an example stage belongs to
   // the specimen, which links to places of its own imaginary application.
-  const own = page.html
-    .replace(/<div class="demo-stage">[\s\S]*?<details class="demo-code">/gu, '')
-    .replace(/<div class="hero-stage"[\s\S]*?<\/section>/u, '')
+  const own = page.html.replace(/<div class="demo-stage"[^>]*>[\s\S]*?<details class="demo-code">/gu, '')
   for (const match of own.matchAll(/\s(?:href|src)="([^"]+)"/gu)) {
     const target = decode(/** @type {string} */ (match[1]))
     if (/^(?:https?:|mailto:|data:|#$)/u.test(target)) continue
@@ -59,7 +57,9 @@ for (const [route, page] of pages) {
       problems.push(`${route}: "${target}" is not an absolute site path`)
       continue
     }
-    const [path = '', fragment] = target.split('#')
+    const [address = '', fragment] = target.split('#')
+    // A query is read by the page it is sent to; the page is what must exist.
+    const path = address.split('?')[0] ?? ''
     if (path.endsWith('/')) {
       const destination = pages.get(path)
       if (!destination) problems.push(`${route}: links to ${path}, which is not a page`)
@@ -69,7 +69,33 @@ for (const [route, page] of pages) {
   }
 }
 
-for (const required of ['/', '/design/', '/develop/', '/components/', '/changelog/', '/404/'])
+// What navigation without a document load relies on in every page: the regions it
+// replaces, the one island that runs it, and example islands left for that island to
+// start. A live host in an example would be hydrated by the page and never disposed.
+for (const [route, page] of pages) {
+  if (route.startsWith('/demo/')) {
+    // The demo application is framed by the home page and has an island of its own.
+    const runtimes = page.html.match(/<div data-ket-island="" data-island="demo-app"/gu) ?? []
+    if (runtimes.length !== 1) problems.push(`${route}: expected one demo island, found ${runtimes.length}`)
+    if (/class="site"/u.test(page.html)) problems.push(`${route}: the demo is inside the site shell`)
+    // No control of the demo may be silent: a command it cannot carry out is a sample
+    // command, which the demo island answers with a notice (site/demo-runtime.tsx).
+    for (const button of page.html.match(/<button[^>]*data-ui="action"[^>]*type="button"[^>]*>/gu) ?? [])
+      if (!/\sname="demo-command"/u.test(button) || !/\svalue="[^"]+"/u.test(button))
+        problems.push(`${route}: a button of the demo does nothing when pressed: ${button}`)
+    continue
+  }
+  if (!/<div class="site"[^>]*>/u.test(page.html) || !/<div class="site-body">/u.test(page.html))
+    problems.push(`${route}: the site and site-body regions are missing`)
+  const apps = page.html.match(/<div data-ket-island="" data-island="site-app"/gu) ?? []
+  if (apps.length !== 1) problems.push(`${route}: expected one application island, found ${apps.length}`)
+  const live = page.html.match(/<ket-island\b|<div data-ket-island="" data-island="(?!site-app")/u)
+  if (live) problems.push(`${route}: an example island is not deferred to the application island`)
+  if (!/<link rel="stylesheet" href="\/assets\/[^"]+\.css">/u.test(page.html))
+    problems.push(`${route}: no stylesheet to recognise the build by`)
+}
+
+for (const required of ['/', '/design/', '/develop/', '/components/', '/changelog/', '/404/', '/demo/'])
   if (!pages.has(required)) problems.push(`the page ${required} was not built`)
 
 if (problems.length) {
@@ -77,4 +103,4 @@ if (problems.length) {
   for (const problem of problems.slice(0, 80)) console.error(`- ${problem}`)
   process.exit(1)
 }
-console.log(`Verified ${pages.size} pages: links, fragments, assets and landmarks.`)
+console.log(`Verified ${pages.size} pages: links, fragments, assets, landmarks and navigation regions.`)
