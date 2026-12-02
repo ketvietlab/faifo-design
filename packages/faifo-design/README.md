@@ -1156,7 +1156,9 @@ native input. Use it to submit the file with a separate form. Omit it to use the
   its limit notice. `required` applies to the native input while `items` is empty. A host
   using `onFiles` validates upload completion and saved state in its own save flow.
 - Set `readOnly` to show the pictures without the Add tile, native picker or file drops.
-  Preview and any item actions supplied by the host remain available.
+  Preview and any item actions supplied by the host remain available. The field label is
+  rendered as a span with ID `<id>-label`, which names the group through `aria-labelledby`.
+  An editable grid keeps the native label association with its picker.
 - `onPreview(item, trigger)` can open a host viewer. The default opens a named image
   dialog and returns focus when it closes. `onReplace(item)` requests the host's replacement
   flow, `onRemove(item)` requests removal, and `onRetry(item)` appears on failed items.

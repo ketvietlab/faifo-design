@@ -1,11 +1,11 @@
 {
   "repository": "https://github.com/ketvietlab/ketviet.git",
   "ref": "refs/heads/integration",
-  "revision": "cbbd8a68d7dd56ccb52a2c7f82757917a6ba67cb",
-  "committedAt": "2026-12-02T09:57:19+07:00",
+  "revision": "a90e53c4cf9fd69f6339f10e5d2c51edf3c85150",
+  "committedAt": "2026-12-02T14:30:48+07:00",
   "trees": {
-    "ketsuite": "dcd335ad56008ddb54480ae54abad5f21d9fb7fc",
-    "ketsuite/packages/design-system": "349e44015f41ecff5ee6fd149d064b3a80d76ba1"
+    "ketsuite": "f1ac6ebd6ffc95c522c4cec2f4d2907dce981b7d",
+    "ketsuite/packages/design-system": "3095afb4b19b10314a65c7e3ffed302d4377c213"
   },
   "paths": {
     "ketsuite/packages/design-system": "packages/design-system",
