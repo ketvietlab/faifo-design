@@ -1,0 +1,101 @@
+/** @jsxImportSource react */
+
+import {
+  LightboxIsland,
+  type LightboxMountProps,
+  RelationSelectIsland,
+  type RelationSelectMountProps,
+  Section,
+  Stack,
+} from 'faifo-design/react'
+import 'faifo-design/styles.css'
+import { useState } from 'react'
+import { createRoot } from 'react-dom/client'
+
+// These inline images are identical to the Faifo Design Lightbox specimen.
+const picture = (fill: string, label: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720"><rect width="960" height="720" fill="${fill}"/><text x="480" y="380" font-family="sans-serif" font-size="64" fill="#fff" text-anchor="middle">${label}</text></svg>`,
+  )}`
+
+const gallery: LightboxMountProps['config'] = {
+  thumbnails: 'all',
+  items: [
+    { src: picture('#1d4ed8', 'Front'), alt: 'Jacket, front', caption: 'Front' },
+    { src: picture('#b45309', 'Back'), alt: 'Jacket, back', caption: 'Back' },
+    { src: picture('#047857', 'Detail'), alt: 'Jacket, collar detail', caption: 'Collar detail' },
+  ],
+  labels: {
+    open: 'Open {alt}',
+    close: 'Close',
+    previous: 'Previous image',
+    next: 'Next image',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    counter: '{index} / {total}',
+  },
+}
+
+const owner: RelationSelectMountProps['config'] = {
+  name: 'owner',
+  ariaLabel: 'Project owner',
+  options: ['Alex Chen', 'Priya Nair', 'Sam Okafor'].map((name) => ({ value: name, label: name })),
+  labels: {
+    choose: 'Choose a project owner',
+    search: 'Search owners',
+    more: 'More owners',
+    noRecords: 'No matching owners',
+    loading: 'Loading owners',
+    loadError: 'Could not load owners',
+    dialogTitle: 'Project owners',
+    close: 'Close',
+    select: 'Select',
+    create: 'Create',
+    createNamed: 'Create “{query}”',
+    edit: 'Edit',
+    save: 'Save',
+    cancel: 'Cancel',
+    remove: 'Remove',
+    confirmRemove: 'Confirm removal',
+    retry: 'Retry',
+    clear: 'Clear',
+    chosen: 'Selected owner',
+  },
+}
+
+function ProjectIslands() {
+  const [selected, setSelected] = useState('')
+
+  return (
+    <Stack
+      items={[
+        <Section
+          key="gallery"
+          title="Gallery"
+          body={<LightboxIsland id="project-gallery" config={gallery} />}
+        />,
+        <Section
+          key="owner"
+          title="Project owner"
+          body={
+            <Stack
+              items={[
+                <RelationSelectIsland
+                  key="picker"
+                  id="project-owner"
+                  config={owner}
+                  onChange={([name]) => setSelected(name ?? '')}
+                />,
+                <output key="selection" id="owner-selection">
+                  {selected && `Selected owner: ${selected}.`}
+                </output>,
+              ]}
+            />
+          }
+        />,
+      ]}
+    />
+  )
+}
+
+createRoot(document.querySelector('#example-root')!).render(<ProjectIslands />)
