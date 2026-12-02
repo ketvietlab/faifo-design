@@ -1,4 +1,4 @@
-import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
+import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { EmptyState, LoadingState, Notice } from '../../primitives/feedback/index.tsx'
 import { Person } from '../display/index.tsx'
 
@@ -14,10 +14,10 @@ export type ActivityItem = {
   id: string
   actor: string
   actorDetail?: string
-  action: RenderChild
+  action: JSXChild
   datetime: string
   timeLabel: string
-  detail?: RenderChild
+  detail?: JSXChild
   redacted?: boolean
 }
 
@@ -32,7 +32,7 @@ type FeedProps = {
   redactedLabel?: string
 }
 
-const state = (props: FeedProps): RenderResult | null => {
+const state = (props: FeedProps): TemplateResult | null => {
   if (props.loading) return <LoadingState label={props.loadingLabel ?? 'Loading activity'} />
   if (props.error) return <Notice title="Activity unavailable" message={props.error} tone="danger" />
   if (!props.items.length)
@@ -45,7 +45,7 @@ const state = (props: FeedProps): RenderResult | null => {
   return null
 }
 
-export const ActivityTimeline = (props: FeedProps): RenderResult => {
+export const ActivityTimeline = (props: FeedProps): TemplateResult => {
   const placeholder = state(props)
   if (placeholder) return placeholder
   return (
@@ -69,7 +69,7 @@ export const ActivityTimeline = (props: FeedProps): RenderResult => {
   )
 }
 
-export const AuditLog = (props: FeedProps): RenderResult => {
+export const AuditLog = (props: FeedProps): TemplateResult => {
   const placeholder = state(props)
   if (placeholder) return placeholder
   return (

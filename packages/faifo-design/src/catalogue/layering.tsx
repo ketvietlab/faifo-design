@@ -1,4 +1,4 @@
-import type { RenderChild, RenderResult } from '../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../renderer.ts'
 import {
   ContentCard,
   Disclosure,
@@ -28,7 +28,7 @@ const rows = [
   { id: 'cream', name: 'Cream 50g', range: '45–75 days' },
 ]
 
-const table = (title?: string): RenderResult => (
+const table = (title?: string): TemplateResult => (
   <DataTable
     title={title}
     rows={rows}
@@ -40,7 +40,7 @@ const table = (title?: string): RenderResult => (
   />
 )
 
-const fields = (prefix: string): RenderResult => (
+const fields = (prefix: string): TemplateResult => (
   <Grid
     columns={2}
     items={[
@@ -51,7 +51,7 @@ const fields = (prefix: string): RenderResult => (
 )
 
 /** One form, drawn in a wide surface and in a record-aside-sized column (Faifo Design visual contract L7). */
-const noteForm = (prefix: string): RenderResult => (
+const noteForm = (prefix: string): TemplateResult => (
   <RecordForm
     action="#layering"
     submitLabel="Save"
@@ -63,7 +63,7 @@ const noteForm = (prefix: string): RenderResult => (
 )
 
 /** Bare fields stacked in a panel, with no record form around them (Faifo Design visual contract L7). */
-const panelFields = (prefix: string): RenderResult => (
+const panelFields = (prefix: string): TemplateResult => (
   <Stack
     items={[
       <Field id={`${prefix}-path`} label="Path" name="path" value="/en/careers" />,
@@ -73,7 +73,7 @@ const panelFields = (prefix: string): RenderResult => (
 )
 
 /** Tags a specimen so the browser check can find it; the tag carries no style. */
-const Case = (props: { name: string; body: RenderChild }): RenderResult => (
+const Case = (props: { name: string; body: JSXChild }): TemplateResult => (
   <div data-layering-case={props.name}>{props.body}</div>
 )
 
@@ -83,7 +83,7 @@ const Case = (props: { name: string; body: RenderChild }): RenderResult => (
  */
 export const LayeringPreview = (props: {
   presentation: (typeof layeringPresentations)[number]
-}): RenderResult => (
+}): TemplateResult => (
   <div
     data-faifo-design
     data-theme="light"

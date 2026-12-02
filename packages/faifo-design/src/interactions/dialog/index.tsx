@@ -1,4 +1,4 @@
-import type { RenderChild, RenderResult } from '../../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { ActionGroup, Button, LinkButton } from '../../primitives/actions/index.tsx'
 import type { ActionVariant } from '../../primitives/actions/index.tsx'
 import { ModalSheet } from '../../patterns/modal-sheet/index.tsx'
@@ -8,24 +8,24 @@ export const HOOKS = ['dialog', 'confirm-dialog-message'] as const
 export type DialogProps = {
   id: string
   title: string
-  body: RenderChild
+  body: JSXChild
   closeHref: string
   closeLabel: string
   description?: string
-  actions?: RenderChild
+  actions?: JSXChild
   mode?: 'overlay' | 'embedded' | 'client'
   /** `small` for a short confirmation, `large` for a review that needs room. */
   size?: 'small' | 'default' | 'large'
   unsavedPrompt?: string
 }
 
-const frame = (props: DialogProps, kind: 'confirm' | null): RenderResult => (
+const frame = (props: DialogProps, kind: 'confirm' | null): TemplateResult => (
   <div data-ui="dialog" data-kind={kind}>
     <ModalSheet {...props} presentation="dialog" />
   </div>
 )
 
-export const Dialog = (props: DialogProps): RenderResult => frame(props, null)
+export const Dialog = (props: DialogProps): TemplateResult => frame(props, null)
 
 export type ConfirmDialogProps = Omit<DialogProps, 'body' | 'actions'> & {
   message: string
@@ -39,14 +39,14 @@ export type ConfirmDialogProps = Omit<DialogProps, 'body' | 'actions'> & {
    * What the person must see or acknowledge before confirming, under the message: an impact
    * notice, or an acknowledgement checkbox inside the form named by `confirmForm`.
    */
-  details?: RenderChild
+  details?: JSXChild
 }
 
 /**
  * Asks before an action that is hard to undo. Always a small centred dialog, on a phone too:
  * a confirmation never becomes a side sheet or a full-screen page.
  */
-export const ConfirmDialog = (props: ConfirmDialogProps): RenderResult =>
+export const ConfirmDialog = (props: ConfirmDialogProps): TemplateResult =>
   frame(
     {
       ...props,

@@ -1,4 +1,4 @@
-import type { RenderChild, RenderResult } from '../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../renderer.ts'
 import { exampleApplications } from './application-switcher.ts'
 import { AppShell } from '../layouts/shell.tsx'
 import { Grid, Inline, Metric, Section, Stack, Surface } from '../layouts/index.tsx'
@@ -36,7 +36,7 @@ export type PageSurfaceProps = {
 }
 
 /** Full-page catalogue specimens; never imported by the production entry point. */
-export const PageSurfacePreview = (props: PageSurfaceProps): RenderResult => {
+export const PageSurfacePreview = (props: PageSurfaceProps): TemplateResult => {
   const vi = props.lang === 'vi'
   const labels = vi
     ? {
@@ -144,7 +144,7 @@ export const PageSurfacePreview = (props: PageSurfaceProps): RenderResult => {
       />
     </form>
   )
-  let body: RenderChild = record ? (
+  let body: JSXChild = record ? (
     form
   ) : props.kind === 'list' ? (
     table

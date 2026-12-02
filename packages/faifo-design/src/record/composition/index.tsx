@@ -1,4 +1,4 @@
-import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
+import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { ActionGroup } from '../../primitives/actions/index.tsx'
 import { Section } from '../../layouts/layout/index.tsx'
 import { DescriptionList, Person, Status } from '../display/index.tsx'
@@ -8,14 +8,14 @@ import type { Tone } from '../../primitives/status/index.tsx'
 export const HOOKS = ['record-summary', 'record-summary-main', 'record-actions', 'record-rail'] as const
 
 export type RecordSummaryProps = {
-  title: RenderChild
-  subtitle?: RenderChild
+  title: JSXChild
+  subtitle?: JSXChild
   person?: PersonProps
   status?: { label: string; tone?: Tone; detail?: string }
   facts?: readonly (KeyValueProps & { id: string })[]
 }
 
-export const RecordSummary = (props: RecordSummaryProps): RenderResult => (
+export const RecordSummary = (props: RecordSummaryProps): TemplateResult => (
   <header data-ui="record-summary">
     <div data-ui="record-summary-main">
       <h2>{props.title}</h2>
@@ -27,17 +27,17 @@ export const RecordSummary = (props: RecordSummaryProps): RenderResult => (
   </header>
 )
 
-export const RecordActions = (props: { label?: string; actions: readonly RenderChild[] }): RenderResult => (
+export const RecordActions = (props: { label?: string; actions: readonly JSXChild[] }): TemplateResult => (
   <nav data-ui="record-actions" aria-label={props.label ?? 'Record actions'}>
     <ActionGroup actions={props.actions} />
   </nav>
 )
 
-export type RecordRailSection = { id: string; title: string; body: RenderChild; actions?: RenderChild }
+export type RecordRailSection = { id: string; title: string; body: JSXChild; actions?: JSXChild }
 export const RecordRail = (props: {
   label?: string
   sections: readonly RecordRailSection[]
-}): RenderResult => (
+}): TemplateResult => (
   <aside data-ui="record-rail" aria-label={props.label ?? 'Record context'}>
     {each(
       props.sections,

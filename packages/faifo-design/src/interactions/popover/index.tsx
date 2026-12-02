@@ -1,4 +1,4 @@
-import type { RenderChild, RenderResult } from '../../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 
 export const HOOKS = ['popover', 'popover-trigger', 'popover-panel', 'popover-close'] as const
@@ -6,8 +6,8 @@ export const HOOKS = ['popover', 'popover-trigger', 'popover-panel', 'popover-cl
 export type PopoverProps = {
   id: string
   label: string
-  trigger: RenderChild
-  body: RenderChild
+  trigger: JSXChild
+  body: JSXChild
   open: boolean
   openHref: string
   closeHref: string
@@ -15,7 +15,7 @@ export type PopoverProps = {
   placement?: 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end'
 }
 
-export const Popover = (props: PopoverProps): RenderResult => (
+export const Popover = (props: PopoverProps): TemplateResult => (
   <span data-ui="popover" data-open={String(props.open)} data-placement={props.placement ?? 'bottom-start'}>
     <a
       data-ui="popover-trigger"

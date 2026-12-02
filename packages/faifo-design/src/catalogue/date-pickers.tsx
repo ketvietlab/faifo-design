@@ -1,4 +1,4 @@
-import type { RenderResult } from '../renderer.ts'
+import type { RenderResult as TemplateResult } from '../renderer.ts'
 import {
   DatePresetPicker,
   datePresetIds,
@@ -10,7 +10,7 @@ import { Field } from '../primitives/field/index.tsx'
 import { Disclosure, Stack } from '../layouts/index.tsx'
 
 /** Fixed civil today makes catalogue and browser checks reproducible. */
-export const DatePickerExamples = (props: { showStates?: boolean } = {}): RenderResult => (
+export const DatePickerExamples = (props: { showStates?: boolean } = {}): TemplateResult => (
   <Stack
     gap="loose"
     items={[

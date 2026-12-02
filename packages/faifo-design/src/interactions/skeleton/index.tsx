@@ -1,8 +1,8 @@
-import { each, type RenderResult } from '../../renderer.ts'
+import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 
 export const HOOKS = ['skeleton', 'skeleton-line'] as const
 
-export const Skeleton = (props: { label: string; lines?: number; decorative?: boolean }): RenderResult => (
+export const Skeleton = (props: { label: string; lines?: number; decorative?: boolean }): TemplateResult => (
   // biome-ignore lint/a11y/useAriaPropsSupportedByRole: only the announced status branch has an accessible label.
   <div
     data-ui="skeleton"

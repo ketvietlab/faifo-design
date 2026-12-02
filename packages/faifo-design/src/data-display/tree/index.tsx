@@ -1,4 +1,4 @@
-import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
+import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 
 export const HOOKS = [
   'tree',
@@ -11,7 +11,7 @@ export const HOOKS = [
 
 export type TreeNode = {
   id: string
-  label: RenderChild
+  label: JSXChild
   href?: string
   active?: boolean
   expanded?: boolean
@@ -29,7 +29,7 @@ const activeNode = (items: readonly TreeNode[]): TreeNode | undefined => {
   return undefined
 }
 
-const nodes = (items: readonly TreeNode[], level: number, tabbableId: string | undefined): RenderResult => (
+const nodes = (items: readonly TreeNode[], level: number, tabbableId: string | undefined): TemplateResult => (
   <ul role={level === 1 ? 'tree' : 'group'}>
     {each(
       items,
@@ -70,25 +70,25 @@ const nodes = (items: readonly TreeNode[], level: number, tabbableId: string | u
   </ul>
 )
 
-export const Tree = (props: { label: string; nodes: readonly TreeNode[] }): RenderResult => (
+export const Tree = (props: { label: string; nodes: readonly TreeNode[] }): TemplateResult => (
   <nav data-ui="tree" aria-label={props.label}>
     {nodes(props.nodes, 1, activeNode(props.nodes)?.id ?? props.nodes[0]?.id)}
   </nav>
 )
 
-export type TreeGridColumn<Row> = { key: string; label: string; cell: (row: Row) => RenderChild }
+export type TreeGridColumn<Row> = { key: string; label: string; cell: (row: Row) => JSXChild }
 export type TreeGridRow<Row> = { row: Row; level: number; expanded?: boolean; hasChildren?: boolean }
 export const TreeGrid = <Row,>(props: {
   label: string
   rows: readonly TreeGridRow<Row>[]
   id: (row: Row) => string
-  primary: (row: Row) => RenderChild
+  primary: (row: Row) => JSXChild
   /** Localized heading for the hierarchy column. */
   primaryLabel?: string
   columns: readonly TreeGridColumn<Row>[]
   /** Opens the row's record: the whole row becomes one link, like `DataTable.rowHref`. */
   rowHref?: (row: Row) => string
-}): RenderResult => (
+}): TemplateResult => (
   // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: ARIA treegrid intentionally augments the native table model with expandable hierarchical rows.
   <table data-ui="tree-grid" role="treegrid" aria-label={props.label}>
     <thead>

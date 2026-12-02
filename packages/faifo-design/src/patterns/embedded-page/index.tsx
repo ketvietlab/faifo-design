@@ -1,4 +1,4 @@
-import type { RenderResult } from '../../renderer.ts'
+import type { RenderResult as TemplateResult } from '../../renderer.ts'
 
 export const HOOKS = ['embedded-page', 'embedded-page-frame'] as const
 
@@ -15,7 +15,7 @@ export type EmbeddedPageProps = {
  * its own, so the title is its visually hidden heading. The frame is sandboxed (scripts, forms
  * and pop-ups, no navigating this page) and tells the other site only this origin.
  */
-export const EmbeddedPage = (props: EmbeddedPageProps): RenderResult => (
+export const EmbeddedPage = (props: EmbeddedPageProps): TemplateResult => (
   <section data-ui="embedded-page">
     <h1 data-ui="visually-hidden">{props.title}</h1>
     <iframe

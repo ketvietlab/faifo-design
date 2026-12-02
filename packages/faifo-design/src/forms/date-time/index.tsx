@@ -1,4 +1,4 @@
-import type { RenderResult } from '../../renderer.ts'
+import type { RenderResult as TemplateResult } from '../../renderer.ts'
 import { ActionGroup, Button, IconButton } from '../../primitives/actions/index.tsx'
 import { Icon } from '../../primitives/icon/index.tsx'
 import { Field } from '../../primitives/field/index.tsx'
@@ -196,7 +196,7 @@ const CalendarPanel = (props: {
   labels: DatePickerLabels
   presets?: readonly DateRangePreset[]
   applyOnClose?: boolean
-}): RenderResult => (
+}): TemplateResult => (
   <div
     data-ui="date-calendar"
     id={`${props.id}-calendar`}
@@ -271,7 +271,7 @@ const CalendarPanel = (props: {
   </div>
 )
 /** Civil dates submit unchanged. Native fields also provide the no-JavaScript fallback. */
-export const DatePicker = (props: DatePickerProps): RenderResult => {
+export const DatePicker = (props: DatePickerProps): TemplateResult => {
   const labels = labelsFor(props, false)
   return (
     <div
@@ -336,7 +336,7 @@ export const DatePicker = (props: DatePickerProps): RenderResult => {
     </div>
   )
 }
-const DateBoundary = (props: TemporalProps): RenderResult => (
+const DateBoundary = (props: TemporalProps): TemplateResult => (
   <input
     data-ui="date-boundary"
     type="hidden"
@@ -353,7 +353,7 @@ const DateBoundary = (props: TemporalProps): RenderResult => (
   />
 )
 /** One visible range field; the two named civil-date boundaries remain the form contract. */
-export const DateRangePicker = (props: DateRangePickerProps): RenderResult => {
+export const DateRangePicker = (props: DateRangePickerProps): TemplateResult => {
   const labels = labelsFor(props, true)
   const ranges = props.presets === false ? [] : [...new Set(props.presets ?? presets)]
   const start = temporal({ ...props.start, label: props.startLabel })
@@ -440,7 +440,7 @@ export const DateRangePicker = (props: DateRangePickerProps): RenderResult => {
 }
 /** Local wall time stays one submitted value; enhancement splits date and time
  * while retaining a native datetime-local fallback without JavaScript. */
-export const DateTimePicker = (props: TemporalProps & CalendarOptions): RenderResult => {
+export const DateTimePicker = (props: TemporalProps & CalendarOptions): TemplateResult => {
   const held = temporal(props)
   const [day = '', time = ''] = String(props.value ?? '').split('T')
   const parts = { ...held, span: 'half' as const, help: null, error: null, labelHidden: true, disabled: true }
@@ -488,4 +488,4 @@ export const DateTimePicker = (props: TemporalProps & CalendarOptions): RenderRe
     </div>
   )
 }
-export const TimePicker = (props: TemporalProps): RenderResult => <Field {...temporal(props)} type="time" />
+export const TimePicker = (props: TemporalProps): TemplateResult => <Field {...temporal(props)} type="time" />

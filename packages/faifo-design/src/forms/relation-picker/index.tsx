@@ -1,4 +1,4 @@
-import type { RenderResult } from '../../renderer.ts'
+import type { RenderResult as TemplateResult } from '../../renderer.ts'
 import { Combobox } from '../combobox/index.tsx'
 import type { ComboboxOption, ComboboxProps } from '../combobox/index.tsx'
 
@@ -12,7 +12,7 @@ export type RelationPickerProps<T> = Omit<ComboboxProps, 'options'> & {
 }
 
 /** The application supplies permission-filtered results; this renderer performs no lookup. */
-export const RelationPicker = <T,>(props: RelationPickerProps<T>): RenderResult => {
+export const RelationPicker = <T,>(props: RelationPickerProps<T>): TemplateResult => {
   const options: ComboboxOption[] = props.results.map((result) => ({
     value: props.getValue(result),
     label: props.getLabel(result),

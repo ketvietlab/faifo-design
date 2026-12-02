@@ -1,4 +1,4 @@
-import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
+import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 
 export const HOOKS = [
@@ -26,7 +26,7 @@ export type MenuItem = {
   name?: string
   value?: string
   form?: string
-  leading?: RenderChild
+  leading?: JSXChild
   description?: string
   disabled?: boolean
   destructive?: boolean
@@ -72,7 +72,7 @@ export type MenuProps = {
   /** Checked items represent one selection when single; default preserves checkbox menus. */
   selectionMode?: 'single' | 'multiple'
   /** Replaces the label inside the trigger — an icon, say. The label still names it. */
-  trigger?: RenderChild
+  trigger?: JSXChild
   /**
    * `plain` leaves the trigger without a frame, padding or fill: a bare hit
    * area whose `trigger` content draws the face, such as an avatar or a tile
@@ -99,7 +99,7 @@ export type MenuProps = {
 }
 
 /** One command: a link, a submit button or a disabled entry, as a menu item. */
-const menuItem = (item: MenuItem, selectionMode: MenuProps['selectionMode']): RenderResult => {
+const menuItem = (item: MenuItem, selectionMode: MenuProps['selectionMode']): TemplateResult => {
   const role =
     item.checked === undefined
       ? 'menuitem'
@@ -171,7 +171,7 @@ const menuItem = (item: MenuItem, selectionMode: MenuProps['selectionMode']): Re
   )
 }
 
-export const Menu = (props: MenuProps): RenderResult => (
+export const Menu = (props: MenuProps): TemplateResult => (
   <details
     data-ui="menu"
     data-align={props.align ?? 'start'}
@@ -258,7 +258,7 @@ export const Menu = (props: MenuProps): RenderResult => (
   </details>
 )
 
-export const ActionMenu = (props: Omit<MenuProps, 'trigger'> & { triggerLabel?: string }): RenderResult => (
+export const ActionMenu = (props: Omit<MenuProps, 'trigger'> & { triggerLabel?: string }): TemplateResult => (
   <Menu
     {...props}
     trigger={<span>{props.triggerLabel ?? props.label} ···</span>}

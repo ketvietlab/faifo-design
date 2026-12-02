@@ -1,4 +1,4 @@
-import type { RenderChild, RenderResult } from '../../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { pageIdentity } from '../page-shell.tsx'
 
 export const HOOKS = [
@@ -21,12 +21,12 @@ export const HOOKS = [
 
 export type ListPageProps = {
   title: string
-  body: RenderChild
+  body: JSXChild
   /**
    * A narrow application context strip above the page identity. The application
    * owns its breadcrumbs and organisation switcher; the pattern owns the slot.
    */
-  context?: RenderChild
+  context?: JSXChild
   /**
    * `operational` is the full workspace composition used by application collection
    * screens. The unadorned variant remains available for embedded specimens.
@@ -34,25 +34,25 @@ export type ListPageProps = {
   variant?: 'operational'
   eyebrow?: string | null
   /** Short operational guidance shown below the title and above controls. */
-  description?: RenderChild
+  description?: JSXChild
   /** Primary actions beside the title of an operational page, above its query controls. */
-  headerActions?: RenderChild
+  headerActions?: JSXChild
   /** Tool actions follow query controls by default, or join primary actions in the header. */
-  actions?: RenderChild
+  actions?: JSXChild
   /** Place operational tools next to primary header actions without a separate body row. */
   actionsPlacement?: 'header'
   /** Hide only the operational tool slot without unmounting associated forms or hiding primary actions. */
   actionsHidden?: boolean
-  controls?: RenderChild
+  controls?: JSXChild
   /**
    * Commands for the rows the reader has checked. They take the place of the
    * query controls while a selection exists, right beside the checkboxes that
    * made it, and give the place back when it is cleared. The slot starts hidden;
    * the selection runtime reveals it.
    */
-  selection?: RenderChild
-  status?: RenderChild
-  footer?: RenderChild
+  selection?: JSXChild
+  status?: JSXChild
+  footer?: JSXChild
   /** The island owns timing; the pattern owns stale-result emphasis. */
   busy?: boolean
   dimmed?: boolean
@@ -65,7 +65,7 @@ export type ListPageProps = {
  * pattern owns their order and rhythm: identity and optional primary actions,
  * query controls, optional separate tools, then the collection itself.
  */
-export const ListPage = (props: ListPageProps): RenderResult => {
+export const ListPage = (props: ListPageProps): TemplateResult => {
   const operational = props.variant === 'operational'
   const headerTools = operational && props.actionsPlacement === 'header'
   const headerActions =

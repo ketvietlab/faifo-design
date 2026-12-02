@@ -1,4 +1,4 @@
-import { each, type RenderResult } from '../../renderer.ts'
+import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { axisCeiling, CHART_SERIES } from '../bar-chart/index.tsx'
 import type { BarChartKey, BarChartSegment } from '../bar-chart/index.tsx'
 
@@ -80,7 +80,7 @@ const percent = (value: number, of: number): string =>
  * periods, `labelEvery` keeps the period labels under the plot legible; they are
  * counted back from the latest period, which is always printed.
  */
-export const ColumnChart = (props: ColumnChartProps): RenderResult => {
+export const ColumnChart = (props: ColumnChartProps): TemplateResult => {
   const points = props.points
   if (!points.length || points.every((point) => finite(point.value) === 0))
     return <p data-ui="column-chart-empty">{props.empty ?? ''}</p>

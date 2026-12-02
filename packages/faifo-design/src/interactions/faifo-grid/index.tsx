@@ -1,4 +1,4 @@
-import type { RenderResult } from '../../renderer.ts'
+import type { RenderResult as TemplateResult } from '../../renderer.ts'
 import {
   computedGridValue,
   sumGridDecimals,
@@ -529,7 +529,7 @@ export const faifoGridOptions = (config: FaifoGridIslandConfig): FaifoGridOption
 }
 
 /** The server's stand-in until the grid draws itself: a frame of loading lines. */
-export const FaifoGridPlaceholder = (props: { label?: string; rows?: number }): RenderResult => (
+export const FaifoGridPlaceholder = (props: { label?: string; rows?: number }): TemplateResult => (
   <div data-ui="fg-placeholder" aria-busy="true">
     <Skeleton
       label={props.label ?? defaultFaifoGridLabels.loading}

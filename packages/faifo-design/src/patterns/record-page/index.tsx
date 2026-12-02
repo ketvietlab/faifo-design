@@ -1,4 +1,4 @@
-import type { RenderChild, RenderResult } from '../../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { pageIdentityContent, type PageIdentityKind } from '../page-shell.tsx'
 
 export const HOOKS = [
@@ -28,22 +28,22 @@ export type RecordPageSlots = {
 
 export type RecordPageProps = {
   title: string
-  body: RenderChild
-  context?: RenderChild
+  body: JSXChild
+  context?: JSXChild
   variant?: 'operational'
   width?: 'default' | 'wide'
   scope?: string | null
-  status?: RenderChild
-  actions?: RenderChild
-  meta?: RenderChild
+  status?: JSXChild
+  actions?: JSXChild
+  meta?: JSXChild
   /**
    * Where the record stands in its process (a `StagePath`). It belongs to the record's identity, so it is
    * the header's last row and the header owns its spacing; `controller` is for a working editor below it.
    */
-  path?: RenderChild
-  controller?: RenderChild
-  navigation?: RenderChild
-  aside?: RenderChild
+  path?: JSXChild
+  controller?: JSXChild
+  navigation?: JSXChild
+  aside?: JSXChild
   asideLabel?: string | null
   /**
    * Where the rail goes once the page stacks into one column. `after` (default) follows the record;
@@ -59,7 +59,7 @@ export type RecordPageProps = {
 
 type RecordPageKind = Extract<PageIdentityKind, 'record-page' | 'form-page'>
 
-export const recordPage = (props: RecordPageProps, compatibilityKind?: RecordPageKind): RenderResult => {
+export const recordPage = (props: RecordPageProps, compatibilityKind?: RecordPageKind): TemplateResult => {
   const kind = compatibilityKind ?? 'record-page'
   const leading = props.asideWhenStacked === 'before'
   const path = props.path !== undefined && <div data-ui={`${kind}-path`}>{props.path}</div>
@@ -108,4 +108,4 @@ export const recordPage = (props: RecordPageProps, compatibilityKind?: RecordPag
 }
 
 /** One durable subject: create, edit, inspect or advance its workflow. */
-export const RecordPage = (props: RecordPageProps): RenderResult => recordPage(props)
+export const RecordPage = (props: RecordPageProps): TemplateResult => recordPage(props)

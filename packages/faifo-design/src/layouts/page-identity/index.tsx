@@ -1,4 +1,4 @@
-import type { RenderChild, RenderResult } from '../../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 
 export type PageIdentityKind =
   | 'page'
@@ -10,21 +10,21 @@ export type PageIdentityKind =
   | 'board-page'
 
 export type PageIdentityProps = {
-  context?: RenderChild
+  context?: JSXChild
   eyebrow?: string | null
   title: string
-  description?: RenderChild
-  status?: RenderChild
-  actions?: RenderChild
+  description?: JSXChild
+  status?: JSXChild
+  actions?: JSXChild
   /** Retain action content while removing an empty or conditional identity slot from layout. */
   actionsHidden?: boolean
-  meta?: RenderChild
+  meta?: JSXChild
 }
 
 /**
  * The single identity band shared by every full-page component and recipe.
  */
-export const pageIdentityContent = (kind: PageIdentityKind, props: PageIdentityProps): RenderResult => (
+export const pageIdentityContent = (kind: PageIdentityKind, props: PageIdentityProps): TemplateResult => (
   <>
     <div data-ui={`${kind}-heading`} data-faifo-page-identity="heading">
       {!!props.eyebrow && (
@@ -67,7 +67,7 @@ export const pageIdentityContent = (kind: PageIdentityKind, props: PageIdentityP
   </>
 )
 
-export const pageIdentity = (kind: PageIdentityKind, props: PageIdentityProps): RenderResult => (
+export const pageIdentity = (kind: PageIdentityKind, props: PageIdentityProps): TemplateResult => (
   <>
     {props.context != null && (
       <div data-ui={`${kind}-context`} data-faifo-page-identity="context">

@@ -1,4 +1,4 @@
-import { each, type RenderResult } from '../../renderer.ts'
+import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 
 export const HOOKS = [
   'bar-chart',
@@ -86,7 +86,7 @@ export const axisCeiling = (max: number): number => {
  * A bar with `segments` is stacked: the fill still spans the bar's total, and
  * the segments divide it. `keys` names the segments once, above the rows.
  */
-export const BarChart = (props: BarChartProps): RenderResult => {
+export const BarChart = (props: BarChartProps): TemplateResult => {
   const bars = props.bars.filter((bar) => finite(bar.value) !== 0)
   if (!bars.length) return <p data-ui="bar-chart-empty">{props.empty ?? ''}</p>
   const largest = Math.max(...bars.map((bar) => Math.abs(finite(bar.value))), 0)

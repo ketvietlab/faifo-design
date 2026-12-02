@@ -1,5 +1,5 @@
 import { renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
-import type { RenderChild, RenderResult } from '../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../renderer.ts'
 import { faifoGrid, FaifoGridPlaceholder } from '../interactions/faifo-grid/index.tsx'
 import { faifoGridDemoConfig, faifoGridStockDemoConfig } from '../interactions/faifo-grid/demo.ts'
 import { exampleApplications } from './application-switcher.ts'
@@ -107,7 +107,7 @@ export type ComponentExample = {
   id: string
   name: string
   description: string
-  render: () => RenderChild
+  render: () => JSXChild
 }
 
 export type ComponentGroup = {
@@ -159,7 +159,11 @@ const demoNavItems = (active: DemoLayout) => [
   },
 ]
 
-const DemoSidebar = (props: { id: string; active: DemoLayout; externalTrigger?: boolean }): RenderResult => (
+const DemoSidebar = (props: {
+  id: string
+  active: DemoLayout
+  externalTrigger?: boolean
+}): TemplateResult => (
   <AppNavigation
     id={`demo-navigation-${props.id}`}
     externalTrigger={props.externalTrigger}
@@ -232,8 +236,8 @@ const DemoRail = (props: {
   title: string
   detail: string
   progress?: number
-  items?: readonly RenderChild[]
-}): RenderResult => (
+  items?: readonly JSXChild[]
+}): TemplateResult => (
   <div data-ui="shell-demo-rail">
     <p data-ui="catalogue-kicker">Context</p>
     <strong>{props.title}</strong>
@@ -247,12 +251,12 @@ const DemoRail = (props: {
 const DemoShell = (props: {
   id: string
   active: DemoLayout
-  main: RenderChild
+  main: JSXChild
   railTitle?: string
   railDetail?: string
   railProgress?: number
-  railItems?: readonly RenderChild[]
-}): RenderResult => (
+  railItems?: readonly JSXChild[]
+}): TemplateResult => (
   <AppShell
     applications={{
       ...exampleApplications,
@@ -298,7 +302,7 @@ const DemoShell = (props: {
   />
 )
 
-const OrdersTable = (props: { grouped?: boolean; title?: string } = {}): RenderResult => (
+const OrdersTable = (props: { grouped?: boolean; title?: string } = {}): TemplateResult => (
   <DataTable
     title={props.title}
     rows={props.grouped ? ([] as OrderRow[]) : orders}
@@ -346,7 +350,7 @@ const OrdersTable = (props: { grouped?: boolean; title?: string } = {}): RenderR
   />
 )
 
-const ListDemoChrome = (props: { id: string; selected?: number }): RenderResult => (
+const ListDemoChrome = (props: { id: string; selected?: number }): TemplateResult => (
   <ListChrome
     search={{
       id: `${props.id}-query`,

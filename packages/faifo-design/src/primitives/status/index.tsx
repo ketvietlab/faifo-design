@@ -1,4 +1,4 @@
-import type { RenderChild, RenderResult } from '../../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../icon/index.tsx'
 import type { IconName } from '../icon/index.tsx'
 
@@ -33,7 +33,7 @@ export type TextVariant =
   | 'heading2xl'
   | 'heading3xl'
 export type TextProps = {
-  children: RenderChild
+  children: JSXChild
   as?: 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'strong' | 'dt' | 'dd' | 'legend'
   id?: string
   variant?: TextVariant
@@ -47,7 +47,7 @@ export type TextProps = {
 }
 
 /** Typography role is independent of document heading level. Omitted variant inherits. */
-export const Text = (props: TextProps): RenderResult => {
+export const Text = (props: TextProps): TemplateResult => {
   const Element = props.as ?? 'span'
   return (
     <Element
@@ -78,7 +78,7 @@ export const MediaLabel = (props: {
   reserveImage?: boolean
   /** Glyph drawn in a reserved slot that has no image. */
   placeholder?: IconName
-}): RenderResult => (
+}): TemplateResult => (
   <span data-ui="media-label">
     {props.src || props.reserveImage ? (
       <span data-ui="media-label-image" data-empty={props.src ? null : 'true'} aria-hidden="true">
@@ -105,7 +105,7 @@ export type BadgeProps = {
   | { icon?: never; progress?: 'incomplete' | 'partiallyComplete' | 'complete'; progressLabel?: string }
 )
 
-export const Badge = (props: BadgeProps): RenderResult => (
+export const Badge = (props: BadgeProps): TemplateResult => (
   <span
     data-ui="badge"
     data-pattern="badge"
@@ -143,7 +143,7 @@ export type TagProps = {
   truncate?: boolean
 }
 
-export const Tag = (props: TagProps): RenderResult => (
+export const Tag = (props: TagProps): TemplateResult => (
   <span
     data-ui="tag"
     data-truncate={props.truncate ? 'true' : null}
@@ -191,7 +191,7 @@ export const Tag = (props: TagProps): RenderResult => (
   </span>
 )
 
-export const CountBadge = (props: { count: number; label: string; announce?: boolean }): RenderResult => (
+export const CountBadge = (props: { count: number; label: string; announce?: boolean }): TemplateResult => (
   <span data-ui="count-badge" role={props.announce ? 'status' : undefined}>
     <span aria-hidden="true">
       <Text numeric>{String(props.count)}</Text>
@@ -216,7 +216,7 @@ export type AvatarProps = {
   decorative?: boolean
 }
 
-export const Avatar = (props: AvatarProps): RenderResult => (
+export const Avatar = (props: AvatarProps): TemplateResult => (
   // biome-ignore lint/a11y/useAriaPropsSupportedByRole: only the informative img branch has an accessible name.
   <span
     data-ui="avatar"
@@ -232,7 +232,7 @@ export const Avatar = (props: AvatarProps): RenderResult => (
   </span>
 )
 
-export const Code = (props: { value: string; context?: string | null }): RenderResult => (
+export const Code = (props: { value: string; context?: string | null }): TemplateResult => (
   <code data-ui="code" data-context={props.context ?? null}>
     {props.value}
   </code>
@@ -249,7 +249,7 @@ export const CodeBlock = (props: {
   label: string
   language?: string | null
   wrap?: boolean
-}): RenderResult => (
+}): TemplateResult => (
   // A scrollable region must be reachable by keyboard (WCAG 2.1.1).
   <pre
     data-ui="code-block"

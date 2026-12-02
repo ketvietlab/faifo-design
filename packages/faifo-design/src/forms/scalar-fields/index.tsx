@@ -1,4 +1,4 @@
-import type { RenderResult } from '../../renderer.ts'
+import type { RenderResult as TemplateResult } from '../../renderer.ts'
 import { Field } from '../../primitives/field/index.tsx'
 import type { FieldOption, FieldProps } from '../../primitives/field/index.tsx'
 import { issueFor } from '../shared.tsx'
@@ -90,13 +90,13 @@ const normalize = (props: CommonProps): FieldProps => ({
   error: props.error ?? issueFor(props.issues, props.name),
 })
 
-export const TextField = (props: TextFieldProps): RenderResult => (
+export const TextField = (props: TextFieldProps): TemplateResult => (
   <Field {...normalize(props)} type={props.type ?? 'text'} />
 )
-export const TextArea = (props: TextAreaProps): RenderResult => (
+export const TextArea = (props: TextAreaProps): TemplateResult => (
   <Field {...normalize(props)} type="textarea" />
 )
-export const NumberField = ({ locale, ...props }: NumberFieldProps): RenderResult => (
+export const NumberField = ({ locale, ...props }: NumberFieldProps): TemplateResult => (
   <Field {...normalize(props)} type="number" inputMode="decimal" numberLocale={locale} />
 )
 export const MoneyField = ({
@@ -104,7 +104,7 @@ export const MoneyField = ({
   currency,
   precision: places,
   ...props
-}: MoneyFieldProps): RenderResult => {
+}: MoneyFieldProps): TemplateResult => {
   const precision = Math.max(0, Math.min(6, Math.trunc(Number.isFinite(places) ? (places ?? 2) : 2)))
   return (
     <Field
@@ -117,10 +117,10 @@ export const MoneyField = ({
     />
   )
 }
-export const SearchField = (props: SearchFieldProps): RenderResult => (
+export const SearchField = (props: SearchFieldProps): TemplateResult => (
   <Field {...normalize(props)} type="search" inputMode="search" />
 )
-export const Checkbox = (props: CheckboxProps): RenderResult => (
+export const Checkbox = (props: CheckboxProps): TemplateResult => (
   <Field
     {...normalize(props)}
     type="checkbox"
@@ -130,15 +130,15 @@ export const Checkbox = (props: CheckboxProps): RenderResult => (
     }
   />
 )
-export const CheckboxGroup = (props: ChoiceGroupProps): RenderResult => (
+export const CheckboxGroup = (props: ChoiceGroupProps): TemplateResult => (
   <Field {...normalize(props)} type="checkbox-group" />
 )
-export const RadioGroup = (props: ChoiceGroupProps): RenderResult => (
+export const RadioGroup = (props: ChoiceGroupProps): TemplateResult => (
   <Field {...normalize(props)} type="radio" />
 )
-export const Select = (props: SelectProps): RenderResult => <Field {...normalize(props)} type="select" />
+export const Select = (props: SelectProps): TemplateResult => <Field {...normalize(props)} type="select" />
 
-export const Switch = (props: SwitchProps): RenderResult => (
+export const Switch = (props: SwitchProps): TemplateResult => (
   <Field
     {...normalize(props)}
     type="switch"

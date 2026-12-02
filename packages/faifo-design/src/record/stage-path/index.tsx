@@ -1,4 +1,4 @@
-import { each, type RenderResult } from '../../renderer.ts'
+import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 import { Text } from '../../primitives/status/index.tsx'
 
@@ -39,7 +39,7 @@ export const StagePath = (props: {
   /** Read after a passed step's name, for example "completed". */
   completeLabel: string
   steps: readonly StagePathStep[]
-}): RenderResult => (
+}): TemplateResult => (
   <ol data-ui="stage-path" aria-label={props.label}>
     {each(
       props.steps,

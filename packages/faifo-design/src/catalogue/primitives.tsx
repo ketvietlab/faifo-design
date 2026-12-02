@@ -1,4 +1,4 @@
-import { each, type RenderChild, type RenderResult } from '../renderer.ts'
+import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../renderer.ts'
 import {
   ActionGroup,
   Avatar,
@@ -64,7 +64,7 @@ export const primitiveSections = [
   { id: 'progress', label: 'Progress', components: ['Progress'] },
 ] as const
 
-const Row = (props: { label: string; detail: string; children: RenderChild }): RenderResult => (
+const Row = (props: { label: string; detail: string; children: JSXChild }): TemplateResult => (
   <div data-ui="primitive-row">
     <div data-ui="primitive-caption">
       <h3>{props.label}</h3>
@@ -74,7 +74,7 @@ const Row = (props: { label: string; detail: string; children: RenderChild }): R
   </div>
 )
 
-const Plus = (): RenderResult => <Icon name="plus" />
+const Plus = (): TemplateResult => <Icon name="plus" />
 
 export type PrimitiveHarnessProps = {
   theme?: 'light' | 'dark' | 'system'
@@ -83,11 +83,11 @@ export type PrimitiveHarnessProps = {
 }
 
 /** A render-pure comparison surface. Every sample uses the public component contract. */
-export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): RenderResult => {
+export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): TemplateResult => {
   const href = (tab: 'overview' | 'activity') =>
     `/primitives?theme=${props.theme ?? 'system'}&density=${props.density ?? 'default'}&tab=${tab}#primitive-navigation`
   const tab = props.tab ?? 'overview'
-  const specimens: Record<(typeof primitiveSections)[number]['id'], RenderChild> = {
+  const specimens: Record<(typeof primitiveSections)[number]['id'], JSXChild> = {
     foundations: (
       <>
         <Row label="Type roles" detail="Body and heading styles are independent of HTML heading level.">

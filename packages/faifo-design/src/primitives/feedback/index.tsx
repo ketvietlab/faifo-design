@@ -1,4 +1,4 @@
-import type { RenderChild, RenderResult } from '../../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../icon/index.tsx'
 import type { IconName } from '../icon/index.tsx'
 import { Text } from '../status/index.tsx'
@@ -35,9 +35,9 @@ export const Notice = (props: {
   title: string
   message: string
   tone?: NoticeTone
-  actions?: RenderChild
+  actions?: JSXChild
   announcement?: 'off' | 'polite' | 'assertive'
-}): RenderResult => (
+}): TemplateResult => (
   <aside
     data-ui="notice"
     data-pattern="notice"
@@ -88,11 +88,11 @@ const EMPTY_BADGES: Record<EmptyVisual, IconName> = {
 export const EmptyState = (props: {
   title: string
   message: string
-  actions?: RenderChild
+  actions?: JSXChild
   visual?: EmptyVisual
   /** Replaces the badge glyph of the chosen visual. */
   icon?: IconName
-}): RenderResult => {
+}): TemplateResult => {
   const visual = props.visual ?? 'empty'
   return (
     <div data-ui="empty" data-visual={visual} role="status">
@@ -129,7 +129,7 @@ export const EmptyState = (props: {
   )
 }
 
-export const LoadingState = (props: { label: string; lines?: number }): RenderResult => (
+export const LoadingState = (props: { label: string; lines?: number }): TemplateResult => (
   <div data-ui="loading" role="status" aria-live="polite">
     <span data-ui="loading-label">{props.label}</span>
     <Skeleton label={props.label} lines={props.lines} decorative />

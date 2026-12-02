@@ -1,9 +1,9 @@
-import { each, type RenderResult } from '../../renderer.ts'
+import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 import type { FieldProps } from './index.tsx'
 import { describedBy } from './frame.tsx'
 import { Text } from '../status/index.tsx'
 
-export const ChoiceControls = (props: FieldProps): RenderResult => {
+export const ChoiceControls = (props: FieldProps): TemplateResult => {
   const radio = props.type === 'radio'
   return (
     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: both group and radiogroup support aria-labelledby.

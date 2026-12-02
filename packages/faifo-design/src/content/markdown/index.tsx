@@ -1,4 +1,4 @@
-import type { RenderChild, RenderResult } from '../../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 
 export const HOOKS = [
   'markdown',
@@ -63,7 +63,7 @@ export const safeMarkdownHref = (href = '', image = false): string | null => {
 export const MermaidDiagram = (props: {
   source: string
   labels: Omit<MarkdownLabels, 'table'>
-}): RenderResult => (
+}): TemplateResult => (
   <figure
     data-ui="mermaid"
     data-state="source"
@@ -85,8 +85,8 @@ export const MermaidDiagram = (props: {
 )
 
 /** SSR Markdown with escaped HTML, safe links and Mermaid source fallback. */
-export const MarkdownContent = (props: MarkdownContentProps): RenderResult => {
-  const render = (tokens: readonly MarkdownToken[]): RenderChild[] =>
+export const MarkdownContent = (props: MarkdownContentProps): TemplateResult => {
+  const render = (tokens: readonly MarkdownToken[]): JSXChild[] =>
     tokens.map((token) => {
       const children = token.tokens ? render(token.tokens) : (token.text ?? token.raw ?? '')
       switch (token.type) {

@@ -1,4 +1,4 @@
-import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
+import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 
 export const HOOKS = [
@@ -48,7 +48,7 @@ export type NavigationToolsProps = {
 type NavigationItemBase = {
   id: string
   label: string
-  leading?: RenderChild
+  leading?: JSXChild
   description?: string
   count?: number
 }
@@ -75,13 +75,13 @@ export type NavigationGroupData = {
 export type AppNavigationProps = {
   id: string
   label: string
-  identity?: RenderChild
+  identity?: JSXChild
   /** A topbar may provide NavigationToggle while this component owns the drawer. */
   externalTrigger?: boolean
   groups: readonly NavigationGroupData[]
-  context?: RenderChild
-  supplementary?: RenderChild
-  footer?: RenderChild
+  context?: JSXChild
+  supplementary?: JSXChild
+  footer?: JSXChild
   navigationSlot?: string
   menuLabel?: string
   closeLabel?: string
@@ -92,9 +92,9 @@ export type AppNavigationProps = {
 export const NavigationTrigger = (props: {
   controls: string
   label: string
-  identity?: RenderChild
+  identity?: JSXChild
   open?: boolean
-}): RenderResult => (
+}): TemplateResult => (
   <summary
     data-ui="navigation-trigger"
     aria-controls={props.controls}
@@ -111,13 +111,13 @@ export const NavigationTrigger = (props: {
 )
 
 export const NavigationHeader = (props: {
-  identity?: RenderChild
-  context?: RenderChild
+  identity?: JSXChild
+  context?: JSXChild
   closeLabel: string
   searchId?: string
   controls?: string
   tools?: NavigationToolsProps
-}): RenderResult => (
+}): TemplateResult => (
   <header data-ui="navigation-header" data-has-tools={props.tools ? 'true' : null}>
     <div>
       {props.identity !== undefined && <div data-ui="navigation-identity">{props.identity}</div>}
@@ -151,7 +151,7 @@ export const NavigationHeader = (props: {
   </header>
 )
 
-const NavigationItemContent = (props: { item: NavigationItemData; caret?: boolean }): RenderResult => (
+const NavigationItemContent = (props: { item: NavigationItemData; caret?: boolean }): TemplateResult => (
   <>
     {props.item.leading !== undefined ? (
       <span data-ui="navigation-item-leading" aria-hidden="true">
@@ -184,7 +184,7 @@ const renderNavigationItem = (
   branchGroup: string | null,
   level: number,
   caret = false,
-): RenderResult => {
+): TemplateResult => {
   if (props.children !== undefined) {
     const open = props.expanded === true || hasActiveItem(props)
     return (
@@ -221,11 +221,11 @@ const renderNavigationItem = (
   )
 }
 
-export const NavigationItem = (props: NavigationItemData): RenderResult => (
+export const NavigationItem = (props: NavigationItemData): TemplateResult => (
   <>{renderNavigationItem(props, `${props.id}-root-branches`, 1)}</>
 )
 
-export const NavigationGroup = (props: NavigationGroupData & { branchGroup?: string }): RenderResult => (
+export const NavigationGroup = (props: NavigationGroupData & { branchGroup?: string }): TemplateResult => (
   <section data-ui="navigation-group" aria-labelledby={props.label ? `${props.id}-label` : null}>
     {props.label !== undefined && (
       <h2 data-ui="navigation-group-label" id={`${props.id}-label`}>
@@ -251,15 +251,15 @@ export const NavigationGroup = (props: NavigationGroupData & { branchGroup?: str
 export const NavigationDrawer = (props: {
   id: string
   label: string
-  identity?: RenderChild
+  identity?: JSXChild
   groups: readonly NavigationGroupData[]
-  context?: RenderChild
-  supplementary?: RenderChild
-  footer?: RenderChild
+  context?: JSXChild
+  supplementary?: JSXChild
+  footer?: JSXChild
   navigationSlot?: string
   closeLabel: string
   tools?: NavigationToolsProps
-}): RenderResult => (
+}): TemplateResult => (
   <div data-ui="navigation-layer">
     <button
       data-ui="navigation-backdrop"
@@ -308,7 +308,7 @@ export const NavigationDrawer = (props: {
   </div>
 )
 
-export const AppNavigation = (props: AppNavigationProps): RenderResult => {
+export const AppNavigation = (props: AppNavigationProps): TemplateResult => {
   const drawerId = `${props.id}-drawer`
   const closeLabel = props.closeLabel ?? 'Close navigation'
   return (
@@ -341,7 +341,7 @@ export const AppNavigation = (props: AppNavigationProps): RenderResult => {
   )
 }
 
-export const NavigationToggle = (props: { controls: string; label: string }): RenderResult => (
+export const NavigationToggle = (props: { controls: string; label: string }): TemplateResult => (
   <button
     data-ui="navigation-toggle"
     type="button"

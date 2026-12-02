@@ -1,11 +1,11 @@
-import type { RenderChild, RenderResult } from '../../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Text } from '../status/index.tsx'
 
 export type FieldFrameProps = {
   id: string
   label: string
   size?: 'default' | 'large'
-  control: RenderChild
+  control: JSXChild
   help?: string | null
   error?: string | null
   required?: boolean
@@ -22,7 +22,7 @@ export type FieldFrameProps = {
   kind: string
   layout?: 'inline'
   group?: boolean
-  action?: RenderChild
+  action?: JSXChild
 }
 
 export type FieldWidth = 'xs' | 'sm' | 'md'
@@ -30,7 +30,7 @@ export type FieldWidth = 'xs' | 'sm' | 'md'
 export const describedBy = (id: string, help?: string | null, error?: string | null): string | null =>
   [help ? `${id}-help` : null, error ? `${id}-error` : null].filter(Boolean).join(' ') || null
 
-export const FieldMessages = (props: Pick<FieldFrameProps, 'id' | 'help' | 'error'>): RenderResult => (
+export const FieldMessages = (props: Pick<FieldFrameProps, 'id' | 'help' | 'error'>): TemplateResult => (
   <>
     {!!props.help && (
       <small data-ui="field-help" id={`${props.id}-help`}>
@@ -46,7 +46,7 @@ export const FieldMessages = (props: Pick<FieldFrameProps, 'id' | 'help' | 'erro
 )
 
 /** Owns label/help/error association for native, choice and enhanced controls. */
-export const FieldFrame = (props: FieldFrameProps): RenderResult => {
+export const FieldFrame = (props: FieldFrameProps): TemplateResult => {
   const Label = props.group ? 'span' : 'label'
   return (
     <div

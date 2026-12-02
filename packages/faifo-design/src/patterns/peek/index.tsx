@@ -1,4 +1,4 @@
-import type { RenderChild, RenderResult } from '../../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { IconButton, LinkButton } from '../../primitives/actions/index.tsx'
 import { Icon } from '../../primitives/icon/index.tsx'
 import { Skeleton } from '../../interactions/skeleton/index.tsx'
@@ -32,11 +32,11 @@ export type PeekProps = {
   /** The record's code or kind, above the title. */
   eyebrow?: string | null
   /** Badges for the record's state, under the title. */
-  status?: RenderChild
+  status?: JSXChild
   /** A summary only: description lists, short notes. No editable fields. */
-  body: RenderChild
+  body: JSXChild
   /** Two or three commands for this state, at most one primary. They open nested dialogs. */
-  actions?: RenderChild
+  actions?: JSXChild
   /**
    * A peek always leads to the full record: its page (or modal) is where the work happens.
    * It is the expand tool in the head, beside close, so the commands keep the whole foot.
@@ -46,7 +46,7 @@ export type PeekProps = {
   /** A link when the peek is in the URL (`peek=<id>`); without it the close control is a button. */
   closeHref?: string | null
   /** A CSR owner may wrap the public close action in its own state trigger. */
-  closeControl?: RenderChild
+  closeControl?: JSXChild
   previous?: PeekStep | null
   next?: PeekStep | null
   /**
@@ -65,7 +65,7 @@ const tool = (props: {
   href?: string | null
   id?: string
   disabled?: boolean
-}): RenderResult => {
+}): TemplateResult => {
   const glyph = <Icon name={props.icon} size="small" />
   return props.href ? (
     <LinkButton
@@ -82,7 +82,7 @@ const tool = (props: {
 }
 
 /** A step to the previous or next record; `href: null` renders the end of the run disabled. */
-const step = (item: PeekStep, icon: ToolIcon): RenderResult =>
+const step = (item: PeekStep, icon: ToolIcon): TemplateResult =>
   tool({ label: item.label, icon, href: item.href, disabled: item.href === null })
 
 /**
@@ -91,7 +91,7 @@ const step = (item: PeekStep, icon: ToolIcon): RenderResult =>
  * item replaces the peek's content. It is a first look, not an editor: commands
  * open nested dialogs, and `record` opens the full record.
  */
-export const Peek = (props: PeekProps): RenderResult => (
+export const Peek = (props: PeekProps): TemplateResult => (
   <aside
     data-ui="peek"
     aria-labelledby={`${props.id}-title`}
@@ -133,9 +133,9 @@ export type PeekLayoutProps = {
    */
   peekId: string
   /** The spatial view. */
-  main: RenderChild
+  main: JSXChild
   /** The Peek, or the island that renders it. Hidden while it holds no Peek. */
-  peek?: RenderChild
+  peek?: JSXChild
   /**
    * `docked` (default) keeps the peek in view beside the work, and makes it a sheet over the
    * lower part of the view below 64rem (tablet and phone).
@@ -145,7 +145,7 @@ export type PeekLayoutProps = {
 }
 
 /** Docks a Peek beside its view from 64rem, and over its lower part below that. */
-export const PeekLayout = (props: PeekLayoutProps): RenderResult => (
+export const PeekLayout = (props: PeekLayoutProps): TemplateResult => (
   <div data-ui="peek-layout" data-peek-id={props.peekId} data-mode={props.mode ?? 'docked'}>
     <div data-ui="peek-layout-main">{props.main}</div>
     <div data-ui="peek-layout-aside" id={props.peekId}>

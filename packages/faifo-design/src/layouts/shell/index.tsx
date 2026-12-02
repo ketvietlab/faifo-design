@@ -1,4 +1,4 @@
-import type { RenderChild, RenderResult } from '../../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon, type IconName } from '../../primitives/icon/index.tsx'
 import { Menu, type MenuEntry } from '../../interactions/menu/index.tsx'
 import type { NavigationToolsProps } from '../app-navigation/index.tsx'
@@ -92,7 +92,7 @@ export type AppSwitcherProps = {
 }
 
 /** The same screen-owned HelpDrawer trigger for Suite rails and standalone app navigation. */
-export const AppSwitcherHelp = (props: { label: string }): RenderResult => (
+export const AppSwitcherHelp = (props: { label: string }): TemplateResult => (
   <button type="button" data-ui="app-switcher-help" aria-label={props.label}>
     <Icon name="circle-help" />
     <span data-ui="app-switcher-tooltip" aria-hidden="true">
@@ -102,7 +102,7 @@ export const AppSwitcherHelp = (props: { label: string }): RenderResult => (
 )
 
 /** Persistent app navigation; destinations and translated names belong to the host. */
-export const AppSwitcher = (props: AppSwitcherProps): RenderResult => (
+export const AppSwitcher = (props: AppSwitcherProps): TemplateResult => (
   <nav data-ui="app-switcher" aria-label={props.label}>
     {props.brand && (
       <div data-ui="app-switcher-brand">
@@ -194,13 +194,13 @@ export const AppSwitcher = (props: AppSwitcherProps): RenderResult => (
 
 export const AppShell = (props: {
   applications?: AppSwitcherProps
-  topbar?: RenderChild
-  location?: RenderChild
-  sidebar: RenderChild
-  main: RenderChild
-  rightRail?: RenderChild
+  topbar?: JSXChild
+  location?: JSXChild
+  sidebar: JSXChild
+  main: JSXChild
+  rightRail?: JSXChild
   mode?: 'viewport' | 'embedded'
-}): RenderResult => {
+}): TemplateResult => {
   const standalone = props.applications === undefined
   const useLocationAsTopbar = standalone && props.topbar === undefined
   const topbar = useLocationAsTopbar ? props.location : props.topbar
@@ -241,7 +241,7 @@ export const AppBrand = (props: {
   imageFit?: 'contain' | 'cover'
   /** Show the symbol at the start of a three-to-one brand lockup. */
   variant?: 'mark'
-}): RenderResult => (
+}): TemplateResult => (
   <a
     data-ui="app-brand"
     data-image-fit={props.imageFit}
@@ -262,10 +262,10 @@ export const AppBrand = (props: {
 export const AppTopbar = (props: {
   brand?: { label: string; href: string; image?: string }
   /** A location strip stays inside the main column, beside the sidebar identity. */
-  location?: RenderChild
-  navigation?: RenderChild
-  context?: RenderChild
-  tools?: RenderChild
+  location?: JSXChild
+  navigation?: JSXChild
+  context?: JSXChild
+  tools?: JSXChild
   search: {
     /** A direct search workspace needs no native dialog/template or noscript copy. */
     mode?: 'dialog' | 'link'
@@ -279,7 +279,7 @@ export const AppTopbar = (props: {
     query?: string
     locale?: string
   }
-}): RenderResult => {
+}): TemplateResult => {
   const id = props.search.id ?? 'app-global-search'
   const href = `${props.search.action}${props.search.action.includes('?') ? '&' : '?'}${props.search.locale ? `lang=${encodeURIComponent(props.search.locale)}&` : ''}q=${encodeURIComponent(props.search.query ?? '')}`
   const form = (
@@ -362,17 +362,17 @@ export const AppTopbar = (props: {
 
 export type PageHeaderProps = Omit<PageIdentityProps, 'context' | 'description'>
 
-export const PageHeader = (props: PageHeaderProps): RenderResult => (
+export const PageHeader = (props: PageHeaderProps): TemplateResult => (
   <header data-ui="page-header" data-faifo-page-identity="header">
     {pageIdentityContent('page', props)}
   </header>
 )
 
 export type PageProps = Omit<PageIdentityProps, 'description'> & {
-  body: RenderChild
+  body: JSXChild
 }
 
-export const Page = (props: PageProps): RenderResult => {
+export const Page = (props: PageProps): TemplateResult => {
   const { body, ...identity } = props
   return (
     <section data-ui="page">
@@ -382,13 +382,13 @@ export const Page = (props: PageProps): RenderResult => {
   )
 }
 
-export const RecordCanvas = (props: { body: RenderChild }): RenderResult => (
+export const RecordCanvas = (props: { body: JSXChild }): TemplateResult => (
   <div data-ui="record-canvas">
     <div data-ui="record-content">{props.body}</div>
   </div>
 )
 
-export const RecordSection = (props: { body: RenderChild; title?: string | null }): RenderResult => (
+export const RecordSection = (props: { body: JSXChild; title?: string | null }): TemplateResult => (
   <section data-ui="record-section">
     {!!props.title && <h2 data-ui="record-section-title">{props.title}</h2>}
     {props.body}

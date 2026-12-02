@@ -1,9 +1,9 @@
-import { each, type RenderResult } from '../../renderer.ts'
+import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../icon/index.tsx'
 import type { FieldProps } from './index.tsx'
 import { formatLocaleNumber } from '../../runtime/number-entry.js'
 
-const NativeInput = (props: FieldProps, describedBy: string | null): RenderResult => {
+const NativeInput = (props: FieldProps, describedBy: string | null): TemplateResult => {
   if (props.control !== undefined) return <>{props.control}</>
   // A localized number is text the reader types in their own marks; the runtime submits the plain decimal.
   const localized = Boolean(props.numberLocale) && (props.type === 'number' || props.type === 'decimal')
@@ -124,7 +124,7 @@ const NativeInput = (props: FieldProps, describedBy: string | null): RenderResul
   )
 }
 
-export const NativeFieldControl = (props: FieldProps, description: string | null): RenderResult => {
+export const NativeFieldControl = (props: FieldProps, description: string | null): TemplateResult => {
   if (props.control !== undefined) return <>{props.control}</>
   const input = NativeInput(props, description)
   if (

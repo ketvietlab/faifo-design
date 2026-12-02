@@ -1,4 +1,4 @@
-import type { RenderResult } from '../../renderer.ts'
+import type { RenderResult as TemplateResult } from '../../renderer.ts'
 import { encodeQr } from './encode.ts'
 import type { QrErrorCorrection } from './encode.ts'
 
@@ -15,7 +15,7 @@ export type QrCodeProps = {
   /** The accessible name of the symbol: what scanning it does, such as "Pay 13,020,000 ₫ by bank transfer". */
   label: string
   /** Printed under the symbol for people who cannot scan it, such as the account and the amount. */
-  caption?: string | RenderResult | null
+  caption?: string | TemplateResult | null
   errorCorrection?: QrErrorCorrection
   size?: 'small' | 'default' | 'large'
 }
@@ -68,7 +68,7 @@ export const qrSvg = (
  * scanners need that contrast. The symbol is an image named by `label`; what it carries that a
  * person needs to read (the account, the amount) belongs in `caption`, never only in the code.
  */
-export const QrCode = (props: QrCodeProps): RenderResult => {
+export const QrCode = (props: QrCodeProps): TemplateResult => {
   const matrix = encodeQr(props.value, { errorCorrection: props.errorCorrection ?? 'M' })
   const side = matrix.size + QR_QUIET_ZONE * 2
   return (

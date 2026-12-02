@@ -1,4 +1,4 @@
-import type { RenderResult } from '../../renderer.ts'
+import type { RenderResult as TemplateResult } from '../../renderer.ts'
 import { workspacePage, type WorkspacePageProps } from '../workspace-page.tsx'
 
 export const HOOKS = [
@@ -27,5 +27,5 @@ export type DashboardPageProps = Omit<WorkspacePageProps, 'layout' | 'controls'>
  *
  * @deprecated Compose the overview recipe with WorkspacePage layout="flow".
  */
-export const DashboardPage = (props: DashboardPageProps): RenderResult =>
+export const DashboardPage = (props: DashboardPageProps): TemplateResult =>
   workspacePage({ ...props, layout: 'flow' }, 'dashboard-page')

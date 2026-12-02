@@ -1,4 +1,4 @@
-import type { RenderChild, RenderResult } from '../../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Button, LinkButton } from '../../primitives/actions/index.tsx'
 
 export const HOOKS = ['inline-edit', 'inline-edit-value', 'inline-edit-form', 'inline-edit-actions'] as const
@@ -6,7 +6,7 @@ export const HOOKS = ['inline-edit', 'inline-edit-value', 'inline-edit-form', 'i
 export type InlineEditProps = {
   id: string
   label: string
-  value: RenderChild
+  value: JSXChild
   editing: boolean
   editHref: string
   cancelHref: string
@@ -19,7 +19,7 @@ export type InlineEditProps = {
   cancelLabel?: string
 }
 
-export const InlineEdit = (props: InlineEditProps): RenderResult => (
+export const InlineEdit = (props: InlineEditProps): TemplateResult => (
   <section data-ui="inline-edit" aria-labelledby={`${props.id}-label`}>
     <strong id={`${props.id}-label`}>{props.label}</strong>
     {!props.editing ? (

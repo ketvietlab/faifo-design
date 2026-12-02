@@ -72,7 +72,9 @@ export function collectDemoSources(project, publicNames) {
   const imports = new Map()
   for (const statement of file.statements) {
     if (statement.kind === SyntaxKind.ImportDeclaration) {
-      const from = stringValue(statement.moduleSpecifier)
+      const module = stringValue(statement.moduleSpecifier)
+      // The renderer bridge uses ketjs-view names in specimens. Published examples import them directly.
+      const from = module === '../renderer.ts' ? '@ketvietlab/ketjs-view' : module
       for (const element of statement.importClause?.namedBindings?.elements ?? [])
         imports.set(element.name.getText(), from)
     } else if (statement.kind === SyntaxKind.VariableStatement) {

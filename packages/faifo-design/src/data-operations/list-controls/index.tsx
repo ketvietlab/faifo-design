@@ -1,4 +1,4 @@
-import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
+import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 import { Button } from '../../primitives/actions/index.tsx'
 import { Menu } from '../../interactions/menu/index.tsx'
@@ -37,7 +37,7 @@ export type SearchBarProps = {
   hidden?: Readonly<Record<string, string>>
 }
 
-export const SearchBar = (props: SearchBarProps): RenderResult => (
+export const SearchBar = (props: SearchBarProps): TemplateResult => (
   <form data-ui="search-bar" action={props.action} method="get" role="search">
     {each(
       Object.entries(props.hidden ?? {}),
@@ -61,7 +61,7 @@ export const SearchBar = (props: SearchBarProps): RenderResult => (
 
 export type FilterBarProps = {
   label?: string
-  filters: readonly RenderChild[]
+  filters: readonly JSXChild[]
   /** Makes the bar a GET form to this address with no submit step: the runtime applies a choice at once,
    * as `RecordForm({ applyOnInput: true })` does. Without it the bar only groups controls. */
   action?: string
@@ -71,7 +71,7 @@ export type FilterBarProps = {
   submitLabel?: string
 }
 
-export const FilterBar = (props: FilterBarProps): RenderResult =>
+export const FilterBar = (props: FilterBarProps): TemplateResult =>
   props.action === undefined ? (
     <section data-ui="filter-bar" aria-label={props.label ?? 'Filters'}>
       {props.filters}
@@ -102,7 +102,7 @@ export const AppliedFilters = (props: {
   filters: readonly AppliedFilter[]
   clearHref?: string
   clearLabel?: string
-}): RenderResult => (
+}): TemplateResult => (
   <nav data-ui="applied-filters" aria-label={props.label ?? 'Applied filters'}>
     {each(
       props.filters,
@@ -126,7 +126,7 @@ export const SortMenu = (props: {
   id: string
   label?: string
   choices: readonly SortChoice[]
-}): RenderResult => (
+}): TemplateResult => (
   <Menu
     id={props.id}
     label={props.label ?? 'Sort'}
@@ -142,7 +142,7 @@ export const SortMenu = (props: {
 )
 
 export type SavedView = { id: string; label: string; href: string; active?: boolean; description?: string }
-export const SavedViews = (props: { label?: string; views: readonly SavedView[] }): RenderResult => (
+export const SavedViews = (props: { label?: string; views: readonly SavedView[] }): TemplateResult => (
   <nav data-ui="saved-views" aria-label={props.label ?? 'Saved views'}>
     {each(
       props.views,
@@ -165,7 +165,7 @@ export const ViewSettings = (props: {
   settings: readonly ViewSetting[]
   version?: string
   submitLabel?: string
-}): RenderResult => (
+}): TemplateResult => (
   <details data-ui="view-settings">
     <summary>{props.label ?? 'View settings'}</summary>
     <form action={props.action} method="post">

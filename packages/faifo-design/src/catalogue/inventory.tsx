@@ -1,4 +1,4 @@
-import { each, type RenderResult } from '../renderer.ts'
+import { each, type RenderResult as TemplateResult } from '../renderer.ts'
 import { CatalogueBrand } from './brand.tsx'
 import { designSystemInventory } from './inventory.generated.ts'
 
@@ -49,7 +49,7 @@ const statusLabel = (status: string): string =>
 const countBy = (decision: InventoryDecision): number =>
   designSystemInventory.rows.filter((row) => decision === 'all' || row.decision === decision).length
 
-export const InventoryPage = (props: InventoryPageProps = {}): RenderResult => {
+export const InventoryPage = (props: InventoryPageProps = {}): TemplateResult => {
   const scope = props.scope ?? 'all'
   const kind = props.kind ?? 'all'
   const decision = props.decision ?? 'all'

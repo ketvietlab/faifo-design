@@ -1,4 +1,4 @@
-import { each, type RenderResult } from '../../renderer.ts'
+import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 import type { Tone } from '../../primitives/status.tsx'
 
 export const HOOKS = [
@@ -33,7 +33,7 @@ export type PipelineStep = {
  * and `pipeline-arrow`; both are decoration for an order the markup already
  * states, which is why the arrow carries no text to announce.
  */
-export const Pipeline = (props: { label: string; steps: readonly PipelineStep[] }): RenderResult => (
+export const Pipeline = (props: { label: string; steps: readonly PipelineStep[] }): TemplateResult => (
   <ol data-ui="pipeline" aria-label={props.label}>
     {each(
       props.steps,

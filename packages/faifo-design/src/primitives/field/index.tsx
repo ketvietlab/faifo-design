@@ -1,4 +1,4 @@
-import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
+import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { DatePicker, DateTimePicker } from '../../forms/date-time/index.tsx'
 import { Disclosure } from '../../layouts/index.tsx'
 import { FieldFrame, FieldMessages, describedBy } from './frame.tsx'
@@ -49,14 +49,14 @@ export type FieldProps = {
   /** Opt-in matched input/action height: 36px desktop, 44px mobile. */
   size?: 'default' | 'large'
   /** A trusted, progressively enhanced control such as a relation selector. */
-  control?: RenderChild
+  control?: JSXChild
   /** Keep an enhanced control and its label in one row at narrow widths. */
   layout?: 'inline'
   /**
    * A command right after a short single-line entry, such as an Add or Apply `Button`. The entry keeps a
    * compact width and Enter in it runs the command instead of the form's first submit button.
    */
-  action?: RenderChild
+  action?: JSXChild
   type?:
     | 'text'
     | 'search'
@@ -83,8 +83,8 @@ export type FieldProps = {
   checked?: boolean | 'indeterminate'
   /** Legacy checkbox value used checked state; submitValue opts into separate form data. */
   submitValue?: string
-  prefix?: RenderChild
-  suffix?: RenderChild
+  prefix?: JSXChild
+  suffix?: JSXChild
   clearable?: boolean
   clearLabel?: string
   inputMode?: 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url'
@@ -128,7 +128,7 @@ export type FieldProps = {
 const hasError = (props: FieldProps): boolean => !!props.error || (props.fields?.some(hasError) ?? false)
 
 /** Compatibility dispatcher: all controls share FieldFrame and their own control contract. */
-export const Field = (props: FieldProps): RenderResult => {
+export const Field = (props: FieldProps): TemplateResult => {
   if (props.fields)
     return (
       <div data-ui="field" data-kind="group" data-span="full" data-invalid={String(!!props.error)}>
@@ -175,7 +175,7 @@ export const Field = (props: FieldProps): RenderResult => {
 }
 
 /** The switch control: a native checkbox with the switch role, so a record form posts it like any field. */
-const SwitchField = (props: FieldProps): RenderResult => {
+const SwitchField = (props: FieldProps): TemplateResult => {
   // `value` is what the switch posts; it says whether the switch is on only when `checked` is absent.
   const checked = props.checked === undefined ? props.value === '1' : props.checked === true
   return (

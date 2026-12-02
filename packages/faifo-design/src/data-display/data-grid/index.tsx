@@ -1,11 +1,11 @@
-import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
+import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 
 export const HOOKS = ['data-grid-scroll', 'data-grid', 'data-grid-cap', 'data-grid-cell'] as const
 
 export type DataGridColumn<Row> = {
   key: string
   label: string
-  cell: (row: Row) => RenderChild
+  cell: (row: Row) => JSXChild
   visible?: boolean
   pinned?: 'start' | 'end'
   width?: string
@@ -22,7 +22,7 @@ export type DataGridProps<Row> = {
   density?: 'compact' | 'default' | 'comfortable'
 }
 
-export const DataGrid = <Row,>(props: DataGridProps<Row>): RenderResult => {
+export const DataGrid = <Row,>(props: DataGridProps<Row>): TemplateResult => {
   const maxRows = Math.max(1, props.maxRows ?? 500)
   const rows = props.rows.slice(0, maxRows)
   const order = props.columnOrder ?? props.columns.map((column) => column.key)

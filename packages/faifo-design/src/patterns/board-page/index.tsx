@@ -1,4 +1,4 @@
-import type { RenderResult } from '../../renderer.ts'
+import type { RenderResult as TemplateResult } from '../../renderer.ts'
 import { workspacePage, type WorkspacePageProps } from '../workspace-page.tsx'
 
 export const HOOKS = [
@@ -30,5 +30,5 @@ export type BoardPageProps = Omit<WorkspacePageProps, 'layout'>
  *
  * @deprecated Compose canvas recipes with WorkspacePage layout="canvas".
  */
-export const BoardPage = (props: BoardPageProps): RenderResult =>
+export const BoardPage = (props: BoardPageProps): TemplateResult =>
   workspacePage({ ...props, layout: 'canvas' }, 'board-page')

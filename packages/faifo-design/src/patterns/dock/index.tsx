@@ -1,4 +1,4 @@
-import type { RenderChild, RenderResult } from '../../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { IconButton } from '../../primitives/actions/index.tsx'
 import { Icon } from '../../primitives/icon/index.tsx'
 
@@ -23,11 +23,11 @@ export type DockProps = {
   /** What the panel is doing now (an incoming call, a call in progress), above the title. */
   eyebrow?: string | null
   /** Live facts beside the title: a timer, a recording badge. Not announced. */
-  status?: RenderChild
+  status?: JSXChild
   /** The panel's working content, hidden while it is collapsed. */
-  body?: RenderChild
+  body?: JSXChild
   /** Commands for this state, at most one primary. They stay in view while the panel is collapsed. */
-  actions?: RenderChild
+  actions?: JSXChild
   /** Shows the head and the actions only, so the page under the panel can be used. */
   collapsed?: boolean
   /**
@@ -36,7 +36,7 @@ export type DockProps = {
    */
   toggle?: { collapseLabel: string; expandLabel: string } | null
   /** Other head tools before the toggle, such as closing an idle panel. Small icon actions. */
-  tools?: RenderChild
+  tools?: JSXChild
   /** `attention` frames a panel that waits for the reader, such as a ringing call. */
   tone?: 'default' | 'attention'
 }
@@ -47,7 +47,7 @@ export type DockProps = {
  * focus and does not make the page inert. In a DockRegion it floats at the bottom end of the
  * viewport; anywhere else it is laid out in place (documentation, catalogue specimens).
  */
-export const Dock = (props: DockProps): RenderResult => {
+export const Dock = (props: DockProps): TemplateResult => {
   const collapsed = props.collapsed === true && props.body !== undefined
   return (
     <section
@@ -100,7 +100,7 @@ export type DockRegionProps = {
    * The open docks, the newest last: it sits at the end edge and the others line up before it.
    * Several channels share the region (a call beside chat conversations); each owns its Dock.
    */
-  docks?: RenderChild
+  docks?: JSXChild
   /** `fixed` (default) floats at the bottom end of the viewport. `embedded` stays in place for specimens. */
   placement?: 'fixed' | 'embedded'
 }
@@ -112,7 +112,7 @@ export type DockRegionProps = {
  * covers the other. Render it once per page, inside the design system scope; an island may keep
  * it empty until a dock opens.
  */
-export const DockRegion = (props: DockRegionProps): RenderResult => (
+export const DockRegion = (props: DockRegionProps): TemplateResult => (
   <div data-ui="dock-region" data-placement={props.placement ?? 'fixed'}>
     {props.docks}
   </div>

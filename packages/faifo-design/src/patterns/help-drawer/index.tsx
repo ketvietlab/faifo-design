@@ -1,4 +1,4 @@
-import type { RenderChild, RenderResult } from '../../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 
 export const HOOKS = [
@@ -15,11 +15,11 @@ export type HelpDrawerProps = {
   label: string
   title: string
   closeLabel: string
-  body: RenderChild
+  body: JSXChild
 }
 
 /** One screen-owned guide; the shell trigger and shared runtime own opening and focus. */
-export const HelpDrawer = (props: HelpDrawerProps): RenderResult => (
+export const HelpDrawer = (props: HelpDrawerProps): TemplateResult => (
   <dialog data-ui="help-drawer" id={props.id} aria-labelledby={`${props.id}-title`}>
     <header data-ui="help-head">
       <Icon name="circle-help" />

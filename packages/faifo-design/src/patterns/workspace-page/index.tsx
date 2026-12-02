@@ -1,4 +1,4 @@
-import type { RenderChild, RenderResult } from '../../renderer.ts'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { pageIdentity, type PageIdentityKind } from '../page-shell.tsx'
 
 export const HOOKS = [
@@ -23,22 +23,22 @@ export const SPLIT_HOOKS = ['workspace-split', 'workspace-master', 'workspace-de
 
 export type WorkspacePageProps = {
   title: string
-  body: RenderChild
-  context?: RenderChild
+  body: JSXChild
+  context?: JSXChild
   variant?: 'operational'
   /** Vertical work surfaces use flow; boards, timelines and maps use canvas. */
   layout?: 'flow' | 'canvas'
   eyebrow?: string | null
-  status?: RenderChild
-  meta?: RenderChild
-  actions?: RenderChild
-  controls?: RenderChild
+  status?: JSXChild
+  meta?: JSXChild
+  actions?: JSXChild
+  controls?: JSXChild
   /**
    * Master-detail: the items to work through (usually a `ResourceList` with `currentId`), shown
    * beside `body`, which works on the current one. Side by side while the detail keeps more than
    * 60% of the width and the 38rem a table needs; stacked, master first, when it would not.
    */
-  master?: RenderChild
+  master?: JSXChild
   /** Names the master region, e.g. "Unmatched transactions". Required with `master`. */
   masterLabel?: string
 }
@@ -48,7 +48,7 @@ type CompatibilityKind = Extract<PageIdentityKind, 'dashboard-page' | 'board-pag
 export const workspacePage = (
   props: WorkspacePageProps,
   compatibilityKind?: CompatibilityKind,
-): RenderResult => {
+): TemplateResult => {
   const kind = compatibilityKind ?? (props.layout === 'canvas' ? 'board-page' : 'dashboard-page')
   return (
     <section
@@ -80,4 +80,4 @@ export const workspacePage = (
 }
 
 /** One operational canvas, with flow and horizontal-canvas layout modes. */
-export const WorkspacePage = (props: WorkspacePageProps): RenderResult => workspacePage(props)
+export const WorkspacePage = (props: WorkspacePageProps): TemplateResult => workspacePage(props)

@@ -1,10 +1,10 @@
-import type { RenderResult } from '../../renderer.ts'
+import type { RenderResult as TemplateResult } from '../../renderer.ts'
 
 export const HOOKS = ['spinner', 'visually-hidden'] as const
 
 export type SpinnerProps = { label: string; size?: 'small' | 'default' | 'large'; decorative?: boolean }
 
-export const Spinner = (props: SpinnerProps): RenderResult => (
+export const Spinner = (props: SpinnerProps): TemplateResult => (
   <span
     data-ui="spinner"
     data-size={props.size ?? 'default'}
