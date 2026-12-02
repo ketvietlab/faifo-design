@@ -83,10 +83,10 @@ test('React form validates and saves native field values', async (t) => {
   const name = get(form, 'input[name="name"]', window.HTMLInputElement)
   const email = get(form, 'input[name="email"]', window.HTMLInputElement)
   const dueDate = get(form, 'input[name="dueDate"]', window.HTMLInputElement)
-  assert.deepEqual(Array.from(owner.options, (option) => option.text).slice(-3), [
-    'Alex Chen',
-    'Priya Nair',
-    'Sam Okafor',
+  assert.deepEqual(Array.from(owner.options, ({ value, text }) => [value, text]).slice(-3), [
+    ['alex-chen', 'Alex Chen'],
+    ['priya-nair', 'Priya Nair'],
+    ['sam-okafor', 'Sam Okafor'],
   ])
   assert.equal(dueDate.type, 'date')
 
@@ -157,23 +157,24 @@ test('React islands create a demo owner and show that nothing was saved', async 
   const { document } = window
   assert.equal(document.querySelector('[data-ui="toast"]'), null)
 
-  get(document, '[data-ui="relation-trigger"]', window.HTMLButtonElement).click()
-  const search = get(document, '[data-ui="relation-search"]', window.HTMLInputElement)
-  search.value = 'Mina Park'
-  search.dispatchEvent(new window.Event('input', { bubbles: true }))
-  const create = await until(window, () =>
-    Array.from(document.querySelectorAll('button')).find(
-      (button) => button.textContent.trim() === 'Create “Mina Park”',
-    ),
-  )
-  create.click()
-  await until(window, () => document.querySelector('[data-ui="toast"]'))
-  assert.equal(
-    get(document, '[data-ui="toast"]', window.HTMLElement).textContent.trim(),
-    'This is a demo: nothing was saved.',
-  )
-  assert.equal(
-    get(document, '#owner-selection', window.HTMLElement).textContent,
-    'Selected owner: Mina Park.',
-  )
+  for (const name of ['Mina Park', 'Jordan Lee']) {
+    const previousToast = document.querySelector('[data-ui="toast"]')
+    get(document, '[data-ui="relation-trigger"]', window.HTMLButtonElement).click()
+    const search = get(document, '[data-ui="relation-search"]', window.HTMLInputElement)
+    search.value = name
+    search.dispatchEvent(new window.Event('input', { bubbles: true }))
+    const create = await until(window, () =>
+      Array.from(document.querySelectorAll('button')).find(
+        (button) => button.textContent.trim() === `Create “${name}”`,
+      ),
+    )
+    create.click()
+    await until(
+      window,
+      () => document.querySelector('#owner-selection')?.textContent === `Selected owner: ${name}.`,
+    )
+    const toast = get(document, '[data-ui="toast"]', window.HTMLElement)
+    assert.notEqual(toast, previousToast)
+    assert.equal(toast.textContent.trim(), 'This is a demo: nothing was saved.')
+  }
 })

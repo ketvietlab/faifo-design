@@ -22,26 +22,26 @@ const projects = [
 ]
 
 const search: SearchFilterMountProps['config'] = {
-  name: 'projects',
+  name: 'q',
   presentation: 'expanded',
   applyOnInput: true,
-  capabilities: { groupBy: false, favorites: false, customFilters: false },
+  capabilities: { customFilters: false, favorites: false, groupBy: false },
   facets: [],
   filters: ['Active', 'Paused', 'Done'].map((status) => ({
-    id: status,
+    id: status.toLowerCase(),
     label: status,
     active: false,
-    group: 'Status',
+    group: 'status',
+    groupLabel: 'Status',
   })),
   groupBy: [],
   favorites: [],
   customFilterFields: [],
   labels: {
     searchLabel: 'Search projects',
-    searchPlaceholder: 'Search projects',
-    toggleLabel: 'Toggle search filters',
-    filters: 'Status',
-    allValues: 'All statuses',
+    searchPlaceholder: 'Search projects…',
+    toggleLabel: 'Toggle search panel',
+    filters: 'Filters',
     groupBy: 'Group by',
     favorites: 'Favorites',
     searchGenericLabel: 'Search for',
@@ -50,17 +50,17 @@ const search: SearchFilterMountProps['config'] = {
     customFilterField: 'Field',
     customFilterOperator: 'Condition',
     customFilterValue: 'Value',
-    customFilterAdd: 'Add filter',
-    customGroupByPlaceholder: 'Add group',
-    saveSearch: 'Save search',
+    customFilterAdd: 'Add custom filter',
+    customGroupByPlaceholder: 'Add custom group',
+    saveSearch: 'Save current search',
     favoriteName: 'Name',
     favoriteDefault: 'Default',
     favoriteSaveAction: 'Save',
     favoriteRemove: 'Remove favorite',
     favoriteSetDefault: 'Set as default',
-    noFavorites: 'No favorites',
-    clear: 'Remove',
-    applyError: 'Could not apply filters',
+    noFavorites: 'No saved searches yet',
+    clear: 'Clear',
+    applyError: 'Could not apply the search',
     retry: 'Retry',
   },
 }
@@ -77,16 +77,16 @@ const table: Omit<FaifoTableMountProps['config'], 'rows' | 'total'> = {
   labels: {
     region: 'Projects',
     selectAll: 'Select all projects',
-    selectRow: 'Select {name}',
-    sortedAscending: 'Ascending',
-    sortedDescending: 'Descending',
+    selectRow: 'Select project',
+    sortedAscending: 'Sorted ascending',
+    sortedDescending: 'Sorted descending',
     previousPage: 'Previous page',
     nextPage: 'Next page',
     loading: 'Loading projects',
     loadError: 'Could not load projects',
     retry: 'Retry',
-    empty: 'No matching projects',
-    emptyHint: 'Change the search or filters.',
+    empty: 'No projects found',
+    emptyHint: 'Try a different search.',
   },
 }
 
@@ -99,7 +99,7 @@ function ProjectList() {
     setRows(
       projects.filter(
         (project) =>
-          (filters.length === 0 || filters.includes(project.status)) &&
+          (filters.length === 0 || filters.includes(project.status.toLowerCase())) &&
           `${project.name} ${project.owner}`.toLowerCase().includes(term),
       ),
     )

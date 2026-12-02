@@ -5,7 +5,11 @@ import 'faifo-design/styles.css'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
-const owners = ['Alex Chen', 'Priya Nair', 'Sam Okafor']
+const owners = [
+  { value: 'alex-chen', label: 'Alex Chen' },
+  { value: 'priya-nair', label: 'Priya Nair' },
+  { value: 'sam-okafor', label: 'Sam Okafor' },
+]
 
 function ProjectForm() {
   const [status, setStatus] = useState('')
@@ -42,7 +46,7 @@ function ProjectForm() {
                 name: 'owner',
                 label: 'Owner',
                 type: 'select',
-                options: owners.map((owner) => ({ value: owner, label: owner })),
+                options: owners,
               },
               { id: 'project-due-date', name: 'dueDate', label: 'Due date', type: 'date' },
             ]}

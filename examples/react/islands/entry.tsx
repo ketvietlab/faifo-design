@@ -37,21 +37,25 @@ const gallery: LightboxMountProps['config'] = {
   },
 }
 
-const owner: RelationSelectMountProps['config'] = {
+const owner = {
   name: 'owner',
   ariaLabel: 'Project owner',
-  options: ['Alex Chen', 'Priya Nair', 'Sam Okafor'].map((name) => ({ value: name, label: name })),
+  options: [
+    { value: 'alex-chen', label: 'Alex Chen' },
+    { value: 'priya-nair', label: 'Priya Nair' },
+    { value: 'sam-okafor', label: 'Sam Okafor' },
+  ],
   labels: {
-    choose: 'Choose a project owner',
+    choose: 'Choose an owner',
     search: 'Search owners',
-    more: 'More owners',
-    noRecords: 'No matching owners',
+    more: 'Browse all',
+    noRecords: 'No owners found',
     loading: 'Loading owners',
     loadError: 'Could not load owners',
-    dialogTitle: 'Project owners',
+    dialogTitle: 'Choose an owner',
     close: 'Close',
     select: 'Select',
-    create: 'Create',
+    create: 'Create owner',
     createNamed: 'Create “{query}”',
     edit: 'Edit',
     save: 'Save',
@@ -60,20 +64,20 @@ const owner: RelationSelectMountProps['config'] = {
     confirmRemove: 'Confirm removal',
     retry: 'Retry',
     clear: 'Clear',
-    chosen: 'Selected owner',
+    chosen: 'Chosen',
   },
-}
+} satisfies RelationSelectMountProps['config']
 
 function ProjectIslands() {
   const [selected, setSelected] = useState('')
-  const [showDemoToast, setShowDemoToast] = useState(false)
+  const [demoToastCount, setDemoToastCount] = useState(0)
 
   return (
     <Stack
       items={[
         <Section
           key="gallery"
-          title="Gallery"
+          title="Project gallery"
           body={<LightboxIsland id="project-gallery" config={gallery} />}
         />,
         <Section
@@ -86,10 +90,14 @@ function ProjectIslands() {
                   key="picker"
                   id="project-owner"
                   config={owner}
-                  onChange={([name]) => setSelected(name ?? '')}
+                  onChange={([id]) => {
+                    const label = owner.options.find(({ value }) => value === id)?.label
+                    const demoName = id?.startsWith('demo:') ? id.slice('demo:'.length) : ''
+                    setSelected(label ?? demoName)
+                  }}
                   onCreate={(query) => {
-                    setShowDemoToast(true)
-                    return { value: query, label: query }
+                    setDemoToastCount((count) => count + 1)
+                    return { value: `demo:${query}`, label: query }
                   }}
                 />,
                 <output key="selection" id="owner-selection">
@@ -102,7 +110,11 @@ function ProjectIslands() {
         <ToastRegion
           key="notifications"
           label="Notifications"
-          toasts={showDemoToast ? [{ id: 'demo-create', title: 'This is a demo: nothing was saved.' }] : []}
+          toasts={
+            demoToastCount > 0
+              ? [{ id: `demo-create-${demoToastCount}`, title: 'This is a demo: nothing was saved.' }]
+              : []
+          }
         />,
       ]}
     />
