@@ -3498,6 +3498,12 @@ export const componentGroups: readonly ComponentGroup[] = [
                   empty: true,
                 }),
               ),
+              trustedMarkup(
+                renderIsland('design-system.picture-grid-demo', pictureGridDemo, {
+                  id: 'catalogue-gallery-read-only',
+                  readOnly: true,
+                }),
+              ),
               disabledPictureGridDemo(),
             ]}
           />

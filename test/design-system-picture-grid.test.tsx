@@ -52,6 +52,22 @@ test('an upload control names the form it submits with only when asked', () => {
   assert.doesNotMatch(upload![0], /\bform=/)
 })
 
+test('a read-only picture grid drops the add tile but keeps preview and the host actions', () => {
+  const items = [{ id: 'p1', name: 'front.jpg', thumbnailSrc: '/front.jpg' }]
+  const html = renderToStaticString(
+    <DropZone {...gallery} variant="picture-grid" items={items} readOnly onRemove={() => {}} />,
+  )
+  assert.doesNotMatch(html, /type="file"/)
+  assert.doesNotMatch(html, /data-ui="picture-grid-add"/)
+  assert.match(html, /data-picture-action="preview"><button(?![^>]*disabled)/)
+  assert.match(html, /data-picture-action="remove"><button(?![^>]*disabled)/)
+  assert.match(html, /data-ui="picture-grid-preview"/)
+  const locked = renderToStaticString(
+    <DropZone {...gallery} variant="picture-grid" items={items} disabled onRemove={() => {}} />,
+  )
+  assert.match(locked, /data-picture-action="preview"><button[^>]*disabled/)
+})
+
 test('picture grid renders stable items, actions, progress modes and item error on the server', () => {
   const noop = () => {}
   const html = renderToStaticString(

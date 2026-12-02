@@ -21,6 +21,20 @@ const sample: readonly DropZonePictureItem[] = [
 
 export const pictureGridDemo = (props: IslandProps): IslandController => {
   const id = String(props.id)
+  if (props.readOnly === true) {
+    return {
+      view: () => (
+        <DropZone
+          id={id}
+          name={id}
+          label="Read-only gallery"
+          variant="picture-grid"
+          items={sample.slice(0, 1)}
+          readOnly
+        />
+      ),
+    }
+  }
   const items = signal<readonly DropZonePictureItem[]>(props.empty ? [] : sample)
   const localUrls = new Map<string, string>()
   const replaceId = `${id}-replace`
@@ -105,7 +119,7 @@ export const disabledPictureGridDemo = () => (
   <DropZone
     id="catalogue-gallery-disabled"
     name="disabled-gallery"
-    label="Read-only gallery"
+    label="Disabled gallery"
     variant="picture-grid"
     items={sample.slice(0, 1)}
     disabled
