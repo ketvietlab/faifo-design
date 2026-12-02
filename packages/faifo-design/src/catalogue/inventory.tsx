@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderResult as TemplateResult } from '../renderer.ts'
 import { CatalogueBrand } from './brand.tsx'
 import { designSystemInventory } from './inventory.generated.ts'
 

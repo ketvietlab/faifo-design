@@ -8,7 +8,17 @@ fallbacks. The bundled fonts cover Vietnamese and ₫. Until a brand font has lo
 drawn by a platform font fitted to its metrics, so nothing moves when it arrives. See
 [font provenance](src/foundations/fonts/README.md).
 
-The package depends only on `@ketvietlab/ketjs-view`. It does not know about
+The standard `faifo-design` entry returns ketjs-view templates and includes native
+ketjs-view islands. The `faifo-design/html` entry renders static components to HTML
+strings and exposes five standalone island mounts. The `faifo-design/react` entry
+renders the same markup components as React elements and wraps the same five islands.
+Standalone mounts and React wrappers are uncontrolled. All three entries share the
+CSS and DOM interaction runtime.
+
+The only runtime dependency is `@ketvietlab/ketjs-view`. React and React DOM
+(`^19.2.0`) are optional peers. Vue and Svelte are currently unsupported.
+
+Faifo Design does not know about
 KetSuite routes, translators, models, functions, sessions, or deployments.
 
 ```ts
@@ -30,6 +40,15 @@ import {
 Load `faifo-design/styles.css` and put `data-faifo-design` on the
 application root. Components own their markup and `data-ui` hooks; applications
 provide business data and translated labels.
+
+### HTML strings
+
+Import static components from `faifo-design/html` to render strings from plain JavaScript or
+TypeScript. Use `htmlFragment` to pass trusted component output into another component's markup
+slot. In the browser, load the same stylesheet and call `attachDesignSystemInteractions(document)`
+from `faifo-design/runtime`. See the [plain HTML guide](../docs/content/develop/vanilla.md) and
+the [catalogue exclusions](src/html-exclusions.ts). The HTML entry also offers standalone island
+mounts for Lightbox, RelationSelect, SearchFilter, FaifoTable, and FaifoGrid.
 
 ### Hook ownership ratchet
 
@@ -1136,7 +1155,8 @@ fields or a generic `Grid`:
 Use `<DropZone variant="picture-grid" id="gallery" name="photos" label="Gallery" multiple />`
 to show an image field as a responsive list of cards with a native picker. The default
 `accept` is `image/*`. Pass `span="full"` when the field should take a whole form row.
-The default DropZone frame, `ImageDropZone` and `FileUpload` keep their existing APIs.
+`FileUpload` and both `DropZone` variants accept `form`, the ID of the form that owns the
+native input. Use it to submit the file with a separate form. Omit it to use the enclosing form.
 
 - Supply `items` as a controlled array of `DropZonePictureItem`. `id` must be unique and
   stay stable through upload, retry and replacement. `name` is the visible filename and
@@ -1154,6 +1174,10 @@ The default DropZone frame, `ImageDropZone` and `FileUpload` keep their existing
   to accept at most one file per selection. At capacity the picker remains focusable for
   its limit notice. `required` applies to the native input while `items` is empty. A host
   using `onFiles` validates upload completion and saved state in its own save flow.
+- Set `readOnly` to show the pictures without the Add tile, native picker or file drops.
+  Preview and any item actions supplied by the host remain available. The field label is
+  rendered as a span with ID `<id>-label`, which names the group through `aria-labelledby`.
+  An editable grid keeps the native label association with its picker.
 - `onPreview(item, trigger)` can open a host viewer. The default opens a named image
   dialog and returns focus when it closes. `onReplace(item)` requests the host's replacement
   flow, `onRemove(item)` requests removal, and `onRetry(item)` appears on failed items.
@@ -1287,6 +1311,30 @@ command. **Remove** asks on the row itself (**Cancel** beside the confirming but
 instead of acting at once, and a refused save or removal is reported in a notice
 with the server's reason, while a failed load offers **Retry**. Escape steps back one
 layer at a time: the row menu, then a pending removal, then the dialog.
+
+#### Single picker search and create
+
+The search in a single picker's dropdown drives the list from the keyboard. Arrow
+Up and Down move the active option (`aria-activedescendant`, drawn as `data-active`),
+Enter takes it and never submits the form around the picker, and Escape closes the
+dropdown and returns focus to the trigger. A choice made in the dropdown or the
+dialog also hands focus back to the trigger.
+
+With a `manager` that has `saveFunction` and `fields`, a typed name adds
+`labels.createNamed` (`{query}` is what was typed) to the footer, after the
+matches; the arrows reach it last, and Enter takes it at once when nothing
+matches. A name that already is a match's label (ignoring case, accents and
+surrounding spaces) offers no create command, so the arrows cannot reach a
+duplicate; every loaded match counts, not only the seven the dropdown shows. With
+`searchInDropdown`, the command waits until the server search has answered for the
+typed text: while it is pending, or after it failed, Enter creates nothing. Arrow
+and Enter presses that confirm an input method composition (`isComposing`) are
+left to the input method. It opens the same small create dialog as the tags presentation, its label
+field filled with the typed name, and the record the save function returns becomes
+the choice. A picker without a save function, or one whose host creates through
+`callbacks.onCreate`, keeps its footer as it was. A `multiple` picker in the default
+list presentation keeps its dropdown unchanged: no create command and no arrow or
+Enter handling in its search.
 
 #### Tags presentation
 

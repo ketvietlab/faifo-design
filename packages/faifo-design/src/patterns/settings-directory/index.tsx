@@ -1,4 +1,4 @@
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 import { EmptyState } from '../../primitives/feedback/index.tsx'
 

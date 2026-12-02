@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Button, LinkButton } from '../../primitives/actions.tsx'
 import type { ActionVariant } from '../../primitives/actions.tsx'
 import { Icon } from '../../primitives/icon/index.tsx'

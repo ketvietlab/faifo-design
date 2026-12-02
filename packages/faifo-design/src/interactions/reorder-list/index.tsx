@@ -1,4 +1,4 @@
-import { each, type JSXChild, type TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Button } from '../../primitives/actions/index.tsx'
 import { reorderClick, reorderDragStart, reorderDragOver, reorderDrop } from './runtime.ts'
 

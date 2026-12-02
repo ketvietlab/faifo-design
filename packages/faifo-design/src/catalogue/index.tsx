@@ -1,5 +1,5 @@
-import { each, html } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { html } from '@ketvietlab/ketjs-view'
+import { each, type RenderResult as TemplateResult } from '../renderer.ts'
 import { LinkButton } from '../primitives/actions/index.tsx'
 import { Code } from '../primitives/status/index.tsx'
 import { CatalogueBrand } from './brand.tsx'

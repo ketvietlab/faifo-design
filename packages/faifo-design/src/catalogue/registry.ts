@@ -194,8 +194,14 @@ export const componentRegistry: readonly ComponentRegistration[] = [
     'search-filter',
   ),
   entry('searchFilter', 'Data operations', 'interactions/search-filter', 'interactions', 'search-filter'),
-  entry('createFaifoTableView', 'Data operations', 'interactions/faifo-table', 'interactions', 'faifo-table'),
-  entry('faifoTable', 'Data operations', 'interactions/faifo-table', 'interactions', 'faifo-table'),
+  entry(
+    'createFaifoTableView',
+    'Data operations',
+    'interactions/faifo-table',
+    'interactions',
+    'faifo-table-island',
+  ),
+  entry('faifoTable', 'Data operations', 'interactions/faifo-table', 'interactions', 'faifo-table-island'),
   entry('FaifoTable', 'Data operations', 'interactions/faifo-table', 'interactions', 'faifo-table'),
   entry('createFaifoGrid', 'Data operations', 'interactions/faifo-grid', 'data-operations', 'faifo-grid'),
   entry('faifoGrid', 'Data operations', 'interactions/faifo-grid', 'data-operations', 'faifo-grid'),
@@ -204,7 +210,7 @@ export const componentRegistry: readonly ComponentRegistration[] = [
     'Data operations',
     'interactions/faifo-grid',
     'data-operations',
-    'faifo-grid',
+    'faifo-grid-placeholder',
     'stable',
     ['default', 'loading'],
   ),
@@ -326,3 +332,12 @@ export const componentRegistry: readonly ComponentRegistration[] = [
   entry('MediaGallery', 'Media', 'record/media', 'record-workspace', 'attachments-media'),
   entry('Thumbnail', 'Media', 'record/media', 'record-workspace', 'attachments-media'),
 ]
+
+// React wrappers share the registered island specimens and their component metadata.
+export const reactIslandRegistry = {
+  FaifoGridIsland: 'faifoGrid',
+  FaifoTableIsland: 'faifoTable',
+  LightboxIsland: 'lightbox',
+  RelationSelectIsland: 'relationSelect',
+  SearchFilterIsland: 'searchFilter',
+} as const

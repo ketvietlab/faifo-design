@@ -37,6 +37,61 @@ test('picture grid SSR associates one native picker and all field messages', () 
   assert.doesNotMatch(html, /data-picture-id=/)
 })
 
+test('an upload control names the form it submits with only when asked', () => {
+  const grid = renderToStaticString(
+    <DropZone {...gallery} variant="picture-grid" form="product-image-add" />,
+  ).match(/<input[^>]+>/g)
+  assert.match(grid![0], /\bform="product-image-add"/)
+  const zone = renderToStaticString(<DropZone {...gallery} form="product-image-add" />).match(/<input[^>]+>/g)
+  assert.match(zone![0], /\bform="product-image-add"/)
+  const linkedUpload = renderToStaticString(<FileUpload {...gallery} form="product-image-add" />).match(
+    /<input[^>]+>/g,
+  )
+  assert.match(linkedUpload![0], /\bform="product-image-add"/)
+  const upload = renderToStaticString(<FileUpload {...gallery} />).match(/<input[^>]+>/g)
+  assert.doesNotMatch(upload![0], /\bform=/)
+})
+
+test('a read-only picture grid drops the add tile but keeps preview and the host actions', () => {
+  const items = [{ id: 'p1', name: 'front.jpg', thumbnailSrc: '/front.jpg' }]
+  const html = renderToStaticString(
+    <DropZone {...gallery} variant="picture-grid" items={items} readOnly onRemove={() => {}} />,
+  )
+  assert.doesNotMatch(html, /type="file"/)
+  assert.doesNotMatch(html, /data-ui="picture-grid-add"/)
+  assert.match(html, /data-picture-action="preview"><button(?![^>]*disabled)/)
+  assert.match(html, /data-picture-action="remove"><button(?![^>]*disabled)/)
+  assert.match(html, /data-ui="picture-grid-preview"/)
+  const locked = renderToStaticString(
+    <DropZone {...gallery} variant="picture-grid" items={items} disabled onRemove={() => {}} />,
+  )
+  assert.match(locked, /data-picture-action="preview"><button[^>]*disabled/)
+})
+
+test('a read-only picture grid names the grid with its label instead of pointing at a missing picker', () => {
+  const items = [{ id: 'p1', name: 'front.jpg', thumbnailSrc: '/front.jpg' }]
+  const ids = (html: string) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]))
+  const targets = (html: string) => [...html.matchAll(/<label[^>]*\sfor="([^"]+)"/g)].map((match) => match[1])
+
+  const readOnly = renderToStaticString(
+    <DropZone {...gallery} variant="picture-grid" items={items} readOnly />,
+  )
+  assert.deepEqual(targets(readOnly), [])
+  assert.match(readOnly, /<span data-ui="field-label" id="product-gallery-label">/)
+  const grid = readOnly.match(/<div data-ui="picture-grid"[^>]*>/)![0]
+  assert.match(grid, /role="group"/)
+  assert.match(grid, /aria-labelledby="product-gallery-label"/)
+  assert.doesNotMatch(grid, /aria-label=/)
+
+  const editable = renderToStaticString(<DropZone {...gallery} variant="picture-grid" items={items} />)
+  assert.deepEqual(targets(editable), ['product-gallery'])
+  for (const target of targets(editable)) assert.ok(ids(editable).has(target), `label points at #${target}`)
+  assert.doesNotMatch(editable, /id="product-gallery-label"/)
+  const editableGrid = editable.match(/<div data-ui="picture-grid"[^>]*>/)![0]
+  assert.match(editableGrid, /aria-label="Product gallery"/)
+  assert.doesNotMatch(editableGrid, /aria-labelledby=/)
+})
+
 test('picture grid renders stable items, actions, progress modes and item error on the server', () => {
   const noop = () => {}
   const html = renderToStaticString(

@@ -10,8 +10,8 @@ import {
 // client code; `faifoGrid` is the same grid as a ketjs-view island whose server view is only a
 // loading placeholder. Reading a collection is FaifoTable's job; FaifoGrid is for editing rows in place.
 
-import type { IslandController, IslandProps, TemplateResult } from '@ketvietlab/ketjs-view'
-import { Skeleton } from '../skeleton/index.tsx'
+import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
+import { FaifoGridPlaceholder } from './placeholder.tsx'
 import type { FaifoGridColumn, FaifoGridRow } from './columns.ts'
 import type { FaifoGridApi, FaifoGridLabels, FaifoGridOptions, FaifoGridPosted } from './runtime.ts'
 import { createFaifoGrid, defaultFaifoGridLabels } from './runtime.ts'
@@ -527,18 +527,10 @@ export const faifoGridOptions = (config: FaifoGridIslandConfig): FaifoGridOption
   }
 }
 
-/** The server's stand-in until the grid draws itself: a frame of loading lines. */
-export const FaifoGridPlaceholder = (props: { label?: string; rows?: number }): TemplateResult => (
-  <div data-ui="fg-placeholder" aria-busy="true">
-    <Skeleton
-      label={props.label ?? defaultFaifoGridLabels.loading}
-      lines={Math.max(2, Math.min(12, Math.trunc(props.rows ?? 4)))}
-    />
-  </div>
-)
+export { FaifoGridPlaceholder } from './placeholder.tsx'
 
 /** The grid as a ketjs-view island: the server renders the placeholder, the browser the grid. */
-export const faifoGrid = (props: IslandProps): IslandController => {
+export const faifoGrid = (props: IslandProps, onChange?: FaifoGridOptions['onChange']): IslandController => {
   const { id, config } = props as FaifoGridIslandProps
   let grid: FaifoGridApi | null = null
   let rows = JSON.stringify(config.rows)
@@ -555,7 +547,7 @@ export const faifoGrid = (props: IslandProps): IslandController => {
       if (!host) return
       const placeholder = host.querySelector<HTMLElement>('[data-ui="fg-placeholder"]')
       if (placeholder) placeholder.hidden = true
-      grid = createFaifoGrid(host, faifoGridOptions(config))
+      grid = createFaifoGrid(host, { ...faifoGridOptions(config), onChange })
       // Page code that feeds the grid (a live channel, a save) takes its API from this event.
       host.dispatchEvent(new CustomEvent('faifo:grid-ready', { bubbles: true, detail: { grid } }))
     },

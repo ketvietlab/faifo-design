@@ -1,4 +1,4 @@
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Badge, Text } from '../../primitives/status/index.tsx'
 
 export const HOOKS = ['context-button', 'context-button-leading', 'context-button-copy'] as const

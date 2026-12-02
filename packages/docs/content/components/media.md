@@ -14,6 +14,8 @@ specimens:
 square object image used in rows and cards. `lightbox` is the image viewer island: zoom, pan, pinch
 and keyboard paging over a set of pictures.
 
+In React, use `LightboxIsland` to [mount the standalone island](/develop/react/#mount-stateful-islands).
+
 ## When to use
 
 - Storage URLs and mutations stay in the application; the components render authorized results.

@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { EmptyState, LoadingState, Notice } from '../../primitives/feedback/index.tsx'
 import { Person } from '../display/index.tsx'
 

@@ -5,8 +5,9 @@
 // mounts it through its own island runtime (see `defineIsland` in `@ketvietlab/ketjs-view`)
 // and supplies the `manager` config that names which functions to call.
 
-import { each, effect, signal } from '@ketvietlab/ketjs-view'
-import type { IslandController, IslandProps, TemplateResult } from '@ketvietlab/ketjs-view'
+import { effect, signal } from '@ketvietlab/ketjs-view'
+import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
+import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { relationMenuPlacement } from './placement.ts'
 import { searchText } from '../faifo-grid/values.ts'
 import { restoreRelationSelectionFocus } from './focus.ts'
@@ -145,7 +146,9 @@ export type RelationSelectCallbacks = {
   options?: () => RelationOption[]
   disabled?: () => boolean
   onSelect?: (option: RelationOption) => void
-  onCreate?: (query: string) => void
+  onChange?: (values: string[]) => void
+  /** Return an option to add and select it. A void callback handles creation itself. */
+  onCreate?: (query: string) => RelationOption | Promise<RelationOption> | Promise<void> | void
   /** An add-to-list picker returns to its placeholder after each selection. */
   resetAfterSelect?: boolean
 }
@@ -210,6 +213,11 @@ const forgetOption = (key: string, id: string): void => {
     )
 }
 
+export const relationSelectInitialValues = (config: RelationSelectConfig): string[] =>
+  config.multiple === true
+    ? array<unknown>(config.values).map(string).filter(Boolean)
+    : [string(config.value)].filter(Boolean)
+
 export function createRelationSelectView(
   props: RelationSelectIslandProps,
   callbacks: RelationSelectCallbacks = {},
@@ -223,11 +231,7 @@ export function createRelationSelectView(
   const multiple = config.multiple === true
   const tags = multiple && config.presentation === 'tags'
   const inputId = config.triggerId || `${islandId}-relation-input`
-  const chosen = signal(
-    multiple
-      ? array<unknown>(config.values).map(string).filter(Boolean)
-      : [string(config.value)].filter(Boolean),
-  )
+  const chosen = signal(relationSelectInitialValues(config))
   const selected = (): string => chosen()[0] ?? ''
   const isChosen = (value: unknown): boolean => chosen().includes(string(value))
   // Pickers of one list function over different inputs (the values of one attribute and of
@@ -259,6 +263,23 @@ export function createRelationSelectView(
   const dropdownRows = signal<{ query: string; options: RelationOption[] } | null>(null)
   const loading = signal(false)
   const error = signal('')
+  const creating = signal(false)
+  const createError = signal('')
+  let createContext = 0
+  const resetCreateFeedback = (): void => {
+    createContext += 1
+    createError.set('')
+  }
+  const closePicker = (): void => {
+    resetCreateFeedback()
+    open.set(false)
+  }
+  const setQuery = (next: string): void => {
+    if (next !== query()) resetCreateFeedback()
+    query.set(next)
+  }
+  const createFeedback = () =>
+    createError() ? Notice({ title: createError(), message: '', tone: 'danger' }) : null
   // Whether `error` is a save or a removal the server refused, rather than a list that did not load.
   const refused = signal(false)
   const editor = signal<RelationEditor | null>(null)
@@ -284,48 +305,60 @@ export function createRelationSelectView(
   const selectedLabel = (): string =>
     options().find((entry) => string(entry.value) === selected())?.label ?? labels.choose
 
-  const filteredOptions = (): RelationOption[] => {
-    if (manager?.searchInDropdown && dropdownRows()?.query === query().trim())
-      return dropdownRows()!.options.slice(0, 7)
+  // Every loaded match of the typed text, before the dropdown's limit.
+  const matchingOptions = (): RelationOption[] => {
+    if (manager?.searchInDropdown && dropdownRows()?.query === query().trim()) return dropdownRows()!.options
     if (manager?.searchInDropdown && query().trim()) return []
     // Typed as people type, often without accents: "bong" finds "Bông", as the grid does.
     const needle = searchText(query())
-    const held = needle
+    return needle
       ? availableOptions().filter((entry) =>
           searchText(`${string(entry.label)} ${string(entry.description)}`).includes(needle),
         )
       : availableOptions()
+  }
+  const filteredOptions = (): RelationOption[] => {
+    const held = matchingOptions()
     // Only a manager can browse past the dropdown; a local picker lists every match.
     return callbacks.options || !manager ? held : held.slice(0, 7)
   }
 
+  const rememberOption = (option: RelationOption): void => {
+    if (!options().some((entry) => string(entry.value) === option.value)) {
+      options.set([...options(), option])
+      if (learnedKey && option.value) learnOption(learnedKey, option)
+    }
+  }
+
   const choose = (value: unknown, label: unknown, description: unknown = ''): void => {
     if (disabled()) return
+    resetCreateFeedback()
     const id = string(value)
-    if (!options().some((entry) => string(entry.value) === id)) {
-      const option = { value: id, label: string(label), description: string(description) }
-      options.set([...options(), option])
-      if (learnedKey && id) learnOption(learnedKey, option)
-    }
+    const option = { value: id, label: string(label), description: string(description) }
+    rememberOption(option)
     if (multiple) {
       chosen.set(isChosen(id) ? chosen().filter((held) => held !== id) : [...chosen(), id])
       // A tag picker closes on a choice and keeps focus in its input for the next one.
       if (tags) {
-        open.set(false)
-        query.set('')
+        closePicker()
+        setQuery('')
         active.set(0)
       }
-      callbacks.onSelect?.({ value: id, label: string(label), description: string(description) })
+      callbacks.onSelect?.(option)
       return
     }
+    // A choice made in the dropdown or the dialog hands the keyboard back to the field.
+    const returning = open() || dialog()
     chosen.set(id ? [id] : [])
-    open.set(false)
+    closePicker()
     dialog.set(false)
-    query.set('')
+    active.set(0)
+    setQuery('')
     editor.set(null)
     pendingRemove.set('')
     if (callbacks.resetAfterSelect) chosen.set([])
-    callbacks.onSelect?.({ value: id, label: string(label), description: string(description) })
+    callbacks.onSelect?.(option)
+    if (returning) focusInput()
   }
 
   const unchoose = (value: unknown): void => {
@@ -371,7 +404,7 @@ export function createRelationSelectView(
   }
 
   const openDialog = async (): Promise<void> => {
-    open.set(false)
+    closePicker()
     dialog.set(true)
     editor.set(null)
     pendingRemove.set('')
@@ -397,7 +430,11 @@ export function createRelationSelectView(
   // The input again, after a choice the host may have answered by mounting this picker anew.
   const focusInput = (): void => {
     if (typeof document === 'undefined') return
-    const find = () => document.getElementById(inputId)
+    // A single picker's field is its trigger, which only carries an id when the host gave one.
+    const find = () =>
+      document.getElementById(inputId) ??
+      host?.querySelector<HTMLElement>('[data-ui="relation-trigger"], [data-ui="relation-input"]') ??
+      null
     queueMicrotask(() => find()?.focus())
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => find()?.focus())
   }
@@ -415,12 +452,39 @@ export function createRelationSelectView(
   // else through the host's own `onCreate`.
   const canCreate = (): boolean =>
     Boolean(manager?.saveFunction && manager.fields?.length) || !!callbacks.onCreate
+  const createWithCallback = async (): Promise<void> => {
+    const onCreate = callbacks.onCreate
+    if (!onCreate || disabled() || creating()) return
+    creating.set(true)
+    resetCreateFeedback()
+    const context = createContext
+    try {
+      const result = onCreate(query().trim())
+      const option = result && (await result)
+      if (disposed) return
+      if (context !== createContext) {
+        if (option) rememberOption(option)
+        return
+      }
+      if (option) choose(option.value, option.label, option.description)
+      else {
+        closePicker()
+        setQuery('')
+      }
+    } catch (caught) {
+      if (!disposed && context === createContext) {
+        createError.set(caught instanceof Error ? caught.message : labels.loadError)
+      }
+    } finally {
+      if (!disposed) creating.set(false)
+    }
+  }
   const createTyped = (): void => {
     if (disabled()) return
     const name = query().trim()
-    open.set(false)
-    query.set('')
     if (manager?.saveFunction && manager.fields?.length) {
+      closePicker()
+      setQuery('')
       quick.set(true)
       dialog.set(true)
       pendingRemove.set('')
@@ -429,12 +493,12 @@ export function createRelationSelectView(
       focusWithin(editorControl)
       return
     }
-    callbacks.onCreate?.(name)
+    void createWithCallback()
   }
 
   const searchManager = (event: Event): void => {
     if (!(event.currentTarget instanceof HTMLInputElement)) return
-    query.set(event.currentTarget.value)
+    setQuery(event.currentTarget.value)
     rowMenu.set(null)
     pendingRemove.set('')
     activeRequest?.abort()
@@ -880,9 +944,49 @@ export function createRelationSelectView(
     const trigger = (event.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>(
       '[data-ui="relation-trigger"], [data-ui="relation-input"]',
     )
-    open.set(false)
+    closePicker()
     closeDialog()
     trigger?.focus()
+  }
+
+  // ── The single picker's search ─────────────────────────────────────────────
+  // The arrows walk the matches and, after them, the command creating what was typed;
+  // Enter takes the one they stand on and never submits the form around the picker.
+  // A multiple list keeps its dropdown as it was: no create command, no keyboard path.
+  // A name that is already a record's label offers no create command: it would duplicate it.
+  // A server search must have answered for this very text first; while it is pending or
+  // has failed, nobody knows whether the name exists.
+  const createOffered = (): boolean => {
+    const typed = query().trim()
+    if (multiple || !typed || !canCreate() || (callbacks.onCreate && !labels.createNamed)) return false
+    if (manager?.searchInDropdown && (loading() || error() || dropdownRows()?.query !== typed)) return false
+    const needle = searchText(typed)
+    return !matchingOptions().some((entry) => searchText(string(entry.label)) === needle)
+  }
+  const searchKeydown = (event: Event): void => {
+    if (multiple || !(event instanceof KeyboardEvent)) return
+    // Keys that confirm an input method's composition belong to it, not to the list.
+    if (event.isComposing || event.keyCode === 229) return
+    const list = filteredOptions()
+    const last = list.length - (createOffered() ? 0 : 1)
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      active.set(Math.min(Math.max(active() + step, 0), Math.max(last, 0)))
+      return
+    }
+    if (event.key !== 'Enter') return
+    event.preventDefault()
+    const entry = list[active()]
+    if (entry) choose(entry.value, entry.label, entry.description)
+    else if (createOffered()) createTyped()
+  }
+  const createId = `${islandId}-relation-create`
+  const activeId = (): string | undefined => {
+    if (multiple) return undefined
+    const list = filteredOptions()
+    if (active() < list.length) return list.length ? optionId(active()) : undefined
+    return createOffered() ? createId : undefined
   }
 
   const handleInvalid = (event: Event): void => {
@@ -905,7 +1009,7 @@ export function createRelationSelectView(
   const tagInput = (event: Event): void => {
     if (!(event.currentTarget instanceof HTMLInputElement)) return
     if (manager?.searchInDropdown) searchManager(event)
-    else query.set(event.currentTarget.value)
+    else setQuery(event.currentTarget.value)
     active.set(0)
     if (!open() && !disabled()) open.set(true)
   }
@@ -936,7 +1040,7 @@ export function createRelationSelectView(
       unchoose(chosen().at(-1))
       return
     }
-    if (event.key === 'Tab') open.set(false)
+    if (event.key === 'Tab') closePicker()
   }
   const tagsView = (): TemplateResult => (
     <div
@@ -976,7 +1080,7 @@ export function createRelationSelectView(
           if (target?.closest?.('[data-ui="relation-chip-clear"], [data-ui="relation-clear-all"]')) return
           const box = event.currentTarget as HTMLElement | null
           box?.querySelector<HTMLElement>('[data-ui="relation-input"]')?.focus()
-          if (open() && target?.getAttribute?.('data-ui') !== 'relation-input') open.set(false)
+          if (open() && target?.getAttribute?.('data-ui') !== 'relation-input') closePicker()
           else openTags()
         }}
       >
@@ -1094,7 +1198,7 @@ export function createRelationSelectView(
                   data-variant="tertiary"
                   type="button"
                   tabindex="-1"
-                  disabled={disabled()}
+                  disabled={disabled() || creating()}
                   onMousedown={(event: Event) => event.preventDefault()}
                   onClick={createTyped}
                 >
@@ -1117,6 +1221,7 @@ export function createRelationSelectView(
               ) : null}
             </footer>
           ) : null}
+          {createFeedback()}
         </div>
       ) : null}
       {dialog() ? dialogView() : null}
@@ -1172,7 +1277,8 @@ export function createRelationSelectView(
             aria-controls={`${islandId}-relation-menu`}
             disabled={disabled()}
             onClick={(event) => {
-              open.set(!open())
+              if (open()) closePicker()
+              else open.set(true)
               if (open() && manager?.searchInDropdown) void loadRows()
               // Opening is the start of a search: typing goes straight to the filter.
               const group = (event.currentTarget as HTMLElement | null)?.parentElement
@@ -1226,14 +1332,23 @@ export function createRelationSelectView(
                   autocomplete="off"
                   placeholder={labels.search}
                   aria-label={labels.search}
+                  aria-controls={`${islandId}-relation-options`}
+                  aria-activedescendant={activeId()}
                   onInput={(event) => {
+                    active.set(0)
                     if (manager?.searchInDropdown) searchManager(event)
                     else if (event.currentTarget instanceof HTMLInputElement)
-                      query.set(event.currentTarget.value)
+                      setQuery(event.currentTarget.value)
                   }}
+                  onKeydown={searchKeydown}
                 />
               </div>
-              <div data-ui="relation-options" role="listbox" aria-busy={loading() ? 'true' : undefined}>
+              <div
+                data-ui="relation-options"
+                id={`${islandId}-relation-options`}
+                role="listbox"
+                aria-busy={loading() ? 'true' : undefined}
+              >
                 {manager?.searchInDropdown && loading() ? (
                   <p data-ui="relation-empty" role="status">
                     {labels.loading}
@@ -1254,13 +1369,15 @@ export function createRelationSelectView(
                   </div>
                 ) : filteredOptions().length ? (
                   each(
-                    filteredOptions(),
-                    (entry) => entry.value,
-                    (entry) => (
+                    filteredOptions().map((entry, index) => ({ entry, index })),
+                    ({ entry }) => entry.value,
+                    ({ entry, index }) => (
                       <button
                         data-ui="relation-option"
+                        id={optionId(index)}
                         type="button"
                         role="option"
+                        data-active={String(!multiple && index === active())}
                         data-selected={String(isChosen(entry.value))}
                         aria-selected={String(isChosen(entry.value))}
                         onClick={() => choose(entry.value, entry.label, entry.description)}
@@ -1277,30 +1394,42 @@ export function createRelationSelectView(
               </div>
               {manager || callbacks.onCreate ? (
                 <footer data-ui="relation-footer">
+                  {createOffered() ? (
+                    <button
+                      data-ui="action"
+                      data-variant="tertiary"
+                      id={createId}
+                      type="button"
+                      tabindex="-1"
+                      data-active={String(active() >= filteredOptions().length)}
+                      disabled={disabled() || creating()}
+                      onMousedown={(event: Event) => event.preventDefault()}
+                      onClick={createTyped}
+                    >
+                      {labels.createNamed
+                        ? labels.createNamed.replace('{query}', query().trim())
+                        : labels.create}
+                    </button>
+                  ) : null}
                   {manager ? (
                     <button data-ui="action" data-variant="tertiary" type="button" onClick={openDialog}>
                       {labels.more}
                     </button>
                   ) : null}
-                  {callbacks.onCreate ? (
+                  {callbacks.onCreate && (multiple || !labels.createNamed) ? (
                     <button
                       data-ui="action"
                       data-variant="tertiary"
                       type="button"
-                      disabled={disabled()}
-                      onClick={() => {
-                        if (disabled()) return
-                        const name = query().trim()
-                        open.set(false)
-                        query.set('')
-                        callbacks.onCreate?.(name)
-                      }}
+                      disabled={disabled() || creating()}
+                      onClick={createWithCallback}
                     >
                       {labels.create}
                     </button>
                   ) : null}
                 </footer>
               ) : null}
+              {createFeedback()}
             </div>
           ) : null}
           {dialog() ? dialogView() : null}
@@ -1371,8 +1500,8 @@ export function createRelationSelectView(
           clearTimeout(searchTimer)
           loading.set(false)
           error.set('')
-          query.set('')
-          open.set(false)
+          setQuery('')
+          closePicker()
           dialog.set(false)
           rows.set([])
           dropdownRows.set(null)
@@ -1421,7 +1550,7 @@ export function createRelationSelectView(
       }
       let first = true
       const stop = effect(() => {
-        chosen()
+        const values = chosen()
         if (first) {
           first = false
           return
@@ -1435,6 +1564,7 @@ export function createRelationSelectView(
           const field = root instanceof HTMLElement ? root.parentElement : null
           if (native instanceof HTMLSelectElement)
             native.dispatchEvent(new Event('change', { bubbles: true }))
+          if (!lifetime.aborted) callbacks.onChange?.([...values])
           // A tag picker keeps its input focused for the next choice, as a single picker keeps its trigger.
           if ((!multiple || tags) && !open() && !dialog() && !disabled()) {
             const restore = () => {
@@ -1539,7 +1669,7 @@ export function createRelationSelectView(
           )
             return
           const next = event.relatedTarget
-          if (next instanceof Node && !root.contains(next)) open.set(false)
+          if (next instanceof Node && !root.contains(next)) closePicker()
         },
         { signal: lifetime },
       )
@@ -1553,7 +1683,7 @@ export function createRelationSelectView(
           if (!open()) return
           const target = event.target
           if (target instanceof Node && (root as unknown as Node).contains(target)) return
-          open.set(false)
+          closePicker()
         },
         { signal: lifetime },
       )

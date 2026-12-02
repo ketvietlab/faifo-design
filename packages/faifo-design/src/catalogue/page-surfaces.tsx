@@ -1,5 +1,5 @@
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../renderer.ts'
 import { exampleApplications } from './application-switcher.ts'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 import { AppShell } from '../layouts/shell.tsx'
 import { Grid, Inline, Metric, Section, Stack, Surface } from '../layouts/index.tsx'
 import { ActionGroup, Button, LinkButton } from '../primitives/actions.tsx'

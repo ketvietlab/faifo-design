@@ -1,4 +1,4 @@
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderResult as TemplateResult } from '../../renderer.ts'
 import { ActionGroup, Button, IconButton } from '../../primitives/actions/index.tsx'
 import { Icon } from '../../primitives/icon/index.tsx'
 import { Field } from '../../primitives/field/index.tsx'

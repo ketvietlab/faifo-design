@@ -1,4 +1,4 @@
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderResult as TemplateResult } from '../../renderer.ts'
 import { Menu } from '../../interactions/menu/index.tsx'
 import { Inline } from '../../layouts/index.tsx'
 import { Icon } from '../../primitives/icon/index.tsx'

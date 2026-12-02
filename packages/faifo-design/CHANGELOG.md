@@ -10,6 +10,62 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Mobile navigation drawer scrolling
+
+AppNavigation reveals the active link by scrolling within the drawer and returns focus without
+scrolling the page. The drawer accounts for device safe-area insets and makes surrounding content
+inert within the design-system scope when it opens outside AppShell.
+
+### Local RelationSelect creation
+
+Pass `onCreate` to the HTML mount or React island and update it while the picker
+retains its state. These entry points and `createRelationSelectView` add options
+returned directly or asynchronously. The picker selects the returned option if
+the search and selection are unchanged and the picker is still open. In a single
+picker with `labels.createNamed`, the named command replaces the generic create
+button and appears for a new typed name.
+
+### React island components
+
+Mount Lightbox, RelationSelect, SearchFilter, FaifoTable, and FaifoGrid in React
+with `faifo-design/react`. The wrappers render empty hosts on the server and
+start the uncontrolled islands after hydration.
+
+### Multipart forms in React SSR
+
+Shared markup with a multipart form renders through the React adapter without a DOM
+property warning. File inputs can keep their association with a separate form by ID.
+
+### Standalone island mounts
+
+Use `faifo-design/html` to mount Lightbox, RelationSelect, SearchFilter, FaifoTable,
+and FaifoGrid into caller-owned elements. Each mount returns `update` and `destroy`
+methods, with callbacks for application-visible changes.
+
+### Single RelationSelect creates what was typed
+
+A single (not `multiple`) `RelationSelect` whose `manager` has `saveFunction` and `fields`
+offers `labels.createNamed` in its dropdown footer when a name is typed, and opens the small
+create dialog with that name; the saved record becomes the choice. A name that already
+matches a loaded record's label offers no create command, and with `searchInDropdown` the
+command waits for the server search to answer for the typed text. Keys that confirm an
+input method composition are left to it. The dropdown search now
+moves the active option with Arrow Up and Down, takes it with Enter without submitting the
+form, and returns focus to the trigger after a choice. Tag pickers, `multiple` list pickers and
+pickers that create through `callbacks.onCreate` are unchanged.
+
+### React markup entry
+
+The `faifo-design/react` entry renders shared markup components in React 19.2 on the
+server and client. React and React DOM are optional peers. Existing CSS, tokens
+and the `data-ui` interaction runtime apply to the React output.
+
+### HTML string entry
+
+Use `faifo-design/html` to render static components to HTML strings. Compose
+component output with `htmlFragment` and enable browser behavior with the
+existing stylesheet and `data-ui` runtime.
+
 ### Collection shell specimen without the context rail
 
 The `app-shell` specimen ("Collection shell") no longer fills the right rail with a "Context"
@@ -171,6 +227,23 @@ prop, export, `data-ui` hook or token changes.
 ### Terminal colours
 
 - Add `--faifo-terminal-ansi-0` … `--faifo-terminal-ansi-15`, the 16 ANSI colours for a terminal on `--faifo-page-bg`, in light and dark. Every colour except the background's own slot (black on dark, bright white on light) reads at 4.5:1 or more.
+
+## 0.1.45
+
+### Upload controls name their form
+
+`FileUpload` and both `DropZone` variants accept `form`, the ID of the form that
+owns the native input. Omitting it keeps the input associated with the enclosing form.
+
+### Read-only picture grids
+
+`DropZone variant="picture-grid"` accepts `readOnly` to show its pictures without the
+add tile, picker or drop target. Preview and actions supplied by the host remain available.
+
+### A read-only picture grid is named by its label
+
+With `readOnly`, the field label names the grid through `aria-labelledby`. An editable
+grid keeps its native label associated with the picker.
 
 ## 0.1.44 — Inter by default
 

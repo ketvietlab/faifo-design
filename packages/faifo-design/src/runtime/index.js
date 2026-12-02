@@ -411,19 +411,35 @@ export const attachDesignSystemInteractions = (root = document) => {
               ':scope > [data-ui="app-main"], :scope > [data-ui="main"], :scope > [data-ui="app-right-rail"], :scope > [data-ui="app-shell-topbar"]',
             ),
           ]
-            .filter((element) => element instanceof HTMLElement)
-            .map((element) => ({ element, inert: element.inert }))
         : []
+      if (!shell) {
+        const scope = navigation.closest('[data-faifo-design]')
+        /** @type {HTMLElement} */
+        let branch = navigation
+        while (scope && branch !== scope && branch.parentElement) {
+          const parent = branch.parentElement
+          targets.push(...[...parent.children].filter((sibling) => sibling !== branch))
+          branch = parent
+        }
+      }
       state.returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : trigger
-      for (const { element } of targets) element.inert = true
       state.targets = targets
+        .filter((element) => element instanceof HTMLElement)
+        .map((element) => ({ element, inert: element.inert }))
+      for (const { element } of state.targets) element.inert = true
       navigationStates.set(navigation, state)
       queueMicrotask(() => {
         if (!navigation.open || !navigationMedia.matches) return
         const activeItem = drawer.querySelector('[data-ui="navigation-item"][aria-current="page"]')
-        const first = focusables(drawer)[0]
-        const focusTarget = activeItem instanceof HTMLElement ? activeItem : first
-        ;(focusTarget instanceof HTMLElement ? focusTarget : drawer).focus()
+        const focusTarget = activeItem ?? focusables(drawer)[0]
+        ;(focusTarget instanceof HTMLElement ? focusTarget : drawer).focus({ preventScroll: true })
+        const scrollArea = drawer.querySelector('[data-ui="navigation-groups"]')
+        if (activeItem instanceof HTMLElement && scrollArea instanceof HTMLElement) {
+          const link = activeItem.getBoundingClientRect()
+          const area = scrollArea.getBoundingClientRect()
+          if (link.top < area.top) scrollArea.scrollTop += link.top - area.top
+          else if (link.bottom > area.bottom) scrollArea.scrollTop += link.bottom - area.bottom
+        }
       })
     }
     syncNavigationLock()
@@ -435,7 +451,7 @@ export const attachDesignSystemInteractions = (root = document) => {
     navigation.open = false
     syncNavigation(navigation)
     if (returnFocus && state?.returnFocus instanceof HTMLElement && state.returnFocus.isConnected)
-      state.returnFocus.focus()
+      state.returnFocus.focus({ preventScroll: true })
     navigationStates.delete(navigation)
   }
 
@@ -814,6 +830,7 @@ export const attachDesignSystemInteractions = (root = document) => {
       if (navigation) {
         if (navigation.open) closeNavigation(navigation)
         else {
+          toggle.focus({ preventScroll: true })
           navigation.open = true
           syncNavigation(navigation)
         }

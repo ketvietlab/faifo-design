@@ -1,4 +1,4 @@
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderResult as TemplateResult } from '../../renderer.ts'
 import { Combobox } from '../combobox/index.tsx'
 import type { ComboboxOption, ComboboxProps } from '../combobox/index.tsx'
 
