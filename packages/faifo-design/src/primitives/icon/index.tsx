@@ -1,4 +1,4 @@
-import type { RenderResult as TemplateResult } from '../../renderer.ts'
+import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { portoFaifoSymbols } from './porto-faifo.generated.ts'
 
 export const HOOKS = ['icon'] as const
@@ -31,9 +31,13 @@ export const Icon = (props: IconProps): TemplateResult => {
       aria-label={props.label ?? null}
       aria-hidden={props.label ? null : 'true'}
     >
-      {paths.map((path) => (
-        <path d={path.d} opacity={path.opacity} />
-      ))}
+      {each(
+        paths,
+        (_, index) => index,
+        (path) => (
+          <path d={path.d} opacity={path.opacity} />
+        ),
+      )}
     </svg>
   )
 }

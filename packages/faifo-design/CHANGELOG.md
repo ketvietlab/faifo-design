@@ -10,6 +10,12 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### React markup entry
+
+The `faifo-design/react` entry renders shared markup components in React 19.2 on the
+server and client. React and React DOM are optional peers. Existing CSS, tokens
+and the `data-ui` interaction runtime apply to the React output.
+
 ### HTML string entry
 
 Use `faifo-design/html` to render static components to HTML strings. Compose
