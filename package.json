@@ -1,0 +1,38 @@
+{
+  "name": "faifo-design",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Faifo Design: Két Việt's public, server-rendered operational design system and its documentation site.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "node tools/build-design-system.mjs",
+    "check": "node tools/design-system-inventory.mjs && tsc -p tsconfig.json",
+    "test": "node tools/test.mjs",
+    "test:one": "node tools/test.mjs",
+    "format": "biome format --write",
+    "format:check": "biome format",
+    "lint": "biome lint",
+    "design:inventory": "node tools/design-system-inventory.mjs",
+    "design:inventory:check": "node tools/design-system-inventory.mjs --check",
+    "design:governance:check": "node tools/design-system-governance.mjs",
+    "design:release:check": "node tools/design-system-inventory.mjs && node tools/design-system-release-audit.mjs",
+    "verify": "npm run format:check && npm run lint && npm run design:governance:check && npm run build && npm run check && npm test && npm run design:release:check"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.9",
+    "@ketvietlab/ketjs-view": "1.0.0-rc.1",
+    "@types/node": "^26.2.0",
+    "esbuild": "0.28.2",
+    "marked": "18.1.0",
+    "mermaid": "12.1.0",
+    "tsx": "4.23.12",
+    "typescript": "^7.0.2"
+  }
+}

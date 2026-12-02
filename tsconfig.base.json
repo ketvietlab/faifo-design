@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["esnext", "dom"],
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "exactOptionalPropertyTypes": false,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "paths": {
+      "@ketvietlab/design-system": ["./packages/design-system/src/index.ts"],
+      "@ketvietlab/design-system/contract": ["./packages/design-system/src/contract/index.ts"],
+      "@ketvietlab/design-system/catalogue": ["./packages/design-system/src/catalogue/index.tsx"],
+      "@ketvietlab/design-system/runtime": ["./packages/design-system/src/runtime/index.js"],
+      "@ketvietlab/design-system/help/runtime": ["./packages/design-system/src/runtime/help.js"],
+      "@ketvietlab/design-system/date-picker": ["./packages/design-system/src/forms/date-time/index.tsx"],
+      "@ketvietlab/design-system/date-picker/runtime": [
+        "./packages/design-system/src/forms/date-time/runtime.js"
+      ]
+    },
+    "jsx": "react-jsx",
+    "jsxImportSource": "@ketvietlab/ketjs-view"
+  }
+}

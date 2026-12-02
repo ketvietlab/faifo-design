@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.build/
+.design-system-build-*/
+*.tsbuildinfo
+.DS_Store
+
+# Generated on every build by tools/design-system-inventory.mjs and
+# tools/build-design-system-atlas-runtime.mjs.
+packages/design-system/src/catalogue/inventory.generated.ts
+packages/design-system/src/catalogue/inventory.generated.json
+packages/design-system/src/atlas/island-runtime.mjs
+
+# Documentation site: generated data and vendored browser assets.
+packages/docs/.generated/
+packages/docs/public/_generated/
+packages/docs/public/search-index.json
+packages/docs/public/sitemap.xml
+packages/docs/public/robots.txt
