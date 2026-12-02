@@ -106,9 +106,8 @@ export function collectDesignSystemInventory() {
       !entryPoint.decision ||
       !packageExports[name]?.types ||
       !packageExports[name]?.default
-    ) {
+    )
       throw new Error(`Missing inventory policy or package export targets for ${name}.`)
-    }
   }
   const catalogueFiles = walk(join(designRoot, 'src/catalogue'), ['.ts', '.tsx']).filter(
     (path) => !path.endsWith('inventory.generated.ts'),

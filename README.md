@@ -5,8 +5,8 @@ lists, records, forms, grids and the shell around them. Components render plain 
 `data-ui` hooks, one stylesheet carries the tokens and every component rule, and a small runtime
 adds the interactions that HTML cannot express.
 
-The first release line supports [ketjs-view](https://www.npmjs.com/package/@ketvietlab/ketjs-view)
-and no other renderer.
+The root entry returns [ketjs-view](https://www.npmjs.com/package/@ketvietlab/ketjs-view)
+templates. The `faifo-design/html` entry renders static components to HTML strings.
 
 ```tsx
 // File: src/pages/orders.tsx

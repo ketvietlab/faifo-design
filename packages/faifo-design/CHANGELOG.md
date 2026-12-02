@@ -16,6 +16,12 @@ The `faifo-design/react` entry renders shared markup components in React 19.2 on
 server and client. React and React DOM are optional peers. Existing CSS, tokens
 and the `data-ui` interaction runtime apply to the React output.
 
+### HTML string entry
+
+Use `faifo-design/html` to render static components to HTML strings. Compose
+component output with `htmlFragment` and enable browser behavior with the
+existing stylesheet and `data-ui` runtime.
+
 ### Collection shell specimen without the context rail
 
 The `app-shell` specimen ("Collection shell") no longer fills the right rail with a "Context"

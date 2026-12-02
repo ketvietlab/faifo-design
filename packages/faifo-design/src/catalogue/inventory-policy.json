@@ -1,5 +1,15 @@
 {
   "schemaVersion": "faifo-design.inventory-policy.v1",
+  "entryPoints": {
+    "./react": {
+      "owner": "Components",
+      "decision": "Render shared markup components as React elements."
+    },
+    "./html": {
+      "owner": "Components",
+      "decision": "Render registered static components to HTML strings."
+    }
+  },
   "publicModules": {
     "./interactions/context-button/index.tsx": {
       "owner": "Navigation",
@@ -498,11 +508,5 @@
     }
   },
   "compatibilityModules": {},
-  "plannedComponents": [],
-  "entryPoints": {
-    "./react": {
-      "owner": "Components",
-      "decision": "Render shared markup components as React elements."
-    }
-  }
+  "plannedComponents": []
 }

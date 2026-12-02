@@ -11,6 +11,7 @@ import { JSDOM } from 'jsdom'
 import { act, createElement, type ReactNode } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToStaticMarkup, renderToString } from 'react-dom/server'
+import * as html from '../packages/faifo-design/src/html.ts'
 import { componentGroups } from '../packages/faifo-design/src/catalogue/specimens.tsx'
 import { jsx as faifoJsx } from '../packages/faifo-design/src/react/renderer.ts'
 import { Checkbox } from '../packages/faifo-design/src/forms/scalar-fields/index.tsx'
@@ -141,6 +142,18 @@ test('React SSR matches markup catalogue specimens without warnings', async (t) 
     entryPoints: { specimens: specimenSource, entry: entrySource },
     outdir: temp,
   })
+  const react = (await import(
+    pathToFileURL(join(temp, 'entry.mjs')).href
+  )) as typeof import('../packages/faifo-design/src/react/index.ts')
+  await t.test('exposes the same markup components as the HTML entry', () => {
+    const htmlHelpers = new Set(['htmlFragment', 'qrSvg', 'searchFilterRuleLabel'])
+    assert.deepEqual(
+      Object.keys(react).sort(),
+      Object.keys(html)
+        .filter((name) => !htmlHelpers.has(name))
+        .sort(),
+    )
+  })
   const loaded = await import(pathToFileURL(join(temp, 'specimens.mjs')).href)
   const reactGroups = loaded.componentGroups as readonly {
     examples: readonly { id: string; render: () => ReactNode }[]
@@ -172,9 +185,8 @@ test('React SSR matches markup catalogue specimens without warnings', async (t) 
   t.diagnostic(`Verified ${count} catalogue specimens`)
 
   await t.test('hydrates a mixed checkbox and attaches data-ui behavior', async () => {
-    const { Checkbox: ReactCheckbox } = await import(pathToFileURL(join(temp, 'entry.mjs')).href)
     const props = { id: 'react-test', name: 'choice', label: 'Choice', checked: 'indeterminate' } as const
-    const view = createElement(ReactCheckbox, props)
+    const view = createElement(react.Checkbox as unknown as (checkboxProps: typeof props) => ReactNode, props)
     const host = document.createElement('div')
     host.innerHTML = renderToString(view)
     document.body.append(host)

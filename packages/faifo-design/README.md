@@ -36,6 +36,14 @@ Load `faifo-design/styles.css` and put `data-faifo-design` on the
 application root. Components own their markup and `data-ui` hooks; applications
 provide business data and translated labels.
 
+### HTML strings
+
+Import static components from `faifo-design/html` to render strings from plain JavaScript or
+TypeScript. Use `htmlFragment` to pass trusted component output into another component's markup
+slot. In the browser, load the same stylesheet and call `attachDesignSystemInteractions(document)`
+from `faifo-design/runtime`. See the [plain HTML guide](../docs/content/develop/vanilla.md) and
+the [catalogue exclusions](src/html-exclusions.ts).
+
 ### Hook ownership ratchet
 
 A `data-ui` hook listed in `HOOKS` (from `faifo-design/contract`) is the
