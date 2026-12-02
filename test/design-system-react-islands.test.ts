@@ -2,14 +2,6 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { setImmediate } from 'node:timers/promises'
-import {
-  FaifoGridIsland,
-  type FaifoGridMountProps,
-  FaifoTableIsland,
-  LightboxIsland,
-  RelationSelectIsland,
-  SearchFilterIsland,
-} from 'faifo-design/react'
 import { JSDOM } from 'jsdom'
 import { act, createElement, type ReactElement, StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
@@ -20,6 +12,14 @@ import { faifoTableDemoConfig } from '../packages/faifo-design/src/interactions/
 import { lightboxDemoConfig } from '../packages/faifo-design/src/interactions/lightbox/demo.ts'
 import { relationSelectDemoConfig } from '../packages/faifo-design/src/interactions/relation-select/demo.ts'
 import { searchFilterDemoConfig } from '../packages/faifo-design/src/interactions/search-filter/demo.ts'
+import {
+  FaifoGridIsland,
+  type FaifoGridMountProps,
+  FaifoTableIsland,
+  LightboxIsland,
+  RelationSelectIsland,
+  SearchFilterIsland,
+} from '../packages/faifo-design/src/react/islands.ts'
 
 const { manager: _tableManager, ...tableConfig } = faifoTableDemoConfig
 const { manager: _relationManager, ...relationConfig } = relationSelectDemoConfig

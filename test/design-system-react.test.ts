@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -7,7 +8,6 @@ import { renderToStaticString } from '@ketvietlab/ketjs-view'
 import { Fragment } from '@ketvietlab/ketjs-view/jsx-runtime'
 import { parse } from 'css-tree'
 import { build } from 'esbuild'
-import * as react from 'faifo-design/react'
 import { JSDOM } from 'jsdom'
 import { act, createElement, isValidElement, type ReactNode } from 'react'
 import { hydrateRoot } from 'react-dom/client'
@@ -17,10 +17,13 @@ import { componentGroups } from '../packages/faifo-design/src/catalogue/specimen
 import { each, jsx as faifoJsx, jsxs as faifoJsxs } from '../packages/faifo-design/src/react/renderer.ts'
 import { Checkbox } from '../packages/faifo-design/src/forms/scalar-fields/index.tsx'
 import { attachDesignSystemInteractions } from '../packages/faifo-design/src/runtime/index.js'
-import { reactMarkup } from '../tools/build-design-system-react.mjs'
+import { externalReactIslands, reactMarkup } from '../tools/build-design-system-react.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const specimenSource = 'packages/faifo-design/src/catalogue/specimens.tsx'
+const entrySource = 'packages/faifo-design/src/react/index.ts'
+const islandsSource = new URL('../packages/faifo-design/src/react/islands.ts', import.meta.url)
+const builtReactEntry = new URL('../packages/faifo-design/dist/react/index.js', import.meta.url)
 
 const islandExamples = new Set([
   'search-filter',
@@ -47,7 +50,9 @@ const booleanAttributes = new Set([
   'selected',
 ])
 
-test('consumer bundles include ketjs-view only when importing a React island', async () => {
+test('built consumer bundles include ketjs-view only when importing a React island', {
+  skip: !existsSync(builtReactEntry) && 'Run npm run build first to check the published package layout.',
+}, async () => {
   const bundles = await Promise.all(
     ['Button', 'LightboxIsland'].map((component) =>
       build({
@@ -180,15 +185,18 @@ test('React SSR matches markup catalogue specimens without warnings', async (t) 
     jsxImportSource: '@ketvietlab/ketjs-view',
     external: ['react', 'react/*', '@ketvietlab/ketjs-view'],
     outExtension: { '.js': '.mjs' },
-    plugins: [reactMarkup],
+    plugins: [reactMarkup, externalReactIslands(islandsSource.href)],
   } as const
   await build({
     ...common,
     external: [...common.external],
     plugins: [...common.plugins],
-    entryPoints: { specimens: specimenSource },
+    entryPoints: { specimens: specimenSource, entry: entrySource },
     outdir: temp,
   })
+  const react = (await import(
+    pathToFileURL(join(temp, 'entry.mjs')).href
+  )) as typeof import('../packages/faifo-design/src/react/index.ts')
   await t.test('matches the HTML markup and standalone island exports', () => {
     const htmlHelpers = new Set(['htmlFragment', 'qrSvg', 'searchFilterRuleLabel'])
     assert.deepEqual(

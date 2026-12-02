@@ -26,6 +26,19 @@ export const reactMarkup = {
   },
 }
 
+/** @param {string} path @returns {import('esbuild').Plugin} */
+export function externalReactIslands(path) {
+  return {
+    name: 'faifo-react-islands',
+    setup(context) {
+      // Islands keep their own ketjs-view renderer outside the React markup bundle.
+      context.onResolve({ filter: /^\.\/islands\.ts$/ }, ({ importer }) => {
+        if (importer === join(sourceRoot, 'react/index.ts')) return { path, external: true }
+      })
+    },
+  }
+}
+
 /**
  * Reuse the canonical declarations, with the React renderer types substituted at
  * the root of their dependency graph. Mirror only declarations reachable from
@@ -78,20 +91,7 @@ export async function buildDesignSystemReact(stage) {
     outfile: entry,
     metafile: true,
     write: false,
-    plugins: [
-      reactMarkup,
-      {
-        name: 'faifo-react-islands',
-        setup(context) {
-          // Islands keep their original ketjs-view renderer in the compiled module.
-          context.onResolve({ filter: /^\.\/islands\.ts$/ }, ({ importer }) => {
-            if (importer === join(sourceRoot, 'react/index.ts')) {
-              return { path: './islands.js', external: true }
-            }
-          })
-        },
-      },
-    ],
+    plugins: [reactMarkup, externalReactIslands('./islands.js')],
   })
   const ketjs = Object.keys(metafile.inputs).filter((path) => path.includes('/@ketvietlab/ketjs-view/'))
   if (ketjs.length) throw new Error(`React entry includes ketjs-view: ${ketjs.join(', ')}`)

@@ -82,6 +82,15 @@ import { LightboxIsland, type LightboxMountProps } from 'faifo-design/react'
 
 const gallery: LightboxMountProps['config'] = {
   items: [{ src: '/images/tea.jpg', alt: 'Tea leaves' }],
+  labels: {
+    open: 'Open {alt}',
+    close: 'Close',
+    previous: 'Previous image',
+    next: 'Next image',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    counter: '{index} / {total}',
+  },
 }
 
 export function ProductGallery() {
