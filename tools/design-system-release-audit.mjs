@@ -15,12 +15,12 @@ const assert = (condition, message) => {
 
 /** @typedef {{ scope: string, kind: string, name: string, specimen: string, tests: string }} InventoryRow */
 
-const policy = json('packages/design-system/src/catalogue/inventory-policy.json')
+const policy = json('packages/faifo-design/src/catalogue/inventory-policy.json')
 /** @type {{ summary: { plannedComponents: number, typeGaps: number }, rows: InventoryRow[] }} */
-const inventory = json('packages/design-system/src/catalogue/inventory.generated.json')
-const registry = read('packages/design-system/src/catalogue/registry.ts')
+const inventory = json('packages/faifo-design/src/catalogue/inventory.generated.json')
+const registry = read('packages/faifo-design/src/catalogue/registry.ts')
 const rootPackage = json('package.json')
-const designPackage = json('packages/design-system/package.json')
+const designPackage = json('packages/faifo-design/package.json')
 
 assert(policy.plannedComponents.length === 0, 'planned component catalogue is not empty')
 assert(inventory.summary.plannedComponents === 0, 'generated inventory is stale or still has planned work')
@@ -42,15 +42,15 @@ for (const name of deprecated) {
   )
 }
 assert(
-  read('packages/design-system/src/patterns/form-page/index.tsx').includes('@deprecated Use RecordPage'),
+  read('packages/faifo-design/src/patterns/form-page/index.tsx').includes('@deprecated Use RecordPage'),
   'FormPage has no source deprecation notice',
 )
 assert(
-  read('packages/design-system/src/patterns/dashboard-page/index.tsx').includes('@deprecated'),
+  read('packages/faifo-design/src/patterns/dashboard-page/index.tsx').includes('@deprecated'),
   'DashboardPage has no source deprecation notice',
 )
 assert(
-  read('packages/design-system/src/patterns/board-page/index.tsx').includes('@deprecated'),
+  read('packages/faifo-design/src/patterns/board-page/index.tsx').includes('@deprecated'),
   'BoardPage has no source deprecation notice',
 )
 
@@ -74,7 +74,7 @@ for (const name of registeredNames) {
 const infrastructureAllowlist = new Set([
   'BULK_CLEAR_COMMAND',
   'HOOKS',
-  'KET_GRID_NO_CHANGES',
+  'FAIFO_GRID_NO_CHANGES',
   'OWNERS',
   'attachClientModalInteractions',
   'attachDesignSystemInteractions',

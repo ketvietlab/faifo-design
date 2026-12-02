@@ -35,10 +35,10 @@ try {
   )
   if (result.error) throw result.error
   if (result.status !== 0) throw new Error('Scoped design-system compilation failed')
-  copyAssets(join(root, 'packages/design-system/src'), stage)
+  copyAssets(join(root, 'packages/faifo-design/src'), stage)
   await buildDesignSystemStyles(join(stage, 'styles.css'))
   for (const cli of ['atlas-cli.js', 'layout-audit-cli.js']) chmodSync(join(stage, cli), 0o755)
-  const dist = join(root, 'packages/design-system/dist')
+  const dist = join(root, 'packages/faifo-design/dist')
   rmSync(dist, { recursive: true, force: true })
   cpSync(stage, dist, { recursive: true })
   console.log('Built canonical public design-system only')

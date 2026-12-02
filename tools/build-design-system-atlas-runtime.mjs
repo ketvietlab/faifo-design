@@ -12,8 +12,8 @@ import { fileURLToPath } from 'node:url'
 import * as esbuild from 'esbuild'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const ENTRY = join(ROOT, 'packages/design-system/src/atlas/island-hydration.ts')
-const OUTFILE = join(ROOT, 'packages/design-system/src/atlas/island-runtime.mjs')
+const ENTRY = join(ROOT, 'packages/faifo-design/src/atlas/island-hydration.ts')
+const OUTFILE = join(ROOT, 'packages/faifo-design/src/atlas/island-runtime.mjs')
 
 export async function buildDesignSystemAtlasRuntime() {
   await esbuild.build({

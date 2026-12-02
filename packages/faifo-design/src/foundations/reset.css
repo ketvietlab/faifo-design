@@ -1,0 +1,64 @@
+@layer ket.reset {
+  html[data-faifo-navigation-open="true"] {
+    overflow: hidden;
+  }
+
+  :where([data-faifo-design]),
+  :where([data-faifo-design]) *,
+  :where([data-faifo-design]) *::before,
+  :where([data-faifo-design]) *::after {
+    box-sizing: border-box;
+  }
+
+  :where([data-faifo-design]) {
+    min-width: 0;
+    color: var(--faifo-color-ink);
+    font-family: var(--faifo-font-sans);
+    font-optical-sizing: auto;
+    font-size: var(--faifo-text-base);
+    line-height: var(--faifo-line-sm);
+    text-rendering: optimizeLegibility;
+    /* Scroll areas inside a surface keep a quiet thumb and no painted track. */
+    scrollbar-color: var(--faifo-scrollbar-thumb) transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :where([data-faifo-design])::selection,
+  :where([data-faifo-design]) ::selection {
+    background: var(--faifo-selection-bg);
+  }
+
+  /* A wrapped heading splits evenly; running copy avoids a last line of one word. */
+  :where([data-faifo-design]) :where(h1, h2, h3, h4) {
+    text-wrap: balance;
+  }
+
+  :where([data-faifo-design]) :where(p) {
+    text-wrap: pretty;
+  }
+
+  :where([data-faifo-design]) :where(button, input, select, textarea) {
+    font: inherit;
+  }
+
+  :where([data-faifo-design]) :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--faifo-color-focus);
+    outline-offset: 2px;
+    box-shadow: var(--faifo-focus-ring);
+  }
+
+  :where([data-faifo-design]) :where(h1, h2, h3, p) {
+    margin-block-start: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-faifo-design]) *,
+    :where([data-faifo-design]) *::before,
+    :where([data-faifo-design]) *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}

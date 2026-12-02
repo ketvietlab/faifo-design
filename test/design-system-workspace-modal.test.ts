@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToStaticString } from '@ketvietlab/ketjs-view'
-import { ModalSheet } from '@ketvietlab/design-system'
+import { ModalSheet } from 'faifo-design'
 
 test('workspace dialog opts into viewport width while preserving native modal route and accessible title', () => {
   for (const size of ['small', 'default', 'large', 'workspace'] as const) {

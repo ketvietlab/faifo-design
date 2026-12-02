@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { AppShell, SettingsDirectory } from '../packages/design-system/src/index.ts'
-import { filterSettingsDirectory } from '../packages/design-system/src/runtime/navigation-tools.js'
+import { AppShell, SettingsDirectory } from '../packages/faifo-design/src/index.ts'
+import { filterSettingsDirectory } from '../packages/faifo-design/src/runtime/navigation-tools.js'
 
 const directory = () =>
   SettingsDirectory({

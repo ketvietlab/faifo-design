@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createRoot, domHost, renderToStaticString } from '@ketvietlab/ketjs-view'
-import { DropZone, FileUpload, ImageDropZone } from '@ketvietlab/design-system'
-import type { DropZonePictureItem } from '@ketvietlab/design-system'
-import { pictureSelectionError } from '../packages/design-system/src/forms/upload/picture-grid-runtime.ts'
+import { DropZone, FileUpload, ImageDropZone } from 'faifo-design'
+import type { DropZonePictureItem } from 'faifo-design'
+import { pictureSelectionError } from '../packages/faifo-design/src/forms/upload/picture-grid-runtime.ts'
 import { document as testDocument } from './helpers/dom.ts'
 
 const gallery = { id: 'product-gallery', label: 'Product gallery', name: 'pictures' }

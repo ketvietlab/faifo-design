@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { html, renderToString } from '@ketvietlab/ketjs-view'
-import { AppShell } from '@ketvietlab/design-system'
-import { componentGroups } from '@ketvietlab/design-system/catalogue'
-import { exampleApplications } from '../packages/design-system/src/catalogue/application-switcher.ts'
+import { AppShell } from 'faifo-design'
+import { componentGroups } from 'faifo-design/catalogue'
+import { exampleApplications } from '../packages/faifo-design/src/catalogue/application-switcher.ts'
 
 test('AppShell preserves its slot contract with and without an app switcher', () => {
   for (const applications of [undefined, exampleApplications]) {
@@ -44,10 +44,10 @@ test('a location-only header fills the standalone shell and stays in main when t
 })
 
 test('the standalone shell uses its own desktop tracks and reserves no drawer inset for the app switcher', () => {
-  const css = readFileSync('packages/design-system/src/layouts/shell/styles.css', 'utf8')
+  const css = readFileSync('packages/faifo-design/src/layouts/shell/styles.css', 'utf8')
   assert.match(
     css,
-    /data-has-applications="false"\] \{\s*grid-template-columns: var\(--kv-sidebar-width\) minmax\(0, 1fr\)/,
+    /data-has-applications="false"\] \{\s*grid-template-columns: var\(--faifo-sidebar-width\) minmax\(0, 1fr\)/,
   )
   assert.match(
     css,
@@ -55,7 +55,7 @@ test('the standalone shell uses its own desktop tracks and reserves no drawer in
   )
   assert.match(
     css,
-    /data-has-topbar="true"\]\s*> :is\(\[data-ui="app-sidebar"\], \[data-ui="app-right-rail"\]\) \{\s*top: var\(--kv-app-topbar-height\);\s*height: calc\(100dvh - var\(--kv-app-topbar-height\)\)/,
+    /data-has-topbar="true"\]\s*> :is\(\[data-ui="app-sidebar"\], \[data-ui="app-right-rail"\]\) \{\s*top: var\(--faifo-app-topbar-height\);\s*height: calc\(100dvh - var\(--faifo-app-topbar-height\)\)/,
   )
   assert.match(css, /app-shell"\]:not\(\[data-has-applications="false"\]\)\s*\[data-ui="navigation-drawer"\]/)
 })
@@ -75,10 +75,10 @@ test('the catalogue specimen connects its mobile navigation toggle to the standa
 })
 
 test('a standalone mobile header leaves an intrinsic sidebar row before main', () => {
-  const css = readFileSync('packages/design-system/src/layouts/shell/styles.css', 'utf8')
+  const css = readFileSync('packages/faifo-design/src/layouts/shell/styles.css', 'utf8')
   assert.match(
     css,
-    /data-has-applications="false"\]\[data-has-topbar="true"\]\s*\{\s*grid-template-rows: var\(--kv-app-topbar-height\) auto minmax\(0, 1fr\)/,
+    /data-has-applications="false"\]\[data-has-topbar="true"\]\s*\{\s*grid-template-rows: var\(--faifo-app-topbar-height\) auto minmax\(0, 1fr\)/,
   )
   assert.match(
     css,

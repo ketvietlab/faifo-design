@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { attachDesignSystemInteractions } from '../packages/design-system/src/runtime/index.js'
-import { attachClientModalInteractions } from '../packages/design-system/src/runtime/client-modal.js'
-import { attachHelpDrawers } from '../packages/design-system/src/runtime/help.js'
+import { attachDesignSystemInteractions } from '../packages/faifo-design/src/runtime/index.js'
+import { attachClientModalInteractions } from '../packages/faifo-design/src/runtime/client-modal.js'
+import { attachHelpDrawers } from '../packages/faifo-design/src/runtime/help.js'
 
 // These objects model focus ownership and native tabbability, not layout. Real
 // details/menu and modal keyboard checks also run in the catalogue browser harness.
@@ -359,7 +359,7 @@ test('screen help button emits a request hook without creating a guide drawer', 
     document.append(menu)
     document.queries.set('[data-ui="menu"][open]', [menu])
     let requests = 0
-    help.addEventListener('ket:screen-help-request', (event) => {
+    help.addEventListener('faifo:screen-help-request', (event) => {
       assert.equal((event as CustomEvent).detail.trigger, help)
       assert.equal(event.cancelable, true)
       requests += 1
@@ -392,7 +392,7 @@ test('screen help resolves the current guide after content-slot navigation, incl
       return { drawer, close }
     }
     const request = () => {
-      const event = new Event('ket:screen-help-request', { cancelable: true })
+      const event = new Event('faifo:screen-help-request', { cancelable: true })
       Object.defineProperty(event, 'target', { value: trigger })
       document.dispatchEvent(event)
       assert.equal(event.defaultPrevented, true)
@@ -443,7 +443,7 @@ test('standalone help restores the host navigation toggle after its menu closes'
         },
       }),
     )
-    const event = new Event('ket:screen-help-request', { cancelable: true })
+    const event = new Event('faifo:screen-help-request', { cancelable: true })
     Object.defineProperty(event, 'target', { value: trigger })
     document.dispatchEvent(event)
     assert.equal(menuOpen, false)
@@ -475,7 +475,7 @@ test('record help resolves its own guide even when a background screen guide was
     trigger.setAttribute('aria-controls', 'background-guide')
     document.queries.set('[data-ui="help-drawer"]', guides)
     cleanup.push(attachHelpDrawers(document as unknown as Document))
-    const request = new Event('ket:screen-help-request', { cancelable: true })
+    const request = new Event('faifo:screen-help-request', { cancelable: true })
     Object.defineProperty(request, 'target', { value: trigger })
     document.dispatchEvent(request)
     assert.equal(guides[0]!.open, false)
@@ -504,7 +504,7 @@ test('a record page without its own guide opens the screen guide rendered beside
     trigger.setAttribute('aria-controls', 'screen-guide')
     document.queries.set('[data-ui="help-drawer"]', [drawer])
     cleanup.push(attachHelpDrawers(document as unknown as Document))
-    const request = new Event('ket:screen-help-request', { cancelable: true })
+    const request = new Event('faifo:screen-help-request', { cancelable: true })
     Object.defineProperty(request, 'target', { value: trigger })
     document.dispatchEvent(request)
     assert.equal(request.defaultPrevented, true)
@@ -529,7 +529,7 @@ test('screen help closes when the reader presses outside it, not inside it or on
     document.queries.set('[data-ui="help-drawer"]', [drawer])
     cleanup.push(attachHelpDrawers(document as unknown as Document))
     const open = () => {
-      const event = new Event('ket:screen-help-request', { cancelable: true })
+      const event = new Event('faifo:screen-help-request', { cancelable: true })
       Object.defineProperty(event, 'target', { value: trigger })
       document.dispatchEvent(event)
       assert.equal(drawer.open, true)

@@ -1,0 +1,167 @@
+@layer ket.app {
+  /* Dashboards are working canvases, not records. Their context and identity use
+     the same quiet bands as lists and forms; KPI, workflow and analytical blocks
+     own their surfaces on the grey page canvas below. Never paint the whole
+     workspace white: the gaps must separate independent cards and tables. */
+  :where([data-faifo-design]) [data-ui="dashboard-page"] {
+    display: grid;
+    min-width: 0;
+    background: var(--faifo-page-bg);
+  }
+
+  :where([data-faifo-design]) [data-ui="dashboard-page"][data-variant="operational"] {
+    gap: 0;
+    padding: 0 0 var(--faifo-space-10);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="dashboard-page"][data-variant="operational"]
+    [data-ui="dashboard-page-context"] {
+    display: flex;
+    min-width: 0;
+    min-height: var(--faifo-table-header-height);
+    align-items: center;
+    padding-inline: var(--faifo-page-padding-x);
+    border-bottom: 1px solid var(--faifo-panel-divider);
+    background: var(--faifo-page-chrome-bg);
+  }
+
+  :where([data-faifo-design]) [data-ui="dashboard-page-header"] {
+    display: grid;
+    min-width: 0;
+    padding: var(--faifo-space-4) var(--faifo-page-padding-x);
+    border-bottom: 1px solid var(--faifo-panel-divider);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="dashboard-page"][data-variant="operational"]
+    [data-ui="dashboard-page-header"] {
+    background: var(--faifo-page-chrome-bg);
+  }
+
+  :where([data-faifo-design]) [data-ui="dashboard-page-heading"] {
+    display: grid;
+    min-width: 0;
+    gap: var(--faifo-space-1);
+  }
+
+  :where([data-faifo-design]) [data-ui="dashboard-page-eyebrow"] {
+    margin: 0;
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-2xs);
+    line-height: var(--faifo-line-2xs);
+    font-weight: var(--faifo-weight-semibold);
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  :where([data-faifo-design]) [data-ui="dashboard-page-title-row"] {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--faifo-space-4);
+  }
+
+  :where([data-faifo-design]) [data-ui="dashboard-page-title"] {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--faifo-text-main);
+    font-size: var(--faifo-page-title-size);
+    font-weight: var(--faifo-weight-semibold);
+    letter-spacing: 0;
+    line-height: var(--faifo-page-title-line);
+  }
+
+  :where([data-faifo-design]) [data-ui="dashboard-page-subline"] {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--faifo-space-2);
+  }
+
+  :where([data-faifo-design]) [data-ui="dashboard-page-status"],
+  :where([data-faifo-design]) [data-ui="dashboard-page-meta"] {
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where([data-faifo-design]) [data-ui="dashboard-page-actions"] {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--faifo-space-2);
+  }
+
+  :where([data-faifo-design]) [data-ui="dashboard-page-body"] {
+    display: grid;
+    min-width: 0;
+    gap: var(--faifo-gap-section);
+    padding: var(--faifo-gap-section) var(--faifo-page-padding-x) var(--faifo-space-10);
+    background: var(--faifo-page-bg);
+  }
+
+  :where([data-faifo-design]) [data-ui="dashboard-page-toolbar"] {
+    background: var(--faifo-page-bg);
+  }
+
+  /* A flow workspace's controls sit on the page gutter below the header divider,
+     like the operational list toolbar, instead of touching both. */
+  :where([data-faifo-design])
+    [data-ui="dashboard-page"][data-variant="operational"]
+    [data-ui="dashboard-page-toolbar"] {
+    padding: var(--faifo-space-3) var(--faifo-page-padding-x) 0;
+  }
+
+  :where([data-faifo-design][data-density="compact"])
+    [data-ui="dashboard-page"][data-variant="operational"]
+    [data-ui="dashboard-page-toolbar"] {
+    padding-top: var(--faifo-space-2);
+  }
+
+  @media (max-width: 42rem) {
+    :where([data-faifo-design]) [data-ui="dashboard-page"][data-variant="operational"] {
+      padding-bottom: var(--faifo-space-8);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="dashboard-page"][data-variant="operational"]
+      [data-ui="dashboard-page-context"] {
+      min-height: 2.75rem;
+      padding-inline: var(--faifo-page-padding-x);
+    }
+
+    :where([data-faifo-design]) [data-ui="dashboard-page-header"] {
+      padding: var(--faifo-gap-section) var(--faifo-page-padding-x) var(--faifo-space-3);
+    }
+
+    :where([data-faifo-design]) [data-ui="dashboard-page-title-row"] {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: stretch;
+      gap: var(--faifo-space-3);
+    }
+
+    :where([data-faifo-design]) [data-ui="dashboard-page-actions"] {
+      justify-content: flex-start;
+    }
+
+    :where([data-faifo-design]) [data-ui="dashboard-page-actions"] > [data-ui="inline"] {
+      width: 100%;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="dashboard-page-actions"]
+      [data-ui="action"][data-variant="primary"] {
+      flex: 1 1 auto;
+    }
+
+    :where([data-faifo-design]) [data-ui="dashboard-page-body"] {
+      padding: var(--faifo-gap-section) var(--faifo-page-padding-x) var(--faifo-space-8);
+    }
+  }
+}

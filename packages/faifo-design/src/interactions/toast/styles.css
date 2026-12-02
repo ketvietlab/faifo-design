@@ -1,0 +1,85 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="toast-region"] {
+    position: fixed;
+    z-index: var(--faifo-layer-toast);
+    right: var(--faifo-space-5);
+    bottom: var(--faifo-space-5);
+    display: grid;
+    width: min(24rem, calc(100vw - var(--faifo-space-8)));
+    gap: var(--faifo-space-2);
+    pointer-events: none;
+  }
+  /*
+   * A modal dialog makes the page under it inert. The page's toasts stay with the page, under the
+   * dialog and its backdrop, so a lasting one (an import's progress) never covers the dialog's actions.
+   */
+  :where([data-faifo-design]) :where([inert]) [data-ui="toast-region"],
+  :where([data-faifo-design]) [data-ui="toast-region"]:where([inert]) {
+    z-index: calc(var(--faifo-layer-dialog) - 1);
+  }
+
+  :where([data-faifo-design]) [data-ui="toast"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--faifo-space-3);
+    padding: var(--faifo-space-3) var(--faifo-space-4);
+    border: 1px solid var(--faifo-border-default);
+    border-left: 3px solid var(--faifo-text-muted);
+    border-radius: var(--faifo-radius-md);
+    background: var(--faifo-panel-bg);
+    box-shadow: var(--faifo-shadow-popover);
+    pointer-events: auto;
+  }
+
+  :where([data-faifo-design]) [data-ui="toast"][data-tone="positive"] {
+    border-left-color: var(--faifo-positive);
+  }
+  :where([data-faifo-design]) [data-ui="toast"][data-tone="warning"] {
+    border-left-color: var(--faifo-warning);
+  }
+  :where([data-faifo-design]) [data-ui="toast"][data-tone="danger"] {
+    border-left-color: var(--faifo-danger);
+  }
+  :where([data-faifo-design]) [data-ui="toast"][data-tone="info"] {
+    border-left-color: var(--faifo-info);
+  }
+
+  :where([data-faifo-design]) [data-ui="toast-copy"] {
+    display: grid;
+    gap: var(--faifo-space-1);
+  }
+  :where([data-faifo-design]) [data-ui="toast-title"] {
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+  }
+  :where([data-faifo-design]) [data-ui="toast-message"] {
+    margin: 0;
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+  }
+  :where([data-faifo-design]) [data-ui="toast-actions"] {
+    min-width: 0;
+  }
+  /* Two actions beside the copy leave it a third of the toast: they take their own row under it. */
+  :where([data-faifo-design])
+    [data-ui="toast"]:has(> [data-ui="toast-actions"] :is(a, button) ~ :is(a, button))
+    > :is([data-ui="toast-copy"], [data-ui="toast-actions"]) {
+    grid-column: 1 / -1;
+  }
+  /* Progress spans the toast below its copy and actions. */
+  :where([data-faifo-design]) [data-ui="toast-progress"] {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  @media (max-width: 42rem) {
+    :where([data-faifo-design]) [data-ui="toast-region"] {
+      right: var(--faifo-space-4);
+      bottom: max(var(--faifo-space-4), env(safe-area-inset-bottom));
+      left: var(--faifo-space-4);
+      width: auto;
+    }
+  }
+}

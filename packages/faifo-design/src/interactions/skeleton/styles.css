@@ -1,0 +1,32 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="skeleton"] {
+    display: grid;
+    gap: var(--faifo-space-2);
+  }
+
+  :where([data-faifo-design]) [data-ui="skeleton-line"] {
+    height: 0.7rem;
+    border-radius: var(--faifo-radius-xs);
+    background: linear-gradient(
+      90deg,
+      var(--faifo-color-surface-subtle),
+      var(--faifo-color-line),
+      var(--faifo-color-surface-subtle)
+    );
+    background-size: 200% 100%;
+    animation: faifo-skeleton-shimmer 1.5s var(--faifo-ease-default) infinite;
+  }
+
+  :where([data-faifo-design]) [data-ui="skeleton-line"][data-line="2"] {
+    width: 82%;
+  }
+  :where([data-faifo-design]) [data-ui="skeleton-line"][data-line="3"] {
+    width: 58%;
+  }
+
+  @keyframes faifo-skeleton-shimmer {
+    to {
+      background-position: -200% 0;
+    }
+  }
+}

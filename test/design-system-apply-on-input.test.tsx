@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, mock, test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { FilterBar, RecordForm, Select, Switch } from '@ketvietlab/design-system'
-import { attachApplyOnInput } from '../packages/design-system/src/runtime/apply-on-input.js'
+import { FilterBar, RecordForm, Select, Switch } from 'faifo-design'
+import { attachApplyOnInput } from '../packages/faifo-design/src/runtime/apply-on-input.js'
 
 const filterForm = (applyOnInput: boolean) =>
   renderToString(
@@ -330,7 +330,7 @@ test('apply on input: an island redrawing the form in place gives the new field 
   assert.equal(fresh.focused, true)
   assert.deepEqual(fresh.selection, [5, 5])
   assert.equal(
-    storage.getItem('kv.design-system.apply-on-input.focus'),
+    storage.getItem('faifo-design.apply-on-input.focus'),
     null,
     'a later reload does not refocus',
   )

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { Menu } from '@ketvietlab/design-system'
+import { Menu } from 'faifo-design'
 
 test('searchable menu empty-state labels keep stable identity and explicit visibility', () => {
   for (const hidden of [true, false, undefined]) {

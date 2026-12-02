@@ -1,0 +1,38 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="spinner"] {
+    display: inline-block;
+    width: var(--faifo-space-4);
+    height: var(--faifo-space-4);
+    border: 2px solid currentcolor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: faifo-spinner-spin var(--faifo-duration-slow) linear infinite;
+  }
+
+  :where([data-faifo-design]) [data-ui="spinner"][data-size="small"] {
+    width: var(--faifo-space-3);
+    height: var(--faifo-space-3);
+  }
+  :where([data-faifo-design]) [data-ui="spinner"][data-size="large"] {
+    width: var(--faifo-space-6);
+    height: var(--faifo-space-6);
+    border-width: 3px;
+  }
+
+  :where([data-faifo-design]) [data-ui="visually-hidden"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @keyframes faifo-spinner-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

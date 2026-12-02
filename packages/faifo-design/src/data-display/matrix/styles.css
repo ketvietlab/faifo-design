@@ -1,0 +1,152 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="data-matrix"] {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--faifo-panel-border);
+    border-radius: var(--faifo-radius-md);
+    background: var(--faifo-panel-bg);
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-head"] {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--faifo-space-4);
+    padding: var(--faifo-space-3) var(--faifo-space-4);
+    border-bottom: 1px solid var(--faifo-panel-border);
+    background: var(--faifo-panel-bg-subtle);
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-heading"] {
+    display: grid;
+    min-width: 0;
+    gap: var(--faifo-space-0-5);
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-eyebrow"] {
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-2xs);
+    line-height: var(--faifo-line-2xs);
+    font-weight: var(--faifo-weight-bold);
+    text-transform: uppercase;
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-title"] {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--faifo-text-base);
+    line-height: var(--faifo-line-sm);
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-description"] {
+    margin: 0;
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-summary"] {
+    flex: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-scroll"] {
+    max-width: 100%;
+    overflow: auto;
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-scroll"]:focus-visible {
+    outline: 2px solid var(--faifo-accent);
+    outline-offset: -2px;
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-table"] {
+    width: 100%;
+    min-width: 42rem;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix"][data-width="wide"] [data-ui="data-matrix-table"] {
+    min-width: 54rem;
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-table"] :is(th, td) {
+    padding: var(--faifo-space-3);
+    border-right: 1px solid var(--faifo-panel-border);
+    border-bottom: 1px solid var(--faifo-panel-border);
+    vertical-align: top;
+    text-align: start;
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-table"] :is(th, td):last-child {
+    border-right: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-table"] tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-table"] thead th {
+    background: var(--faifo-panel-bg-subtle);
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-column"] :is(strong, small),
+  :where([data-faifo-design]) [data-ui="data-matrix-row-description"] {
+    display: block;
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-column"] small,
+  :where([data-faifo-design]) [data-ui="data-matrix-row-description"] {
+    margin-top: var(--faifo-space-0-5);
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-weight: 400;
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-row-head"] {
+    width: 28%;
+    background: var(--faifo-panel-bg);
+  }
+
+  :where([data-faifo-design]) tbody [data-ui="data-matrix-row-head"] {
+    position: sticky;
+    z-index: var(--faifo-layer-local-raised);
+    left: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-row-title"] {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--faifo-space-2);
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-row-leading"] {
+    color: var(--faifo-accent-text);
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-row-status"] {
+    margin-left: auto;
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-row-actions"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--faifo-space-2);
+    margin-top: var(--faifo-space-3);
+  }
+
+  :where([data-faifo-design]) [data-ui="data-matrix-cell"] {
+    min-height: 8rem;
+  }
+
+  @media (max-width: 42rem) {
+    :where([data-faifo-design]) [data-ui="data-matrix-head"] {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+}

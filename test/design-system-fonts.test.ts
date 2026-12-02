@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { buildDesignSystemStyles } from '../tools/build-design-system-styles.mjs'
 
-const FONTS = 'packages/design-system/src/foundations/fonts'
+const FONTS = 'packages/faifo-design/src/foundations/fonts'
 const FACES = [
   { file: 'PortoFaifoSans[opsz,wght].woff2', family: 'Porto Faifo Sans', weight: '300 900', style: 'normal' },
   { file: 'PortoFaifoMono-Regular.woff2', family: 'Porto Faifo Mono', weight: '400', style: 'normal' },
@@ -15,7 +15,7 @@ const FACES = [
 ]
 
 test('public stylesheet embeds the Porto Faifo and Inter faces when served at a relocated CSS URL', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'ket-font-styles-'))
+  const dir = await mkdtemp(join(tmpdir(), 'faifo-font-styles-'))
   try {
     const output = join(dir, 'content-hash', 'styles.css')
     await buildDesignSystemStyles(output)
@@ -38,12 +38,12 @@ test('public stylesheet embeds the Porto Faifo and Inter faces when served at a 
       assert.equal(source.subarray(0, 4).toString(), 'wOF2')
       assert.deepEqual(Buffer.from(embedded[1], 'base64'), source)
     }
-    assert.match(css, /--kv-font-sans: "Porto Faifo Sans", "Inter", /u)
-    assert.match(css, /--kv-font-display: var\(--kv-font-sans\)/u)
-    assert.match(css, /--kv-font-mono: "Porto Faifo Mono", /u)
+    assert.match(css, /--faifo-font-sans: "Porto Faifo Sans", "Inter", /u)
+    assert.match(css, /--faifo-font-display: var\(--faifo-font-sans\)/u)
+    assert.match(css, /--faifo-font-mono: "Porto Faifo Mono", /u)
     assert.match(css, /font-optical-sizing:auto/u)
     const backend = await readFile('packages/ketsuite/src/modules/backend/index.ts', 'utf8')
-    assert.match(backend, /import\.meta\.resolve\('@ketvietlab\/design-system\/styles\.css'\)/u)
+    assert.match(backend, /import\.meta\.resolve\('faifo-design\/styles\.css'\)/u)
     assert.match(backend, /styles:\s*\[\s*designSystemStyles,/u)
   } finally {
     await rm(dir, { recursive: true, force: true })
@@ -62,14 +62,14 @@ test('design system ships Porto Faifo and Inter under OFL-1.1', async () => {
     'PortoFaifoSans[opsz,wght].woff2',
     'README.md',
   ])
-  const tokens = await readFile('packages/design-system/src/foundations/tokens.css', 'utf8')
+  const tokens = await readFile('packages/faifo-design/src/foundations/tokens.css', 'utf8')
   const families = [...tokens.matchAll(/@font-face\s*\{[^}]*font-family:\s*"([^"]+)"/gu)].map(
     (face) => face[1],
   )
   assert.deepEqual([...new Set(families)], ['Porto Faifo Sans', 'Porto Faifo Mono', 'Inter'])
-  const manifest = JSON.parse(await readFile('packages/design-system/package.json', 'utf8'))
+  const manifest = JSON.parse(await readFile('packages/faifo-design/package.json', 'utf8'))
   assert.equal(manifest.license, 'MIT AND ISC AND OFL-1.1')
-  const notice = await readFile('packages/design-system/LICENSE', 'utf8')
+  const notice = await readFile('packages/faifo-design/LICENSE', 'utf8')
   assert.match(notice, /SIL Open Font License, Version 1\.1/u)
   assert.match(notice, /The Porto Faifo Project Authors/u)
   assert.doesNotMatch(notice, /KÉT Sans/u)

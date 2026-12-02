@@ -3,9 +3,9 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { DataTable, EmptyState } from '@ketvietlab/design-system'
+import { DataTable, EmptyState } from 'faifo-design'
 
-const SRC = 'packages/design-system/src'
+const SRC = 'packages/faifo-design/src'
 const css = readFileSync(`${SRC}/primitives/feedback/styles.css`, 'utf8')
 const rule = (selector: string) => {
   const found = css
@@ -44,9 +44,9 @@ test('EmptyState draws one decorative illustration whose badge names why the reg
 test('EmptyState owns one frame and size that outranks the legacy backend empty rule', () => {
   const frame = rule('[data-ui="empty"][data-visual]')
   assert.match(frame, /min-block-size: 15rem;/)
-  assert.match(frame, /border: 1px dashed var\(--kv-color-line-strong\);/)
-  assert.match(frame, /border-radius: var\(--kv-radius-lg\);/)
-  assert.match(frame, /background: var\(--kv-color-surface\);/)
+  assert.match(frame, /border: 1px dashed var\(--faifo-color-line-strong\);/)
+  assert.match(frame, /border-radius: var\(--faifo-radius-lg\);/)
+  assert.match(frame, /background: var\(--faifo-color-surface\);/)
   assert.match(frame, /max-inline-size: none;/)
   assert.match(frame, /margin: 0;/)
   assert.match(frame, /justify-items: center;/)
@@ -76,17 +76,17 @@ test('EmptyState owns one frame and size that outranks the legacy backend empty 
 
 test('EmptyState illustration and badge take Két tokens so both themes follow', () => {
   for (const part of ['backdrop', 'sheet', 'sheet-back', 'text'])
-    assert.match(css, new RegExp(`\\[data-part="${part}"\\][^{]*\\{[^}]*fill: var\\(--kv-color-`))
+    assert.match(css, new RegExp(`\\[data-part="${part}"\\][^{]*\\{[^}]*fill: var\\(--faifo-color-`))
   const mark = rule('[data-ui="empty"][data-visual] [data-ui="empty-mark"]')
-  assert.match(mark, /background: var\(--kv-color-accent\);/)
-  assert.match(mark, /color: var\(--kv-color-surface\);/)
+  assert.match(mark, /background: var\(--faifo-color-accent\);/)
+  assert.match(mark, /color: var\(--faifo-color-surface\);/)
   assert.match(
     rule('[data-ui="empty"][data-visual="done"] [data-ui="empty-mark"]'),
-    /var\(--kv-color-positive\)/,
+    /var\(--faifo-color-positive\)/,
   )
   assert.match(
     rule('[data-ui="empty"][data-visual="locked"] [data-ui="empty-mark"]'),
-    /var\(--kv-color-ink-muted\)/,
+    /var\(--faifo-color-ink-muted\)/,
   )
   assert.doesNotMatch(css.slice(css.indexOf('[data-ui="empty"][data-visual] {')), /#[0-9a-f]{3,6}\b/i)
   const specimens = readFileSync(`${SRC}/catalogue/specimens.tsx`, 'utf8')

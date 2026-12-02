@@ -5,6 +5,6 @@
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": false
   },
-  "include": ["packages/design-system/src/**/*", "test/**/*", "tools/**/*"],
+  "include": ["packages/faifo-design/src/**/*", "test/**/*", "tools/**/*"],
   "exclude": ["node_modules", "packages/*/dist"]
 }

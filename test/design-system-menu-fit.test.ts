@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 
 const source = readFileSync(
-  process.env.KET_MENU_MUTATION_SOURCE || 'packages/design-system/src/runtime/index.js',
+  process.env.FAIFO_MENU_MUTATION_SOURCE || 'packages/faifo-design/src/runtime/index.js',
   'utf8',
 )
 // Exercise placement with its clipping helper and observer lifetime, excluding
@@ -51,15 +51,15 @@ function fixture(width: number, height: number, anchor: Rect, clip?: Rect) {
           ? Math.min(
               this.rect.width,
               width - 32,
-              Number.parseFloat(this.properties.get('--kv-menu-available-inline') || 'Infinity'),
+              Number.parseFloat(this.properties.get('--faifo-menu-available-inline') || 'Infinity'),
             )
           : this.rect.width
       const panelHeight = Math.min(
         this.rect.height,
-        Number.parseFloat(this.properties.get('--kv-menu-available-block') || 'Infinity'),
+        Number.parseFloat(this.properties.get('--faifo-menu-available-block') || 'Infinity'),
       )
-      const left = this.rect.left + Number.parseFloat(this.properties.get('--kv-menu-shift-inline') || '0')
-      const top = this.rect.top + Number.parseFloat(this.properties.get('--kv-menu-shift-block') || '0')
+      const left = this.rect.left + Number.parseFloat(this.properties.get('--faifo-menu-shift-inline') || '0')
+      const top = this.rect.top + Number.parseFloat(this.properties.get('--faifo-menu-shift-block') || '0')
       return {
         left,
         top,
@@ -84,7 +84,7 @@ function fixture(width: number, height: number, anchor: Rect, clip?: Rect) {
       overflowX: element.kind === 'clip' ? 'auto' : 'visible',
       overflowY: element.kind === 'clip' ? 'auto' : 'visible',
       fontSize: '16px',
-      getPropertyValue: (key: string) => (key === '--kv-space-2' ? '.5rem' : '.25rem'),
+      getPropertyValue: (key: string) => (key === '--faifo-space-2' ? '.5rem' : '.25rem'),
     }),
   })
   return {

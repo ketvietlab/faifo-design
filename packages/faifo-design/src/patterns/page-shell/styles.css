@@ -1,0 +1,161 @@
+@layer ket.app {
+  /* Every full-page recipe delegates its location and identity band to
+     `pageIdentity`. Keep the visual contract here, rather than allowing list,
+     record and workspace recipes to drift when their bodies evolve. */
+  :where([data-faifo-design]) [data-faifo-page-identity="header"] {
+    display: grid;
+    min-width: 0;
+    gap: 0;
+    padding: var(--faifo-space-4) var(--faifo-page-padding-x);
+    border-bottom: 1px solid var(--faifo-panel-divider);
+    background: var(--faifo-page-chrome-bg);
+  }
+
+  :where([data-faifo-design]) [data-faifo-page-identity="context"] {
+    display: flex;
+    min-width: 0;
+    min-height: var(--faifo-table-header-height);
+    align-items: center;
+    padding-inline: var(--faifo-page-padding-x);
+    border-bottom: 1px solid var(--faifo-panel-divider);
+    background: var(--faifo-page-chrome-bg);
+  }
+
+  :where([data-faifo-design]) [data-faifo-page-identity="heading"] {
+    display: grid;
+    min-width: 0;
+    gap: var(--faifo-space-1);
+  }
+
+  :where([data-faifo-design]) [data-faifo-page-identity="title-row"] {
+    display: grid;
+    min-width: 0;
+    min-block-size: var(--faifo-control-height);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--faifo-space-4);
+  }
+
+  :where([data-faifo-design]) [data-faifo-page-identity="title"] {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--faifo-text-main);
+    font-size: var(--faifo-page-title-size);
+    font-weight: var(--faifo-weight-semibold);
+    letter-spacing: 0;
+    line-height: var(--faifo-page-title-line);
+  }
+
+  :where([data-faifo-design]) [data-faifo-page-identity="eyebrow"] {
+    margin: 0;
+    color: var(--faifo-accent-text);
+    font-size: var(--faifo-text-2xs);
+    line-height: var(--faifo-line-2xs);
+    font-weight: var(--faifo-weight-bold);
+    text-transform: uppercase;
+  }
+
+  :where([data-faifo-design]) [data-faifo-page-identity="subline"] {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--faifo-space-2);
+  }
+
+  :where([data-faifo-design]) :is([data-faifo-page-identity="status"], [data-faifo-page-identity="meta"]) {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--faifo-space-2);
+  }
+
+  :where([data-faifo-design]) [data-faifo-page-identity="actions"] {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--faifo-space-2);
+  }
+
+  /* An inline submit form is useful application semantics, but its normal form
+     chrome (a separator and 1rem top padding) is not page-header chrome. Make
+     it transparent only inside the shared action slot. */
+  :where([data-faifo-design])
+    [data-faifo-page-identity="actions"]
+    [data-ui="record-form"][data-layout="inline"][data-has-fields="false"] {
+    display: contents;
+  }
+
+  :where([data-faifo-design])
+    [data-faifo-page-identity="actions"]
+    [data-ui="record-form"][data-layout="inline"][data-has-fields="false"]
+    [data-ui="form-actions"] {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  @media (max-width: 42rem) {
+    :where([data-faifo-design]) [data-faifo-page-identity="context"] {
+      padding-inline: var(--faifo-page-padding-x);
+    }
+
+    :where([data-faifo-design]) [data-faifo-page-identity="header"] {
+      row-gap: var(--faifo-space-1);
+      padding: var(--faifo-gap-section) var(--faifo-page-padding-x) var(--faifo-space-3);
+    }
+
+    /* The page's identity reads as one block (title, description, status, meta), then its
+       commands. Unwrapping the heading lets the meta row join that block; the commands take
+       the last row and keep their separation, as on ListPage. */
+    :where([data-faifo-design])
+      [data-faifo-page-identity="header"]
+      :is([data-faifo-page-identity="heading"], [data-faifo-page-identity="title-row"]) {
+      display: contents;
+    }
+
+    :where([data-faifo-design]) [data-faifo-page-identity="header"] [data-faifo-page-identity="actions"] {
+      order: 1;
+      margin-top: var(--faifo-space-2);
+    }
+
+    :where([data-faifo-design]) [data-faifo-page-identity="title-row"] {
+      min-block-size: 0;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: stretch;
+      gap: var(--faifo-space-3);
+    }
+
+    :where([data-faifo-design]) [data-faifo-page-identity="actions"] {
+      justify-content: flex-start;
+    }
+
+    /* As on an operational list: the header's actions share the line and the
+       primary one takes the room left, so every page's header reads the same. */
+    :where([data-faifo-design])
+      [data-variant="operational"]
+      [data-faifo-page-identity="actions"]
+      > [data-ui="action-group"] {
+      flex: 1 1 auto;
+    }
+
+    :where([data-faifo-design])
+      [data-variant="operational"]
+      [data-faifo-page-identity="actions"]
+      [data-ui="action"][data-variant="primary"] {
+      flex: 1 1 auto;
+    }
+  }
+
+  /* The compact Suite shell tightens the band of every operational full page by
+     the same amount at every width, so moving between a list, a record and a
+     workspace never shifts the title. RecordPage renders its own header element
+     for its slot API, so it is named beside the shared band. */
+  :where([data-faifo-design][data-density="compact"])
+    [data-variant="operational"]
+    > :is([data-faifo-page-identity="header"], [data-ui="record-page-header"]) {
+    padding-block: var(--faifo-space-2);
+  }
+}

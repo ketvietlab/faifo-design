@@ -1,0 +1,149 @@
+@layer ket.app {
+  /* Boards spend their space on the operational surface. Context, identity and
+     global controls stay in compact horizontal bands; the specialised board
+     owns its internal columns, timeline and scrolling behavior. */
+  :where([data-faifo-design]) [data-ui="board-page"] {
+    display: grid;
+    min-width: 0;
+    background: var(--faifo-page-bg);
+  }
+
+  :where([data-faifo-design]) [data-ui="board-page"][data-variant="operational"] {
+    gap: 0;
+    padding: 0;
+  }
+
+  :where([data-faifo-design])
+    [data-ui="board-page"][data-variant="operational"]
+    [data-ui="board-page-context"] {
+    display: flex;
+    min-width: 0;
+    min-height: var(--faifo-table-header-height);
+    align-items: center;
+    padding-inline: var(--faifo-page-padding-x);
+    border-bottom: 1px solid var(--faifo-panel-divider);
+    background: var(--faifo-page-chrome-bg);
+  }
+
+  :where([data-faifo-design]) [data-ui="board-page-header"] {
+    display: grid;
+    min-width: 0;
+    padding: var(--faifo-space-4) var(--faifo-page-padding-x);
+    border-bottom: 1px solid var(--faifo-panel-divider);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="board-page"][data-variant="operational"]
+    [data-ui="board-page-header"] {
+    background: var(--faifo-page-chrome-bg);
+  }
+
+  :where([data-faifo-design]) [data-ui="board-page-heading"] {
+    display: grid;
+    min-width: 0;
+    gap: var(--faifo-space-1);
+  }
+
+  :where([data-faifo-design]) [data-ui="board-page-eyebrow"] {
+    margin: 0;
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-2xs);
+    line-height: var(--faifo-line-2xs);
+    font-weight: var(--faifo-weight-semibold);
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  :where([data-faifo-design]) [data-ui="board-page-title-row"] {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--faifo-space-4);
+  }
+
+  :where([data-faifo-design]) [data-ui="board-page-title"] {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--faifo-text-main);
+    font-size: var(--faifo-page-title-size);
+    font-weight: var(--faifo-weight-semibold);
+    letter-spacing: 0;
+    line-height: var(--faifo-page-title-line);
+  }
+
+  :where([data-faifo-design]) [data-ui="board-page-subline"] {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--faifo-space-2);
+  }
+
+  :where([data-faifo-design]) [data-ui="board-page-status"],
+  :where([data-faifo-design]) [data-ui="board-page-meta"] {
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where([data-faifo-design]) [data-ui="board-page-actions"] {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--faifo-space-2);
+  }
+
+  :where([data-faifo-design]) [data-ui="board-page-toolbar"] {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    padding: var(--faifo-space-3) var(--faifo-page-padding-x) var(--faifo-space-2-5);
+    border-bottom: 1px solid var(--faifo-panel-divider);
+    background: var(--faifo-page-bg);
+  }
+
+  :where([data-faifo-design]) [data-ui="board-page-controls"] {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  :where([data-faifo-design]) [data-ui="board-page-body"] {
+    display: grid;
+    min-width: 0;
+    overflow-x: auto;
+    gap: var(--faifo-space-4);
+    padding: var(--faifo-space-4) var(--faifo-page-padding-x) var(--faifo-space-8);
+  }
+
+  @media (max-width: 42rem) {
+    :where([data-faifo-design])
+      [data-ui="board-page"][data-variant="operational"]
+      [data-ui="board-page-context"] {
+      min-height: 2.75rem;
+      padding-inline: var(--faifo-page-padding-x);
+    }
+
+    :where([data-faifo-design]) [data-ui="board-page-header"] {
+      padding: var(--faifo-space-4) var(--faifo-page-padding-x) var(--faifo-space-3);
+    }
+
+    :where([data-faifo-design]) [data-ui="board-page-title-row"] {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: stretch;
+      gap: var(--faifo-space-3);
+    }
+
+    :where([data-faifo-design]) [data-ui="board-page-actions"] {
+      justify-content: flex-start;
+    }
+
+    :where([data-faifo-design]) [data-ui="board-page-toolbar"],
+    :where([data-faifo-design]) [data-ui="board-page-body"] {
+      padding-inline: var(--faifo-page-padding-x);
+    }
+  }
+}

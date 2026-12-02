@@ -1,0 +1,247 @@
+@layer ket.app {
+  /* Hidden action slots retain their forms but contribute no layout space. */
+  :where([data-faifo-design]) :is([data-ui="list-page-actions"], [data-ui="list-page-tools"])[hidden] {
+    display: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="list-page"] {
+    display: grid;
+    min-width: 0;
+    gap: var(--faifo-space-3);
+    padding: var(--faifo-space-6) var(--faifo-page-padding-x) var(--faifo-space-10);
+  }
+
+  :where([data-faifo-design]) [data-ui="list-page-header"] {
+    min-width: 0;
+    padding-bottom: var(--faifo-space-2);
+  }
+
+  :where([data-faifo-design]) [data-ui="list-page-heading"] {
+    display: grid;
+    min-width: 0;
+    gap: var(--faifo-space-1);
+  }
+
+  :where([data-faifo-design]) [data-ui="list-page-title-row"] {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--faifo-space-3);
+  }
+
+  :where([data-faifo-design]) [data-ui="list-page-eyebrow"] {
+    margin: 0;
+    color: var(--faifo-accent-text);
+    font-size: var(--faifo-text-2xs);
+    line-height: var(--faifo-line-2xs);
+    font-weight: var(--faifo-weight-bold);
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  :where([data-faifo-design]) [data-ui="list-page-title"] {
+    margin: 0;
+    color: var(--faifo-text-main);
+    font-size: var(--faifo-page-title-size);
+    font-weight: var(--faifo-weight-semibold);
+    letter-spacing: 0;
+    line-height: var(--faifo-page-title-line);
+  }
+
+  :where([data-faifo-design]) [data-ui="list-page-description"] {
+    margin: 0;
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-base);
+    line-height: var(--faifo-line-sm);
+  }
+
+  :where([data-faifo-design]) :is([data-ui="list-page-actions"], [data-ui="list-page-tools"]) {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--faifo-space-2);
+  }
+
+  :where([data-faifo-design]) [data-ui="list-page-toolbar"] {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--faifo-space-2);
+    padding: var(--faifo-space-2);
+    border: 1px solid var(--faifo-panel-border);
+    border-radius: var(--faifo-radius-md);
+    background: var(--faifo-panel-bg-subtle);
+  }
+
+  :where([data-faifo-design]) [data-ui="list-page-controls"] {
+    min-width: min(100%, 24rem);
+    flex: 1 1 40rem;
+  }
+
+  /*
+   * A selection takes the controls' place: same row, same height, so the table
+   * below does not move when the first row is checked or the last one cleared.
+   */
+  :where([data-faifo-design]) [data-ui="list-page-selection"] {
+    display: flex;
+    min-width: 0;
+    min-block-size: var(--faifo-control-height);
+    flex: 1 1 100%;
+    align-items: center;
+  }
+
+  :where([data-faifo-design]) [data-ui="list-page-selection"][hidden] {
+    display: none;
+  }
+
+  :where([data-faifo-design])
+    [data-ui="list-page-selection"]:not([hidden])
+    ~ [data-ui="list-page-controls"] {
+    display: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="list-page-status"] {
+    min-width: max-content;
+    flex: 0 0 auto;
+    padding-inline: var(--faifo-space-2);
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where([data-faifo-design]) [data-ui="list-page-body"] {
+    min-width: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="list-page-footer"] {
+    min-width: 0;
+    padding-top: var(--faifo-space-3);
+    border-top: 1px solid var(--faifo-panel-divider);
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+  }
+
+  /* Application collections opt into the full operational workspace. This keeps
+     context, identity, command bar and results in distinct horizontal bands so
+     dense records remain the visual focus. */
+  :where([data-faifo-design]) [data-ui="list-page"][data-variant="operational"] {
+    gap: 0;
+    padding: 0 0 var(--faifo-space-10);
+    background: var(--faifo-page-content-bg);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="list-page"][data-variant="operational"]
+    [data-ui="list-page-context"] {
+    display: flex;
+    min-width: 0;
+    min-height: var(--faifo-table-header-height);
+    align-items: center;
+    padding-inline: var(--faifo-page-padding-x);
+    border-bottom: 1px solid var(--faifo-panel-divider);
+    background: var(--faifo-page-chrome-bg);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="list-page"][data-variant="operational"]
+    [data-ui="list-page-header"] {
+    display: grid;
+    min-width: 0;
+    border-bottom: 1px solid var(--faifo-panel-divider);
+    background: var(--faifo-page-chrome-bg);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="list-page"][data-variant="operational"]
+    [data-ui="list-page-title-row"] {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--faifo-space-4);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="list-page"][data-variant="operational"]
+    > [data-ui="list-page-actions"] {
+    justify-content: flex-start;
+    padding: var(--faifo-space-2) var(--faifo-page-padding-x);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="list-page"][data-variant="operational"]
+    [data-ui="list-page-toolbar"] {
+    padding: var(--faifo-space-3) var(--faifo-page-padding-x) 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--faifo-page-bg);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="list-page"][data-variant="operational"]
+    [data-ui="list-page-controls"] {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+
+  :where([data-faifo-design])
+    [data-ui="list-page"][data-variant="operational"]
+    [data-ui="list-page-body"] {
+    padding-top: var(--faifo-gap-section);
+    padding-inline: var(--faifo-page-padding-x);
+    background: var(--faifo-page-content-bg);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="list-page"][data-variant="operational"]
+    [data-ui="list-page-footer"] {
+    margin: var(--faifo-space-2) var(--faifo-page-padding-x) 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Lists are page regions, not cards. More capable application tables may add
+     selection, grouping or configurable columns while retaining this surface. */
+  :where([data-faifo-design]) [data-ui="list-page"] [data-ui="table-scroll"] {
+    margin: 0;
+    border-color: var(--faifo-table-border);
+    border-radius: var(--faifo-radius-md);
+    background: var(--faifo-table-bg);
+    box-shadow: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="list-page"] [data-ui="table"] th {
+    background: var(--faifo-table-header-bg);
+    color: var(--faifo-table-header-text);
+  }
+
+  :where([data-faifo-design]) [data-ui="list-page"] [data-ui="row"] td {
+    background: var(--faifo-table-row-bg);
+  }
+
+  :where([data-faifo-design]) [data-ui="list-page"] [data-ui="row"]:hover td {
+    background: var(--faifo-table-row-hover);
+  }
+}
+
+@layer ket.app {
+  :where([data-faifo-design][data-density="compact"])
+    [data-ui="list-page"][data-variant="operational"]
+    [data-ui="list-page-toolbar"] {
+    padding-top: var(--faifo-space-2);
+  }
+}
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="list-page"][data-dimmed="true"] > [data-ui="list-page-body"] {
+    opacity: var(--faifo-opacity-pending);
+  }
+}

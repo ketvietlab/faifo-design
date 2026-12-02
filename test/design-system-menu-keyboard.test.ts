@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 
 const source = readFileSync(
-  process.env.KET_MENU_MUTATION_SOURCE || 'packages/design-system/src/runtime/index.js',
+  process.env.FAIFO_MENU_MUTATION_SOURCE || 'packages/faifo-design/src/runtime/index.js',
   'utf8',
 )
 const handler = source.slice(source.indexOf('const activeMenu ='), source.indexOf('const openPopup ='))

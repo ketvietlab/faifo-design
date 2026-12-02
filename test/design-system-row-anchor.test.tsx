@@ -2,15 +2,15 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { KetTable } from '@ketvietlab/design-system'
-import { ketTableDemoConfig } from '../packages/design-system/src/interactions/ket-table/demo.ts'
+import { FaifoTable } from 'faifo-design'
+import { faifoTableDemoConfig } from '../packages/faifo-design/src/interactions/faifo-table/demo.ts'
 import {
   readRowAnchor,
   rememberRowAnchor,
   restoreRowAnchor,
   rowAnchorHref,
   takeRowAnchor,
-} from '../packages/design-system/src/runtime/row-anchor.js'
+} from '../packages/faifo-design/src/runtime/row-anchor.js'
 
 // The anchor lifetime needs a URL, a history entry and a few elements, not a renderer.
 // The real scroll and focus are recorded with the consumer screen in the browser.
@@ -43,8 +43,8 @@ class Fake {
   }
   closest(selector: string): Fake | null {
     for (let node: Fake | null = this; node; node = node.parentElement) {
-      if (selector === '[data-ui="kt-row"]' && node.dataset.row) return node
-      if (selector === '[data-ui="kt-scroll"]' && node.dataset.ui === 'kt-scroll') return node
+      if (selector === '[data-ui="ft-row"]' && node.dataset.row) return node
+      if (selector === '[data-ui="ft-scroll"]' && node.dataset.ui === 'ft-scroll') return node
     }
     return null
   }
@@ -55,9 +55,9 @@ class Fake {
     this.attributes[name] = value
   }
   querySelector(selector: string): Fake | null {
-    if (selector === '[data-ui="kt-row-link"]')
+    if (selector === '[data-ui="ft-row-link"]')
       return this.children.find((child) => child.name.endsWith('link')) ?? null
-    const match = selector.match(/^\[data-ui="kt-row"\]\[data-row="(.+)"\]$/)
+    const match = selector.match(/^\[data-ui="ft-row"\]\[data-row="(.+)"\]$/)
     return (match && this.children.find((child) => child.dataset.row === match[1])) || null
   }
   getBoundingClientRect() {
@@ -140,7 +140,7 @@ test('the way back names its row in the fragment, replacing any fragment the lis
     assert.equal(readRowAnchor({ hash }, null), null, `"${hash}" names no row`)
   }
   // A position belongs to the row it was taken for.
-  assert.deepEqual(readRowAnchor({ hash: '#row=R-1042' }, { kvRowAnchor: { id: 'R-1041', top: 120 } }), {
+  assert.deepEqual(readRowAnchor({ hash: '#row=R-1042' }, { faifoRowAnchor: { id: 'R-1041', top: 120 } }), {
     id: 'R-1042',
     top: null,
   })
@@ -152,7 +152,7 @@ test('following a row names it on the current entry with where it stood, keeping
   page.scrollTop = 300
   assert.equal(rememberRowAnchor(dom<Element>(rows[1]!.children[0]!)), 'R-1042')
   assert.equal(entry.url, 'https://suite.test/reservations?status=arriving&page=2#row=R-1042')
-  assert.deepEqual(entry.state, { book: 'kept', kvRowAnchor: { id: 'R-1042', top: 336 } })
+  assert.deepEqual(entry.state, { book: 'kept', faifoRowAnchor: { id: 'R-1042', top: 336 } })
   assert.equal(rememberRowAnchor(dom<Element>(new Fake('header-link'))), null)
   assert.equal(entry.url, 'https://suite.test/reservations?status=arriving&page=2#row=R-1042')
 })
@@ -160,7 +160,7 @@ test('following a row names it on the current entry with where it stood, keeping
 test('Back puts the row where it stood and focuses its link without scrolling again', () => {
   const { root, rows } = table()
   entry.url += '#row=R-1042'
-  entry.state = { kvRowAnchor: { id: 'R-1042', top: 336 } }
+  entry.state = { faifoRowAnchor: { id: 'R-1042', top: 336 } }
   const anchor = takeRowAnchor()
   assert.deepEqual(anchor, { id: 'R-1042', top: 336 })
   // Until the rows arrive the browser must not restore an offset over a short page.
@@ -175,7 +175,7 @@ test('Back puts the row where it stood and focuses its link without scrolling ag
 test('native record return keeps the row position and table scroll in its URL without storage', () => {
   const { root, rows } = table()
   const scroller = new Fake('table-scroll')
-  scroller.dataset.ui = 'kt-scroll'
+  scroller.dataset.ui = 'ft-scroll'
   scroller.scrollLeft = 214
   root.parentElement = scroller
   const link = rows[1]!.children[0]!
@@ -217,7 +217,7 @@ test('measured fragments validate coordinates and history wins for the matching 
   assert.deepEqual(
     readRowAnchor(
       { hash: '#row=R-1042&top=312&left=30' },
-      { kvRowAnchor: { id: 'R-1042', top: 336, left: 214 } },
+      { faifoRowAnchor: { id: 'R-1042', top: 336, left: 214 } },
     ),
     { id: 'R-1042', top: 336, left: 214 },
   )
@@ -279,20 +279,20 @@ test('a row no longer shown is reported, nothing moves and the browser gets scro
   assert.equal(entry.restoration, 'auto')
 })
 
-test('KetTable marks the row the reader came back to on the row and its link, and only that row', () => {
+test('FaifoTable marks the row the reader came back to on the row and its link, and only that row', () => {
   const rows = [
     { id: 'R-1041', name: 'Alex Morgan' },
     { id: 'R-1042', name: 'Sam Lee' },
   ]
   const render = (currentRow?: string | null) =>
     renderToString(
-      <KetTable
+      <FaifoTable
         columns={[{ key: 'name', label: 'Guest', cell: (row: (typeof rows)[number]) => row.name }]}
         rows={rows}
         id={(row) => row.id}
         rowHref={(row) => `/reservations/${row.id}`}
         currentRow={currentRow}
-        labels={ketTableDemoConfig.labels}
+        labels={faifoTableDemoConfig.labels}
       />,
     ).replace(/<!--.*?-->/gs, '')
   const html = render('R-1042')
@@ -305,23 +305,23 @@ test('KetTable marks the row the reader came back to on the row and its link, an
   }
   // The mark is a start-edge bar on the first cell (a row pseudo-element would take a column),
   // mirrored for right-to-left, and on the whole row once rows stack on a phone.
-  const css = readFileSync('packages/design-system/src/interactions/ket-table/styles.css', 'utf8').replace(
+  const css = readFileSync('packages/faifo-design/src/interactions/faifo-table/styles.css', 'utf8').replace(
     /\s+/g,
     ' ',
   )
-  const bar = 'box-shadow: inset var(--kv-space-0-5) 0 0 var(--kv-accent);'
-  const mirrored = 'box-shadow: inset calc(-1 * var(--kv-space-0-5)) 0 0 var(--kv-accent);'
-  assert.ok(css.includes(`[data-ui="kt-row"][data-current="true"] > :first-child { ${bar} }`))
-  assert.ok(css.includes(`[data-ui="kt-row"][data-current="true"]:dir(rtl) > :first-child { ${mirrored} }`))
-  assert.ok(css.includes(`[data-responsive="stack"] [data-ui="kt-row"][data-current="true"] { ${bar} }`))
+  const bar = 'box-shadow: inset var(--faifo-space-0-5) 0 0 var(--faifo-accent);'
+  const mirrored = 'box-shadow: inset calc(-1 * var(--faifo-space-0-5)) 0 0 var(--faifo-accent);'
+  assert.ok(css.includes(`[data-ui="ft-row"][data-current="true"] > :first-child { ${bar} }`))
+  assert.ok(css.includes(`[data-ui="ft-row"][data-current="true"]:dir(rtl) > :first-child { ${mirrored} }`))
+  assert.ok(css.includes(`[data-responsive="stack"] [data-ui="ft-row"][data-current="true"] { ${bar} }`))
   assert.ok(
     css.includes(
-      `[data-responsive="stack"] [data-ui="kt-row"][data-current="true"]:dir(rtl) { ${mirrored} }`,
+      `[data-responsive="stack"] [data-ui="ft-row"][data-current="true"]:dir(rtl) { ${mirrored} }`,
     ),
   )
   assert.ok(
     css.includes(
-      `[data-responsive="stack"] [data-ui="kt-row"][data-current="true"] > :first-child { box-shadow: none; }`,
+      `[data-responsive="stack"] [data-ui="ft-row"][data-current="true"] > :first-child { box-shadow: none; }`,
     ),
   )
   assert.doesNotMatch(css, /\[data-current="true"\]::?before/)

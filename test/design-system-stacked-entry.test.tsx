@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { Button, DataTable, Field } from '@ketvietlab/design-system'
+import { Button, DataTable, Field } from 'faifo-design'
 
 // An entry row (the last row of a document's line table) names its inputs by the column headers. A
 // stacked table on a phone has no header row and its title cell shows no column name, so the inputs
 // there must show their own labels, and the row's commands need no "Actions" caption.
 
-const sheet = readFileSync('packages/design-system/src/patterns/data-table/styles.css', 'utf8')
+const sheet = readFileSync('packages/faifo-design/src/patterns/data-table/styles.css', 'utf8')
 const stacked = sheet.slice(sheet.indexOf('@media (max-width: 47.9375rem)'))
 const block = (marker: string) => {
   const at = stacked.indexOf(marker)
@@ -23,8 +23,8 @@ test('a stacked title cell shows the labels its fields hid behind the column hea
   assert.match(label, /width: auto;/u)
   assert.match(label, /grid-row: 1;/u)
   // Named like the other cells of the stacked row, in their muted small type.
-  assert.match(label, /color: var\(--kv-text-muted\);/u)
-  assert.match(label, /font-size: var\(--kv-text-sm\);/u)
+  assert.match(label, /color: var\(--faifo-text-muted\);/u)
+  assert.match(label, /font-size: var\(--faifo-text-sm\);/u)
   const scope = stacked.slice(stacked.lastIndexOf(':where', stacked.indexOf(label)), stacked.indexOf(label))
   assert.match(scope, /\[data-responsive="stack"\]/u, 'only a stacked table')
   assert.match(

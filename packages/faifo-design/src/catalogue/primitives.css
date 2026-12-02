@@ -1,0 +1,77 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="primitive-harness"] {
+    display: grid;
+    gap: var(--faifo-space-10);
+  }
+
+  :where([data-faifo-design]) [data-ui="primitive-section"] {
+    min-width: 0;
+    scroll-margin-top: var(--faifo-space-6);
+  }
+
+  :where([data-faifo-design]) [data-ui="primitive-section-head"] {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--faifo-space-2) var(--faifo-space-3);
+    padding-bottom: var(--faifo-space-4);
+  }
+
+  :where([data-faifo-design]) [data-ui="primitive-section-head"] h2 {
+    margin: 0;
+    font-size: var(--faifo-text-lg);
+    font-weight: var(--faifo-weight-semibold);
+  }
+
+  :where([data-faifo-design]) [data-ui="primitive-section-head"] span {
+    color: var(--faifo-text-muted);
+    font-family: var(--faifo-font-mono);
+    font-size: var(--faifo-text-xs);
+    overflow-wrap: anywhere;
+  }
+
+  :where([data-faifo-design]) [data-ui="primitive-section-head"] span:last-child {
+    flex-basis: 100%;
+  }
+
+  :where([data-faifo-design]) [data-ui="primitive-row"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    align-items: start;
+    gap: var(--faifo-space-6);
+    padding-block: var(--faifo-space-5);
+    border-top: 1px solid var(--faifo-color-line);
+  }
+
+  :where([data-faifo-design]) [data-ui="primitive-caption"] {
+    min-width: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="primitive-caption"] h3 {
+    margin: 0 0 var(--faifo-space-1);
+    font-size: var(--faifo-text-sm);
+    font-weight: var(--faifo-weight-medium);
+  }
+
+  :where([data-faifo-design]) [data-ui="primitive-caption"] p {
+    margin: 0;
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-leading-relaxed);
+  }
+
+  :where([data-faifo-design]) [data-ui="primitive-sample"] {
+    min-width: 0;
+  }
+
+  @media (max-width: 63.9375rem) {
+    :where([data-faifo-design]) [data-ui="primitive-section"] {
+      scroll-margin-top: calc(var(--faifo-space-16) + var(--faifo-space-4));
+    }
+
+    :where([data-faifo-design]) [data-ui="primitive-row"] {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--faifo-space-3);
+    }
+  }
+}

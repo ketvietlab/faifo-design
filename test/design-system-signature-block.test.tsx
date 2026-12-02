@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { renderToStaticString } from '@ketvietlab/ketjs-view'
-import { Grid, SignatureBlock } from '@ketvietlab/design-system'
+import { Grid, SignatureBlock } from 'faifo-design'
 
-const sheet = readFileSync('packages/design-system/src/data-display/signature-block/styles.css', 'utf8')
+const sheet = readFileSync('packages/faifo-design/src/data-display/signature-block/styles.css', 'utf8')
 const rule = (selector: string) => {
   const at = sheet.indexOf(`${selector} {`)
   assert.notEqual(at, -1, `missing rule ${selector}`)
@@ -38,19 +38,19 @@ test('without a name it leaves a line to write it on, and a hint only when given
 
 test('the room to sign and the line are the component’s, and a block keeps together in print', () => {
   assert.match(
-    rule(':where([data-kv-design-system]) [data-ui="signature-block"]'),
-    /--kv-signature-block-room: var\(--kv-space-16\)/,
+    rule(':where([data-faifo-design]) [data-ui="signature-block"]'),
+    /--faifo-signature-block-room: var\(--faifo-space-16\)/,
   )
   assert.match(
-    rule(':where([data-kv-design-system]) [data-ui="signature-block-name"]'),
-    /margin: var\(--kv-signature-block-room\) 0 0;/,
+    rule(':where([data-faifo-design]) [data-ui="signature-block-name"]'),
+    /margin: var\(--faifo-signature-block-room\) 0 0;/,
   )
   assert.match(
-    rule(':where([data-kv-design-system]) [data-ui="signature-block-name"][data-empty="true"]'),
-    /border-block-end: 1px dotted var\(--kv-border-strong\)/,
+    rule(':where([data-faifo-design]) [data-ui="signature-block-name"][data-empty="true"]'),
+    /border-block-end: 1px dotted var\(--faifo-border-strong\)/,
   )
   assert.match(
     sheet,
-    /@media print \{\s*:where\(\[data-kv-design-system\]\) \[data-ui="signature-block"\] \{\s*break-inside: avoid;/,
+    /@media print \{\s*:where\(\[data-faifo-design\]\) \[data-ui="signature-block"\] \{\s*break-inside: avoid;/,
   )
 })

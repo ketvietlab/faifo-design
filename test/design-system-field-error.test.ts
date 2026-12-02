@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { Field } from '@ketvietlab/design-system'
-import { clearFieldError, showFieldError } from '../packages/design-system/src/runtime/field-error.js'
+import { Field } from 'faifo-design'
+import { clearFieldError, showFieldError } from '../packages/faifo-design/src/runtime/field-error.js'
 
 // The helper only walks, reads and writes attributes, so a few fake elements stand in for the DOM.
 // What the message looks like and how it reads is checked against Field's own rendering.

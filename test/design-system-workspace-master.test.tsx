@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { HOOKS, OWNERS, ResourceList, WorkspacePage } from '@ketvietlab/design-system'
+import { HOOKS, OWNERS, ResourceList, WorkspacePage } from 'faifo-design'
 
 // Selectors are compared with their whitespace collapsed: the formatter may wrap a long one.
 const rule = (file: string, selector: string) => {
@@ -11,8 +11,8 @@ const rule = (file: string, selector: string) => {
   assert.notEqual(at, -1, `missing rule ${selector}`)
   return sheet.slice(at, sheet.indexOf('}', at))
 }
-const workspaceSheet = 'packages/design-system/src/patterns/workspace-page/styles.css'
-const listSheet = 'packages/design-system/src/data-display/resource-list/styles.css'
+const workspaceSheet = 'packages/faifo-design/src/patterns/workspace-page/styles.css'
+const listSheet = 'packages/faifo-design/src/data-display/resource-list/styles.css'
 const rows = [
   { id: 'tx-1', ref: 'FT001', partner: 'Công ty Phương Nam' },
   { id: 'tx-2', ref: 'FT002', partner: 'Khách sạn Hải Âu' },
@@ -57,13 +57,13 @@ test('a workspace with a master puts the list beside the detail it works on, nam
 })
 
 test('the split wraps by the room it has, not by viewport, and owns one gap', () => {
-  const split = rule(workspaceSheet, ':where([data-kv-design-system]) [data-ui="workspace-split"]')
+  const split = rule(workspaceSheet, ':where([data-faifo-design]) [data-ui="workspace-split"]')
   assert.match(split, /flex-wrap: wrap;/)
-  assert.match(split, /gap: var\(--kv-gap-section\);/)
-  const master = rule(workspaceSheet, ':where([data-kv-design-system]) [data-ui="workspace-master"]')
+  assert.match(split, /gap: var\(--faifo-gap-section\);/)
+  const master = rule(workspaceSheet, ':where([data-faifo-design]) [data-ui="workspace-master"]')
   assert.match(master, /flex: 1 1 20rem;/)
   assert.match(master, /overflow: auto;/)
-  const detail = rule(workspaceSheet, ':where([data-kv-design-system]) [data-ui="workspace-detail"]')
+  const detail = rule(workspaceSheet, ':where([data-faifo-design]) [data-ui="workspace-detail"]')
   // The detail takes the free space and wraps under the master before it drops below 60% or
   // the 38rem a table needs; nothing later in the rule loosens that floor.
   assert.match(detail, /flex: 999 1 0;/)
@@ -86,14 +86,14 @@ test('a resource list marks the item open beside it as current, by more than col
   assert.doesNotMatch(plain(renderToString(queue())), /aria-current|data-current/)
   const current = rule(
     listSheet,
-    ':where([data-kv-design-system]) [data-ui="resource-list-item"][data-current="true"]',
+    ':where([data-faifo-design]) [data-ui="resource-list-item"][data-current="true"]',
   )
-  assert.match(current, /background: var\(--kv-nav-selected\);/)
-  assert.match(current, /box-shadow: inset 3px 0 0 var\(--kv-color-accent\);/)
+  assert.match(current, /background: var\(--faifo-nav-selected\);/)
+  assert.match(current, /box-shadow: inset 3px 0 0 var\(--faifo-color-accent\);/)
   // Without selection boxes the link takes the free column, not the leading auto one.
   const unselectable = rule(
     listSheet,
-    ':where([data-kv-design-system]) [data-ui="resource-list-item"]:not(:has(> [data-ui="resource-list-select"]))',
+    ':where([data-faifo-design]) [data-ui="resource-list-item"]:not(:has(> [data-ui="resource-list-select"]))',
   )
   assert.match(unselectable, /grid-template-columns: minmax\(0, 1fr\) auto;/)
 })

@@ -6,8 +6,8 @@ import {
   datePresetIds,
   datePresetLabel,
   resolveDatePreset,
-} from '../packages/design-system/src/forms/date-presets/index.tsx'
-import { Menu } from '../packages/design-system/src/interactions/menu/index.tsx'
+} from '../packages/faifo-design/src/forms/date-presets/index.tsx'
+import { Menu } from '../packages/faifo-design/src/interactions/menu/index.tsx'
 
 test('eleven fixed periods resolve against the explicit business date', () => {
   const expected = [

@@ -2,12 +2,12 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "noEmit": false,
-    "rootDir": "packages/design-system/src",
-    "outDir": "packages/design-system/dist",
+    "rootDir": "packages/faifo-design/src",
+    "outDir": "packages/faifo-design/dist",
     "declaration": true,
     "sourceMap": true,
     "rewriteRelativeImportExtensions": true
   },
-  "include": ["packages/design-system/src/**/*"],
-  "exclude": ["packages/design-system/dist", "node_modules"]
+  "include": ["packages/faifo-design/src/**/*"],
+  "exclude": ["packages/faifo-design/dist", "node_modules"]
 }

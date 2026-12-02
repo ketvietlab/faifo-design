@@ -1,0 +1,96 @@
+/* Grey canvas and chrome, off-white working groups under white fields, and a single boundary per group. */
+@layer ket.app {
+  [data-faifo-design][data-presentation="grouped"] {
+    --faifo-page-bg: var(--faifo-grouped-page-bg);
+    --faifo-panel-bg: var(--faifo-grouped-panel-bg);
+    --faifo-app-bg: var(--faifo-grouped-app-bg);
+    --faifo-sidebar-bg: var(--faifo-grouped-sidebar-bg);
+    --faifo-nav-selected: var(--faifo-grouped-nav-selected);
+    --faifo-nav-selected-hover: var(--faifo-grouped-nav-selected-hover);
+    --faifo-panel-bg-subtle: var(--faifo-grouped-panel-bg-subtle);
+    --faifo-surface-raised: var(--faifo-grouped-surface-raised);
+    --faifo-surface-hover: var(--faifo-grouped-surface-hover);
+    --faifo-panel-border: var(--faifo-grouped-panel-border);
+    --faifo-sidebar-border: var(--faifo-grouped-sidebar-border);
+    --faifo-table-header-bg: var(--faifo-grouped-table-header-bg);
+    --faifo-table-row-hover: var(--faifo-grouped-table-row-hover);
+    --faifo-input-bg-hover: var(--faifo-grouped-input-bg-hover);
+    --faifo-interactive-hover: var(--faifo-grouped-interactive-hover);
+    --faifo-interactive-active: var(--faifo-grouped-interactive-active);
+    --faifo-interactive-disabled: var(--faifo-grouped-interactive-disabled);
+    /* Rebind inherited aliases at the presentation boundary. */
+    --faifo-page-content-bg: var(--faifo-page-bg);
+    --faifo-panel-divider: var(--faifo-panel-border);
+    --faifo-table-border: var(--faifo-panel-border);
+    --faifo-right-rail-border: var(--faifo-sidebar-border);
+    --faifo-color-canvas: var(--faifo-page-bg);
+    --faifo-color-canvas-raised: var(--faifo-panel-bg-subtle);
+    --faifo-color-surface-subtle: var(--faifo-surface-raised);
+    --faifo-color-surface-hover: var(--faifo-surface-hover);
+    --faifo-color-line: var(--faifo-panel-border);
+    /* Presentation changes colour only; geometry comes from the shared roles. */
+  }
+
+  [data-faifo-design][data-presentation="grouped"] :is([data-ui="app-main"], [data-ui="modal-layer"]) {
+    --faifo-page-chrome-bg: var(--faifo-page-bg);
+    color: var(--faifo-text-main);
+  }
+
+  [data-faifo-design][data-presentation="grouped"] [data-ui="app-main"] {
+    background: var(--faifo-page-bg);
+  }
+
+  [data-faifo-design][data-presentation="grouped"] [data-ui="table-scroll"][data-framed="false"] {
+    width: auto;
+    margin-inline: 0;
+  }
+
+  [data-faifo-design][data-presentation="grouped"] [data-ui="record-page-aside"] {
+    margin: var(--faifo-gap-section) var(--faifo-page-padding-x) var(--faifo-gap-section) 0;
+    padding: var(--faifo-surface-inset);
+    border: 1px solid var(--faifo-panel-border);
+    border-radius: var(--faifo-radius-md);
+    background: var(--faifo-panel-bg);
+  }
+
+  @container record-page (max-width: 61.25rem) {
+    [data-faifo-design][data-presentation="grouped"] [data-ui="record-page-aside"] {
+      margin: 0 var(--faifo-page-padding-x) var(--faifo-gap-section);
+    }
+
+    /* A leading rail keeps its card: the canvas gap above it, the record's inset below it. */
+    [data-faifo-design][data-presentation="grouped"]
+      [data-ui="record-page"][data-aside-stacked="before"]
+      [data-ui="record-page-aside"] {
+      margin: var(--faifo-gap-section) var(--faifo-page-padding-x) 0;
+      padding: var(--faifo-surface-inset);
+      border: 1px solid var(--faifo-panel-border);
+    }
+  }
+
+  /* The same stacked card for a record that keeps the wide measure for its FaifoGrid; that stacked rail
+     rule is more specific than the card's, so the card restates its inset and frame. */
+  @container record-page (max-width: 91.5rem) {
+    [data-faifo-design][data-presentation="grouped"]
+      [data-ui="record-page"][data-has-aside="true"]:is(
+        [data-aside-breakpoint="wide"],
+        :has([data-ui="record-page-body"] [data-ui="faifo-grid-island"])
+      )
+      [data-ui="record-page-aside"] {
+      margin: 0 var(--faifo-page-padding-x) var(--faifo-gap-section);
+      padding: var(--faifo-surface-inset);
+      border: 1px solid var(--faifo-panel-border);
+    }
+
+    [data-faifo-design][data-presentation="grouped"]
+      [data-ui="record-page"][data-has-aside="true"]:is(
+        [data-aside-breakpoint="wide"],
+        :has([data-ui="record-page-body"] [data-ui="faifo-grid-island"])
+      )[data-aside-stacked="before"]
+      [data-ui="record-page-aside"] {
+      margin: var(--faifo-gap-section) var(--faifo-page-padding-x) 0;
+      padding: var(--faifo-surface-inset);
+      border: 1px solid var(--faifo-panel-border);
+    }
+  }
+}

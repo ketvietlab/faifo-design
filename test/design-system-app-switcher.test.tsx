@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { AppShell, AppSwitcher } from '@ketvietlab/design-system'
-import { exampleApplications } from '../packages/design-system/src/catalogue/application-switcher.ts'
+import { AppShell, AppSwitcher } from 'faifo-design'
+import { exampleApplications } from '../packages/faifo-design/src/catalogue/application-switcher.ts'
 import { createDemo2Routes } from '../apps/design-system/demo.tsx'
 
 test('application switcher is SSR chrome with one active app and native same-tab links', () => {
@@ -65,9 +65,9 @@ test('demo app placeholders preserve selection through menu navigation and stay 
 })
 
 test('switcher layout keeps a dark desktop rail and reveals it only with the mobile drawer', () => {
-  const css = readFileSync('packages/design-system/src/layouts/shell/styles.css', 'utf8')
-  assert.match(css, /grid-template-columns: var\(--kv-app-switcher-width\) var\(--kv-sidebar-width\)/)
-  assert.match(css, /background: var\(--kv-app-switcher-bg\)/)
+  const css = readFileSync('packages/faifo-design/src/layouts/shell/styles.css', 'utf8')
+  assert.match(css, /grid-template-columns: var\(--faifo-app-switcher-width\) var\(--faifo-sidebar-width\)/)
+  assert.match(css, /background: var\(--faifo-app-switcher-bg\)/)
   assert.match(css, /app-switcher-item"\][^{}]+:is\(:hover, :focus-visible\)/)
   assert.match(css, /app-shell"\] > \[data-ui="app-switcher"\] \{\s*display: none/)
   assert.match(css, /navigation-drawer"\] > \[data-ui="app-switcher"\]/)

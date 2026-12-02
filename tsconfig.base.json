@@ -14,14 +14,14 @@
     "skipLibCheck": true,
     "types": ["node"],
     "paths": {
-      "@ketvietlab/design-system": ["./packages/design-system/src/index.ts"],
-      "@ketvietlab/design-system/contract": ["./packages/design-system/src/contract/index.ts"],
-      "@ketvietlab/design-system/catalogue": ["./packages/design-system/src/catalogue/index.tsx"],
-      "@ketvietlab/design-system/runtime": ["./packages/design-system/src/runtime/index.js"],
-      "@ketvietlab/design-system/help/runtime": ["./packages/design-system/src/runtime/help.js"],
-      "@ketvietlab/design-system/date-picker": ["./packages/design-system/src/forms/date-time/index.tsx"],
-      "@ketvietlab/design-system/date-picker/runtime": [
-        "./packages/design-system/src/forms/date-time/runtime.js"
+      "faifo-design": ["./packages/faifo-design/src/index.ts"],
+      "faifo-design/contract": ["./packages/faifo-design/src/contract/index.ts"],
+      "faifo-design/catalogue": ["./packages/faifo-design/src/catalogue/index.tsx"],
+      "faifo-design/runtime": ["./packages/faifo-design/src/runtime/index.js"],
+      "faifo-design/help/runtime": ["./packages/faifo-design/src/runtime/help.js"],
+      "faifo-design/date-picker": ["./packages/faifo-design/src/forms/date-time/index.tsx"],
+      "faifo-design/date-picker/runtime": [
+        "./packages/faifo-design/src/forms/date-time/runtime.js"
       ]
     },
     "jsx": "react-jsx",

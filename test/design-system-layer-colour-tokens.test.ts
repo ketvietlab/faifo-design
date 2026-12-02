@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { test } from 'node:test'
 
-const root = 'packages/design-system/src'
+const root = 'packages/faifo-design/src'
 const tokens = readFileSync(join(root, 'foundations/tokens.css'), 'utf8')
 
 const sheets = (dir: string): string[] =>
@@ -67,15 +67,15 @@ const layer = (value: string) => {
 
 test('design system: the layer scale orders menu < popover < dialog < dock < toast', () => {
   const page = ['base', 'sticky', 'menu', 'popover', 'dialog', 'dock', 'toast'].map((name) =>
-    layer(`var(--kv-layer-${name})`),
+    layer(`var(--faifo-layer-${name})`),
   )
   assert.deepEqual(page, [0, 10, 40, 50, 100, 150, 200])
-  const local = ['below', 'raised', 'overlay', 'edge'].map((name) => layer(`var(--kv-layer-local-${name})`))
+  const local = ['below', 'raised', 'overlay', 'edge'].map((name) => layer(`var(--faifo-layer-local-${name})`))
   assert.deepEqual(local, [-1, 1, 2, 3])
-  assert.ok(Math.max(...local) < layer('var(--kv-layer-sticky)'))
+  assert.ok(Math.max(...local) < layer('var(--faifo-layer-sticky)'))
 })
 
-test('design system: deprecated --kv-z-* names stay as aliases of the layer scale', () => {
+test('design system: deprecated --faifo-z-* names stay as aliases of the layer scale', () => {
   const aliases = {
     base: 'base',
     sticky: 'sticky',
@@ -86,9 +86,9 @@ test('design system: deprecated --kv-z-* names stay as aliases of the layer scal
     toast: 'toast',
   }
   for (const [old, current] of Object.entries(aliases))
-    assert.equal(declared(`--kv-z-${old}`), `var(--kv-layer-${current})`)
+    assert.equal(declared(`--faifo-z-${old}`), `var(--faifo-layer-${current})`)
   const before = { base: 0, sticky: 10, dropdown: 40, popover: 50, modal: 100, dock: 150, toast: 200 }
-  for (const [old, value] of Object.entries(before)) assert.equal(layer(`var(--kv-z-${old})`), value)
+  for (const [old, value] of Object.entries(before)) assert.equal(layer(`var(--faifo-z-${old})`), value)
 })
 
 test('design system: every converted stacking site keeps its former computed layer', () => {
@@ -98,8 +98,8 @@ test('design system: every converted stacking site keeps its former computed lay
     'data-display/matrix/styles.css': [1],
     'data-display/tree/styles.css': [1],
     'forms/upload/styles.css': [1],
-    'interactions/ket-grid/styles.css': [3, 3, 1, 1, 1, 2, 2, 50],
-    'interactions/ket-table/styles.css': [1, 1, 1, 1],
+    'interactions/faifo-grid/styles.css': [3, 3, 1, 1, 1, 2, 2, 50],
+    'interactions/faifo-table/styles.css': [1, 1, 1, 1],
     'interactions/lightbox/styles.css': [110],
     'interactions/menu/styles.css': [1, 40],
     'interactions/tooltip/styles.css': [50, -1],
@@ -121,51 +121,51 @@ test('design system: every converted stacking site keeps its former computed lay
 test('design system: every converted colour keeps its former value in light and dark', () => {
   // Every declaration that now reads a component colour role, per sheet in source order, with the
   // value it had before: [property, light before, dark before].
-  const white = 'var(--kv-ref-white)'
+  const white = 'var(--faifo-ref-white)'
   const before: Record<string, [string, string, string][]> = {
     'layouts/grouped/styles.css': [
-      ['--kv-page-bg', '#efeff1', 'var(--kv-ref-bg-app)'],
-      ['--kv-panel-bg', '#f9f9fa', 'var(--kv-ref-surface-1)'],
-      ['--kv-app-bg', '#efeff1', 'var(--kv-ref-bg-app)'],
-      ['--kv-sidebar-bg', '#f7f5f5', 'var(--kv-ref-bg-sidebar)'],
-      ['--kv-nav-selected', 'var(--kv-ref-primary-50)', 'var(--kv-ref-nav-selected)'],
-      ['--kv-nav-selected-hover', 'var(--kv-ref-primary-100)', 'var(--kv-ref-nav-selected-hover)'],
-      ['--kv-panel-bg-subtle', '#f3f3f5', 'var(--kv-ref-surface-0)'],
-      ['--kv-surface-raised', '#fcfcfd', 'var(--kv-ref-surface-2)'],
-      ['--kv-surface-hover', '#f0f1f3', 'var(--kv-ref-surface-3)'],
-      ['--kv-panel-border', '#e2e4e8', 'var(--kv-ref-border-subtle)'],
-      ['--kv-sidebar-border', '#e9e7e8', 'rgb(255 255 255 / 7%)'],
-      ['--kv-table-header-bg', '#f0f1f3', '#282d34'],
-      ['--kv-table-row-hover', '#f2f2f4', 'rgb(255 255 255 / 2.7%)'],
+      ['--faifo-page-bg', '#efeff1', 'var(--faifo-ref-bg-app)'],
+      ['--faifo-panel-bg', '#f9f9fa', 'var(--faifo-ref-surface-1)'],
+      ['--faifo-app-bg', '#efeff1', 'var(--faifo-ref-bg-app)'],
+      ['--faifo-sidebar-bg', '#f7f5f5', 'var(--faifo-ref-bg-sidebar)'],
+      ['--faifo-nav-selected', 'var(--faifo-ref-primary-50)', 'var(--faifo-ref-nav-selected)'],
+      ['--faifo-nav-selected-hover', 'var(--faifo-ref-primary-100)', 'var(--faifo-ref-nav-selected-hover)'],
+      ['--faifo-panel-bg-subtle', '#f3f3f5', 'var(--faifo-ref-surface-0)'],
+      ['--faifo-surface-raised', '#fcfcfd', 'var(--faifo-ref-surface-2)'],
+      ['--faifo-surface-hover', '#f0f1f3', 'var(--faifo-ref-surface-3)'],
+      ['--faifo-panel-border', '#e2e4e8', 'var(--faifo-ref-border-subtle)'],
+      ['--faifo-sidebar-border', '#e9e7e8', 'rgb(255 255 255 / 7%)'],
+      ['--faifo-table-header-bg', '#f0f1f3', '#282d34'],
+      ['--faifo-table-row-hover', '#f2f2f4', 'rgb(255 255 255 / 2.7%)'],
       // Dark moved with the field fill when the dark canvas and panel were lifted.
-      ['--kv-input-bg-hover', '#fdfdfe', '#292f36'],
-      ['--kv-interactive-hover', '#f2f2f4', 'var(--kv-ref-control-hover)'],
-      ['--kv-interactive-active', '#f0f1f3', 'var(--kv-ref-control-active)'],
-      ['--kv-interactive-disabled', '#f0f1f3', 'var(--kv-ref-control-disabled)'],
+      ['--faifo-input-bg-hover', '#fdfdfe', '#292f36'],
+      ['--faifo-interactive-hover', '#f2f2f4', 'var(--faifo-ref-control-hover)'],
+      ['--faifo-interactive-active', '#f0f1f3', 'var(--faifo-ref-control-active)'],
+      ['--faifo-interactive-disabled', '#f0f1f3', 'var(--faifo-ref-control-disabled)'],
     ],
     'layouts/flat/styles.css': [
-      ['--kv-page-bg', white, white],
-      ['--kv-page-chrome-bg', white, white],
-      ['--kv-page-content-bg', white, white],
-      ['--kv-panel-bg', white, white],
-      ['--kv-panel-bg-subtle', white, white],
-      ['--kv-table-bg', white, white],
-      ['--kv-table-header-bg', white, white],
-      ['--kv-table-row-bg', white, white],
+      ['--faifo-page-bg', white, white],
+      ['--faifo-page-chrome-bg', white, white],
+      ['--faifo-page-content-bg', white, white],
+      ['--faifo-panel-bg', white, white],
+      ['--faifo-panel-bg-subtle', white, white],
+      ['--faifo-table-bg', white, white],
+      ['--faifo-table-header-bg', white, white],
+      ['--faifo-table-row-bg', white, white],
       ['background', white, white],
     ],
     'primitives/actions/styles.css': [
-      ['--kv-accent-text', 'var(--kv-ref-primary-600)', 'var(--kv-ref-primary-600)'],
+      ['--faifo-accent-text', 'var(--faifo-ref-primary-600)', 'var(--faifo-ref-primary-600)'],
       ['background', '#fff', '#fff'],
       ['background', '#fff', '#fff'],
     ],
     'data-display/qr-code/styles.css': [
       ['background', white, white],
-      ['color', 'var(--kv-ref-black)', 'var(--kv-ref-black)'],
+      ['color', 'var(--faifo-ref-black)', 'var(--faifo-ref-black)'],
     ],
   }
   const role =
-    /(?:^|[;{\s])([\w-]+):\s*([^;{}]*var\(--kv-(?:grouped-[\w-]+|flat-bg|action-logo-(?:stage|selection)|qr-code-(?:bg|ink))\)[^;{}]*);/gmu
+    /(?:^|[;{\s])([\w-]+):\s*([^;{}]*var\(--faifo-(?:grouped-[\w-]+|flat-bg|action-logo-(?:stage|selection)|qr-code-(?:bg|ink))\)[^;{}]*);/gmu
   for (const [path, sites] of Object.entries(before)) {
     const now = [...withoutComments(read(path)).matchAll(role)].map((match) => [match[1]!, match[2]!.trim()])
     assert.deepEqual(
@@ -183,16 +183,16 @@ test('design system: every converted colour keeps its former value in light and 
 
 test('design system: component CSS uses only the layer scale and semantic colour tokens', () => {
   const layer =
-    /^(?:auto|inherit|initial|unset|var\(--kv-layer-[a-z-]+\)|calc\(var\(--kv-layer-[a-z-]+\) [+-] \d+\))$/u
+    /^(?:auto|inherit|initial|unset|var\(--faifo-layer-[a-z-]+\)|calc\(var\(--faifo-layer-[a-z-]+\) [+-] \d+\))$/u
   const offences: string[] = []
   for (const path of componentSheets) {
     const css = withoutComments(read(path))
     const at = (index: number) => `${path}:${css.slice(0, index).split('\n').length}`
     for (const match of css.matchAll(/(?<![\w-])z-index\s*:\s*([^;}]+)/giu))
       if (!layer.test(match[1]!.trim())) offences.push(`${at(match.index)} raw z-index ${match[1]!.trim()}`)
-    for (const match of css.matchAll(/--kv-z-[\w-]+/gu))
+    for (const match of css.matchAll(/--faifo-z-[\w-]+/gu))
       offences.push(`${at(match.index)} deprecated ${match[0]}`)
-    for (const match of css.matchAll(/--kv-ref-[\w-]+/gu))
+    for (const match of css.matchAll(/--faifo-ref-[\w-]+/gu))
       offences.push(`${at(match.index)} palette token ${match[0]}`)
     for (const match of css.matchAll(/#[\da-f]{3,8}\b/giu))
       offences.push(`${at(match.index)} hex colour ${match[0]}`)

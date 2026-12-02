@@ -1,0 +1,5 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="relation-picker"] {
+    display: contents;
+  }
+}

@@ -7,9 +7,9 @@ dist/
 
 # Generated on every build by tools/design-system-inventory.mjs and
 # tools/build-design-system-atlas-runtime.mjs.
-packages/design-system/src/catalogue/inventory.generated.ts
-packages/design-system/src/catalogue/inventory.generated.json
-packages/design-system/src/atlas/island-runtime.mjs
+packages/faifo-design/src/catalogue/inventory.generated.ts
+packages/faifo-design/src/catalogue/inventory.generated.json
+packages/faifo-design/src/atlas/island-runtime.mjs
 
 # Documentation site: generated data and vendored browser assets.
 packages/docs/.generated/

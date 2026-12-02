@@ -1,0 +1,276 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="menu"] {
+    position: relative;
+    display: inline-block;
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-trigger"] {
+    display: inline-flex;
+    min-height: var(--faifo-control-height);
+    align-items: center;
+    justify-content: center;
+    padding: 0 var(--faifo-space-3);
+    border: 1px solid var(--faifo-border-default);
+    border-radius: var(--faifo-radius-sm);
+    background: var(--faifo-interactive-bg);
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+    font-weight: var(--faifo-weight-medium);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  /* In a row of list facets: their height, their shape, their active colour. */
+  :where([data-faifo-design]) [data-ui="menu"][data-size="compact"] [data-ui="menu-trigger"] {
+    min-height: var(--faifo-control-height-compact);
+    gap: var(--faifo-space-1);
+    padding: 0 var(--faifo-space-2);
+  }
+
+  /* A bare hit area: the trigger content draws its own face. */
+  :where([data-faifo-design]) [data-ui="menu"][data-trigger="plain"] [data-ui="menu-trigger"] {
+    display: flex;
+    min-height: 0;
+    gap: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+
+  :where([data-faifo-design]) [data-ui="menu"][data-active="true"] [data-ui="menu-trigger"] {
+    border-color: var(--faifo-color-accent);
+    background: var(--faifo-color-accent-soft);
+    color: var(--faifo-accent-text);
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-trigger-count"] {
+    display: inline-grid;
+    min-width: 1.125rem;
+    padding: 0 var(--faifo-space-1);
+    border-radius: var(--faifo-radius-full);
+    background: var(--faifo-color-accent);
+    color: var(--faifo-color-on-accent);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    place-items: center;
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-search"] {
+    position: sticky;
+    top: calc(-1 * var(--faifo-space-1));
+    z-index: var(--faifo-layer-local-raised);
+    padding: var(--faifo-space-1);
+    margin: calc(-1 * var(--faifo-space-1)) calc(-1 * var(--faifo-space-1)) var(--faifo-space-1);
+    border-bottom: 1px solid var(--faifo-color-line);
+    background: var(--faifo-panel-bg);
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-search-input"] {
+    width: 100%;
+    min-height: var(--faifo-control-height-compact);
+    padding: 0 var(--faifo-space-2);
+    border: 1px solid var(--faifo-border-default);
+    border-radius: var(--faifo-radius-sm);
+    background: var(--faifo-input-bg);
+    color: var(--faifo-text-main);
+    font: inherit;
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-trigger"]::-webkit-details-marker {
+    display: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-trigger"][aria-disabled="true"] {
+    color: var(--faifo-text-disabled);
+    cursor: not-allowed;
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-panel"] {
+    position: absolute;
+    z-index: var(--faifo-layer-menu);
+    top: calc(100% + var(--faifo-space-1));
+    left: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: min(13rem, var(--faifo-menu-available-inline, 100vw));
+    width: max-content;
+    max-width: min(22rem, calc(100vw - var(--faifo-space-8)), var(--faifo-menu-available-inline, 100vw));
+    max-height: min(28rem, calc(100dvh - var(--faifo-space-8)), var(--faifo-menu-available-block, 100dvh));
+    overflow-y: auto;
+    padding: var(--faifo-space-1);
+    border: 1px solid var(--faifo-border-default);
+    border-radius: var(--faifo-radius-md);
+    background: var(--faifo-panel-bg);
+    box-shadow: var(--faifo-shadow-popover);
+    transform: translate(var(--faifo-menu-shift-inline, 0px), var(--faifo-menu-shift-block, 0px));
+    /* Geometry correction must be immediate; a colour transition cannot delay bounds. */
+    transition-property: none;
+  }
+
+  /* A group stacks its heading and items like the panel does, so grouping adds
+     no inset of its own; the separator before it owns the space between groups. */
+  :where([data-faifo-design]) [data-ui="menu-group"] {
+    display: grid;
+    min-width: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-label"] {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: var(--faifo-space-2) var(--faifo-space-3) var(--faifo-space-1);
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-2xs);
+    line-height: var(--faifo-line-2xs);
+    font-weight: var(--faifo-weight-bold);
+    text-transform: uppercase;
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-separator"] {
+    height: 1px;
+    padding: 0;
+    border: 0;
+    margin: var(--faifo-space-1) var(--faifo-space-2);
+    background: var(--faifo-color-line);
+  }
+
+  :where([data-faifo-design]) [data-ui="menu"][data-align="end"] [data-ui="menu-panel"] {
+    right: 0;
+    left: auto;
+  }
+
+  :where([data-faifo-design]) [data-ui="menu"][data-placement="top"] [data-ui="menu-panel"] {
+    top: auto;
+    bottom: calc(100% + var(--faifo-space-1));
+  }
+
+  /* Side rails anchor beside the trigger, with the panel growing upwards. */
+  :where([data-faifo-design]) [data-ui="menu"][data-placement="right"] [data-ui="menu-panel"] {
+    top: auto;
+    bottom: 0;
+    left: calc(100% + var(--faifo-space-2));
+    right: auto;
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-item"] {
+    display: flex;
+    min-width: 0;
+    width: 100%;
+    min-height: var(--faifo-control-height);
+    align-items: center;
+    gap: var(--faifo-space-2);
+    padding: var(--faifo-space-2) var(--faifo-space-3);
+    border: 0;
+    border-radius: var(--faifo-radius-sm);
+    background: transparent;
+    color: var(--faifo-text-main);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-item"]:hover {
+    background: var(--faifo-interactive-hover);
+  }
+
+  /* Keyboard focus reads as the hovered row with its ring inside the row, so the ring never
+     leaves the panel. */
+  :where([data-faifo-design]) [data-ui="menu-item"]:focus-visible {
+    outline-offset: -2px;
+    background: var(--faifo-interactive-hover);
+    box-shadow: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-item"]:active {
+    background: var(--faifo-interactive-active);
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-item"][data-destructive="true"] {
+    color: var(--faifo-danger);
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-item"][data-destructive="true"]:is(:hover, :focus-visible) {
+    background: var(--faifo-danger-bg);
+  }
+
+  /* An unavailable item gives no hover or press answer. */
+  :where([data-faifo-design]) [data-ui="menu-item"][aria-disabled="true"] {
+    color: var(--faifo-text-disabled);
+    cursor: not-allowed;
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-item"][aria-disabled="true"]:is(:hover, :active) {
+    background: transparent;
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-item-copy"] {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    gap: var(--faifo-space-0-5);
+    overflow-wrap: anywhere;
+  }
+
+  :where([data-faifo-design]) :is([data-ui="menu-item-leading"], [data-ui="menu-item-check"]) {
+    display: inline-grid;
+    min-width: 1rem;
+    flex: none;
+    place-items: center;
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-item-shortcut"] {
+    flex: none;
+    color: var(--faifo-text-muted);
+    font: inherit;
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+  }
+
+  :where([data-faifo-design]) [data-ui="menu-item-copy"] small {
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+  }
+}
+
+@layer ket.app {
+  /* An item shown at one width only, as an action's `viewport`. Hidden at the edge of the panel, it takes
+     the separator that set it apart along, so the panel does not open on a rule. */
+  @media (max-width: 47.9375rem) {
+    :where([data-faifo-design]) [data-ui="menu-item"][data-viewport="wide"],
+    :where([data-faifo-design])
+      [data-ui="menu-item"][data-viewport="wide"]:first-child
+      + [data-ui="menu-separator"],
+    :where([data-faifo-design])
+      [data-ui="menu-separator"]:has(+ [data-ui="menu-item"][data-viewport="wide"]:last-child) {
+      display: none;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    :where([data-faifo-design]) [data-ui="menu-item"][data-viewport="phone"],
+    :where([data-faifo-design])
+      [data-ui="menu-item"][data-viewport="phone"]:first-child
+      + [data-ui="menu-separator"],
+    :where([data-faifo-design])
+      [data-ui="menu-separator"]:has(+ [data-ui="menu-item"][data-viewport="phone"]:last-child) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    :where([data-faifo-design]) [data-ui="menu"][data-mobile-align="start"] [data-ui="menu-panel"] {
+      left: 0;
+      right: auto;
+    }
+    :where([data-faifo-design]) [data-ui="menu"][data-mobile-align="end"] [data-ui="menu-panel"] {
+      left: auto;
+      right: 0;
+    }
+  }
+}

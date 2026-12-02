@@ -14,7 +14,7 @@ import {
   PageHeader,
   RecordPage,
   WorkspacePage,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 
 const body = '<p>Body</p>'
 
@@ -51,19 +51,19 @@ test('design system: list pages render an optional description hook', () => {
   const listHtml = renderToString(
     ListPage({ variant: 'operational', title: 'Đơn hàng', description: 'Ghi chú', body }),
   )
-  assert.match(listHtml, /data-kv-page-identity="description"[^>]*>[\s\S]*?Ghi chú/)
+  assert.match(listHtml, /data-faifo-page-identity="description"[^>]*>[\s\S]*?Ghi chú/)
 
   for (const [name, render] of Object.entries(headers)) {
     const html = render()
     assert.match(
       html,
-      /data-kv-page-identity="title"[^>]*>(?:<!--[^>]*-->)*Đơn hàng/,
+      /data-faifo-page-identity="title"[^>]*>(?:<!--[^>]*-->)*Đơn hàng/,
       `${name} renders its title`,
     )
     if (name !== 'ListPage')
       assert.doesNotMatch(
         html,
-        /-description"|data-kv-page-identity="description"/,
+        /-description"|data-faifo-page-identity="description"/,
         `${name} has no description`,
       )
   }

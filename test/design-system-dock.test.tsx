@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { Dock, DockRegion } from '@ketvietlab/design-system'
+import { Dock, DockRegion } from 'faifo-design'
 
 const render = (view: Parameters<typeof renderToString>[0]) =>
   renderToString(view).replace(/<!--.*?-->/gs, '')
-const sheet = readFileSync('packages/design-system/src/patterns/dock/styles.css', 'utf8')
-const tokens = readFileSync('packages/design-system/src/foundations/tokens.css', 'utf8')
+const sheet = readFileSync('packages/faifo-design/src/patterns/dock/styles.css', 'utf8')
+const tokens = readFileSync('packages/faifo-design/src/foundations/tokens.css', 'utf8')
 
 const dockView = (overrides: Partial<Parameters<typeof Dock>[0]> = {}) => (
   <Dock
@@ -77,32 +77,32 @@ test('dock region holds several channels, newest at the end edge, and hides whil
   assert.ok(html.indexOf('id="chat-dock"') < html.indexOf('id="call-dock"'))
   assert.equal(render(<DockRegion />), '<div data-ui="dock-region" data-placement="fixed"></div>')
   assert.match(sheet, /\[data-ui="dock-region"\]:not\(:has\(> \[data-ui="dock"\]\)\) \{\s*display: none;/)
-  assert.match(rule(':where([data-kv-design-system]) [data-ui="dock-region"]'), /justify-content: flex-end;/)
+  assert.match(rule(':where([data-faifo-design]) [data-ui="dock-region"]'), /justify-content: flex-end;/)
 })
 
 test('dock region stacks over dialogs, keeps page and dialog room and sends toasts to the top', () => {
-  const z = (name: string) => Number(tokens.match(new RegExp(`--kv-layer-${name}: (\\d+);`, 'u'))?.[1])
+  const z = (name: string) => Number(tokens.match(new RegExp(`--faifo-layer-${name}: (\\d+);`, 'u'))?.[1])
   // A call runs across dialogs: the dock sits over them and under toasts.
   assert.ok(z('popover') < z('dialog') && z('dialog') < z('dock') && z('dock') < z('toast'))
-  assert.match(tokens, /--kv-z-dock: var\(--kv-layer-dock\);/)
-  const fixed = rule(':where([data-kv-design-system]) [data-ui="dock-region"][data-placement="fixed"]')
+  assert.match(tokens, /--faifo-z-dock: var\(--faifo-layer-dock\);/)
+  const fixed = rule(':where([data-faifo-design]) [data-ui="dock-region"][data-placement="fixed"]')
   assert.match(fixed, /position: fixed;/)
-  assert.match(fixed, /z-index: var\(--kv-layer-dock\);/)
+  assert.match(fixed, /z-index: var\(--faifo-layer-dock\);/)
   assert.match(fixed, /pointer-events: none;/)
   // The panel itself never positions itself: an embedded region and a lone dock stay in the flow.
-  assert.doesNotMatch(rule(':where([data-kv-design-system]) [data-ui="dock"]'), /position:/)
+  assert.doesNotMatch(rule(':where([data-faifo-design]) [data-ui="dock"]'), /position:/)
   assert.match(
     sheet,
-    /:has\(\[data-ui="dock-region"\]\[data-placement="fixed"\] > \[data-ui="dock"\]\)\s*\[data-ui="app-main"\] \{\s*padding-block-end: var\(--kv-dock-reserve\);/,
+    /:has\(\[data-ui="dock-region"\]\[data-placement="fixed"\] > \[data-ui="dock"\]\)\s*\[data-ui="app-main"\] \{\s*padding-block-end: var\(--faifo-dock-reserve\);/,
   )
   assert.match(
     sheet,
-    /:has\(\[data-ui="dock-region"\]\[data-placement="fixed"\] > \[data-ui="dock"\]\)\s*\[data-ui="toast-region"\] \{\s*top: calc\(var\(--kv-app-topbar-height\) \+ var\(--kv-space-3\)\);\s*bottom: auto;/,
+    /:has\(\[data-ui="dock-region"\]\[data-placement="fixed"\] > \[data-ui="dock"\]\)\s*\[data-ui="toast-region"\] \{\s*top: calc\(var\(--faifo-app-topbar-height\) \+ var\(--faifo-space-3\)\);\s*bottom: auto;/,
   )
   // A dialog keeps the collapsed dock's room free, so its actions stay clear of the call.
   assert.match(
     sheet,
-    /:has\(\[data-ui="dock-region"\]\[data-placement="fixed"\] > \[data-ui="dock"\]\)\s*\[data-ui="modal-layer"\]:not\(\[data-mode="embedded"\]\) \{\s*padding-block-end: var\(--kv-dock-reserve\);/,
+    /:has\(\[data-ui="dock-region"\]\[data-placement="fixed"\] > \[data-ui="dock"\]\)\s*\[data-ui="modal-layer"\]:not\(\[data-mode="embedded"\]\) \{\s*padding-block-end: var\(--faifo-dock-reserve\);/,
   )
   // On a phone the docks span the bottom edge, one above the other.
   const phone = sheet.slice(sheet.indexOf('@media (max-width: 47.9375rem)'))

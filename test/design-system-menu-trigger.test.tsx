@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { Menu } from '@ketvietlab/design-system'
+import { Menu } from 'faifo-design'
 
-const css = readFileSync('packages/design-system/src/interactions/menu/styles.css', 'utf8')
+const css = readFileSync('packages/faifo-design/src/interactions/menu/styles.css', 'utf8')
 const rule = (selector: string): string => {
   const start = css.indexOf(`${selector} {`)
   assert.notEqual(start, -1, `missing ${selector}`)
@@ -27,7 +27,7 @@ test('a plain menu trigger is a bare hit area whose content draws the face', () 
   assert.match(markup, /data-ui="menu-trigger" role="button" aria-haspopup="menu"[^>]*aria-label="More"/)
 
   const plain = rule(
-    ':where([data-kv-design-system]) [data-ui="menu"][data-trigger="plain"] [data-ui="menu-trigger"]',
+    ':where([data-faifo-design]) [data-ui="menu"][data-trigger="plain"] [data-ui="menu-trigger"]',
   )
   for (const declaration of [
     'min-height: 0;',

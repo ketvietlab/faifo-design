@@ -1,0 +1,100 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="description-list"] {
+    display: grid;
+    grid-template-columns: repeat(var(--faifo-description-columns, 2), minmax(0, 1fr));
+    gap: var(--faifo-space-3) var(--faifo-space-5);
+    margin: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="description-list"][data-columns="1"] {
+    --faifo-description-columns: 1;
+  }
+  :where([data-faifo-design]) [data-ui="description-list"][data-columns="3"] {
+    --faifo-description-columns: 3;
+  }
+
+  /* Fit the width: 12rem tracks, never more than four. Empty tracks stay, so lists of
+     the same width share their columns. */
+  :where([data-faifo-design]) [data-ui="description-list"][data-columns="auto"] {
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, max(12rem, calc((100% - 3 * var(--faifo-space-5)) / 4))), 1fr)
+      );
+  }
+
+  :where([data-faifo-design]) [data-ui="description-list"][data-layout="strip"] {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: var(--faifo-space-3);
+    column-gap: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="description-list"][data-layout="strip"] > [data-ui="key-value"] {
+    min-width: 8rem;
+    padding-inline: var(--faifo-space-4);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="description-list"][data-layout="strip"]
+    > [data-ui="key-value"]:first-child {
+    padding-inline-start: 0;
+  }
+
+  :where([data-faifo-design])
+    [data-ui="description-list"][data-layout="strip"]
+    > [data-ui="key-value"]
+    + [data-ui="key-value"] {
+    border-inline-start: 1px solid var(--faifo-panel-border);
+  }
+
+  :where([data-faifo-design]) [data-ui="key-value"] {
+    display: grid;
+    min-width: 0;
+    /* A taller neighbour stretches the item; the label and value stay together at the top. */
+    align-content: start;
+    gap: var(--faifo-space-1);
+  }
+
+  :where([data-faifo-design]) [data-ui="key-value-label"] {
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-weight: var(--faifo-weight-medium);
+  }
+
+  :where([data-faifo-design]) [data-ui="key-value-value"] {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  :where([data-faifo-design]) [data-ui="person"][data-pattern="person"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--faifo-space-2);
+  }
+
+  :where([data-faifo-design]) [data-ui="person"][data-pattern="person"] [data-ui="person-body"] {
+    display: grid;
+    gap: 1px;
+  }
+
+  :where([data-faifo-design]) [data-ui="avatar-group"] {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  :where([data-faifo-design]) [data-ui="avatar-group"] > * + * {
+    margin-left: calc(var(--faifo-space-2) * -1);
+  }
+
+  :where([data-faifo-design]) [data-ui="status"] {
+    display: inline-flex;
+  }
+
+  @container (max-width: 34rem) {
+    :where([data-faifo-design]) [data-ui="description-list"][data-columns] {
+      --faifo-description-columns: 1;
+    }
+  }
+}

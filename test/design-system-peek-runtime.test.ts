@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
-import { attachPeekInteractions } from '../packages/design-system/src/runtime/peek.js'
+import { attachPeekInteractions } from '../packages/faifo-design/src/runtime/peek.js'
 
 // The focus lifetime needs a few browser objects, not a renderer. Real keyboard and
 // layout evidence is recorded with the consumer screen in the browser.

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
-const css = readFileSync('packages/design-system/src/foundations/tokens.css', 'utf8')
+const css = readFileSync('packages/faifo-design/src/foundations/tokens.css', 'utf8')
 
 const color = (token: string, theme: 'light' | 'dark'): string => {
   const raw = css.match(new RegExp(`${token}: ([^;]+);`))?.[1]
@@ -31,9 +31,9 @@ const background = { light: 15, dark: 0 } as const
 
 test('design system: every terminal ANSI colour reads on the terminal background in both themes', () => {
   for (const theme of ['light', 'dark'] as const) {
-    const page = color('--kv-page-bg', theme)
+    const page = color('--faifo-page-bg', theme)
     for (let index = 0; index < 16; index += 1) {
-      const value = color(`--kv-terminal-ansi-${index}`, theme)
+      const value = color(`--faifo-terminal-ansi-${index}`, theme)
       const contrast = ratio(value, page)
       if (index === background[theme]) {
         assert.ok(contrast < 3, `${theme}: ansi-${index} should stay close to the background`)
@@ -46,8 +46,8 @@ test('design system: every terminal ANSI colour reads on the terminal background
 
 test('design system: terminal ANSI colours are sixteen distinct colours in each theme', () => {
   for (const theme of ['light', 'dark'] as const) {
-    const values = Array.from({ length: 16 }, (_, index) => color(`--kv-terminal-ansi-${index}`, theme))
+    const values = Array.from({ length: 16 }, (_, index) => color(`--faifo-terminal-ansi-${index}`, theme))
     assert.equal(new Set(values).size, 16, `${theme}: ${values.join(' ')}`)
   }
-  assert.doesNotMatch(css, /--kv-terminal-ansi-16:/)
+  assert.doesNotMatch(css, /--faifo-terminal-ansi-16:/)
 })

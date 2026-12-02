@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { renderToStaticString as renderToString } from '@ketvietlab/ketjs-view'
-import { CodeBlock } from '../packages/design-system/src/index.ts'
-import { componentRegistry } from '../packages/design-system/src/catalogue/registry.ts'
+import { CodeBlock } from '../packages/faifo-design/src/index.ts'
+import { componentRegistry } from '../packages/faifo-design/src/catalogue/registry.ts'
 
 test('CodeBlock is a named, keyboard-reachable region that keeps text literal', () => {
   const html = renderToString(
@@ -20,21 +20,21 @@ test('CodeBlock is a named, keyboard-reachable region that keeps text literal', 
 })
 
 test('CodeBlock owns its frame, type and scrolling with tokens', () => {
-  const css = readFileSync('packages/design-system/src/primitives/status/styles.css', 'utf8')
+  const css = readFileSync('packages/faifo-design/src/primitives/status/styles.css', 'utf8')
   const block = css.slice(
     css.indexOf('[data-ui="code-block"] {'),
     css.indexOf('[data-ui="code-block"][data-wrap="true"]'),
   )
   for (const rule of [
-    'font-family: var(--kv-font-mono)',
-    'font-size: var(--kv-text-xs)',
-    'line-height: var(--kv-line-xs)',
-    'border-radius: var(--kv-radius-md)',
-    'background: var(--kv-color-surface-subtle)',
-    'padding: var(--kv-space-3)',
+    'font-family: var(--faifo-font-mono)',
+    'font-size: var(--faifo-text-xs)',
+    'line-height: var(--faifo-line-xs)',
+    'border-radius: var(--faifo-radius-md)',
+    'background: var(--faifo-color-surface-subtle)',
+    'padding: var(--faifo-space-3)',
     'overflow: auto',
     'white-space: pre',
-    'max-block-size: calc(var(--kv-line-xs) * 24 + var(--kv-space-3) * 2)',
+    'max-block-size: calc(var(--faifo-line-xs) * 24 + var(--faifo-space-3) * 2)',
   ])
     assert.ok(block.includes(rule), rule)
   assert.doesNotMatch(block, /#[0-9a-f]{3,8}\b|rgb\(/i)

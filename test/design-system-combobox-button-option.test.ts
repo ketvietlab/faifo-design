@@ -6,7 +6,7 @@ import { test } from 'node:test'
 // must lose the native button chrome and read like the link options the component renders.
 test('combobox button options keep the link option layout', () => {
   const css = readFileSync(
-    new URL('../packages/design-system/src/forms/combobox/styles.css', import.meta.url),
+    new URL('../packages/faifo-design/src/forms/combobox/styles.css', import.meta.url),
     'utf8',
   )
   const rule = css.match(/button\[data-ui="combobox-option"\]\s*\{([^}]*)\}/)

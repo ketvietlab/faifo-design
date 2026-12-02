@@ -4,7 +4,7 @@ import { test } from 'node:test'
 
 // The runtime exports only attachDesignSystemInteractions, so the focus rule is read from its source
 // and run against a few stand-in controls. The real focus is recorded with a consumer dialog in the browser.
-const source = readFileSync('packages/design-system/src/runtime/index.js', 'utf8')
+const source = readFileSync('packages/faifo-design/src/runtime/index.js', 'utf8')
 const code = source.slice(
   source.indexOf('const focusableSelector'),
   source.indexOf('/**\n * Binds the interactions'),

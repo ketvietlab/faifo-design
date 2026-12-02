@@ -1,0 +1,108 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="switch-control"] {
+    grid-column: 2;
+    display: inline-flex;
+    width: fit-content;
+    min-height: var(--faifo-control-height);
+    align-items: center;
+    cursor: pointer;
+  }
+
+  :where([data-faifo-design]) [data-ui="switch-control"] input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="switch-track"] {
+    position: relative;
+    width: 2.25rem;
+    height: 1.25rem;
+    border: 1px solid var(--faifo-field-border);
+    border-radius: 999px;
+    background: var(--faifo-interactive-bg);
+    transition:
+      background-color var(--faifo-motion-fast),
+      border-color var(--faifo-motion-fast);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="switch-control"]:hover
+    input:not(:checked, :disabled)
+    + [data-ui="switch-track"] {
+    border-color: var(--faifo-input-border-hover);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="switch-control"]:hover
+    input:checked:not(:disabled)
+    + [data-ui="switch-track"] {
+    border-color: var(--faifo-color-accent-hover);
+    background: var(--faifo-color-accent-hover);
+  }
+
+  :where([data-faifo-design]) [data-ui="switch-track"]::after {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    background: var(--faifo-color-on-accent);
+    box-shadow: var(--faifo-shadow-sm);
+    content: "";
+    transition: transform var(--faifo-motion-fast);
+  }
+
+  :where([data-faifo-design]) [data-ui="switch-control"] input:checked + [data-ui="switch-track"] {
+    border-color: var(--faifo-color-accent);
+    background: var(--faifo-color-accent);
+  }
+
+  :where([data-faifo-design]) [data-ui="switch-control"] input:checked + [data-ui="switch-track"]::after {
+    transform: translateX(1rem);
+  }
+
+  /* The pale halo alone is below 3:1 on a panel, so the track also takes the focus outline. */
+  :where([data-faifo-design]) [data-ui="switch-control"] input:focus-visible + [data-ui="switch-track"] {
+    outline: 2px solid var(--faifo-color-focus);
+    outline-offset: 2px;
+    box-shadow: var(--faifo-focus-ring);
+  }
+}
+
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="switch-control"]:has(input:disabled) {
+    cursor: not-allowed;
+  }
+  :where([data-faifo-design]) [data-ui="switch-control"] input:disabled + [data-ui="switch-track"] {
+    opacity: 0.5;
+  }
+  :where([data-faifo-design])
+    [data-ui="switch-control"]
+    input[aria-invalid="true"]
+    + [data-ui="switch-track"] {
+    border-color: var(--faifo-color-danger);
+  }
+  :where([data-faifo-design]) [data-ui="field"][data-label-hidden="true"] > [data-ui="switch-control"] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  :where([data-faifo-design]) [data-ui="field"][data-kind="switch"][data-layout="inline"] {
+    grid-template-columns: max-content auto;
+    column-gap: var(--faifo-space-2);
+  }
+  :where([data-faifo-design])
+    [data-ui="field"][data-kind="switch"][data-layout="inline"]
+    > [data-ui="field-label"] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  :where([data-faifo-design])
+    [data-ui="field"][data-kind="switch"][data-layout="inline"]
+    > [data-ui="switch-control"] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}

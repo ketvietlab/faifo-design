@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { ContextButton } from '../packages/design-system/src/interactions/context-button/index.tsx'
-import { Combobox } from '../packages/design-system/src/forms/combobox/index.tsx'
+import { ContextButton } from '../packages/faifo-design/src/interactions/context-button/index.tsx'
+import { Combobox } from '../packages/faifo-design/src/forms/combobox/index.tsx'
 
 test('context command preserves native selection, submission identity and two text roles', () => {
   const html = renderToString(

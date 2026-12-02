@@ -1,0 +1,74 @@
+/* Opt-in white, unframed workspace. Sidebar appearance is independent. */
+@layer ket.app {
+  [data-faifo-design][data-presentation="flat"] :is([data-ui="app-main"], [data-ui="modal-layer"]) {
+    color-scheme: light;
+    --faifo-page-bg: var(--faifo-flat-bg);
+    --faifo-page-chrome-bg: var(--faifo-flat-bg);
+    --faifo-page-content-bg: var(--faifo-flat-bg);
+    --faifo-panel-bg: var(--faifo-flat-bg);
+    --faifo-panel-bg-subtle: var(--faifo-flat-bg);
+    --faifo-table-bg: var(--faifo-flat-bg);
+    --faifo-table-header-bg: var(--faifo-flat-bg);
+    --faifo-table-row-bg: var(--faifo-flat-bg);
+    color: var(--faifo-text-main);
+  }
+
+  [data-faifo-design][data-presentation="flat"] [data-ui="app-main"] {
+    background: var(--faifo-flat-bg);
+  }
+
+  [data-faifo-design][data-presentation="flat"]
+    :is([data-ui="app-main"], [data-ui="modal-layer"])
+    :is(
+      [data-ui="surface"],
+      [data-ui="metric"],
+      [data-ui="content-card"],
+      [data-ui="table-scroll"],
+      [data-ui="disclosure"],
+      [data-ui="notice"],
+      [data-ui="list-page-footer"]
+    ) {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  [data-faifo-design][data-presentation="flat"]
+    :is([data-ui="app-main"], [data-ui="modal-layer"])
+    :is([data-ui="surface"], [data-ui="metric"], [data-ui="content-card"], [data-ui="notice"]) {
+    padding: 0;
+  }
+
+  [data-faifo-design][data-presentation="flat"] [data-ui="surface"] {
+    overflow: visible;
+  }
+
+  [data-faifo-design][data-presentation="flat"] [data-ui="surface"] > [data-ui="surface-head"] {
+    padding: 0;
+    margin-bottom: var(--faifo-space-5);
+  }
+
+  [data-faifo-design][data-presentation="flat"] [data-ui="metric"] {
+    min-height: 0;
+  }
+
+  [data-faifo-design][data-presentation="flat"] [data-ui="content-card"] {
+    padding-block: var(--faifo-space-3);
+  }
+
+  [data-faifo-design][data-presentation="flat"] [data-ui="card-title"] a:hover {
+    text-decoration: underline;
+  }
+
+  [data-faifo-design][data-presentation="flat"]
+    :is([data-ui="disclosure-summary"], [data-ui="disclosure-body"]) {
+    padding-inline: 0;
+  }
+
+  [data-faifo-design][data-presentation="flat"] [data-ui="modal-sheet"] {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

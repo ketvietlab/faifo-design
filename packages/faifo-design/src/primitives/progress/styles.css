@@ -1,0 +1,59 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="progress"] {
+    display: grid;
+    min-width: 0;
+    gap: var(--faifo-space-2);
+  }
+
+  :where([data-faifo-design]) [data-ui="progress-label"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--faifo-space-3);
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+    overflow-wrap: anywhere;
+  }
+
+  :where([data-faifo-design]) [data-ui="progress-value"] {
+    flex: none;
+    color: var(--faifo-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where([data-faifo-design]) [data-ui="progress-track"] {
+    height: var(--faifo-space-1);
+    overflow: hidden;
+    border-radius: var(--faifo-radius-full);
+    background: color-mix(in srgb, var(--faifo-text-main) 9%, transparent);
+  }
+
+  :where([data-faifo-design]) [data-ui="progress-bar"] {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--faifo-accent);
+  }
+
+  :where([data-faifo-design]) [data-ui="progress"][data-tone="positive"] [data-ui="progress-bar"] {
+    background: var(--faifo-success);
+  }
+
+  :where([data-faifo-design]) [data-ui="progress"][data-tone="warning"] [data-ui="progress-bar"] {
+    background: var(--faifo-warning);
+  }
+
+  :where([data-faifo-design]) [data-ui="progress"][data-tone="danger"] [data-ui="progress-bar"] {
+    background: var(--faifo-danger);
+  }
+}
+
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="progress"][data-size="small"] [data-ui="progress-track"] {
+    height: var(--faifo-space-0-5);
+  }
+  :where([data-faifo-design]) [data-ui="progress"][data-size="large"] [data-ui="progress-track"] {
+    height: var(--faifo-space-2);
+  }
+}

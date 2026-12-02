@@ -1,0 +1,119 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="tree"] ul {
+    display: grid;
+    gap: var(--faifo-space-1);
+    margin: 0;
+    padding: 0 0 0 var(--faifo-space-4);
+    list-style: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="tree"] > ul {
+    padding-left: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="tree-item"] {
+    min-width: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="tree-link"] {
+    display: block;
+    padding: var(--faifo-space-1-5) var(--faifo-space-2);
+    border-radius: var(--faifo-radius-xs);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="tree-link"][aria-current="page"] {
+    background: var(--faifo-nav-selected);
+  }
+
+  /* The same frame, header and row rhythm as DataTable, so a hierarchy list reads as one of the lists. */
+  :where([data-faifo-design]) [data-ui="tree-grid"] {
+    width: 100%;
+    border: 1px solid var(--faifo-panel-border);
+    border-radius: var(--faifo-radius-md);
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    background: var(--faifo-table-bg);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+  }
+
+  :where([data-faifo-design]) [data-ui="tree-grid"] :is(th, td) {
+    padding: var(--faifo-space-1-5) var(--faifo-space-3);
+    border-bottom: 1px solid var(--faifo-table-border);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  :where([data-faifo-design]) [data-ui="tree-grid"] thead th {
+    height: var(--faifo-table-header-height);
+    padding-block: 0;
+    background: var(--faifo-table-header-bg);
+    color: var(--faifo-table-header-text);
+    font-size: var(--faifo-text-2xs);
+    line-height: var(--faifo-line-2xs);
+    font-weight: var(--faifo-weight-semibold);
+    white-space: nowrap;
+  }
+
+  :where([data-faifo-design]) [data-ui="tree-grid-row"] {
+    position: relative;
+    height: var(--faifo-row-height);
+  }
+
+  :where([data-faifo-design]) [data-ui="tree-grid-row"] > :first-child {
+    padding-left: calc(var(--faifo-space-3) + (var(--faifo-tree-level, 1) - 1) * var(--faifo-space-4));
+    font-weight: var(--faifo-weight-semibold);
+  }
+
+  :where([data-faifo-design]) [data-ui="tree-grid-row"]:last-child > * {
+    border-bottom: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="tree-grid-row"]:hover > * {
+    background: var(--faifo-table-row-hover);
+  }
+
+  :where([data-faifo-design]) [data-ui="tree-grid-row"] > [data-linked="true"] {
+    padding-block: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="tree-grid-link"] {
+    display: flex;
+    min-height: calc(var(--faifo-row-height) - 1px);
+    align-items: center;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="tree-grid-link"]:hover {
+    color: var(--faifo-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  /* The link covers the row; any other control in the row stays pressable above it. */
+  :where([data-faifo-design]) [data-ui="tree-grid-link"]::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  :where([data-faifo-design])
+    [data-ui="tree-grid-row"]
+    :is(a, button, summary, input, select, textarea):not([data-ui="tree-grid-link"]) {
+    position: relative;
+    z-index: var(--faifo-layer-local-raised);
+  }
+
+  :where([data-faifo-design]) [data-ui="tree-grid-row"]:focus-within {
+    outline: 2px solid var(--faifo-color-focus);
+    outline-offset: -2px;
+  }
+
+  :where([data-faifo-design]) [data-ui="tree-grid-link"]:focus-visible {
+    outline: none;
+  }
+}

@@ -1,0 +1,297 @@
+@layer ket.app {
+  /* Header filter owns a readable range width; surrounding page owns wrapping. */
+  :where([data-faifo-design]) [data-ui="date-range"][data-variant="filter"] {
+    font-size: var(--faifo-input-font-size);
+    inline-size: calc(18ch + var(--faifo-control-height-md));
+    min-inline-size: calc(18ch + var(--faifo-control-height-md));
+    max-inline-size: 100%;
+  }
+
+  :where([data-faifo-design]) [data-ui="date-range"][data-variant="filter"] > [data-ui="field"] {
+    display: block;
+  }
+  :where([data-faifo-design]) [data-ui="date-range"][data-variant="filter"] input[type="text"] {
+    field-sizing: content;
+    inline-size: auto;
+    min-inline-size: 14ch;
+  }
+  :where([data-faifo-design]) [data-ui="date-picker"] {
+    min-width: 0;
+  }
+  :where([data-faifo-design]) [data-ui="date-range"],
+  :where([data-faifo-design]) [data-ui="date-inputs"] {
+    min-width: 0;
+  }
+  :where([data-faifo-design]) [data-ui="date-boundary"] {
+    display: none;
+  }
+  :where([data-faifo-design]) [data-ui="date-field-control"] {
+    display: flex;
+    min-width: 0;
+    grid-column: 1;
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--faifo-date-stroke, var(--faifo-field-border));
+    border-radius: var(--faifo-control-radius);
+    background: var(--faifo-input-bg);
+  }
+  :where([data-faifo-design]) [data-ui="date-field-control"]:focus-within {
+    --faifo-date-stroke: var(--faifo-input-border-focus);
+    box-shadow:
+      inset 0 0 0 1px var(--faifo-date-stroke),
+      var(--faifo-input-ring);
+  }
+  :where([data-faifo-design]) [data-ui="date-field-control"]:has([aria-invalid="true"]) {
+    --faifo-date-stroke: var(--faifo-color-danger);
+  }
+  :where([data-faifo-design]) [data-ui="date-range-preset"] {
+    width: var(--faifo-space-32, 8rem);
+    min-width: 0;
+    margin-inline-start: auto;
+  }
+  :where([data-faifo-design]) [data-ui="date-field-control"] > [data-ui="date-control-row"] {
+    flex: 1;
+    gap: 0;
+  }
+  :where([data-faifo-design]) [data-ui="date-control-row"] {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: var(--faifo-space-1);
+    grid-column: 1;
+  }
+  :where([data-faifo-design]) [data-ui="date-tools"] {
+    display: none;
+  }
+  :where([data-faifo-design]) [data-date-enhanced="true"] [data-ui="date-tools"] {
+    display: flex;
+    flex: none;
+  }
+  /* The typed single date sits in the native field's place in the row. */
+  :where([data-faifo-design]) [data-ui="date-entry"]:not([hidden]) {
+    display: contents;
+  }
+  /* DatePicker owns this native-control slot; enhancement supplies its calendar launcher. */
+  :where([data-faifo-design])
+    [data-date-enhanced="true"]
+    [data-ui="date-control-row"]
+    > input::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+  :where([data-faifo-design]) [data-ui="date-range-error"] {
+    grid-column: 1;
+    margin: 0;
+    color: var(--faifo-color-danger);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+  }
+  :where([data-faifo-design]) [data-ui="date-calendar"] {
+    --faifo-date-left: var(--faifo-space-3);
+    --faifo-date-top: var(--faifo-space-3);
+    --faifo-date-max-height: calc(100dvh - var(--faifo-space-6));
+    --faifo-date-month-width: 18rem;
+    position: fixed;
+    inset: auto;
+    top: var(--faifo-date-top);
+    left: var(--faifo-date-left);
+    width: calc(var(--faifo-date-month-width) + var(--faifo-space-8));
+    max-width: calc(100vw - var(--faifo-space-6));
+    max-height: var(--faifo-date-max-height);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-margin: var(--faifo-space-3);
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--faifo-panel-border);
+    border-radius: var(--faifo-radius-md);
+    background: var(--faifo-panel-bg);
+    color: var(--faifo-text-main);
+    box-shadow: var(--faifo-shadow-popover);
+  }
+  :where([data-faifo-design]) [data-ui="date-calendar"]:popover-open {
+    display: grid;
+  }
+  :where([data-faifo-design]) [data-ui="date-calendar"][data-months="2"] {
+    width: calc(var(--faifo-date-month-width) * 2 + var(--faifo-space-8) + var(--faifo-space-5));
+  }
+  :where([data-faifo-design]) [data-ui="date-calendar-head"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--faifo-space-3);
+    padding: var(--faifo-space-3) var(--faifo-space-4);
+    border-bottom: 1px solid var(--faifo-panel-border);
+  }
+  :where([data-faifo-design]) [data-ui="date-calendar-title"] {
+    margin: 0;
+    font-size: var(--faifo-text-md);
+    line-height: var(--faifo-line-md);
+    font-weight: var(--faifo-weight-semibold);
+  }
+  :where([data-faifo-design]) [data-ui="date-calendar-body"] {
+    display: grid;
+    min-width: 0;
+  }
+  :where([data-faifo-design]) [data-ui="date-calendar-months"] {
+    display: grid;
+    min-width: 0;
+    gap: var(--faifo-space-5);
+    padding: var(--faifo-space-4);
+  }
+  :where([data-faifo-design])
+    [data-ui="date-calendar"][data-months="2"]
+    [data-ui="date-calendar-months"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :where([data-faifo-design]) [data-ui="date-month"] {
+    min-width: 0;
+  }
+  :where([data-faifo-design]) [data-ui="date-month-title"] {
+    margin: 0 0 var(--faifo-space-3);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+    font-weight: var(--faifo-weight-semibold);
+    text-align: center;
+  }
+  :where([data-faifo-design]) [data-ui="date-grid"] {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+  :where([data-faifo-design]) [data-ui="date-weekday"] {
+    padding: var(--faifo-space-2) 0;
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-weight: var(--faifo-weight-normal);
+    text-align: center;
+  }
+  :where([data-faifo-design]) [data-ui="date-cell"] {
+    height: var(--faifo-control-height);
+    padding: var(--faifo-space-0-5) 0;
+    text-align: center;
+  }
+  :where([data-faifo-design]) [data-ui="date-cell"][data-in-range="true"] {
+    background: var(--faifo-color-accent-soft);
+  }
+  :where([data-faifo-design]) [data-ui="date-day"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    height: var(--faifo-control-height);
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--faifo-radius-sm);
+    background: transparent;
+    color: inherit;
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  :where([data-faifo-design]) [data-ui="date-day"]:hover:not(:disabled) {
+    background: var(--faifo-interactive-hover);
+  }
+  :where([data-faifo-design]) [data-ui="date-day"][aria-current="date"] {
+    border-color: var(--faifo-color-accent);
+    font-weight: var(--faifo-weight-semibold);
+  }
+  :where([data-faifo-design]) [data-ui="date-day"][data-selected="true"] {
+    background: var(--faifo-action-primary-bg);
+    color: var(--faifo-action-primary-ink);
+  }
+  :where([data-faifo-design]) [data-ui="date-day"][data-selected="true"]:hover {
+    background: var(--faifo-action-primary-hover);
+  }
+  :where([data-faifo-design]) [data-ui="date-day"]:disabled {
+    color: var(--faifo-text-disabled);
+    cursor: not-allowed;
+  }
+  :where([data-faifo-design]) [data-ui="date-calendar-footer"] {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--faifo-space-3);
+    padding: var(--faifo-space-3) var(--faifo-space-4);
+    border-top: 1px solid var(--faifo-panel-border);
+    background: var(--faifo-panel-bg);
+  }
+  :where([data-faifo-design]) [data-ui="date-calendar-status"] {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 47.9375rem) {
+    :where([data-faifo-design]) [data-ui="date-calendar"] {
+      inset: 0;
+      width: 100%;
+      max-width: none;
+      height: 100dvh;
+      max-height: 100dvh;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      overflow: hidden;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    :where([data-faifo-design]) [data-ui="date-calendar-head"] {
+      padding-top: max(var(--faifo-space-3), env(safe-area-inset-top));
+    }
+    :where([data-faifo-design]) [data-ui="date-calendar-body"] {
+      min-height: 0;
+      grid-template-rows: minmax(0, 1fr);
+      overflow: hidden;
+    }
+    :where([data-faifo-design]) [data-ui="date-calendar-months"] {
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      grid-auto-rows: max-content;
+      align-content: start;
+    }
+    :where([data-faifo-design]) [data-ui="date-cell"],
+    :where([data-faifo-design]) [data-ui="date-day"] {
+      height: var(--faifo-space-12);
+    }
+    :where([data-faifo-design]) [data-ui="date-calendar-footer"] {
+      position: static;
+      padding-bottom: max(var(--faifo-space-3), env(safe-area-inset-bottom));
+    }
+  }
+}
+
+@layer ket.app {
+  :where([data-faifo-design])
+    [data-ui="field"][data-label-hidden="true"]
+    > [data-ui="date-field-control"],
+  :where([data-faifo-design])
+    [data-ui="field"][data-label-hidden="true"]
+    > [data-ui="date-time-controls"] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="date-time-picker"],
+  :where([data-faifo-design]) [data-ui="date-time-controls"] {
+    min-width: 0;
+  }
+  :where([data-faifo-design]) [data-ui="date-time-controls"] {
+    grid-column: 1;
+  }
+  :where([data-faifo-design]) [data-ui="date-time-parts"]:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--faifo-space-2);
+  }
+}

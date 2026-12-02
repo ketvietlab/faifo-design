@@ -1,0 +1,576 @@
+/*
+ * KétSuite public token contract.
+ *
+ * Three levels stay deliberately separate:
+ *   reference palette -> semantic roles -> component roles.
+ * Components consume semantic or component roles; application code never needs
+ * to know which numbered surface or brand swatch produced them.
+ */
+@font-face {
+  font-family: "Porto Faifo Sans";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("./fonts/PortoFaifoSans[opsz,wght].woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Porto Faifo Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/PortoFaifoMono-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Porto Faifo Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./fonts/PortoFaifoMono-Medium.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/InterVariable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/InterVariable-Italic.woff2") format("woff2");
+}
+
+@layer ket.theme {
+  :root {
+    color-scheme: light dark;
+
+    /* Reference: dark application palette. */
+    --faifo-ref-black: #000000;
+    --faifo-ref-white: #ffffff;
+    --faifo-ref-bg-app: #181b20;
+    --faifo-ref-bg-sidebar: #1a1e23;
+    --faifo-ref-bg-main: #1b1f24;
+    --faifo-ref-bg-rail: #1b1f25;
+    --faifo-ref-surface-0: #1a1e23;
+    --faifo-ref-surface-1: #1e2227;
+    --faifo-ref-surface-2: #23282f;
+    --faifo-ref-surface-3: #292f37;
+    --faifo-ref-surface-4: #30363f;
+    --faifo-ref-control: #242930;
+    --faifo-ref-control-hover: #292f37;
+    --faifo-ref-control-active: #313844;
+    /* A veil rather than a step of the ladder: a disabled control stays the same distance
+       above the canvas, a panel or a raised surface instead of dissolving into one of them. */
+    --faifo-ref-control-disabled: rgb(255 255 255 / 6%);
+    --faifo-ref-border-subtle: rgb(255 255 255 / 5.5%);
+    --faifo-ref-border-default: rgb(255 255 255 / 8.5%);
+    --faifo-ref-border-strong: rgb(255 255 255 / 13%);
+    --faifo-ref-border-emphasis: rgb(255 255 255 / 18%);
+    --faifo-ref-border-solid: #30363d;
+    --faifo-ref-text-primary: #f2f4f7;
+    --faifo-ref-text-secondary: #b4bac4;
+    --faifo-ref-text-tertiary: #858d99;
+    --faifo-ref-text-muted: #68717d;
+    --faifo-ref-text-disabled: #636b76;
+    --faifo-ref-text-inverse: #111318;
+
+    /* Reference: brand — Faifo Blue #1746ff. Supporting colours are for identity
+       and illustration; components consume the semantic roles below. */
+    --faifo-ref-accent-100: #dde6ff;
+    --faifo-ref-azure: #0091ff;
+    --faifo-ref-cyan: #4edaff;
+    --faifo-ref-deep: #000064;
+    --faifo-ref-primary-50: #edf2ff;
+    --faifo-ref-primary-100: #dde6ff;
+    --faifo-ref-primary-200: #c2d1ff;
+    --faifo-ref-primary-300: #9eb5ff;
+    --faifo-ref-primary-400: #668cff;
+    --faifo-ref-primary-500: #1746ff;
+    --faifo-ref-primary-600: #1238db;
+    --faifo-ref-primary-700: #102eb3;
+    --faifo-ref-primary-800: #102577;
+    --faifo-ref-primary-900: #111d4a;
+    --faifo-ref-primary: #1746ff;
+    --faifo-ref-primary-hover: #1238db;
+    --faifo-ref-primary-active: #102eb3;
+    --faifo-ref-primary-subtle: #202c4b;
+    --faifo-ref-primary-muted: #23315d;
+    --faifo-ref-primary-border: #415b9c;
+    --faifo-ref-nav-selected: #23315d;
+    --faifo-ref-nav-selected-hover: #2d406c;
+
+    /* Reference: semantic colour families. */
+    --faifo-ref-success: #40c97b;
+    --faifo-ref-success-hover: #4dd487;
+    --faifo-ref-success-bg: rgb(64 201 123 / 13%);
+    --faifo-ref-success-border: rgb(64 201 123 / 22%);
+    --faifo-ref-warning: #e5a93c;
+    --faifo-ref-warning-hover: #efb74e;
+    --faifo-ref-warning-bg: rgb(229 169 60 / 14%);
+    --faifo-ref-warning-border: rgb(229 169 60 / 24%);
+    --faifo-ref-danger: #ef665c;
+    --faifo-ref-danger-hover: #f1766d;
+    --faifo-ref-danger-bg: rgb(239 102 92 / 13%);
+    --faifo-ref-danger-border: rgb(239 102 92 / 28%);
+    --faifo-ref-info: #9eb5ff;
+    --faifo-ref-info-bg: rgb(23 70 255 / 13%);
+    --faifo-ref-info-border: rgb(102 140 255 / 32%);
+    --faifo-ref-status-todo-text: #aab1bc;
+    --faifo-ref-status-todo-bg: rgb(170 177 188 / 10%);
+    --faifo-ref-status-progress-text: #6f9cf8;
+    --faifo-ref-status-progress-bg: rgb(79 126 233 / 14%);
+    --faifo-ref-status-done-text: #4fd184;
+    --faifo-ref-status-done-bg: rgb(54 190 113 / 14%);
+    --faifo-ref-status-paused-text: #e9ad3e;
+    --faifo-ref-status-paused-bg: rgb(233 173 62 / 14%);
+    --faifo-ref-status-overdue-text: #f0645c;
+    --faifo-ref-status-overdue-bg: rgb(240 100 92 / 14%);
+
+    /* Semantic application roles. Light values preserve the package's two-scheme
+       contract; dark values are the canonical KetSuite palette. */
+    --faifo-page-bg: light-dark(#f0eeee, var(--faifo-ref-bg-app));
+    --faifo-app-bg: light-dark(#f0eeee, var(--faifo-ref-bg-app));
+    --faifo-sidebar-bg: light-dark(#f7f5f5, var(--faifo-ref-bg-sidebar));
+    --faifo-right-rail-bg: light-dark(#f7f5f5, var(--faifo-ref-bg-rail));
+    --faifo-panel-bg: light-dark(#faf9f9, var(--faifo-ref-surface-1));
+    --faifo-panel-bg-subtle: light-dark(#f4f2f2, var(--faifo-ref-surface-0));
+    --faifo-surface-raised: light-dark(#fcfbfb, var(--faifo-ref-surface-2));
+    --faifo-surface-hover: light-dark(#f1eff0, var(--faifo-ref-surface-3));
+    --faifo-text-main: light-dark(#24262a, var(--faifo-ref-text-primary));
+    --faifo-text-secondary: light-dark(#5a5c5e, var(--faifo-ref-text-secondary));
+    --faifo-text-muted: light-dark(#717373, var(--faifo-ref-text-tertiary));
+    --faifo-text-disabled: light-dark(#9a9ea2, var(--faifo-ref-text-disabled));
+    --faifo-panel-border: light-dark(#e9e7e8, var(--faifo-ref-border-subtle));
+    --faifo-panel-divider: var(--faifo-panel-border);
+    --faifo-opacity-pending: 0.55;
+    --faifo-border-default: light-dark(#dddcde, var(--faifo-ref-border-default));
+    --faifo-border-strong: light-dark(#cccccd, var(--faifo-ref-border-strong));
+    --faifo-interactive-bg: light-dark(#ffffff, var(--faifo-ref-control));
+    --faifo-interactive-hover: light-dark(#f3f1f1, var(--faifo-ref-control-hover));
+    --faifo-interactive-active: light-dark(#efedee, var(--faifo-ref-control-active));
+    --faifo-interactive-disabled: light-dark(#efedee, var(--faifo-ref-control-disabled));
+    /* The accent is the quieter action blue, not Faifo Blue itself: fills,
+       tracks, selection marks and primary actions share it. Faifo Blue stays the
+       brand reference for identity and the first chart series. */
+    --faifo-accent: #365fd6;
+    --faifo-accent-hover: #3151c6;
+    --faifo-accent-active: #2b46b7;
+    --faifo-accent-subtle: light-dark(#edf2ff, var(--faifo-ref-primary-subtle));
+    --faifo-accent-muted: light-dark(#dde6ff, var(--faifo-ref-primary-muted));
+    --faifo-accent-border: light-dark(#c2d1ff, var(--faifo-ref-primary-border));
+    /* Brand accent is a fill. Dark links use step 300 (8:1 on a panel). */
+    --faifo-accent-text: light-dark(#1238db, var(--faifo-ref-primary-300));
+    /* Light focus follows the accent; dark keeps a lighter blue for 3:1 on panels. */
+    --faifo-focus-border: light-dark(var(--faifo-accent), #668cff);
+    --faifo-focus-ring: 0 0 0 3px light-dark(#dde6ff, rgb(102 140 255 / 24%));
+    /* The halo of a focused control that still holds an invalid value. */
+    /* Selected text and scroll thumbs follow the scheme, not the browser default. */
+    --faifo-selection-bg: light-dark(#cfdcff, rgb(102 140 255 / 36%));
+    --faifo-scrollbar-thumb: light-dark(rgb(24 26 31 / 26%), rgb(255 255 255 / 24%));
+    --faifo-focus-ring-danger: 0 0 0 3px light-dark(#fde4e1, rgb(239 102 92 / 26%));
+    --faifo-on-accent: var(--faifo-ref-white);
+    --faifo-positive: light-dark(#1d5d3b, var(--faifo-ref-success));
+    --faifo-positive-hover: light-dark(#174b30, var(--faifo-ref-success-hover));
+    --faifo-positive-bg: light-dark(#ecf5ef, var(--faifo-ref-success-bg));
+    --faifo-positive-border: light-dark(#c9e7d4, var(--faifo-ref-success-border));
+    --faifo-success: var(--faifo-positive);
+    --faifo-success-hover: var(--faifo-positive-hover);
+    --faifo-success-bg: var(--faifo-positive-bg);
+    --faifo-success-border: var(--faifo-positive-border);
+    --faifo-warning: light-dark(#8b5c12, var(--faifo-ref-warning));
+    --faifo-warning-hover: light-dark(#70490e, var(--faifo-ref-warning-hover));
+    --faifo-warning-bg: light-dark(#fbf3e6, var(--faifo-ref-warning-bg));
+    --faifo-warning-border: light-dark(#eed6ad, var(--faifo-ref-warning-border));
+    --faifo-danger: light-dark(#b42318, var(--faifo-ref-danger));
+    --faifo-danger-hover: light-dark(#912018, var(--faifo-ref-danger-hover));
+    --faifo-danger-bg: light-dark(#fef3f2, var(--faifo-ref-danger-bg));
+    --faifo-danger-border: light-dark(#fecdca, var(--faifo-ref-danger-border));
+    /* Small status text needs AA contrast over tinted dark surfaces. */
+    --faifo-badge-danger-text: light-dark(var(--faifo-danger), var(--faifo-ref-danger-hover));
+    --faifo-info: light-dark(#1238db, var(--faifo-ref-info));
+    --faifo-info-bg: light-dark(#edf2ff, var(--faifo-ref-info-bg));
+    --faifo-info-border: light-dark(#c2d1ff, var(--faifo-ref-info-border));
+    --faifo-nav-selected: light-dark(#dde6ff, var(--faifo-ref-nav-selected));
+    --faifo-nav-selected-hover: light-dark(#c2d1ff, var(--faifo-ref-nav-selected-hover));
+    --faifo-nav-selected-text: light-dark(#102eb3, #dde6ff);
+    --faifo-tab-active-text: light-dark(#1238db, #9eb5ff);
+
+    /* Compatibility names used by the first public component slice. */
+    --faifo-color-canvas: var(--faifo-page-bg);
+    --faifo-color-canvas-raised: var(--faifo-panel-bg-subtle);
+    --faifo-color-surface: var(--faifo-panel-bg);
+    --faifo-color-surface-subtle: var(--faifo-surface-raised);
+    --faifo-color-surface-hover: var(--faifo-surface-hover);
+    --faifo-color-ink: var(--faifo-text-main);
+    --faifo-color-ink-secondary: var(--faifo-text-secondary);
+    --faifo-color-ink-muted: var(--faifo-text-muted);
+    --faifo-color-line: var(--faifo-panel-border);
+    --faifo-color-line-strong: var(--faifo-border-strong);
+    --faifo-color-focus: var(--faifo-focus-border);
+    --faifo-color-focus-ring: light-dark(#dde6ff, rgb(102 140 255 / 24%));
+    --faifo-color-accent: var(--faifo-accent);
+    --faifo-color-accent-hover: var(--faifo-accent-hover);
+    --faifo-color-accent-soft: var(--faifo-accent-subtle);
+    --faifo-color-on-accent: var(--faifo-on-accent);
+    --faifo-color-positive: var(--faifo-positive);
+    --faifo-color-positive-soft: var(--faifo-positive-bg);
+    --faifo-color-warning: var(--faifo-warning);
+    --faifo-color-warning-soft: var(--faifo-warning-bg);
+    --faifo-color-danger: var(--faifo-danger);
+    --faifo-color-danger-soft: var(--faifo-danger-bg);
+    --faifo-color-info: var(--faifo-info);
+    --faifo-color-info-soft: var(--faifo-info-bg);
+
+    /* Type. */
+    --faifo-touch-target: 2.75rem;
+    --faifo-app-topbar-height: 3rem;
+    --faifo-app-topbar-bg: #111d4a;
+    --faifo-app-topbar-text: #f2f5ff;
+    --faifo-app-topbar-muted: #c2d1ff;
+    --faifo-app-topbar-search-bg: #202f60;
+    --faifo-app-topbar-border: #6683bf;
+    --faifo-app-topbar-focus: #9eb5ff;
+    --faifo-help-width: 32rem;
+    --faifo-font-sans:
+      "Porto Faifo Sans", "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --faifo-font-display: var(--faifo-font-sans);
+    --faifo-font-mono: "Porto Faifo Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    /* Dimension reference: Polaris React 13.9.5 / tokens 9.4.2, standard theme.
+       Két keeps its font family, weights, palette and Lucide icons. */
+    --faifo-text-2xs: 0.6875rem;
+    --faifo-text-xs: 0.75rem;
+    --faifo-text-sm: 0.8125rem;
+    --faifo-text-md: 0.875rem;
+    --faifo-text-base: 0.8125rem;
+    --faifo-text-lg: 0.875rem;
+    --faifo-text-xl: 1.25rem;
+    --faifo-text-2xl: 1.5rem;
+    --faifo-text-3xl: 1.875rem;
+    --faifo-text-4xl: 2.25rem;
+    --faifo-line-2xs: 0.75rem;
+    --faifo-line-xs: 1rem;
+    --faifo-line-sm: 1.25rem;
+    --faifo-line-md: 1.25rem;
+    --faifo-line-lg: 1.25rem;
+    --faifo-line-xl: 1.5rem;
+    --faifo-line-2xl: 2rem;
+    --faifo-line-3xl: 2.5rem;
+    --faifo-line-4xl: 3rem;
+    --faifo-page-title-size: var(--faifo-text-2xl);
+    --faifo-page-title-line: var(--faifo-leading-tight);
+    --faifo-leading-tight: 1.2;
+    --faifo-leading-normal: calc(20 / 13);
+    --faifo-leading-relaxed: 1.6;
+    --faifo-weight-normal: 400;
+    --faifo-weight-medium: 500;
+    --faifo-weight-semibold: 600;
+    --faifo-weight-bold: 700;
+
+    /* Spacing. */
+    --faifo-space-0: 0;
+    --faifo-space-0-5: 0.125rem;
+    --faifo-space-1: 0.25rem;
+    --faifo-space-1-5: 0.375rem;
+    --faifo-space-2: 0.5rem;
+    --faifo-space-2-5: 0.625rem;
+    --faifo-space-3: 0.75rem;
+    --faifo-space-4: 1rem;
+    --faifo-space-5: 1.25rem;
+    --faifo-space-6: 1.5rem;
+    --faifo-space-7: 1.75rem;
+    --faifo-space-8: 2rem;
+    --faifo-space-10: 2.5rem;
+    --faifo-space-12: 3rem;
+    --faifo-space-16: 4rem;
+    --faifo-gap-control: var(--faifo-space-2);
+    --faifo-gap-form-row: var(--faifo-space-4);
+    --faifo-gap-field-group: var(--faifo-space-4);
+    --faifo-gap-form-column: var(--faifo-space-6);
+    --faifo-layout-gap: 0.75rem;
+    --faifo-gap-section: var(--faifo-layout-gap);
+    /* A surface's inset and the gap under its heading (Faifo Design visual contract L6). */
+    --faifo-surface-inset: var(--faifo-space-4);
+    --faifo-surface-head-gap: var(--faifo-space-2);
+    --faifo-page-padding-x: var(--faifo-layout-gap);
+    --faifo-page-padding-y: var(--faifo-space-5);
+
+    /* Dimensions and shape. */
+    --faifo-control-height-xs: 1.5rem;
+    --faifo-control-height-sm: 1.75rem;
+    --faifo-control-height-md: 2rem;
+    --faifo-control-height-lg: 2rem;
+    --faifo-control-radius: 0.5rem;
+    --faifo-control-padding-block: var(--faifo-space-1-5);
+    --faifo-control-padding-inline: var(--faifo-space-3);
+    --faifo-input-font-size: var(--faifo-text-sm);
+    --faifo-input-line-height: var(--faifo-line-sm);
+    /* A field label reads one pixel smaller than the value it names. Below tablet width the input
+       grows to 16px so iOS does not zoom, and the label keeps the small text size instead. */
+    --faifo-label-font-size: calc(var(--faifo-input-font-size) - 1px);
+    /* Default/prominent actions map to Polaris large so they align with inputs.
+       Compact maps to medium. Density must not resize these dimensions. */
+    --faifo-action-height: var(--faifo-control-height-md);
+    --faifo-action-font-size: var(--faifo-text-sm);
+    --faifo-action-line-height: var(--faifo-line-sm);
+    --faifo-control-height: var(--faifo-control-height-md);
+    --faifo-control-height-compact: var(--faifo-control-height-sm);
+    --faifo-control-height-prominent: var(--faifo-control-height-lg);
+    --faifo-density-control-height: var(--faifo-control-height-md);
+    --faifo-density-row-height: 2.5rem;
+    --faifo-density-content-gap: var(--faifo-space-4);
+    /* Wide enough for a root section label at the raised text scale
+       ("Chăm sóc khách hàng" at 14px medium). */
+    --faifo-app-switcher-width: 3rem;
+    --faifo-app-switcher-bg: var(--faifo-ref-bg-app);
+    --faifo-app-switcher-text: var(--faifo-ref-text-secondary);
+    --faifo-app-switcher-active: var(--faifo-ref-white);
+    --faifo-app-switcher-hover: var(--faifo-ref-control-hover);
+    --faifo-app-switcher-selected: var(--faifo-ref-surface-2);
+    --faifo-sidebar-width: 14.25rem;
+    --faifo-right-rail-width: 21.25rem;
+    /* Widest inline size of document-style content (API references, help pages), centred in
+       the main column. Operational screens use the full column and do not apply it. */
+    --faifo-reading-width: 75rem;
+    --faifo-sidebar-item-height: 1.875rem;
+    --faifo-sidebar-child-height: 1.75rem;
+    --faifo-sidebar-icon-size: var(--faifo-space-5);
+    --faifo-sidebar-item-gap: var(--faifo-space-2-5);
+    --faifo-sidebar-indent: var(--faifo-space-5);
+    --faifo-table-row-height: 2.5rem;
+    --faifo-table-header-height: 2.625rem;
+    --faifo-table-text-max-width: 28rem;
+    --faifo-table-text-min-width: 12rem;
+    --faifo-table-text-wide-min-width: 18rem;
+    --faifo-row-height: var(--faifo-table-row-height);
+    --faifo-container-field-narrow: 42rem;
+    --faifo-container-rail-collapse: 64rem;
+    --faifo-container-page-wide: 80rem;
+    --faifo-radius-xs: 0.1875rem;
+    --faifo-radius-sm: 0.3125rem;
+    --faifo-radius-md: 0.4375rem;
+    --faifo-radius-lg: 0.5625rem;
+    --faifo-radius-xl: 0.75rem;
+    --faifo-radius-full: 9999px;
+    --faifo-radius-app-region: 0;
+
+    /* Elevation and motion. Each step pairs a tight contact shadow, which keeps
+       the edge crisp, with a wide ambient one that gives the height. A light
+       surface takes a faint ink shadow; a dark surface needs a heavy black one
+       to read at all, so every colour picks its side per scheme. */
+    --faifo-shadow-xs: 0 1px 2px light-dark(rgb(24 26 31 / 8%), rgb(0 0 0 / 32%));
+    --faifo-shadow-sm:
+      0 1px 2px light-dark(rgb(24 26 31 / 7%), rgb(0 0 0 / 30%)),
+      0 2px 6px -1px light-dark(rgb(24 26 31 / 9%), rgb(0 0 0 / 34%));
+    --faifo-shadow-md:
+      0 2px 4px -2px light-dark(rgb(24 26 31 / 8%), rgb(0 0 0 / 32%)),
+      0 8px 20px -4px light-dark(rgb(24 26 31 / 14%), rgb(0 0 0 / 42%));
+    --faifo-shadow-popover:
+      0 2px 6px -2px light-dark(rgb(24 26 31 / 10%), rgb(0 0 0 / 38%)),
+      0 12px 32px -6px light-dark(rgb(24 26 31 / 20%), rgb(0 0 0 / 54%));
+    --faifo-shadow-float: var(--faifo-shadow-popover);
+    /* A dialog sits above the scrim, higher than anything anchored to the page. */
+    --faifo-shadow-dialog:
+      0 4px 12px -4px light-dark(rgb(24 26 31 / 12%), rgb(0 0 0 / 42%)),
+      0 24px 56px -12px light-dark(rgb(24 26 31 / 30%), rgb(0 0 0 / 64%));
+    /* A pressable control rests one hairline above its surface. */
+    --faifo-shadow-control: 0 1px 1px light-dark(rgb(24 26 31 / 6%), rgb(0 0 0 / 26%));
+    /* The lit top edge of a filled control. */
+    --faifo-shadow-control-highlight: inset 0 1px 0 rgb(255 255 255 / 14%);
+    --faifo-duration-fast: 100ms;
+    --faifo-duration-normal: 160ms;
+    --faifo-duration-slow: 240ms;
+    --faifo-ease-default: cubic-bezier(0.2, 0, 0, 1);
+    --faifo-ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --faifo-motion-fast: var(--faifo-duration-fast) var(--faifo-ease-default);
+    --faifo-motion-normal: var(--faifo-duration-normal) var(--faifo-ease-default);
+    /* Stacking: one scale. Page-level layers order everything that floats over the page:
+       sticky < menu < popover < dialog < dock < toast. A call runs across dialogs: the dock
+       stays over them, and they keep its room free. */
+    --faifo-layer-base: 0;
+    --faifo-layer-sticky: 10;
+    --faifo-layer-menu: 40;
+    --faifo-layer-popover: 50;
+    --faifo-layer-dialog: 100;
+    --faifo-layer-dock: 150;
+    --faifo-layer-toast: 200;
+    /* Local layers order parts inside one component's own stacking context (a grid's
+       pinned cells, an editor over its cell); they never compete with page-level layers. */
+    --faifo-layer-local-below: -1;
+    --faifo-layer-local-raised: 1;
+    --faifo-layer-local-overlay: 2;
+    --faifo-layer-local-edge: 3;
+    /* Deprecated: the first z-index names, kept as aliases for consumers. Use --faifo-layer-*. */
+    --faifo-z-base: var(--faifo-layer-base);
+    --faifo-z-sticky: var(--faifo-layer-sticky);
+    --faifo-z-dropdown: var(--faifo-layer-menu);
+    --faifo-z-popover: var(--faifo-layer-popover);
+    --faifo-z-modal: var(--faifo-layer-dialog);
+    --faifo-z-dock: var(--faifo-layer-dock);
+    --faifo-z-toast: var(--faifo-layer-toast);
+
+    /* Component roles. */
+    /* A brand logo choice keeps a white stage in both themes, so its selection ink stays dark. */
+    --faifo-action-logo-stage: var(--faifo-ref-white);
+    --faifo-action-logo-selection: var(--faifo-ref-primary-600);
+    /* A QR code is always black on white, in both themes and in print, so any reader scans it. */
+    --faifo-qr-code-bg: var(--faifo-ref-white);
+    --faifo-qr-code-ink: var(--faifo-ref-black);
+    /* The flat presentation: one white, unframed workspace. */
+    --faifo-flat-bg: var(--faifo-ref-white);
+    /* The grouped presentation: grey canvas and chrome, off-white working groups under white
+       fields, and a single boundary per group. Its layout rebinds the roles to these. */
+    --faifo-grouped-page-bg: light-dark(#efeff1, var(--faifo-ref-bg-app));
+    --faifo-grouped-panel-bg: light-dark(#f9f9fa, var(--faifo-ref-surface-1));
+    --faifo-grouped-app-bg: light-dark(#efeff1, var(--faifo-ref-bg-app));
+    --faifo-grouped-sidebar-bg: light-dark(#f7f5f5, var(--faifo-ref-bg-sidebar));
+    --faifo-grouped-nav-selected: light-dark(var(--faifo-ref-primary-50), var(--faifo-ref-nav-selected));
+    --faifo-grouped-nav-selected-hover: light-dark(var(--faifo-ref-primary-100), var(--faifo-ref-nav-selected-hover));
+    --faifo-grouped-panel-bg-subtle: light-dark(#f3f3f5, var(--faifo-ref-surface-0));
+    --faifo-grouped-surface-raised: light-dark(#fcfcfd, var(--faifo-ref-surface-2));
+    --faifo-grouped-surface-hover: light-dark(#f0f1f3, var(--faifo-ref-surface-3));
+    --faifo-grouped-panel-border: light-dark(#e2e4e8, var(--faifo-ref-border-subtle));
+    --faifo-grouped-sidebar-border: light-dark(#e9e7e8, rgb(255 255 255 / 7%));
+    --faifo-grouped-table-header-bg: light-dark(#f0f1f3, #282d34);
+    --faifo-grouped-table-row-hover: light-dark(#f2f2f4, rgb(255 255 255 / 2.7%));
+    --faifo-grouped-input-bg-hover: light-dark(#fdfdfe, #292f36);
+    --faifo-grouped-interactive-hover: light-dark(#f2f2f4, var(--faifo-ref-control-hover));
+    --faifo-grouped-interactive-active: light-dark(#f0f1f3, var(--faifo-ref-control-active));
+    --faifo-grouped-interactive-disabled: light-dark(#f0f1f3, var(--faifo-ref-control-disabled));
+    /* Page chrome and the canvas remain quiet; individual surfaces own their
+       fill. Dark mode keeps its existing panel/header and canvas hierarchy. */
+    --faifo-page-chrome-bg: light-dark(var(--faifo-page-bg), var(--faifo-panel-bg));
+    --faifo-page-content-bg: var(--faifo-page-bg);
+    /* Action fills are the accent and keep at least 5.58:1 white-label contrast. */
+    --faifo-action-primary-bg: var(--faifo-accent);
+    --faifo-action-primary-hover: var(--faifo-accent-hover);
+    --faifo-action-primary-active: var(--faifo-accent-active);
+    --faifo-action-primary-ink: var(--faifo-on-accent);
+    --faifo-action-status-ink: light-dark(var(--faifo-ref-white), var(--faifo-ref-bg-main));
+    --faifo-input-bg: light-dark(#ffffff, #252a31);
+    --faifo-input-bg-hover: light-dark(#fdfcfc, #292f36);
+    --faifo-input-bg-focus: light-dark(#ffffff, #262c35);
+    --faifo-input-border: light-dark(#dddcde, rgb(255 255 255 / 10%));
+    --faifo-input-border-hover: light-dark(#cccccd, rgb(255 255 255 / 17%));
+    --faifo-input-border-focus: var(--faifo-focus-border);
+    --faifo-input-placeholder: light-dark(#717373, #707985);
+    --faifo-input-text: light-dark(#24262a, #e9ecf1);
+    --faifo-input-ring: var(--faifo-focus-ring);
+    --faifo-field-bg: var(--faifo-input-bg);
+    --faifo-field-border: var(--faifo-input-border);
+    --faifo-table-bg: light-dark(var(--faifo-panel-bg), transparent);
+    --faifo-table-header-bg: light-dark(#efedee, #282d34);
+    --faifo-table-header-text: light-dark(#5a5c5e, #9da4af);
+    --faifo-table-row-bg: transparent;
+    --faifo-table-row-hover: light-dark(#f3f1f1, rgb(255 255 255 / 2.7%));
+    --faifo-table-row-selected: light-dark(#edf2ff, var(--faifo-ref-primary-subtle));
+    --faifo-table-border: var(--faifo-panel-border);
+    /* Six categorical chart hues. The first two are the pair most often
+       compared; red sits last because it reads as a warning elsewhere. Dark
+       marks are lifted for contrast rather than darkened. */
+    --faifo-chart-1: light-dark(#1746ff, #9eb5ff);
+    --faifo-chart-2: light-dark(#1d7a52, #3fc98a);
+    --faifo-chart-3: light-dark(#b5761a, #e8ab45);
+    --faifo-chart-4: light-dark(#7a4bad, #b389e8);
+    --faifo-chart-5: light-dark(#1a7d8c, #45c2d1);
+    --faifo-chart-6: light-dark(#a83a3a, #ef7a72);
+    --faifo-chart-track: light-dark(#efedee, rgb(255 255 255 / 5.5%));
+
+    /* Terminal: the 16 ANSI colours, drawn on --faifo-page-bg. Each reads at 4.5:1 or more
+       except the slot that is the background's own colour: black (0) on dark and
+       bright white (15) on light. Bright colours are lighter on dark, darker on light. */
+    --faifo-terminal-ansi-0: light-dark(#24262a, #30363f); /* black */
+    --faifo-terminal-ansi-1: light-dark(#b42318, #ef665c); /* red */
+    --faifo-terminal-ansi-2: light-dark(#1d5d3b, #40c97b); /* green */
+    --faifo-terminal-ansi-3: light-dark(#8b5c12, #e5a93c); /* yellow */
+    --faifo-terminal-ansi-4: light-dark(#1238db, #668cff); /* blue */
+    --faifo-terminal-ansi-5: light-dark(#7a4bad, #b389e8); /* magenta */
+    --faifo-terminal-ansi-6: light-dark(#156b78, #45c2d1); /* cyan */
+    --faifo-terminal-ansi-7: light-dark(#5a5c5e, #b4bac4); /* white */
+    --faifo-terminal-ansi-8: light-dark(#6b6d6d, #858d99); /* bright black */
+    --faifo-terminal-ansi-9: light-dark(#912018, #ff8a80); /* bright red */
+    --faifo-terminal-ansi-10: light-dark(#174b30, #5fe39a); /* bright green */
+    --faifo-terminal-ansi-11: light-dark(#70490e, #f5c66a); /* bright yellow */
+    --faifo-terminal-ansi-12: light-dark(#102eb3, #9eb5ff); /* bright blue */
+    --faifo-terminal-ansi-13: light-dark(#63398f, #d0b0f5); /* bright magenta */
+    --faifo-terminal-ansi-14: light-dark(#11555f, #4edaff); /* bright cyan */
+    --faifo-terminal-ansi-15: light-dark(#ffffff, #f2f4f7); /* bright white */
+
+    --faifo-sidebar-border: light-dark(#e9e7e8, rgb(255 255 255 / 7%));
+    --faifo-right-rail-border: var(--faifo-sidebar-border);
+  }
+
+  :root[data-theme="light"],
+  [data-faifo-design][data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"],
+  [data-faifo-design][data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  [data-faifo-design][data-density="compact"] {
+    --faifo-density-control-height: var(--faifo-control-height-md);
+    --faifo-density-row-height: 2.5rem;
+    --faifo-density-content-gap: var(--faifo-space-3);
+  }
+
+  [data-faifo-design][data-density="comfortable"] {
+    --faifo-density-control-height: var(--faifo-control-height-lg);
+    --faifo-density-row-height: 2.5rem;
+    --faifo-density-content-gap: var(--faifo-space-4);
+  }
+
+  [data-faifo-design] {
+    --faifo-control-height: var(--faifo-density-control-height);
+    --faifo-row-height: var(--faifo-density-row-height);
+  }
+
+  /* Responsive dimensions at md (768px). Page identity is compact on phones;
+     ordinary body text is unchanged and editable text grows to 16px. */
+  @media (max-width: 47.9375rem) {
+    :root {
+      --faifo-page-title-size: 1rem;
+      --faifo-text-2xl: 1.25rem;
+      --faifo-text-3xl: 1.5rem;
+      --faifo-text-4xl: 1.875rem;
+      --faifo-line-2xl: 1.5rem;
+      --faifo-line-3xl: 2rem;
+      --faifo-line-4xl: 2.5rem;
+      --faifo-control-height-xs: 1.75rem;
+      --faifo-control-height-sm: 2rem;
+      --faifo-control-height-md: 2.25rem;
+      --faifo-control-height-lg: 2.25rem;
+      --faifo-density-row-height: 3.25rem;
+      --faifo-table-row-height: 3.25rem;
+      --faifo-input-font-size: 1rem;
+      --faifo-input-line-height: 1.5rem;
+      --faifo-label-font-size: var(--faifo-text-sm);
+      --faifo-layout-gap: 0.5rem;
+      --faifo-surface-inset: var(--faifo-space-3);
+      --faifo-page-padding-y: var(--faifo-space-2);
+    }
+
+    [data-faifo-design][data-density="compact"] {
+      --faifo-density-row-height: 2.75rem;
+    }
+
+    [data-faifo-design][data-density="comfortable"] {
+      --faifo-density-row-height: 3.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-faifo-design] {
+      --faifo-duration-fast: 0.01ms;
+      --faifo-duration-normal: 0.01ms;
+      --faifo-duration-slow: 0.01ms;
+    }
+  }
+}

@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { DatePicker, DateRangePicker, Field } from '@ketvietlab/design-system'
-import type { DatePickerProps, DatePickerLabels, DateRangePreset } from '@ketvietlab/design-system'
-import { DatePickerExamples, componentRegistry } from '@ketvietlab/design-system/catalogue'
-import { HOOKS } from '../packages/design-system/src/forms/date-time/index.tsx'
+import { DatePicker, DateRangePicker, Field } from 'faifo-design'
+import type { DatePickerProps, DatePickerLabels, DateRangePreset } from 'faifo-design'
+import { DatePickerExamples, componentRegistry } from 'faifo-design/catalogue'
+import { HOOKS } from '../packages/faifo-design/src/forms/date-time/index.tsx'
 import {
   addDays,
   dayPattern,
@@ -18,7 +18,7 @@ import {
   parseDay,
   presetRange,
   withinBounds,
-} from '../packages/design-system/src/forms/date-time/date-math.js'
+} from '../packages/faifo-design/src/forms/date-time/date-math.js'
 
 const render = (view: Parameters<typeof renderToString>[0]) =>
   renderToString(view).replace(/<!--.*?-->/gs, '')
@@ -125,7 +125,7 @@ test('DatePicker retains native field semantics with a separately labelled dialo
   assert.match(html, /popover="auto" role="dialog" aria-labelledby="day-calendar-title"/)
   assert.doesNotMatch(html, /<label[^>]*>[\s\S]*?<button[\s\S]*?<\/label>/)
   for (const state of [{ disabled: true }, { readOnly: true }])
-    assert.match(render(<DatePicker {...props} {...state} />), /<button[^>]*name="kv-date-open"[^>]*disabled/)
+    assert.match(render(<DatePicker {...props} {...state} />), /<button[^>]*name="faifo-date-open"[^>]*disabled/)
 })
 
 test('DateRangePicker exposes seven Vietnamese presets without extra submitted values', () => {
@@ -181,7 +181,7 @@ test('DatePicker localizes Japanese commands and declares controlled civil dates
 })
 
 test('calendar hooks, runtime ownership and catalogue examples stay in the public contract', () => {
-  const css = readFileSync('packages/design-system/src/forms/date-time/styles.css', 'utf8')
+  const css = readFileSync('packages/faifo-design/src/forms/date-time/styles.css', 'utf8')
   for (const hook of HOOKS) assert.ok(css.includes(`[data-ui="${hook}"]`), hook)
   assert.match(css, /:popover-open/)
   assert.match(css, /height: 100dvh/)
@@ -190,7 +190,7 @@ test('calendar hooks, runtime ownership and catalogue examples stay in the publi
   assert.match(css, /env\(safe-area-inset-bottom\)/)
   assert.match(css, /data-in-range="true"/)
   assert.match(css, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/)
-  const view = readFileSync('packages/design-system/src/forms/date-time/index.tsx', 'utf8')
+  const view = readFileSync('packages/faifo-design/src/forms/date-time/index.tsx', 'utf8')
   assert.doesNotMatch(view, /\b(?:window|document|fetch)\b|new Date\(/)
   const html = render(<DatePickerExamples />)
   for (const id of [
@@ -279,7 +279,7 @@ test('a record date field uses its resolved screen locale for both date and date
 
 // A compound control spans a form row, while its children own their internal grid.
 test('record form full-span rules do not reach into date/time parts', () => {
-  const css = readFileSync('packages/design-system/src/patterns/record-form/styles.css', 'utf8')
+  const css = readFileSync('packages/faifo-design/src/patterns/record-form/styles.css', 'utf8')
   assert.doesNotMatch(css, /\[data-ui="form-grid"\] \[data-ui="field"\]/)
   const auth = readFileSync('packages/ketsuite/src/modules/backend/design/auth.css', 'utf8')
   assert.doesNotMatch(auth, /^ {2}\[data-ui="field"\]/m)

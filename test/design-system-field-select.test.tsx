@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { Field } from '@ketvietlab/design-system'
+import { Field } from 'faifo-design'
 
 const units = [
   { value: 'unit', label: 'Unit' },
@@ -81,7 +81,7 @@ test('a native select keeps its chevron on the control row below the label', () 
   )
   assert.match(html, /data-kind="select"/)
   const css = readFileSync(
-    new URL('../../packages/design-system/src/primitives/field/styles.css', import.meta.url),
+    new URL('../../packages/faifo-design/src/primitives/field/styles.css', import.meta.url),
     'utf8',
   )
   assert.match(css, /\[data-kind="select"\] > select\[data-ui="field-control"\] \{\s+grid-row: 2;/)

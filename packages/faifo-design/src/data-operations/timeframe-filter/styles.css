@@ -1,0 +1,112 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="timeframe"] {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--faifo-space-1) var(--faifo-space-3);
+  }
+
+  :where([data-faifo-design]) [data-ui="timeframe-menu"] {
+    position: relative;
+    flex: 0 0 auto;
+  }
+
+  :where([data-faifo-design]) [data-ui="timeframe-trigger"] {
+    display: inline-flex;
+    min-height: var(--faifo-control-height-sm);
+    align-items: center;
+    gap: var(--faifo-space-2);
+    padding-inline: var(--faifo-space-3);
+    border: 1px solid var(--faifo-border-strong);
+    border-radius: var(--faifo-radius-sm);
+    background: var(--faifo-panel-bg);
+    color: var(--faifo-color-ink);
+    cursor: pointer;
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+    list-style: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="timeframe-trigger"]::-webkit-details-marker {
+    display: none;
+  }
+
+  /* The chevron is decoration for a disclosure the markup already states. */
+  :where([data-faifo-design]) [data-ui="timeframe-trigger"] > [data-ui="icon"] {
+    margin-inline-start: var(--faifo-space-1);
+    color: var(--faifo-color-ink-secondary);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="timeframe-menu"][open]
+    > [data-ui="timeframe-trigger"]
+    > [data-ui="icon"] {
+    transform: rotate(180deg);
+  }
+
+  :where([data-faifo-design]) [data-ui="timeframe-label"] {
+    color: var(--faifo-color-ink-secondary);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-weight: var(--faifo-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  :where([data-faifo-design]) [data-ui="timeframe-value"] {
+    font-weight: var(--faifo-weight-semibold);
+  }
+
+  :where([data-faifo-design]) [data-ui="timeframe-content"] {
+    position: absolute;
+    z-index: var(--faifo-layer-menu);
+    inset-block-start: calc(100% + var(--faifo-space-1));
+    inset-inline-start: 0;
+    display: grid;
+    min-inline-size: 14rem;
+    max-block-size: 24rem;
+    padding: var(--faifo-space-1);
+    overflow: auto;
+    border: 1px solid var(--faifo-border-strong);
+    border-radius: var(--faifo-radius-sm);
+    background: var(--faifo-panel-bg);
+    box-shadow: var(--faifo-shadow-popover);
+  }
+
+  :where([data-faifo-design]) [data-ui="timeframe-option"] {
+    display: grid;
+    min-height: var(--faifo-control-height-sm);
+    align-content: center;
+    padding: var(--faifo-space-1) var(--faifo-space-2);
+    border-radius: var(--faifo-radius-sm);
+    color: var(--faifo-color-ink);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+    text-decoration: none;
+  }
+
+  :where([data-faifo-design])
+    :is([data-ui="timeframe-option"]:hover, [data-ui="timeframe-option"][data-active="true"]) {
+    background: var(--faifo-accent-subtle);
+  }
+
+  :where([data-faifo-design]) [data-ui="timeframe-option-label"] {
+    font-weight: var(--faifo-weight-medium);
+  }
+
+  :where([data-faifo-design]) [data-ui="timeframe-option-detail"] {
+    color: var(--faifo-color-ink-secondary);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where([data-faifo-design])
+    :is([data-ui="timeframe-range"], [data-ui="timeframe-asof"], [data-ui="timeframe-note"]) {
+    color: var(--faifo-color-ink-secondary);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -3,7 +3,7 @@ import test from 'node:test'
 import {
   createMermaidTheme,
   hasMermaidOverrides,
-} from '../packages/design-system/src/runtime/mermaid-theme.js'
+} from '../packages/faifo-design/src/runtime/mermaid-theme.js'
 
 const palette = {
   background: '#ffffff',
@@ -45,10 +45,10 @@ test('shared Mermaid gives process and outcome roles the same meaning on both th
     assert.equal(theme.themeVariables.noteBkgColor, p.warningSoft)
     for (const role of /** @type {const} */ (['accent', 'positive', 'warning', 'danger'])) {
       // Stadiums and newer Mermaid shapes render paths, not just rectangles.
-      assert.ok(theme.themeCSS.includes(`.node.kv-${role} path`))
+      assert.ok(theme.themeCSS.includes(`.node.faifo-${role} path`))
       assert.ok(theme.themeCSS.includes(`fill: ${p[`${role}Soft`]}`))
     }
-    assert.match(theme.themeCSS, /kv-decision[^}]+stroke-dasharray:/)
+    assert.match(theme.themeCSS, /faifo-decision[^}]+stroke-dasharray:/)
     assert.match(theme.themeCSS, /edgeLabel rect[^}]+rx:/)
   }
 })
@@ -64,7 +64,7 @@ test('shared Mermaid keeps compact geometry and rounded connectors without HTML 
   for (const key of ['secure', 'theme', 'themeCSS', 'flowchart', 'layout'])
     assert.ok(theme.secure.includes(key))
   assert.equal(
-    hasMermaidOverrides('flowchart TD\n A("Ready?"):::kv-decision -->|Yes| B(["Done"]):::kv-positive'),
+    hasMermaidOverrides('flowchart TD\n A("Ready?"):::faifo-decision -->|Yes| B(["Done"]):::faifo-positive'),
     false,
   )
   for (const source of [

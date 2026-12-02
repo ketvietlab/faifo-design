@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { Button, Field } from '@ketvietlab/design-system'
+import { Button, Field } from 'faifo-design'
 
 test('a field with an action puts the entry and its command in one row of the control column', () => {
   const html = renderToString(
@@ -26,18 +26,18 @@ test('a field with an action puts the entry and its command in one row of the co
 })
 
 test('the row keeps the entry compact and its command right after it', () => {
-  const css = readFileSync('packages/design-system/src/primitives/field/styles.css', 'utf8')
+  const css = readFileSync('packages/faifo-design/src/primitives/field/styles.css', 'utf8')
   // The row sits in the field's one column below the label, the way a bare control does.
   assert.match(css, /\[data-ui="field-input"\],\s*\[data-ui="field-row"\]\s*\) \{\s*grid-column: 1;/u)
   const rule = (selector: string) =>
     css.match(new RegExp(`${selector.replace(/[[\]()*]/gu, '\\$&')} \\{(?<body>[^}]+)\\}`, 'u'))?.groups
       ?.body ?? ''
-  assert.match(rule('[data-ui="field-row"]'), /display: flex;[\s\S]*gap: var\(--kv-space-2\)/u)
+  assert.match(rule('[data-ui="field-row"]'), /display: flex;[\s\S]*gap: var\(--faifo-space-2\)/u)
   assert.match(rule('[data-ui="field-row"] > :first-child'), /max-inline-size: 20rem/u)
   assert.match(rule('[data-ui="field-row"] > :not(:first-child)'), /flex: none/u)
 })
 
-const source = readFileSync('packages/design-system/src/runtime/index.js', 'utf8')
+const source = readFileSync('packages/faifo-design/src/runtime/index.js', 'utf8')
 const enter = source.slice(
   source.indexOf('    // Enter in a short entry'),
   source.indexOf('    // Native dialogs own Escape'),

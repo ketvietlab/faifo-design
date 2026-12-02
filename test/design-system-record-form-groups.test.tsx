@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { RecordForm, Surface } from '@ketvietlab/design-system'
+import { RecordForm, Surface } from 'faifo-design'
 
 test('public grouped RecordForm owns one save, peer dividers and field associations without nested working frames', () => {
   const html = renderToString(

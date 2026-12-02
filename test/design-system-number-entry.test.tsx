@@ -8,11 +8,11 @@ import {
   NumberField,
   numberControlValue,
   parseLocaleNumber,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 import {
   attachNumberEntry,
   normalizeNumberEntries,
-} from '../packages/design-system/src/runtime/number-entry.js'
+} from '../packages/faifo-design/src/runtime/number-entry.js'
 
 // A Vietnamese reader writes 28 600 as "28.600" and 28,6 as "28,6"; an English reader the other way
 // round. The field must read what each meant, and the server must receive one plain decimal.
@@ -195,7 +195,7 @@ test('NumberField and MoneyField with a locale are text inputs showing the reade
 })
 
 test('the shared runtime attaches number entry and removes it with everything else', () => {
-  const runtime = readFileSync('packages/design-system/src/runtime/index.js', 'utf8')
+  const runtime = readFileSync('packages/faifo-design/src/runtime/index.js', 'utf8')
   assert.match(runtime, /import \{ attachNumberEntry \} from '\.\/number-entry\.js'/u)
   assert.match(runtime, /const cleanupNumberEntry = attachNumberEntry\(document\)/u)
   assert.match(runtime, /cleanupApplyOnInput\(\)\n\s*cleanupNumberEntry\(\)/u)

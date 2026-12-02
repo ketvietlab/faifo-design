@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { attachDatePickers } from '../packages/design-system/src/forms/date-time/runtime.js'
+import { attachDatePickers } from '../packages/faifo-design/src/forms/date-time/runtime.js'
 
 test('date-time runtime: a mounted compound control follows later disabled and readonly changes and disposes its observer', () => {
   class Element extends EventTarget {

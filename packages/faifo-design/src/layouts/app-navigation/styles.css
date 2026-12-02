@@ -1,0 +1,560 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="app-navigation"] {
+    position: relative;
+    height: 100%;
+    min-height: 100%;
+    overflow: hidden;
+    color: var(--faifo-text-main);
+  }
+
+  :where([data-faifo-design]) details[data-ui="app-navigation"]::details-content {
+    content-visibility: visible;
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-trigger"] {
+    display: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-layer"],
+  :where([data-faifo-design]) [data-ui="navigation-drawer"] {
+    height: 100%;
+    min-height: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-layer"] {
+    position: absolute;
+    inset: 0;
+  }
+
+  :where([data-faifo-design])
+    details[data-ui="app-navigation"]:not([open])
+    > [data-ui="navigation-layer"] {
+    display: block;
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-backdrop"] {
+    display: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-drawer"] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    background: var(--faifo-sidebar-bg);
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-header"] {
+    display: flex;
+    min-height: 3.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--faifo-space-3);
+    padding: var(--faifo-space-3);
+    border-bottom: 1px solid var(--faifo-sidebar-border);
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-header"] > div {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-header"][data-has-tools="true"] {
+    min-height: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    padding: 0 var(--faifo-space-3);
+    gap: var(--faifo-space-1);
+    border-bottom: 0;
+  }
+  /* The tools header is one fixed row, so its two lines of identity never wrap out of it. */
+  :where([data-faifo-design])
+    [data-ui="navigation-header"][data-has-tools="true"]
+    :is([data-ui="navigation-identity"], [data-ui="navigation-context"]) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :where([data-faifo-design]) [data-ui="navigation-header"] > [data-ui="navigation-tools"] {
+    display: flex;
+    flex: 0 0 auto;
+    gap: var(--faifo-space-1);
+  }
+  :where([data-faifo-design])
+    [data-ui="navigation-tools"]
+    :is([data-ui="navigation-search-toggle"], [data-ui="navigation-collapse"]) {
+    display: grid;
+    place-items: center;
+    width: var(--faifo-space-8);
+    height: var(--faifo-space-8);
+    padding: 0;
+    border: 0;
+    border-radius: var(--faifo-radius-sm);
+    background: transparent;
+    color: var(--faifo-text-secondary);
+    cursor: pointer;
+  }
+  :where([data-faifo-design])
+    [data-ui="navigation-tools"]
+    :is([data-ui="navigation-search-toggle"], [data-ui="navigation-collapse"]):hover {
+    background: var(--faifo-interactive-hover);
+    color: var(--faifo-text-main);
+  }
+  :where([data-faifo-design])
+    [data-ui="navigation-tools"]
+    :is([data-ui="navigation-search-toggle"], [data-ui="navigation-collapse"]):focus-visible {
+    outline: 2px solid var(--faifo-color-focus);
+    outline-offset: -2px;
+  }
+  :where([data-faifo-design]) [data-ui="navigation-tools"] [data-ui="icon"] {
+    width: 1rem;
+    height: 1rem;
+  }
+  :where([data-faifo-design]) [data-ui="navigation-search"] {
+    padding: var(--faifo-space-1) var(--faifo-space-3) var(--faifo-space-2);
+  }
+  :where([data-faifo-design]) [data-ui="navigation-search-input"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: var(--faifo-space-8);
+    padding-inline: var(--faifo-space-2);
+    border: 1px solid var(--faifo-border-default);
+    border-radius: var(--faifo-radius-sm);
+    background: var(--faifo-input-bg);
+    color: var(--faifo-text-main);
+    font: inherit;
+    font-size: var(--faifo-text-sm);
+    outline-color: var(--faifo-color-focus);
+  }
+  :where([data-faifo-design]) [data-ui="navigation-search-empty"] {
+    margin: var(--faifo-space-2) 0 0;
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+  }
+  :where([data-faifo-design])
+    [data-ui="app-navigation"]
+    :is(
+      [data-ui="navigation-search"],
+      [data-ui="navigation-search-empty"],
+      [data-ui="navigation-groups"] [hidden]
+    )[hidden] {
+    display: none;
+  }
+  @media (width < 48rem) {
+    :where([data-faifo-design]) [data-ui="navigation-tools"] [data-ui="navigation-collapse"] {
+      display: none;
+    }
+    :where([data-faifo-design])
+      [data-ui="navigation-tools"]
+      :is([data-ui="navigation-search-toggle"], [data-ui="navigation-collapse"]),
+    :where([data-faifo-design]) [data-ui="navigation-search-input"] {
+      min-width: var(--faifo-touch-target);
+      height: var(--faifo-touch-target);
+    }
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-identity"] {
+    font-size: var(--faifo-text-base);
+    line-height: var(--faifo-line-sm);
+    font-weight: var(--faifo-weight-semibold);
+    letter-spacing: -0.01em;
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-context"] {
+    margin-top: var(--faifo-space-1);
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-close"] {
+    display: none;
+    width: var(--faifo-touch-target);
+    height: var(--faifo-touch-target);
+    flex: 0 0 var(--faifo-touch-target);
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--faifo-border-default);
+    border-radius: var(--faifo-radius-sm);
+    background: transparent;
+    color: var(--faifo-text-secondary);
+    cursor: pointer;
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-groups"] {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--faifo-space-5);
+    padding: var(--faifo-space-2) var(--faifo-space-2) var(--faifo-space-3);
+    overflow-y: auto;
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-group"] {
+    min-width: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-supplementary"] {
+    display: grid;
+    min-width: 0;
+    gap: var(--faifo-space-5);
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-group-label"] {
+    margin: 0 0 var(--faifo-space-1-5);
+    padding-inline: var(--faifo-space-2);
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-2xs);
+    line-height: var(--faifo-line-2xs);
+    font-weight: var(--faifo-weight-semibold);
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-items"] {
+    display: grid;
+    gap: var(--faifo-space-0-5);
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-branch"] {
+    min-width: 0;
+  }
+
+  :where([data-faifo-design]) :is([data-ui="navigation-item"], [data-ui="navigation-branch-trigger"]) {
+    display: flex;
+    width: 100%;
+    min-height: var(--faifo-sidebar-item-height);
+    align-items: center;
+    gap: var(--faifo-sidebar-item-gap);
+    padding: var(--faifo-space-1) var(--faifo-space-2);
+    border: 1px solid transparent;
+    border-radius: var(--faifo-radius-sm);
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-md);
+    line-height: var(--faifo-line-md);
+    text-decoration: none;
+    cursor: pointer;
+    list-style: none;
+    transition:
+      color var(--faifo-motion-fast),
+      background var(--faifo-motion-fast),
+      border-color var(--faifo-motion-fast);
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-branch-trigger"]::-webkit-details-marker {
+    display: none;
+  }
+
+  :where([data-faifo-design])
+    :is([data-ui="navigation-item"], [data-ui="navigation-branch-trigger"]):hover {
+    background: var(--faifo-surface-hover);
+    color: var(--faifo-text-main);
+  }
+
+  /* Root sections read one weight step above their children: the section list is
+     the page's primary navigation, the children are its detail. */
+  :where([data-faifo-design])
+  :is([data-ui="navigation-item"], [data-ui="navigation-branch-trigger"]):not(
+    [data-ui="navigation-children"] *
+  ) {
+    color: var(--faifo-text-main);
+    font-weight: var(--faifo-weight-medium);
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-item"][data-active="true"] {
+    border-color: var(--faifo-border-default);
+    background: var(--faifo-accent-subtle);
+    color: var(--faifo-text-main);
+    font-weight: var(--faifo-weight-medium);
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-children"] {
+    display: grid;
+    gap: var(--faifo-space-0-5);
+    /* Align the first child label with the parent's label, accounting for the guide. */
+    padding: var(--faifo-space-0-5) 0 var(--faifo-space-1)
+      calc(var(--faifo-sidebar-icon-size) + var(--faifo-sidebar-item-gap) - var(--faifo-space-3) - 1px);
+    margin-left: var(--faifo-space-3);
+    border-left: 1px solid var(--faifo-sidebar-border);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="navigation-children"]
+    :is([data-ui="navigation-item"], [data-ui="navigation-branch-trigger"]) {
+    min-height: var(--faifo-sidebar-child-height);
+    padding: var(--faifo-space-0-5) var(--faifo-space-2);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-children"] [data-ui="navigation-children"] {
+    padding-left: calc(var(--faifo-sidebar-indent) - var(--faifo-space-2) - 1px);
+    margin-left: var(--faifo-space-2);
+  }
+
+  /* A branch without a leading icon has no icon column to indent into: the guide sits
+     under the parent's label and the children start one item inset after it. */
+  :where([data-faifo-design])
+    [data-ui="navigation-branch"]:not(
+      :has(> [data-ui="navigation-branch-trigger"] > [data-ui="navigation-item-leading"])
+    )
+    > [data-ui="navigation-children"] {
+    padding-left: 0;
+    margin-left: var(--faifo-space-2);
+  }
+
+  /* Centre the 1px guide on the parent's icon slot (including its row border).
+     Reduce child inset by the same amount so label alignment does not move. */
+  :where([data-faifo-design])
+    [data-ui="navigation-branch"]:has(
+      > [data-ui="navigation-branch-trigger"] > [data-ui="navigation-item-leading"]
+    )
+    > [data-ui="navigation-children"] {
+    margin-left: calc(var(--faifo-space-2) + var(--faifo-sidebar-icon-size) / 2 + 0.5px);
+    padding-left: calc(
+      var(--faifo-sidebar-icon-size) /
+      2 +
+      var(--faifo-sidebar-item-gap) -
+      var(--faifo-space-2) -
+      1.5px
+    );
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-item-leading"] {
+    display: grid;
+    width: var(--faifo-sidebar-icon-size);
+    flex: 0 0 var(--faifo-sidebar-icon-size);
+    place-items: center;
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-sidebar-icon-size);
+    line-height: 1;
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-item-leading"] [data-ui="icon"] {
+    width: var(--faifo-sidebar-icon-size);
+    height: var(--faifo-sidebar-icon-size);
+    flex: 0 0 var(--faifo-sidebar-icon-size);
+  }
+
+  /* The caret is a smaller glyph centred in the same icon column, so labels stay aligned
+     with sibling items that carry an icon. It points at the children once they are shown. */
+  :where([data-faifo-design]) [data-ui="navigation-item-leading"][data-caret="true"] [data-ui="icon"] {
+    width: var(--faifo-space-4);
+    height: var(--faifo-space-4);
+    flex-basis: var(--faifo-space-4);
+    /* Motion tokens collapse under prefers-reduced-motion. */
+    transition: rotate var(--faifo-motion-fast);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="navigation-branch"][open]
+    > [data-ui="navigation-branch-trigger"]
+    > [data-ui="navigation-item-leading"][data-caret="true"]
+    [data-ui="icon"] {
+    rotate: 90deg;
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-item-copy"] {
+    display: grid;
+    flex: 1 1 0%;
+    min-width: 0;
+    gap: var(--faifo-space-0-5);
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-item-label"],
+  :where([data-faifo-design]) [data-ui="navigation-item-description"] {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-item-description"] {
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-2xs);
+    line-height: var(--faifo-line-2xs);
+    font-weight: var(--faifo-weight-normal);
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-item-count"] {
+    flex: 0 0 auto;
+    min-width: var(--faifo-space-5);
+    padding: var(--faifo-space-0-5) var(--faifo-space-1-5);
+    border-radius: var(--faifo-radius-full);
+    background: var(--faifo-panel-bg-subtle);
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-2xs);
+    line-height: var(--faifo-line-2xs);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  :where([data-faifo-design]) [data-ui="navigation-footer"] {
+    padding: var(--faifo-space-3) var(--faifo-space-4);
+    border-top: 1px solid var(--faifo-sidebar-border);
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+  }
+
+  @media (width < 48rem) {
+    :where([data-faifo-design]) [data-ui="app-navigation"] {
+      height: auto;
+      min-height: 0;
+      overflow: visible;
+    }
+
+    :where([data-faifo-design]) details[data-ui="app-navigation"]:not([open])::details-content {
+      content-visibility: hidden;
+    }
+
+    :where([data-faifo-design]) [data-ui="navigation-trigger"] {
+      display: flex;
+      min-height: 3.25rem;
+      align-items: center;
+      gap: var(--faifo-space-2-5);
+      padding: var(--faifo-space-3) var(--faifo-space-4);
+      color: var(--faifo-text-main);
+      cursor: pointer;
+      font-size: var(--faifo-text-sm);
+      line-height: var(--faifo-line-sm);
+      font-weight: var(--faifo-weight-semibold);
+      list-style: none;
+    }
+
+    :where([data-faifo-design]) [data-ui="navigation-trigger"]::-webkit-details-marker {
+      display: none;
+    }
+
+    :where([data-faifo-design]) [data-ui="navigation-trigger-identity"] {
+      min-width: 0;
+      overflow: hidden;
+      font-size: var(--faifo-text-base);
+      line-height: var(--faifo-line-sm);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    :where([data-faifo-design]) [data-ui="navigation-trigger-label"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    :where([data-faifo-design]) [data-ui="navigation-trigger-icon"] {
+      display: grid;
+      width: var(--faifo-space-4);
+      gap: var(--faifo-space-1);
+    }
+
+    :where([data-faifo-design]) [data-ui="navigation-trigger-icon"] > span {
+      display: block;
+      height: 1px;
+      background: currentcolor;
+    }
+
+    :where([data-faifo-design])
+      details[data-ui="app-navigation"]:not([open])
+      > [data-ui="navigation-layer"] {
+      display: none;
+    }
+
+    :where([data-faifo-design]) [data-ui="navigation-layer"] {
+      position: fixed;
+      z-index: var(--faifo-layer-dialog);
+      inset: 0;
+      display: grid;
+      min-height: 0;
+      height: auto;
+      grid-template-columns: min(20rem, 86vw) minmax(0, 1fr);
+    }
+
+    :where([data-faifo-design]) [data-ui="navigation-backdrop"] {
+      display: block;
+      grid-column: 2;
+      grid-row: 1;
+      padding: 0;
+      border: 0;
+      background: rgb(15 16 18 / 58%);
+      cursor: pointer;
+    }
+
+    :where([data-faifo-design]) [data-ui="navigation-drawer"] {
+      grid-column: 1;
+      grid-row: 1;
+      height: 100dvh;
+      min-height: 100dvh;
+      box-shadow: var(--faifo-shadow-float);
+      animation: faifo-navigation-enter var(--faifo-motion-normal);
+    }
+
+    :where([data-faifo-design]) [data-ui="navigation-close"] {
+      display: grid;
+    }
+  }
+
+  @keyframes faifo-navigation-enter {
+    from {
+      opacity: 0;
+      transform: translateX(-1rem);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+}
+
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="navigation-toggle"] {
+    display: none;
+  }
+  :where([data-faifo-design])
+    [data-ui="navigation-header"]:not(:has([data-ui="navigation-identity"], [data-ui="navigation-context"])) {
+    display: none;
+  }
+  :where([data-faifo-design])
+    [data-ui="app-navigation"][data-external-trigger="true"]
+    > [data-ui="navigation-trigger"] {
+    display: none;
+  }
+  @media (width < 48rem) {
+    :where([data-faifo-design]) [data-ui="navigation-toggle"] {
+      display: grid;
+      place-items: center;
+      width: var(--faifo-touch-target);
+      height: var(--faifo-touch-target);
+      flex: 0 0 var(--faifo-touch-target);
+      padding: 0;
+      border: 0;
+      border-radius: var(--faifo-radius-sm);
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+    :where([data-faifo-design])
+      [data-ui="navigation-header"]:not(
+        :has([data-ui="navigation-identity"], [data-ui="navigation-context"])
+      ) {
+      display: flex;
+      justify-content: flex-end;
+    }
+  }
+}
+
+@layer ket.app {
+  @media (width < 48rem) {
+    :where([data-faifo-design])
+      [data-ui="app-navigation"]
+      :is([data-ui="navigation-item"], [data-ui="navigation-branch-trigger"]) {
+      min-height: var(--faifo-touch-target);
+    }
+  }
+}

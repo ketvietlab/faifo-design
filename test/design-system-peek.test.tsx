@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { Peek, PeekLayout } from '@ketvietlab/design-system'
+import { Peek, PeekLayout } from 'faifo-design'
 
 const render = (view: Parameters<typeof renderToString>[0]) =>
   renderToString(view).replace(/<!--.*?-->/gs, '')
-const sheet = readFileSync('packages/design-system/src/patterns/peek/styles.css', 'utf8')
+const sheet = readFileSync('packages/faifo-design/src/patterns/peek/styles.css', 'utf8')
 
 const peekView = (overrides: Partial<Parameters<typeof Peek>[0]> = {}) => (
   <Peek
@@ -100,39 +100,39 @@ test('an invoker’s aria-controls names one element whether the peek is open or
 test('peek layout CSS: a rail beside the view, sticky when docked, a sheet below 64rem', () => {
   assert.match(
     sheet,
-    /\[data-ui="peek-layout"\] \{[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*gap: var\(--kv-layout-gap\);/,
+    /\[data-ui="peek-layout"\] \{[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*gap: var\(--faifo-layout-gap\);/,
   )
   assert.match(
     sheet,
-    /\[data-ui="peek-layout"\]:has\(> \[data-ui="peek-layout-aside"\] \[data-ui="peek"\]\) \{[^}]*grid-template-columns: minmax\(0, 1fr\) var\(--kv-right-rail-width\);/,
+    /\[data-ui="peek-layout"\]:has\(> \[data-ui="peek-layout-aside"\] \[data-ui="peek"\]\) \{[^}]*grid-template-columns: minmax\(0, 1fr\) var\(--faifo-right-rail-width\);/,
   )
   assert.match(sheet, /\[data-ui="peek-layout-aside"\]:not\(:has\(\[data-ui="peek"\]\)\) \{\s*display: none;/)
   assert.match(
     sheet,
-    /\[data-mode="docked"\] \[data-ui="peek"\] \{\s*position: sticky;\s*top: var\(--kv-layout-gap\);\s*max-height: calc\(100dvh - 2 \* var\(--kv-layout-gap\)\);/,
+    /\[data-mode="docked"\] \[data-ui="peek"\] \{\s*position: sticky;\s*top: var\(--faifo-layout-gap\);\s*max-height: calc\(100dvh - 2 \* var\(--faifo-layout-gap\)\);/,
   )
   // The frame is a card at the canvas level: no shadow, no backdrop.
   assert.match(
     sheet,
-    /\[data-ui="peek"\] \{[^}]*border: 1px solid var\(--kv-panel-border\);[^}]*border-radius: var\(--kv-radius-md\);[^}]*background: var\(--kv-panel-bg\);/,
+    /\[data-ui="peek"\] \{[^}]*border: 1px solid var\(--faifo-panel-border\);[^}]*border-radius: var\(--faifo-radius-md\);[^}]*background: var\(--faifo-panel-bg\);/,
   )
   assert.doesNotMatch(sheet, /backdrop/)
   // Below 64rem (tablet and phone) the rail would starve the view, so the peek is a sheet.
   assert.doesNotMatch(sheet, /47\.9375rem/)
   const phone = sheet.slice(sheet.indexOf('@media (max-width: 63.9375rem)'))
   assert.ok(sheet.includes('@media (max-width: 63.9375rem)'))
-  assert.match(phone, /--kv-peek-sheet-max-height: 60dvh;/)
+  assert.match(phone, /--faifo-peek-sheet-max-height: 60dvh;/)
   assert.match(
     phone,
-    /\[data-mode="docked"\]:has\(> \[data-ui="peek-layout-aside"\] \[data-ui="peek"\]\) \{\s*padding-block-end: var\(--kv-peek-sheet-max-height\);/,
+    /\[data-mode="docked"\]:has\(> \[data-ui="peek-layout-aside"\] \[data-ui="peek"\]\) \{\s*padding-block-end: var\(--faifo-peek-sheet-max-height\);/,
   )
   assert.match(
     phone,
-    /\[data-mode="docked"\]\s+>\s+\[data-ui="peek-layout-aside"\] \{\s*position: fixed;\s*z-index: var\(--kv-z-popover\);/,
+    /\[data-mode="docked"\]\s+>\s+\[data-ui="peek-layout-aside"\] \{\s*position: fixed;\s*z-index: var\(--faifo-z-popover\);/,
   )
-  assert.match(phone, /max-height: var\(--kv-peek-sheet-max-height\);/)
+  assert.match(phone, /max-height: var\(--faifo-peek-sheet-max-height\);/)
   assert.match(
     phone,
-    /\[data-mode="docked"\] \[data-ui="peek"\] \{[^}]*max-height: var\(--kv-peek-sheet-max-height\);[^}]*padding-block-end: env\(safe-area-inset-bottom\);/,
+    /\[data-mode="docked"\] \[data-ui="peek"\] \{[^}]*max-height: var\(--faifo-peek-sheet-max-height\);[^}]*padding-block-end: env\(safe-area-inset-bottom\);/,
   )
 })

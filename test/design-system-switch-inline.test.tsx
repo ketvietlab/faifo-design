@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { Switch } from '../packages/design-system/src/forms/scalar-fields/index.tsx'
+import { Switch } from '../packages/faifo-design/src/forms/scalar-fields/index.tsx'
 
 test('inline Switch keeps native label, checked state and responsive toolbar geometry', () => {
   const html = renderToString(<Switch id="selected" name="selected" label="Đã chọn" checked inline />)
@@ -15,10 +15,10 @@ test('inline Switch keeps native label, checked state and responsive toolbar geo
     /data-layout="inline"/,
   )
   const css = readFileSync(
-    new URL('../packages/design-system/src/forms/scalar-fields/styles.css', import.meta.url),
+    new URL('../packages/faifo-design/src/forms/scalar-fields/styles.css', import.meta.url),
     'utf8',
   )
-  assert.match(css, /\[data-ui="switch-track"\]::after\s*\{[^}]*background: var\(--kv-color-on-accent\);/)
+  assert.match(css, /\[data-ui="switch-track"\]::after\s*\{[^}]*background: var\(--faifo-color-on-accent\);/)
   assert.match(css, /\[data-layout="inline"\]\s*\{\s*grid-template-columns: max-content auto;/)
   assert.match(
     css,

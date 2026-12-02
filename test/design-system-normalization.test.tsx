@@ -1,4 +1,4 @@
-import { exampleApplications } from '../packages/design-system/src/catalogue/application-switcher.ts'
+import { exampleApplications } from '../packages/faifo-design/src/catalogue/application-switcher.ts'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
@@ -36,15 +36,15 @@ import {
   TextArea,
   TextField,
   Tooltip,
-} from '@ketvietlab/design-system'
+} from 'faifo-design'
 
 const render = (view: Parameters<typeof renderToString>[0]) =>
   renderToString(view).replace(/<!--.*?-->/gs, '')
 
 test('both table implementations share contextual flattening without changing scrolling or row dividers', () => {
-  const css = readFileSync('packages/design-system/src/layouts/layering/styles.css', 'utf8')
-  const rule = css.split('}').find((rule) => rule.includes('[data-ui="kt-scroll"]'))!
-  assert.ok(rule, 'KetTable must participate in the shared table layering rule')
+  const css = readFileSync('packages/faifo-design/src/layouts/layering/styles.css', 'utf8')
+  const rule = css.split('}').find((rule) => rule.includes('[data-ui="ft-scroll"]'))!
+  assert.ok(rule, 'FaifoTable must participate in the shared table layering rule')
   for (const owner of ['surface', 'modal-sheet', 'dialog', 'popover-panel', 'record-page-aside']) {
     assert.ok(rule.includes(`[data-ui="${owner}"]`), `missing containing level: ${owner}`)
   }
@@ -52,7 +52,7 @@ test('both table implementations share contextual flattening without changing sc
   assert.match(rule, /border: 0;/)
   assert.match(rule, /border-radius: 0;/)
   assert.match(rule, /background: transparent;/)
-  assert.doesNotMatch(rule, /overflow|kt-cell|kt-row|kt-col/)
+  assert.doesNotMatch(rule, /overflow|ft-cell|ft-row|ft-col/)
 })
 
 test('typography separates visual role, semantic heading and numeric content', () => {
@@ -271,22 +271,22 @@ test('layout exposes token roles and tooltip associates the actual focus target 
 test('a table scroll region is the boundary, so a wrapping Stack keeps its cells at their own width', () => {
   // The region contains its inline size: its table scrolls inside it instead of widening the page.
   for (const [file, selector] of [
-    ['interactions/ket-table/styles.css', '[data-ui="kt-scroll"] {'],
+    ['interactions/faifo-table/styles.css', '[data-ui="ft-scroll"] {'],
     ['patterns/data-table/styles.css', '[data-ui="table-scroll"][data-pattern="data-table"] {'],
   ]) {
-    const css = readFileSync(`packages/design-system/src/${file}`, 'utf8')
+    const css = readFileSync(`packages/faifo-design/src/${file}`, 'utf8')
     const region = css.split('}').find((rule) => rule.includes(selector))
     assert.ok(region, `${file} must own its scroll region`)
     assert.match(region, /overflow-x: auto;/)
     assert.match(region, /contain: inline-size;/)
   }
   // Shrinking the Stack instead takes the min-content of a two-line cell, so its lines collapse and overlap.
-  const layout = readFileSync('packages/design-system/src/layouts/layout/styles.css', 'utf8')
+  const layout = readFileSync('packages/faifo-design/src/layouts/layout/styles.css', 'utf8')
   const stack = layout.split('}').find((rule) => rule.includes('[data-ui="stack"][data-pattern="stack"] {'))
   assert.ok(stack, 'the public Stack must own its layout')
   assert.doesNotMatch(stack, /grid-template-columns/)
   assert.doesNotMatch(layout, /\[data-ui="stack"\]\[data-pattern="stack"\] > \*/)
-  const specimen = readFileSync('packages/design-system/src/catalogue/specimens.tsx', 'utf8')
+  const specimen = readFileSync('packages/faifo-design/src/catalogue/specimens.tsx', 'utf8')
   assert.ok(specimen.includes("id: 'stack-scroll-boundary'"))
 })
 
@@ -295,20 +295,20 @@ test('EmptyState preserves long search terms without widening or clipping a narr
   const markup = render(<EmptyState title={value} message={`No match for ${value}`} />)
   assert.ok(markup.includes(value), 'the reader must still see the complete search term')
   assert.match(markup, /data-ui="empty" data-visual="empty" role="status"/)
-  const css = readFileSync('packages/design-system/src/primitives/feedback/styles.css', 'utf8')
+  const css = readFileSync('packages/faifo-design/src/primitives/feedback/styles.css', 'utf8')
   const rule = css.split('}').find((rule) => rule.includes('[data-ui="empty"][data-visual] {'))!
   assert.match(rule, /grid-template-columns: minmax\(0, 1fr\);/)
   assert.match(rule, /overflow-wrap: anywhere;/)
   assert.doesNotMatch(rule, /overflow:\s*(hidden|clip)/)
   assert.ok(
-    readFileSync('packages/design-system/src/catalogue/specimens.tsx', 'utf8').includes(
+    readFileSync('packages/faifo-design/src/catalogue/specimens.tsx', 'utf8').includes(
       "id: 'empty-long-content'",
     ),
   )
 })
 
 test('stacked data tables override desktop fixed row height at the owning selector', () => {
-  const css = readFileSync('packages/design-system/src/patterns/data-table/styles.css', 'utf8')
+  const css = readFileSync('packages/faifo-design/src/patterns/data-table/styles.css', 'utf8')
   const row = css
     .replace(/\s+/g, ' ')
     .split('}')
@@ -334,7 +334,7 @@ test('stacked data tables override desktop fixed row height at the owning select
 })
 
 test('a stacked data table gives a progress bar the whole row, as it does a field', () => {
-  const css = readFileSync('packages/design-system/src/patterns/data-table/styles.css', 'utf8')
+  const css = readFileSync('packages/faifo-design/src/patterns/data-table/styles.css', 'utf8')
   const full = css
     .replace(/\s+/g, ' ')
     .split('}')
@@ -346,13 +346,13 @@ test('a stacked data table gives a progress bar the whole row, as it does a fiel
 })
 
 test('page gutter and card gaps share the responsive layout token', () => {
-  const css = readFileSync('packages/design-system/src/foundations/tokens.css', 'utf8')
-  const declarations = [...css.matchAll(/--kv-page-padding-x:\s*([^;]+);/g)]
+  const css = readFileSync('packages/faifo-design/src/foundations/tokens.css', 'utf8')
+  const declarations = [...css.matchAll(/--faifo-page-padding-x:\s*([^;]+);/g)]
   assert.ok(declarations.length > 0)
-  for (const match of declarations) assert.equal(match[1], 'var(--kv-layout-gap)')
-  assert.match(css, /--kv-layout-gap: 0\.5rem;/)
-  assert.match(css, /--kv-layout-gap: 0\.75rem;/)
-  assert.match(css, /--kv-gap-section: var\(--kv-layout-gap\);/)
+  for (const match of declarations) assert.equal(match[1], 'var(--faifo-layout-gap)')
+  assert.match(css, /--faifo-layout-gap: 0\.5rem;/)
+  assert.match(css, /--faifo-layout-gap: 0\.75rem;/)
+  assert.match(css, /--faifo-gap-section: var\(--faifo-layout-gap\);/)
 })
 
 test('a mobile location shell reserves no grid height for its closed navigation', () => {
@@ -365,12 +365,12 @@ test('a mobile location shell reserves no grid height for its closed navigation'
     html,
     /<aside data-ui="app-sidebar">Navigation<\/aside><main data-ui="app-main">LocationContent/,
   )
-  const css = readFileSync('packages/design-system/src/layouts/shell/styles.css', 'utf8')
+  const css = readFileSync('packages/faifo-design/src/layouts/shell/styles.css', 'utf8')
   // A zero-height sidebar still occupies an implicit auto grid row. Its track
   // must stay zero, otherwise min-height: 100dvh distributes spare height to it.
   // An explicit legacy topbar keeps its own two-row layout.
   assert.match(
     css,
-    /@media \(width < 48rem\) \{\s*:where\(\[data-kv-design-system\]\)\s*\[data-ui="app-shell"\]\[data-has-location="true"\]:not\(\[data-has-topbar="true"\]\)\s*\{(?:\s|\/\*[\s\S]*?\*\/)*grid-template-rows: 0 minmax\(0, 1fr\);/,
+    /@media \(width < 48rem\) \{\s*:where\(\[data-faifo-design\]\)\s*\[data-ui="app-shell"\]\[data-has-location="true"\]:not\(\[data-has-topbar="true"\]\)\s*\{(?:\s|\/\*[\s\S]*?\*\/)*grid-template-rows: 0 minmax\(0, 1fr\);/,
   )
 })

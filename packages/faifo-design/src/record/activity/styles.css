@@ -1,0 +1,39 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="activity-timeline"],
+  :where([data-faifo-design]) [data-ui="audit-log"] {
+    display: grid;
+    gap: var(--faifo-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="activity-item"] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--faifo-space-3);
+  }
+
+  :where([data-faifo-design]) [data-ui="activity-marker"] {
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-top: var(--faifo-space-2);
+    border-radius: 50%;
+    background: var(--faifo-color-accent);
+  }
+
+  :where([data-faifo-design]) [data-ui="activity-item"] :is(p, time),
+  :where([data-faifo-design]) [data-ui="audit-item"] :is(time, span) {
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+  }
+
+  :where([data-faifo-design]) [data-ui="audit-item"] {
+    display: grid;
+    grid-template-columns: minmax(8rem, auto) minmax(8rem, auto) minmax(0, 1fr);
+    gap: var(--faifo-space-3);
+    padding-block: var(--faifo-space-2);
+    border-bottom: 1px solid var(--faifo-panel-border);
+  }
+}

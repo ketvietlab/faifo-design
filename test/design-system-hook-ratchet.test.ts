@@ -10,7 +10,7 @@ import {
   hookBaselineGrowth,
   HOOKS,
   hookRestyleRatchet,
-} from '../packages/design-system/src/contract/index.ts'
+} from '../packages/faifo-design/src/contract/index.ts'
 
 /**
  * Stylesheets in this workspace that restyle a design-system element may only
@@ -328,7 +328,7 @@ test('hook ratchet: a new pair and a stale entry both fail, naming file, selecto
   assert.deepEqual(report.stale, [{ file: 'b.css', hook: 'tag' }])
   const message = formatHookRatchet(report, 'baseline.json')
   assert.match(message, /a\.css:2 {2}\[data-ui="badge"\] {2}\.x \[data-ui="badge"\]/)
-  assert.match(message, /Change the component in packages\/design-system/)
+  assert.match(message, /Change the component in packages\/faifo-design/)
   assert.match(message, /baseline\.json lists restyles that are gone/)
   assert.match(message, /b\.css {2}tag/)
   const held = hookRestyleRatchet(sheets, HOOKS, { 'a.css': ['badge', 'surface'] })
@@ -347,7 +347,7 @@ test('hook baseline: an entry the target branch does not list fails, naming it',
   const message = formatHookBaselineGrowth(grown, 'baseline.json', 'origin/develop')
   assert.match(message, /baseline\.json lists restyles that origin\/develop does not/)
   assert.match(message, /a\.css {2}badge/)
-  assert.match(message, /packages\/design-system/)
+  assert.match(message, /packages\/faifo-design/)
   assert.equal(formatHookBaselineGrowth([], 'baseline.json', 'origin/develop'), '')
 })
 

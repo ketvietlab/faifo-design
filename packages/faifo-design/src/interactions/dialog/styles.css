@@ -1,0 +1,40 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="dialog"] {
+    display: contents;
+  }
+
+  :where([data-faifo-design]) [data-ui="confirm-dialog-message"] {
+    max-width: 42rem;
+    margin: 0;
+    color: var(--faifo-text-secondary);
+  }
+
+  :where([data-faifo-design]) [data-ui="confirm-dialog-message"] + * {
+    margin-top: var(--faifo-space-4);
+  }
+
+  /*
+   * On a phone every other modal takes the whole screen. A confirmation stays a small card in
+   * the middle: it is one question, and filling the screen makes it read as a page to work in.
+   */
+  @media (max-width: 47.9375rem) {
+    :where([data-faifo-design])
+      [data-ui="dialog"][data-kind="confirm"]
+      [data-ui="modal-layer"][data-presentation="dialog"]:not([data-mode="embedded"]) {
+      padding: var(--faifo-space-4);
+      place-items: center;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="dialog"][data-kind="confirm"]
+      [data-ui="modal-layer"][data-presentation="dialog"]:not([data-mode="embedded"])
+      [data-ui="modal-sheet"][data-size] {
+      width: 100%;
+      height: auto;
+      max-height: calc(100dvh - var(--faifo-space-8));
+      border: 1px solid var(--faifo-color-line-strong);
+      border-radius: var(--faifo-radius-lg);
+      box-shadow: var(--faifo-shadow-dialog);
+    }
+  }
+}

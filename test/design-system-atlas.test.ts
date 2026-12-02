@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { Script } from 'node:vm'
-import { componentRegistry } from '../packages/design-system/src/catalogue/registry.ts'
-import { materializeAtlasDesignSystem } from '../packages/design-system/src/atlas-cli.ts'
+import { componentRegistry } from '../packages/faifo-design/src/catalogue/registry.ts'
+import { materializeAtlasDesignSystem } from '../packages/faifo-design/src/atlas-cli.ts'
 
 test('design system: KetAtlas materialization is complete and reproducible', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'ket-design-system-atlas-'))
+  const directory = mkdtempSync(join(tmpdir(), 'faifo-design-atlas-'))
   try {
     writeFileSync(
       join(directory, 'atlas.json'),
@@ -18,9 +18,9 @@ test('design system: KetAtlas materialization is complete and reproducible', () 
     materializeAtlasDesignSystem(directory)
     materializeAtlasDesignSystem(directory, 'check')
 
-    const css = readFileSync(join(directory, 'assets/ket-design-system.css'), 'utf8')
-    const contracts = readFileSync(join(directory, 'assets/ket-design-system-contracts.js'), 'utf8')
-    const runtime = readFileSync(join(directory, 'assets/ket-design-system-runtime.js'), 'utf8')
+    const css = readFileSync(join(directory, 'assets/faifo-design.css'), 'utf8')
+    const contracts = readFileSync(join(directory, 'assets/faifo-design-contracts.js'), 'utf8')
+    const runtime = readFileSync(join(directory, 'assets/faifo-design-runtime.js'), 'utf8')
     const lock = JSON.parse(readFileSync(join(directory, 'design-system.lock.json'), 'utf8')) as {
       schemaVersion: string
       adapterSchemaVersion: string
@@ -50,18 +50,18 @@ test('design system: KetAtlas materialization is complete and reproducible', () 
       assert.match(contracts, new RegExp(`"${contract}"`, 'u'))
     assert.equal(lock.schemaVersion, 'ketatlas.design-system-lock.v1')
     assert.equal(lock.adapterSchemaVersion, 'ketatlas.design-system-adapter.v1')
-    assert.equal(lock.adapter, '@ketvietlab/design-system')
+    assert.equal(lock.adapter, 'faifo-design')
     assert.equal(lock.registeredComponents, componentRegistry.length)
     assert.deepEqual(
       lock.files.map((file) => file.path),
       [
-        'assets/ket-design-system.css',
-        'assets/ket-design-system-contracts.js',
-        'assets/ket-design-system-runtime.js',
+        'assets/faifo-design.css',
+        'assets/faifo-design-contracts.js',
+        'assets/faifo-design-runtime.js',
       ],
     )
 
-    writeFileSync(join(directory, 'assets/ket-design-system.css'), `${css}/* stale */\n`)
+    writeFileSync(join(directory, 'assets/faifo-design.css'), `${css}/* stale */\n`)
     assert.throws(
       () => materializeAtlasDesignSystem(directory, 'check'),
       /KetAtlas design-system materialization is stale/u,

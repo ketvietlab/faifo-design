@@ -1,6 +1,6 @@
 // Builds the public package stylesheet from its canonical CSS import graph.
 //
-// Consumers resolve @ketvietlab/design-system/styles.css directly. Keeping the
+// Consumers resolve faifo-design/styles.css directly. Keeping the
 // bundle in the design-system package (rather than copying it into KetSuite)
 // preserves one source of truth and gives the complete graph one cache identity.
 
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import * as esbuild from 'esbuild'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const SOURCE = join(ROOT, 'packages/design-system/src/styles.css')
+const SOURCE = join(ROOT, 'packages/faifo-design/src/styles.css')
 
 /** @param {string} output */
 export async function buildDesignSystemStyles(output) {
@@ -26,7 +26,7 @@ export async function buildDesignSystemStyles(output) {
     // fonts keeps that bundle relocatable without a separate font asset route.
     loader: { '.woff2': 'dataurl' },
     banner: {
-      css: '/* Generated from @ketvietlab/design-system/src/styles.css — do not edit. */',
+      css: '/* Generated from faifo-design/src/styles.css — do not edit. */',
     },
     logLevel: 'warning',
   })
@@ -34,7 +34,7 @@ export async function buildDesignSystemStyles(output) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const output = join(ROOT, 'packages/design-system/dist/styles.css')
+  const output = join(ROOT, 'packages/faifo-design/dist/styles.css')
   await buildDesignSystemStyles(output)
   console.log('built public design-system stylesheet')
 }

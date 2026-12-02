@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { QrCode, qrSvg } from '@ketvietlab/design-system'
+import { QrCode, qrSvg } from 'faifo-design'
 // The encoder stays internal to the package: the public contract is the drawn symbol.
 import {
   alignmentCentres,
@@ -10,16 +10,16 @@ import {
   dataCodewords,
   encodeQr,
   reedSolomon,
-} from '../packages/design-system/src/data-display/qr-code/encode.ts'
+} from '../packages/faifo-design/src/data-display/qr-code/encode.ts'
 import type {
   QrErrorCorrection,
   QrMatrix,
-} from '../packages/design-system/src/data-display/qr-code/encode.ts'
+} from '../packages/faifo-design/src/data-display/qr-code/encode.ts'
 
 // The checks below read a symbol back the way a scanner does, from the standard's tables and
 // placement rules, rather than repeating the encoder's own arithmetic.
 
-const sheet = readFileSync('packages/design-system/src/data-display/qr-code/styles.css', 'utf8')
+const sheet = readFileSync('packages/faifo-design/src/data-display/qr-code/styles.css', 'utf8')
 const rule = (selector: string) => {
   const at = sheet.indexOf(`${selector} {`)
   assert.notEqual(at, -1, `missing rule ${selector}`)
@@ -354,15 +354,15 @@ test('qr code: the standalone file draws the same symbol on its own white plate'
 
 test('qr code: the symbol stays black on white in both themes and prints that way', () => {
   const symbol = rule('[data-ui="qr-code-symbol"]')
-  assert.match(symbol, /background: var\(--kv-qr-code-bg\)/)
-  assert.match(symbol, /color: var\(--kv-qr-code-ink\)/)
-  const tokens = readFileSync('packages/design-system/src/foundations/tokens.css', 'utf8')
-  assert.match(tokens, /--kv-qr-code-bg: var\(--kv-ref-white\)/)
-  assert.match(tokens, /--kv-qr-code-ink: var\(--kv-ref-black\)/)
+  assert.match(symbol, /background: var\(--faifo-qr-code-bg\)/)
+  assert.match(symbol, /color: var\(--faifo-qr-code-ink\)/)
+  const tokens = readFileSync('packages/faifo-design/src/foundations/tokens.css', 'utf8')
+  assert.match(tokens, /--faifo-qr-code-bg: var\(--faifo-ref-white\)/)
+  assert.match(tokens, /--faifo-qr-code-ink: var\(--faifo-ref-black\)/)
   assert.match(symbol, /aspect-ratio: 1/)
   assert.match(sheet, /@media print \{[^}]*\[data-ui="qr-code-symbol"\] \{\s*print-color-adjust: exact/)
-  assert.match(rule('[data-ui="qr-code"][data-size="small"]'), /--kv-qr-code-size: 7\.5rem/)
-  assert.match(rule('[data-ui="qr-code"][data-size="large"]'), /--kv-qr-code-size: 13rem/)
+  assert.match(rule('[data-ui="qr-code"][data-size="small"]'), /--faifo-qr-code-size: 7\.5rem/)
+  assert.match(rule('[data-ui="qr-code"][data-size="large"]'), /--faifo-qr-code-size: 13rem/)
   // An account number in the caption is not split between digits while the figure has room.
   const caption = rule('[data-ui="qr-code-caption"]')
   assert.match(caption, /max-inline-size: 100%/)

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { AppNavigation, AppShell } from '../packages/design-system/src/index.ts'
+import { AppNavigation, AppShell } from '../packages/faifo-design/src/index.ts'
 import {
   normalizeMenuSearch,
   filterNavigationMenu,
-} from '../packages/design-system/src/runtime/navigation-tools.js'
+} from '../packages/faifo-design/src/runtime/navigation-tools.js'
 
 test('navigation tools are SSR chrome with associated search and a separate rail opener', () => {
   const output = renderToString(

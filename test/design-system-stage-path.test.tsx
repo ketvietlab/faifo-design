@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { RecordPage, StagePath } from '@ketvietlab/design-system'
+import { RecordPage, StagePath } from 'faifo-design'
 
-const sheet = readFileSync('packages/design-system/src/record/stage-path/styles.css', 'utf8')
+const sheet = readFileSync('packages/faifo-design/src/record/stage-path/styles.css', 'utf8')
 const rule = (selector: string) => {
   const at = sheet.indexOf(`${selector} {`)
   assert.notEqual(at, -1, `missing rule ${selector}`)
@@ -51,25 +51,25 @@ test('a closed outcome takes its tone once it is the current step', () => {
     rule(
       '[data-ui="stage-path-step"][data-state="current"][data-tone="danger"]\n    [data-ui="stage-path-label"]::before',
     ),
-    /background: var\(--kv-color-danger\);/,
+    /background: var\(--faifo-color-danger\);/,
   )
 })
 
 test('the chevron is drawn behind the step, so a focus ring is never clipped', () => {
-  const shape = rule(':where([data-kv-design-system]) [data-ui="stage-path-label"]::before')
+  const shape = rule(':where([data-faifo-design]) [data-ui="stage-path-label"]::before')
   assert.match(shape, /clip-path: polygon\(/)
   assert.match(shape, /z-index: -1;/)
   assert.doesNotMatch(
-    rule(':where([data-kv-design-system]) [data-ui="stage-path-label"]'),
+    rule(':where([data-faifo-design]) [data-ui="stage-path-label"]'),
     /clip-path|overflow/,
   )
   assert.match(
-    rule(':where([data-kv-design-system]) a[data-ui="stage-path-label"]:focus-visible'),
-    /outline: 2px solid var\(--kv-color-focus\);/,
+    rule(':where([data-faifo-design]) a[data-ui="stage-path-label"]:focus-visible'),
+    /outline: 2px solid var\(--faifo-color-focus\);/,
   )
   // The path measures its own width and folds every step but the current one.
   assert.match(
-    rule(':where([data-kv-design-system]) [data-ui="stage-path"]'),
+    rule(':where([data-faifo-design]) [data-ui="stage-path"]'),
     /container: stage-path \/ inline-size;/,
   )
   const fold = sheet.slice(sheet.indexOf('@container stage-path (max-width: 47.9375rem)'))

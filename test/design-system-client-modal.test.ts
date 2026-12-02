@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { attachClientModalInteractions } from '../packages/design-system/src/runtime/client-modal.js'
+import { attachClientModalInteractions } from '../packages/faifo-design/src/runtime/client-modal.js'
 
 type Key = { key: string; shiftKey: boolean; preventDefault: () => void; stopPropagation: () => void }
 type Listener = (event: Key) => void

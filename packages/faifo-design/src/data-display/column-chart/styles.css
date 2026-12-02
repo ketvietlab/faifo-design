@@ -1,0 +1,299 @@
+/* ColumnChart. Marks carry a `data-series` slot read from the `--faifo-chart-N`
+   tokens, as in BarChart. The plot height is the component's own geometry. */
+
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="column-chart"] {
+    --faifo-column-chart-height: 11rem;
+    --faifo-column-chart-axis: 3.5rem;
+    display: grid;
+    min-width: 0;
+    margin: 0;
+    gap: var(--faifo-space-3);
+    container-type: inline-size;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-legend"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--faifo-space-2) var(--faifo-space-4);
+    margin: 0;
+    padding: 0;
+    color: var(--faifo-color-ink-secondary);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+    list-style: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-legend-item"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--faifo-space-2);
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-legend-swatch"] {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: var(--faifo-radius-xs);
+    background: var(--faifo-chart-mark, var(--faifo-chart-1));
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-plot"] {
+    display: grid;
+    grid-template-columns: var(--faifo-column-chart-axis) minmax(0, 1fr);
+    grid-template-rows: var(--faifo-column-chart-height) auto;
+    column-gap: var(--faifo-space-2);
+    row-gap: var(--faifo-space-1);
+    min-width: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-axis"] {
+    position: relative;
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-tick"] {
+    position: absolute;
+    inset-inline: 0;
+    color: var(--faifo-color-ink-muted);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+    transform: translateY(50%);
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-area"] {
+    position: relative;
+    grid-row: 1;
+    grid-column: 2;
+    min-width: 0;
+    border-block-end: 1px solid var(--faifo-panel-border);
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-gridline"] {
+    position: absolute;
+    inset-inline: 0;
+    border-block-start: 1px solid var(--faifo-chart-track);
+  }
+
+  /* A column is at most 4rem wide: a few periods spread evenly instead of one bar filling the plot.
+     Many periods share the width as before. Labels use the same tracks so they stay under their bars. */
+  :where([data-faifo-design]) [data-ui="column-chart-columns"],
+  :where([data-faifo-design]) [data-ui="column-chart-labels"] {
+    display: grid;
+    grid-auto-columns: minmax(0, 4rem);
+    grid-auto-flow: column;
+    justify-content: space-evenly;
+    column-gap: var(--faifo-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-columns"] {
+    position: relative;
+    block-size: 100%;
+    align-items: end;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-column"] {
+    position: relative;
+    display: flex;
+    block-size: 100%;
+    align-items: flex-end;
+    min-width: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-bar"] {
+    display: flex;
+    flex-direction: column-reverse;
+    inline-size: 100%;
+    min-block-size: 1px;
+    overflow: hidden;
+    border-start-start-radius: var(--faifo-radius-xs);
+    border-start-end-radius: var(--faifo-radius-xs);
+    background: var(--faifo-chart-mark, var(--faifo-chart-1));
+    transition: opacity var(--faifo-motion-fast);
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart"][data-stacked="true"] [data-ui="column-chart-bar"] {
+    background: transparent;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-segment"] {
+    display: block;
+    flex: none;
+    inline-size: 100%;
+    background: var(--faifo-chart-mark, var(--faifo-chart-1));
+  }
+
+  /* Pointer hover brings one period forward and shows its reading. The reading
+     is the column's text for assistive technology at all times. */
+  :where([data-faifo-design]) [data-ui="column-chart-columns"]:hover [data-ui="column-chart-bar"] {
+    opacity: 0.55;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-column"]:hover [data-ui="column-chart-bar"] {
+    opacity: 1;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-reading"] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-column"]:hover [data-ui="column-chart-reading"] {
+    z-index: var(--faifo-layer-popover);
+    inset-block-start: 0;
+    inline-size: max-content;
+    max-inline-size: 16rem;
+    block-size: auto;
+    padding: var(--faifo-space-1) var(--faifo-space-2);
+    overflow: visible;
+    border-radius: var(--faifo-radius-sm);
+    background: var(--faifo-text-main);
+    color: var(--faifo-panel-bg);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-variant-numeric: tabular-nums;
+    clip-path: none;
+    pointer-events: none;
+  }
+
+  :where([data-faifo-design])
+    [data-ui="column-chart-column"][data-half="start"]:hover
+    [data-ui="column-chart-reading"] {
+    inset-inline-start: 0;
+  }
+
+  :where([data-faifo-design])
+    [data-ui="column-chart-column"][data-half="end"]:hover
+    [data-ui="column-chart-reading"] {
+    inset-inline-end: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-reference"] {
+    position: absolute;
+    inset-inline: 0;
+    margin: 0;
+    border-block-start: 1px dashed var(--faifo-text-secondary);
+    pointer-events: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-reference-label"] {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    padding-inline: var(--faifo-space-1);
+    border-radius: var(--faifo-radius-xs);
+    background: var(--faifo-panel-bg);
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-labels"] {
+    grid-row: 2;
+    grid-column: 2;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-label"] {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    color: var(--faifo-color-ink-muted);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-label"]:first-child {
+    justify-content: flex-start;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-label"]:last-child {
+    justify-content: flex-end;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-label"][data-printed="false"] {
+    visibility: hidden;
+  }
+
+  :where([data-faifo-design]) [data-ui="column-chart-empty"] {
+    margin: 0;
+    color: var(--faifo-color-ink-muted);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+  }
+
+  @container (width < 32rem) {
+    :where([data-faifo-design]) [data-ui="column-chart-columns"],
+    :where([data-faifo-design]) [data-ui="column-chart-labels"] {
+      column-gap: 2px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-faifo-design]) [data-ui="column-chart-bar"] {
+      transition: none;
+    }
+  }
+
+  :where([data-faifo-design])
+    :is(
+      [data-ui="column-chart-bar"],
+      [data-ui="column-chart-segment"],
+      [data-ui="column-chart-legend-item"]
+    )[data-series="1"] {
+    --faifo-chart-mark: var(--faifo-chart-1);
+  }
+  :where([data-faifo-design])
+    :is(
+      [data-ui="column-chart-bar"],
+      [data-ui="column-chart-segment"],
+      [data-ui="column-chart-legend-item"]
+    )[data-series="2"] {
+    --faifo-chart-mark: var(--faifo-chart-2);
+  }
+  :where([data-faifo-design])
+    :is(
+      [data-ui="column-chart-bar"],
+      [data-ui="column-chart-segment"],
+      [data-ui="column-chart-legend-item"]
+    )[data-series="3"] {
+    --faifo-chart-mark: var(--faifo-chart-3);
+  }
+  :where([data-faifo-design])
+    :is(
+      [data-ui="column-chart-bar"],
+      [data-ui="column-chart-segment"],
+      [data-ui="column-chart-legend-item"]
+    )[data-series="4"] {
+    --faifo-chart-mark: var(--faifo-chart-4);
+  }
+  :where([data-faifo-design])
+    :is(
+      [data-ui="column-chart-bar"],
+      [data-ui="column-chart-segment"],
+      [data-ui="column-chart-legend-item"]
+    )[data-series="5"] {
+    --faifo-chart-mark: var(--faifo-chart-5);
+  }
+  :where([data-faifo-design])
+    :is(
+      [data-ui="column-chart-bar"],
+      [data-ui="column-chart-segment"],
+      [data-ui="column-chart-legend-item"]
+    )[data-series="6"] {
+    --faifo-chart-mark: var(--faifo-chart-6);
+  }
+}

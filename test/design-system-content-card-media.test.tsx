@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { ContentCard, Thumbnail } from '@ketvietlab/design-system'
+import { ContentCard, Thumbnail } from 'faifo-design'
 
 /** Hydration markers are not part of the structure under test. */
 const markup = (view: Parameters<typeof renderToString>[0]) =>
@@ -33,7 +33,7 @@ test('ContentCard keeps a catalogue picture beside all of its content when media
     assert.doesNotMatch(card, /data-media=|data-ui="card-content"/)
   }
 
-  const css = readFileSync('packages/design-system/src/layouts/layout/styles.css', 'utf8')
+  const css = readFileSync('packages/faifo-design/src/layouts/layout/styles.css', 'utf8')
   assert.match(
     css,
     /\[data-ui="content-card"\]\[data-media="start"\] \{[^}]*grid-template-columns: 6rem minmax\(0, 1fr\);/,
@@ -55,7 +55,7 @@ test('ContentCard keeps a catalogue picture beside all of its content when media
 })
 
 test('a filter section panel is as wide as its values, not the 26rem the forms need', () => {
-  const css = readFileSync('packages/design-system/src/interactions/search-filter/styles.css', 'utf8')
+  const css = readFileSync('packages/faifo-design/src/interactions/search-filter/styles.css', 'utf8')
   assert.match(
     css,
     /\[data-variant="search-filter"\]\[data-section="filter"\]\s*\[data-ui="menu-panel"\] \{\s*inline-size: max-content;\s*min-inline-size: min\(max\(100%, 12rem\), 100cqi\);\s*\}/,
@@ -68,6 +68,6 @@ test('a between-aligned Inline spreads across its row in the backend kit', () =>
   // The kit no longer overrides the public Inline, whose own rule is a full-width flex row.
   const css = readFileSync('packages/ketsuite/src/modules/backend/design/controls.css', 'utf8')
   assert.doesNotMatch(css, /\[data-ui="inline"\]/)
-  const layout = readFileSync('packages/design-system/src/layouts/layout/styles.css', 'utf8')
+  const layout = readFileSync('packages/faifo-design/src/layouts/layout/styles.css', 'utf8')
   assert.match(layout, /\[data-ui="inline"\] \{\s*display: flex;/)
 })

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { TreeGrid } from '../packages/design-system/src/data-display/tree/index.tsx'
+import { TreeGrid } from '../packages/faifo-design/src/data-display/tree/index.tsx'
 
 test('TreeGrid localizes its hierarchy heading and keeps metadata in independent columns', () => {
   const props = {

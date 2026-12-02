@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { EmbeddedPage } from '@ketvietlab/design-system'
+import { EmbeddedPage } from 'faifo-design'
 
 test('an embedded page is the screen: a hidden heading and one sandboxed, named frame', () => {
   const html = renderToString(
@@ -28,7 +28,7 @@ test('an embedded page is the screen: a hidden heading and one sandboxed, named 
 })
 
 test('an embedded page takes the height the location bar leaves and lets the frame scroll inside', () => {
-  const css = readFileSync('packages/design-system/src/patterns/embedded-page/styles.css', 'utf8')
+  const css = readFileSync('packages/faifo-design/src/patterns/embedded-page/styles.css', 'utf8')
   const holds = String.raw`:has\(> \[data-ui="embedded-page"\], > \* > \[data-ui="embedded-page"\]\)`
   // The column is viewport-high and the page grows into it: a location bar taller on touch screens
   // than the top bar token must not make the document scroll.
@@ -41,7 +41,7 @@ test('an embedded page takes the height the location bar leaves and lets the fra
   assert.match(
     css,
     new RegExp(
-      String.raw`\[data-has-topbar="true"\]\s*> \[data-ui="app-main"\]${holds} \{[^}]*min-block-size: calc\(100dvh - var\(--kv-app-topbar-height\)\);`,
+      String.raw`\[data-has-topbar="true"\]\s*> \[data-ui="app-main"\]${holds} \{[^}]*min-block-size: calc\(100dvh - var\(--faifo-app-topbar-height\)\);`,
     ),
   )
   assert.match(css, /\[data-ui="embedded-page"\] \{[^}]*flex: 1 1 auto;[^}]*min-block-size: 24rem;/)
@@ -52,6 +52,6 @@ test('an embedded page takes the height the location bar leaves and lets the fra
     backend,
     /\[data-ui="content"\]:has\(> \[data-ui="embedded-page"\]\) \{[^}]*display: flex;[^}]*flex: 1 1 auto;[^}]*flex-direction: column;[^}]*padding: 0;/,
   )
-  const all = readFileSync('packages/design-system/src/styles.css', 'utf8')
+  const all = readFileSync('packages/faifo-design/src/styles.css', 'utf8')
   assert.match(all, /@import "\.\/patterns\/embedded-page\/styles\.css";/)
 })

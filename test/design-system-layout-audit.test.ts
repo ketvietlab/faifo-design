@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { auditLayoutCss } from '../packages/design-system/src/contract/index.ts'
-import { runLayoutAudit } from '../packages/design-system/src/layout-audit-cli.ts'
+import { auditLayoutCss } from '../packages/faifo-design/src/contract/index.ts'
+import { runLayoutAudit } from '../packages/faifo-design/src/layout-audit-cli.ts'
 
 const rules = (css: string) => auditLayoutCss(css).map((violation) => `${violation.rule}:${violation.line}`)
 
@@ -68,10 +68,10 @@ test('comments, strings, at-rules and nesting keep selectors and lines exact', (
 })
 
 test('the care configuration workaround that motivated the rules is caught', () => {
-  const css = `[data-kv-design-system] .cc-config-group .cc-panel[data-flush="true"] > [data-ui="surface"] > :not([data-ui="surface-head"]) {
-  margin: var(--kv-space-4) var(--kv-space-5) var(--kv-space-5);
+  const css = `[data-faifo-design] .cc-config-group .cc-panel[data-flush="true"] > [data-ui="surface"] > :not([data-ui="surface-head"]) {
+  margin: var(--faifo-space-4) var(--faifo-space-5) var(--faifo-space-5);
 }
-[data-kv-design-system] .cc-config-group .cc-panel[data-flush="true"] [data-ui="table-scroll"][data-pattern="data-table"] {
+[data-faifo-design] .cc-config-group .cc-panel[data-flush="true"] [data-ui="table-scroll"][data-pattern="data-table"] {
   border: revert-layer;
   border-radius: revert-layer;
 }`
@@ -86,7 +86,7 @@ test('the care configuration workaround that motivated the rules is caught', () 
 })
 
 test('runLayoutAudit enforces a config, and a glob that matches nothing fails', () => {
-  const root = mkdtempSync(join(tmpdir(), 'ket-layout-audit-'))
+  const root = mkdtempSync(join(tmpdir(), 'faifo-layout-audit-'))
   try {
     mkdirSync(join(root, 'clean'))
     mkdirSync(join(root, 'dirty'))

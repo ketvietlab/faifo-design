@@ -3,7 +3,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const designRoot = join(root, 'packages/design-system/src')
+const designRoot = join(root, 'packages/faifo-design/src')
 /** @param {string} path */
 const read = (path) => readFileSync(path, 'utf8')
 /** @param {string} path @returns {string[]} */
@@ -33,9 +33,9 @@ const runtimeExports = [...publicIndex.matchAll(/export\s+\{([\s\S]*?)\}\s+from\
     (name) =>
       ![
         'BULK_CLEAR_COMMAND',
-        'KET_GRID_NO_CHANGES',
+        'FAIFO_GRID_NO_CHANGES',
         'HOOKS',
-        'KET_GRID_NO_CHANGES',
+        'FAIFO_GRID_NO_CHANGES',
         'OWNERS',
         'attachDesignSystemInteractions',
         'attachClientModalInteractions',
@@ -138,7 +138,7 @@ for (const path of componentCss) {
 }
 
 const sourceFiles = walk(root).filter(
-  (path) => /\.(?:[cm]?[jt]sx?)$/u.test(path) && !path.startsWith(join(root, 'packages/design-system')),
+  (path) => /\.(?:[cm]?[jt]sx?)$/u.test(path) && !path.startsWith(join(root, 'packages/faifo-design')),
 )
 // tokens.css is an existing public export for component kits that share only foundations;
 // runtime exports attachDesignSystemInteractions for applications that render on the client;
@@ -155,7 +155,7 @@ const publicEntries = [
 ]
 const invalidDeepImports = []
 for (const path of sourceFiles) {
-  for (const match of read(path).matchAll(/['"]@ketvietlab\/design-system\/([^'"]+)['"]/gu)) {
+  for (const match of read(path).matchAll(/['"]faifo-design\/([^'"]+)['"]/gu)) {
     if (!publicEntries.includes(match[1])) invalidDeepImports.push(`${relative(root, path)}: ${match[0]}`)
   }
 }

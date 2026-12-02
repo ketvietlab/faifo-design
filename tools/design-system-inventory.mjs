@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 /** @typedef {{ publicModules: Record<string, ModulePolicy>, compatibilityModules: Record<string, ModulePolicy>, plannedComponents: PlannedComponent[] }} InventoryPolicy */
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const designRoot = join(root, 'packages/design-system')
+const designRoot = join(root, 'packages/faifo-design')
 // The KetSuite compatibility layer is audited where KetSuite lives. This repository
 // holds only the public package, so a checkout without that layer reports no
 // compatibility rows; a workspace that vendors both still gets the full inventory.
@@ -34,7 +34,7 @@ const repositorySourceFiles = (() => {
           '--exclude-standard',
           '-z',
           '--',
-          'packages/design-system/src',
+          'packages/faifo-design/src',
           'packages/ketsuite/src/modules',
           'test',
         ],
@@ -158,7 +158,7 @@ export function collectDesignSystemInventory() {
       owner: held.owner,
       maturity: held.maturity,
       decision: held.decision,
-      target: '@ketvietlab/design-system',
+      target: 'faifo-design',
       wave: held.wave ?? 0,
       consumers: 0,
       specimen: entry.kind === 'type' ? 'not-applicable' : specimens.length ? 'present' : 'gap',
@@ -224,7 +224,7 @@ export function collectDesignSystemInventory() {
       owner: entry.owner,
       maturity: 'planned',
       decision: 'build',
-      target: '@ketvietlab/design-system',
+      target: 'faifo-design',
       wave: entry.wave,
       consumers: 0,
       specimen: 'gap',
@@ -255,11 +255,11 @@ export function collectDesignSystemInventory() {
   const rows = [...publicRows, ...compatibilityRows, ...plannedRows]
   const publicGapRows = publicRows.filter((row) => row.specimen === 'gap' || row.tests === 'gap')
   const payload = {
-    schemaVersion: 'ketjs.design-system-inventory.v1',
+    schemaVersion: 'faifo-design.inventory.v1',
     version: packageJson.version,
     generatedFrom: [
-      'packages/design-system/src/index.ts',
-      'packages/design-system/src/catalogue/inventory-policy.json',
+      'packages/faifo-design/src/index.ts',
+      'packages/faifo-design/src/catalogue/inventory-policy.json',
       ...(hasCompatibilityLayer ? ['packages/ketsuite/src/ui/index.ts'] : []),
     ],
     summary: {

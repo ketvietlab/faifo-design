@@ -1,0 +1,114 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="record-form"] {
+    display: grid;
+    min-width: 0;
+    container-type: inline-size;
+    container-name: record-form;
+    gap: var(--faifo-gap-field-group);
+  }
+
+  /* Action-only forms must contribute their button's intrinsic width in footers and in a
+     row of inline forms. Inline-size containment would collapse them to zero and overlap
+     adjacent actions; a form without fields has nothing to measure. */
+  :where([data-faifo-design]) [data-ui="record-form"][data-layout="actions"] {
+    container-type: normal;
+    display: block;
+    flex: 0 0 auto;
+  }
+
+  :where([data-faifo-design]) [data-ui="record-form"][data-layout="inline"][data-has-fields="false"] {
+    container-type: normal;
+  }
+
+  /* A form that saves as its one control changes, with every label hidden (a card's switch), is sized
+     by that control like an action-only form: as a container it would measure nothing in a row of
+     actions and collapse to zero, and the grid's second column would leave a gap beside the control. */
+  :where([data-faifo-design])
+  [data-ui="record-form"][data-apply="input"]:not(:has([data-ui="field"]:not([data-label-hidden="true"]))),
+  :where([data-faifo-design])
+    [data-ui="record-form"][data-apply="input"]:not(:has([data-ui="field"]:not([data-label-hidden="true"])))
+    > [data-ui="form-grid"] {
+    container-type: normal;
+    flex: 0 0 auto;
+    grid-template-columns: max-content;
+  }
+
+  :where([data-faifo-design]) [data-ui="form-errors"] {
+    display: grid;
+    gap: var(--faifo-space-1);
+    margin: 0;
+    padding: var(--faifo-space-3) var(--faifo-space-3) var(--faifo-space-3) 2rem;
+    border: 1px solid var(--faifo-color-danger);
+    border-radius: var(--faifo-radius-sm);
+    background: var(--faifo-color-danger-soft);
+    color: var(--faifo-color-danger);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+  }
+
+  :where([data-faifo-design]) [data-ui="form-grid"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--faifo-gap-form-row) var(--faifo-gap-form-column);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="form-grid"]
+    > :is(
+      [data-ui="field"],
+      [data-ui="date-inputs"],
+      [data-ui="date-range"],
+      [data-ui="date-time-picker"]
+    )[data-span="full"] {
+    grid-column: 1 / -1;
+  }
+
+  /* Three peer controls need a wide working region. Field stacks its label above its control;
+     this form owns the 24px column gaps and 16px row gaps. */
+  @media (min-width: 48rem) {
+    @container record-form (min-width: 56rem) {
+      :where([data-faifo-design]) [data-ui="form-grid"][data-columns="3"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  }
+
+  /* A group of a larger form measures its own width, so three peer fields fit a default-size dialog
+     (56rem, its body a little narrower) without a record form around them. */
+  :where([data-faifo-design]) [data-ui="form-fields"] {
+    min-width: 0;
+    container: form-fields / inline-size;
+  }
+
+  @media (min-width: 48rem) {
+    @container form-fields (min-width: 52rem) {
+      :where([data-faifo-design]) [data-ui="form-fields"] > [data-ui="form-grid"][data-columns="3"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  }
+
+  :where([data-faifo-design]) [data-ui="form-actions"] {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: var(--faifo-space-4);
+    border-top: 1px solid var(--faifo-panel-divider);
+  }
+
+  @media (max-width: 47.9375rem) {
+    :where([data-faifo-design]) [data-ui="form-grid"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="form-grid"]
+      > :is(
+        [data-ui="field"],
+        [data-ui="date-inputs"],
+        [data-ui="date-range"],
+        [data-ui="date-time-picker"]
+      ) {
+      grid-column: 1;
+    }
+  }
+}

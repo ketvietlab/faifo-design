@@ -3,14 +3,14 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { marked } from 'marked'
 import mermaid from 'mermaid'
-import { configureMermaidLoader, fitDiagram } from '../packages/design-system/src/runtime/mermaid.js'
+import { configureMermaidLoader, fitDiagram } from '../packages/faifo-design/src/runtime/mermaid.js'
 import { renderToString } from '@ketvietlab/ketjs-view'
-import { HelpDrawer, MarkdownContent } from '@ketvietlab/design-system'
-import { safeMarkdownHref } from '../packages/design-system/src/content/markdown/index.tsx'
+import { HelpDrawer, MarkdownContent } from 'faifo-design'
+import { safeMarkdownHref } from '../packages/faifo-design/src/content/markdown/index.tsx'
 import {
   createMermaidTheme,
   hasMermaidOverrides,
-} from '../packages/design-system/src/runtime/mermaid-theme.js'
+} from '../packages/faifo-design/src/runtime/mermaid-theme.js'
 import { createDemo2Routes } from '../apps/design-system/demo.tsx'
 
 const labels = {
@@ -24,7 +24,7 @@ test('the public loader accepts the pinned Mermaid engine used by the catalogue 
   configureMermaidLoader(async () => mermaid)
 })
 test('a shown Mermaid diagram fits its view box to the drawing in place', () => {
-  const runtime = readFileSync('packages/design-system/src/runtime/mermaid.js', 'utf8')
+  const runtime = readFileSync('packages/faifo-design/src/runtime/mermaid.js', 'utf8')
   assert.match(runtime, /const box = typeof diagram\.getBBox === 'function' \? diagram\.getBBox\(\) : null/u)
   // Shown first, then measured: a hidden canvas has no box and keeps Mermaid's own.
   assert.match(
@@ -138,7 +138,7 @@ test('canonical Mermaid theme maps the same palette across diagram families and 
   assert.equal(config.themeVariables.noteTextColor, palette.text)
   assert.equal(config.themeVariables.pieSectionTextColor, palette.text)
   assert.ok(config.secure.includes('themeVariables'))
-  assert.match(config.themeCSS, /kv-positive/)
+  assert.match(config.themeCSS, /faifo-positive/)
   for (const source of [
     '---\nconfig: {}\n---\nflowchart TD',
     '%%{init: {}}%%',
@@ -146,5 +146,5 @@ test('canonical Mermaid theme maps the same palette across diagram families and 
     'flowchart TD\nclick A handler',
   ])
     assert.equal(hasMermaidOverrides(source), true)
-  assert.equal(hasMermaidOverrides('flowchart TD\n A --> B\n class B kv-positive'), false)
+  assert.equal(hasMermaidOverrides('flowchart TD\n A --> B\n class B faifo-positive'), false)
 })

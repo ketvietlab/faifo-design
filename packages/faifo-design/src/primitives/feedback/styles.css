@@ -1,0 +1,275 @@
+@layer ket.app {
+  /*
+   * One line by default — an icon, then title and message flowing together as
+   * a single sentence ("Saved: the change is in."), not a heading over a
+   * paragraph. `notice-copy` wraps on its own when a message is genuinely too
+   * long for the width available, so nothing is lost for a longer error list;
+   * it just stops reading as "one line" for that one case.
+   */
+  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"] {
+    container: faifo-notice / inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    /* `flex-start`, not `center`: once a narrow width wraps the message onto its
+       own line, centering would float the icon between the two lines instead of
+       beside the first one. */
+    align-items: flex-start;
+    gap: var(--faifo-space-1) var(--faifo-space-2);
+    padding: var(--faifo-space-2) var(--faifo-space-3);
+    border: 1px solid var(--faifo-color-line);
+    border-left: 3px solid var(--faifo-color-info);
+    border-radius: var(--faifo-radius-sm);
+    background: var(--faifo-color-info-soft);
+  }
+
+  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"][data-tone="positive"] {
+    border-left-color: var(--faifo-color-positive);
+    background: var(--faifo-color-positive-soft);
+  }
+
+  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"][data-tone="warning"] {
+    border-left-color: var(--faifo-color-warning);
+    background: var(--faifo-color-warning-soft);
+  }
+
+  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"][data-tone="danger"] {
+    border-left-color: var(--faifo-color-danger);
+    background: var(--faifo-color-danger-soft);
+  }
+
+  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"] [data-ui="notice-mark"] {
+    display: inline-flex;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    /* Centred on the first line of copy, wherever the copy wraps. */
+    margin-block: calc((var(--faifo-line-sm) - 1rem) / 2);
+    align-items: center;
+    color: var(--faifo-color-info);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="notice"][data-pattern="notice"][data-tone="positive"]
+    [data-ui="notice-mark"] {
+    color: var(--faifo-color-positive);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="notice"][data-pattern="notice"][data-tone="warning"]
+    [data-ui="notice-mark"] {
+    color: var(--faifo-color-warning);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="notice"][data-pattern="notice"][data-tone="danger"]
+    [data-ui="notice-mark"] {
+    color: var(--faifo-color-danger);
+  }
+
+  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"] [data-ui="notice-copy"] {
+    display: flex;
+    flex: 1 1 0%;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.3em;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"] [data-ui="notice-title"] {
+    margin: 0;
+    color: var(--faifo-color-ink);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+    font-weight: var(--faifo-weight-semibold);
+  }
+
+  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"] [data-ui="notice-title"]::after {
+    content: ":";
+  }
+
+  /* A notice without a message is its title alone: no colon after it and no empty line. */
+  :where([data-faifo-design])
+    [data-ui="notice"][data-pattern="notice"]
+    [data-ui="notice-copy"]:not(:has([data-ui="notice-message"] > :not(:empty)))
+    [data-ui="notice-title"]::after {
+    content: none;
+  }
+
+  :where([data-faifo-design])
+    [data-ui="notice"][data-pattern="notice"]
+    [data-ui="notice-message"]:not(:has(> :not(:empty))) {
+    display: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"] [data-ui="notice-message"] {
+    margin: 0;
+    color: var(--faifo-color-ink-secondary);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+  }
+
+  /* The action shares the first line of copy: its box is that line, and a control of any
+     height is centred on it without making the notice taller than its text. */
+  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"] [data-ui="notice-actions"] {
+    display: flex;
+    flex: none;
+    height: var(--faifo-line-sm);
+    align-items: center;
+    gap: var(--faifo-space-2);
+    margin-left: auto;
+  }
+
+  /*
+   * One frame and one size in every context: a dashed placeholder panel, not a card, so it reads the
+   * same on the canvas and inside a Surface without stacking a second card border. `[data-visual]`
+   * outranks the legacy backend empty rule that shares the hook.
+   */
+  :where([data-faifo-design]) [data-ui="empty"][data-visual] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    max-inline-size: none;
+    min-block-size: 15rem;
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--faifo-space-8) var(--faifo-space-6);
+    gap: 0;
+    place-items: center;
+    justify-items: center;
+    align-content: center;
+    border: 1px dashed var(--faifo-color-line-strong);
+    border-radius: var(--faifo-radius-lg);
+    background: var(--faifo-color-surface);
+    color: var(--faifo-color-ink-secondary);
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  :where([data-faifo-design]) [data-ui="empty"][data-visual] [data-ui="empty-visual"] {
+    position: relative;
+    display: block;
+    width: 7.5rem;
+    height: 6rem;
+    margin-bottom: var(--faifo-space-4);
+  }
+
+  :where([data-faifo-design]) [data-ui="empty-art"] {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* SVG presentation attributes cannot read tokens; the parts take their colours here. */
+  :where([data-faifo-design]) [data-ui="empty-art"] [data-part="backdrop"] {
+    fill: var(--faifo-color-accent-soft);
+  }
+
+  :where([data-faifo-design]) [data-ui="empty-art"] :is([data-part="sheet"], [data-part="sheet-back"]) {
+    stroke: var(--faifo-color-line-strong);
+    stroke-width: 1.5;
+  }
+
+  :where([data-faifo-design]) [data-ui="empty-art"] [data-part="sheet-back"] {
+    fill: var(--faifo-color-surface-hover);
+  }
+
+  :where([data-faifo-design]) [data-ui="empty-art"] [data-part="sheet"] {
+    fill: var(--faifo-color-surface);
+  }
+
+  :where([data-faifo-design]) [data-ui="empty-art"] [data-part="heading"] {
+    fill: color-mix(in srgb, var(--faifo-color-accent) 55%, transparent);
+  }
+
+  :where([data-faifo-design]) [data-ui="empty-art"] [data-part="text"] {
+    fill: var(--faifo-color-line-strong);
+  }
+
+  :where([data-faifo-design]) [data-ui="empty"][data-visual="locked"] [data-part="heading"] {
+    fill: var(--faifo-color-line-strong);
+  }
+
+  /* The badge names the reason; its glyph takes the panel colour so it stays legible in both themes. */
+  :where([data-faifo-design]) [data-ui="empty"][data-visual] [data-ui="empty-mark"] {
+    position: absolute;
+    right: 0.875rem;
+    bottom: 0.5rem;
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    margin: 0;
+    place-items: center;
+    border: 0;
+    border-radius: var(--faifo-radius-full);
+    background: var(--faifo-color-accent);
+    box-shadow: 0 0 0 3px var(--faifo-color-surface);
+    color: var(--faifo-color-surface);
+  }
+
+  :where([data-faifo-design]) [data-ui="empty"][data-visual="done"] [data-ui="empty-mark"] {
+    background: var(--faifo-color-positive);
+  }
+
+  :where([data-faifo-design]) [data-ui="empty"][data-visual="locked"] [data-ui="empty-mark"] {
+    background: var(--faifo-color-ink-muted);
+  }
+
+  :where([data-faifo-design]) [data-ui="empty"][data-visual] [data-ui="empty-title"] {
+    max-width: 30rem;
+    margin: 0 0 var(--faifo-space-1);
+    color: var(--faifo-color-ink);
+    font-size: var(--faifo-text-md);
+    font-weight: 700;
+    line-height: var(--faifo-line-md);
+  }
+
+  :where([data-faifo-design]) [data-ui="empty"][data-visual] [data-ui="empty-message"] {
+    max-width: 30rem;
+    margin: 0;
+    color: var(--faifo-color-ink-secondary);
+    font-size: var(--faifo-text-sm);
+    font-weight: 400;
+    line-height: var(--faifo-line-sm);
+  }
+
+  :where([data-faifo-design]) [data-ui="empty"][data-visual] [data-ui="empty-actions"] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--faifo-space-2);
+    margin-top: var(--faifo-space-4);
+  }
+
+  @media (max-width: 47.9375rem) {
+    :where([data-faifo-design]) [data-ui="empty"][data-visual] {
+      padding: var(--faifo-space-6) var(--faifo-space-4);
+    }
+  }
+
+  :where([data-faifo-design]) [data-ui="loading"] {
+    display: grid;
+    gap: var(--faifo-space-3);
+    padding: var(--faifo-space-4);
+  }
+
+  :where([data-faifo-design]) [data-ui="loading-label"] {
+    color: var(--faifo-color-ink-muted);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-weight: 750;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  @container faifo-notice (max-width: 28rem) {
+    /* Keep the message readable in narrow panels as well as mobile screens. */
+    :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"] [data-ui="notice-actions"] {
+      flex-basis: 100%;
+      height: auto;
+      margin-left: 0;
+      padding-inline-start: calc(var(--faifo-space-4) + var(--faifo-space-2));
+    }
+  }
+}

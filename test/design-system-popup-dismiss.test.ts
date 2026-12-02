@@ -2,16 +2,16 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-const runtime = readFileSync('packages/design-system/src/runtime/index.js', 'utf8')
+const runtime = readFileSync('packages/faifo-design/src/runtime/index.js', 'utf8')
 const timeframe = readFileSync(
-  'packages/design-system/src/data-operations/timeframe-filter/index.tsx',
+  'packages/faifo-design/src/data-operations/timeframe-filter/index.tsx',
   'utf8',
 )
 const listControls = readFileSync(
-  'packages/design-system/src/data-operations/list-controls/index.tsx',
+  'packages/faifo-design/src/data-operations/list-controls/index.tsx',
   'utf8',
 )
-const searchFilter = readFileSync('packages/design-system/src/interactions/search-filter/index.tsx', 'utf8')
+const searchFilter = readFileSync('packages/faifo-design/src/interactions/search-filter/index.tsx', 'utf8')
 
 test('design system: popups built on details close on an outside click and on Escape', () => {
   // The period filter and view settings are <details> popups, like the action menu.
@@ -78,7 +78,7 @@ class Panel {
   }
   getBoundingClientRect() {
     // To the micropixel, as the arithmetic of a fractional trigger edge leaves it.
-    const shift = Number.parseFloat(this.style.getPropertyValue('--kv-menu-shift-inline')) || 0
+    const shift = Number.parseFloat(this.style.getPropertyValue('--faifo-menu-shift-inline')) || 0
     const left = Math.round((this.left + shift) * 1e6) / 1e6
     return { left, right: left + this.width }
   }
@@ -98,23 +98,23 @@ test('design system: a menu panel that would leave the viewport moves along the 
   // A panel the viewport holds stays where its trigger put it.
   const inside = new Panel(128.88, 208)
   keepMenuPanelInView(inside, true)
-  assert.equal(inside.style.getPropertyValue('--kv-menu-shift-inline'), '')
+  assert.equal(inside.style.getPropertyValue('--faifo-menu-shift-inline'), '')
 })
 
 test('design system: a moved menu panel is placed again from its trigger, and closing forgets the move', () => {
   viewport.width = 390
   const panel = new Panel(208.47, 279.47)
   keepMenuPanelInView(panel, true)
-  assert.notEqual(panel.style.getPropertyValue('--kv-menu-shift-inline'), '')
+  assert.notEqual(panel.style.getPropertyValue('--faifo-menu-shift-inline'), '')
   // A wider viewport holds the panel where its trigger puts it.
   viewport.width = 768
   keepMenuPanelInView(panel, true)
-  assert.equal(panel.style.getPropertyValue('--kv-menu-shift-inline'), '')
+  assert.equal(panel.style.getPropertyValue('--faifo-menu-shift-inline'), '')
   assert.equal(panel.getBoundingClientRect().left, 208.47)
   viewport.width = 390
   keepMenuPanelInView(panel, true)
   keepMenuPanelInView(panel, false)
-  assert.equal(panel.style.getPropertyValue('--kv-menu-shift-inline'), '')
+  assert.equal(panel.style.getPropertyValue('--faifo-menu-shift-inline'), '')
 })
 
 test('design system: every menu keeps its panel in view as it opens, a menu drawn after the runtime too', () => {

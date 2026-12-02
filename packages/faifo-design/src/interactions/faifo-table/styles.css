@@ -1,0 +1,531 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="faifo-table"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--faifo-space-2);
+  }
+  :where([data-faifo-design]) [data-ui="faifo-table"][data-busy="true"] {
+    opacity: 0.75;
+  }
+  :where([data-faifo-design]) [data-ui="ft-placeholder"] {
+    display: grid;
+    align-content: center;
+    min-block-size: var(--faifo-line-sm);
+    inline-size: 100%;
+  }
+  :where([data-faifo-design]) [data-ui="ft-placeholder"][data-lines="2"] {
+    min-block-size: calc(var(--faifo-line-sm) + var(--faifo-line-xs));
+  }
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-loading="true"]
+    :is([data-ui="ft-row-select"], [data-ui="ft-select-all"]) {
+    visibility: hidden;
+  }
+
+  :where([data-faifo-design]) [data-ui="ft-scroll"] {
+    width: 100%;
+    overflow-x: auto;
+    /* The region is the scroll boundary: its table never widens the parents, so a wrapper such as a
+     * client island stays within the page while each column still measures its own content. */
+    contain: inline-size;
+    border: 1px solid var(--faifo-panel-border);
+    border-radius: var(--faifo-radius-md);
+    background: var(--faifo-table-bg);
+  }
+  :where([data-faifo-design]) [data-ui="ft-tools"] {
+    display: flex;
+    justify-content: flex-end;
+  }
+  :where([data-faifo-design]) [data-ui="ft-scroll"][data-bounded="true"] {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  :where([data-faifo-design]) [data-ui="ft-scroll"][data-bounded="true"] [data-ui="ft-col"] {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--faifo-layer-local-raised);
+  }
+  :where([data-faifo-design]) [data-ui="ft-caption"] {
+    padding: var(--faifo-space-3);
+    text-align: start;
+    color: var(--faifo-text-secondary);
+  }
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-gutter="compact"]
+    :is([data-ui="ft-col"], [data-ui="ft-cell"]) {
+    padding-inline: var(--faifo-space-2);
+  }
+  :where([data-faifo-design]) [data-ui="ft-grid"] {
+    width: 100%;
+    min-width: 38rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: transparent;
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+  }
+  :where([data-faifo-design]) [data-ui="faifo-table"][data-layout="fixed"] [data-ui="ft-grid"] {
+    table-layout: fixed;
+    min-inline-size: max(38rem, calc(var(--kt-column-units) * 4.5rem + var(--kt-selection-width)));
+  }
+
+  :where([data-faifo-design]) [data-ui="ft-col"] {
+    height: var(--faifo-table-header-height);
+    padding: 0 var(--faifo-space-3);
+    border-bottom: 1px solid var(--faifo-table-border);
+    background: var(--faifo-table-header-bg);
+    color: var(--faifo-table-header-text);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+    font-weight: var(--faifo-weight-medium);
+    text-align: start;
+    text-transform: none;
+    white-space: nowrap;
+  }
+  /* Badge deliberately shrinks-and-breaks (`overflow-wrap: anywhere`) for tight
+     spaces elsewhere in the system; inside a table cell that reads as one
+     character per line once the column gets squeezed. `nowrap` on the cell
+     alone doesn't stop it — Badge's own rule re-declares `white-space: normal`
+     on itself, which wins for its own text — so it needs overriding directly. */
+  :where([data-faifo-design]) [data-ui="ft-cell"] [data-ui="badge"] {
+    white-space: nowrap;
+  }
+  :where([data-faifo-design]) [data-ui="ft-col"][data-align="end"] {
+    text-align: end;
+  }
+  :where([data-faifo-design]) [data-ui="ft-sort-button"] {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+  }
+  :where([data-faifo-design]) [data-ui="ft-sort-icon"] {
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+  }
+
+  :where([data-faifo-design]) [data-ui="ft-select-col"],
+  :where([data-faifo-design]) [data-ui="ft-select-cell"] {
+    position: relative;
+    z-index: var(--faifo-layer-local-raised);
+    width: 2.5rem;
+    min-width: 2.5rem;
+    text-align: center;
+  }
+  /* The header cell only: the <col> of the selection column shares the hook, and a
+     background on a column paints every body cell beneath it. */
+  :where([data-faifo-design]) th[data-ui="ft-select-col"] {
+    height: var(--faifo-table-header-height);
+    border-bottom: 1px solid var(--faifo-table-border);
+    background: var(--faifo-table-header-bg);
+  }
+  :where([data-faifo-design]) [data-ui="ft-select-cell"] {
+    height: var(--faifo-row-height);
+    border-bottom: 1px solid var(--faifo-table-border);
+    background: var(--faifo-table-row-bg);
+    vertical-align: middle;
+  }
+  :where([data-faifo-design]) [data-ui="ft-select-all"],
+  :where([data-faifo-design]) [data-ui="ft-row-select"] {
+    width: 0.875rem;
+    height: 0.875rem;
+    margin: 0;
+    accent-color: var(--faifo-color-accent);
+  }
+  :where([data-faifo-design]) [data-ui="ft-select-persisted"] {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  :where([data-faifo-design]) [data-ui="ft-row"] {
+    position: relative;
+    background: var(--faifo-table-row-bg);
+  }
+  :where([data-faifo-design]) [data-ui="ft-row"]:hover {
+    background: var(--faifo-surface-hover);
+  }
+  :where([data-faifo-design]) [data-ui="ft-row"][data-selected="true"] {
+    background: var(--faifo-accent-subtle);
+  }
+  /* The row the reader came back to from its record: a bar on the start edge of its first cell,
+     so it reads apart from selection and hover and keeps the row's fill. A pseudo-element on the
+     row itself would become a cell of its own and push the row's cells along one column. */
+  :where([data-faifo-design]) [data-ui="ft-row"][data-current="true"] > :first-child {
+    box-shadow: inset var(--faifo-space-0-5) 0 0 var(--faifo-accent);
+  }
+  :where([data-faifo-design]) [data-ui="ft-row"][data-current="true"]:dir(rtl) > :first-child {
+    box-shadow: inset calc(-1 * var(--faifo-space-0-5)) 0 0 var(--faifo-accent);
+  }
+  :where([data-faifo-design]) [data-ui="ft-cell"] {
+    height: var(--faifo-row-height);
+    padding: var(--faifo-space-1-5) var(--faifo-space-3);
+    border-bottom: 1px solid var(--faifo-table-border);
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  :where([data-faifo-design]) [data-ui="ft-cell"][data-align="end"] {
+    text-align: end;
+  }
+  /* An outlined table (a financial statement) indents the subject a step per level, reads the
+     rows that head or add up others in semibold and draws a stronger rule above a total. */
+  :where([data-faifo-design])
+    [data-ui="ft-row"][data-level]
+    > [data-ui="ft-cell"]:is(:first-child, [data-ui="ft-select-cell"] + *) {
+    padding-inline-start: calc(var(--faifo-space-3) + var(--kt-row-level, 0) * var(--faifo-space-4));
+  }
+  :where([data-faifo-design]) [data-ui="ft-row"][data-emphasis] > [data-ui="ft-cell"] {
+    font-weight: var(--faifo-weight-semibold);
+  }
+  :where([data-faifo-design]) [data-ui="ft-row"][data-emphasis="total"] > [data-ui="ft-cell"] {
+    border-top: 1px solid var(--faifo-border-strong);
+  }
+  :where([data-faifo-design]) [data-ui="ft-cell"][data-wrap="true"] {
+    min-inline-size: var(--faifo-table-text-min-width);
+    max-inline-size: var(--faifo-table-text-max-width);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :where([data-faifo-design]) [data-ui="ft-cell"][data-wrap="true"][data-width="wide"] {
+    min-inline-size: var(--faifo-table-text-wide-min-width);
+  }
+  /*
+   * A fixed grid shares its width by column units, so a one-line cell that runs out of room
+   * ends in an ellipsis instead of painting over the next column. The full text stays in the
+   * DOM for assistive technology; give long subjects `wrap` instead. A cell holding a menu or
+   * popover is left unclipped so its panel can open. The row link's overlay belongs to the
+   * row, not the cell, so the clip does not shrink the row's hit area.
+   */
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-layout="fixed"]
+    [data-ui="ft-cell"]:not([data-wrap="true"], :has([data-ui="menu"], [data-ui="popover"])) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* A link or button directly in the cell is bounded and truncated itself, and draws its focus
+     ring inside its own box, so the cell's clip never hides the ring. */
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-layout="fixed"]
+    [data-ui="ft-cell"]:not([data-wrap="true"], :has([data-ui="menu"], [data-ui="popover"]))
+    > :is(a, button) {
+    display: inline-block;
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
+  /* A cell that stacks lines (a name over its detail) ends each line in its own ellipsis; the
+     cell's own ellipsis only reaches text that sits directly in the cell. */
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-layout="fixed"]
+    [data-ui="ft-cell"]:not([data-wrap="true"], :has([data-ui="menu"], [data-ui="popover"]))
+    > [data-ui="stack"]
+    > * {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-layout="fixed"]
+    [data-ui="ft-cell"]:not([data-wrap="true"], :has([data-ui="menu"], [data-ui="popover"]))
+    :is(a, button, input, select):focus-visible {
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+  /* The viewport owns the outer boundary in flat, grouped and paged tables. */
+  :where([data-faifo-design])
+    [data-ui="ft-grid"]
+    > tbody
+    > :is([data-ui="ft-row"], [data-ui="ft-group-row"], [data-ui="ft-group-pager"]):last-child
+    > td {
+    border-bottom: 0;
+  }
+  :where([data-faifo-design]) [data-ui="ft-row-link"] {
+    color: inherit;
+    text-decoration: none;
+  }
+  :where([data-faifo-design]) [data-ui="ft-row-link"][data-primary="true"]::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+  :where([data-faifo-design])
+    [data-ui="ft-cell"]
+    :is(a:not([data-primary="true"]), button, input, select) {
+    position: relative;
+    z-index: var(--faifo-layer-local-raised);
+  }
+  :where([data-faifo-design]) [data-ui="ft-person"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--faifo-space-2);
+  }
+
+  :where([data-faifo-design]) [data-ui="ft-group-row"] [data-ui="ft-group-cell"] {
+    padding: var(--faifo-space-2) var(--faifo-space-3);
+    border-bottom: 1px solid var(--faifo-table-border);
+    background: var(--faifo-table-header-bg);
+  }
+  :where([data-faifo-design]) [data-ui="ft-group-toggle"] {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--faifo-space-2);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--faifo-weight-semibold);
+    cursor: pointer;
+  }
+  :where([data-faifo-design]) [data-ui="ft-group-indent"] {
+    display: inline-block;
+    inline-size: calc(var(--kt-group-depth, 0) * var(--faifo-space-4));
+  }
+  :where([data-faifo-design]) [data-ui="ft-group-count"] {
+    padding: 0 0.375rem;
+    border-radius: var(--faifo-radius-sm);
+    background: var(--faifo-panel-bg-subtle);
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-2xs);
+    line-height: var(--faifo-line-2xs);
+    font-weight: var(--faifo-weight-semibold);
+  }
+  :where([data-faifo-design]) [data-ui="ft-group-pager"] td {
+    padding: var(--faifo-space-2) var(--faifo-space-3);
+    border-bottom: 1px solid var(--faifo-table-border);
+    background: var(--faifo-table-row-bg);
+  }
+
+  :where([data-faifo-design]) [data-ui="ft-pager"] {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--faifo-space-2);
+  }
+  :where([data-faifo-design]) [data-ui="ft-pager-label"] {
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+  }
+  :where([data-faifo-design]) [data-ui="ft-pager-button"] {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border: 1px solid var(--faifo-border-default);
+    border-radius: var(--faifo-radius-sm);
+    background: var(--faifo-panel-bg);
+    color: var(--faifo-text-main);
+    cursor: pointer;
+  }
+  :where([data-faifo-design]) [data-ui="ft-pager-button"]:is(:hover, :focus-visible):not(:disabled) {
+    background: var(--faifo-surface-hover);
+  }
+  :where([data-faifo-design]) [data-ui="ft-pager-button"]:disabled {
+    color: var(--faifo-text-disabled);
+    cursor: not-allowed;
+  }
+}
+
+@media (max-width: 47.9375rem) {
+  :where([data-faifo-design]) [data-ui="faifo-table"][data-responsive="stack"] [data-ui="ft-grid"] {
+    min-width: 0;
+    min-inline-size: 0;
+    table-layout: auto;
+  }
+  :where([data-faifo-design]) [data-ui="faifo-table"][data-responsive="stack"] [data-ui="ft-colgroup"] {
+    display: none;
+  }
+  :where([data-faifo-design]) [data-ui="faifo-table"][data-responsive="stack"] thead {
+    position: absolute;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+  }
+  /* Keep column sorting in the table when rows become phone summaries. */
+  :where([data-faifo-design]) [data-ui="faifo-table"][data-responsive="stack"][data-has-sort="true"] thead {
+    position: static;
+    clip-path: none;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    display: block;
+    padding: var(--faifo-space-2);
+    background: var(--faifo-table-header-bg);
+    border-bottom: 1px solid var(--faifo-table-border);
+  }
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-responsive="stack"][data-has-sort="true"]
+    thead
+    tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--faifo-space-1);
+  }
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-responsive="stack"][data-has-sort="true"]
+    [data-ui="ft-col"] {
+    height: auto;
+    padding: 0;
+    border-bottom: 0;
+  }
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-responsive="stack"][data-has-sort="true"]
+    thead
+    th:not([data-sortable="true"]) {
+    position: absolute;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+  }
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-responsive="stack"][data-has-sort="true"]
+    [data-ui="ft-sort-button"] {
+    min-block-size: var(--faifo-control-height);
+    padding-inline: var(--faifo-space-2);
+  }
+  :where([data-faifo-design]) [data-ui="faifo-table"][data-responsive="stack"] [data-ui="ft-row"] {
+    display: grid;
+    padding: var(--faifo-space-2);
+    border-bottom: 1px solid var(--faifo-table-border);
+  }
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-responsive="stack"]
+    [data-ui="ft-row"]:last-child {
+    border-bottom: 0;
+  }
+  /* A stacked row is one block, so the bar runs along the whole row rather than its first line. */
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-responsive="stack"]
+    [data-ui="ft-row"][data-current="true"] {
+    box-shadow: inset var(--faifo-space-0-5) 0 0 var(--faifo-accent);
+  }
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-responsive="stack"]
+    [data-ui="ft-row"][data-current="true"]:dir(rtl) {
+    box-shadow: inset calc(-1 * var(--faifo-space-0-5)) 0 0 var(--faifo-accent);
+  }
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-responsive="stack"]
+    [data-ui="ft-row"][data-current="true"]
+    > :first-child {
+    box-shadow: none;
+  }
+  /* A stacked row is one block: the outline neither indents its first line nor rules a total's
+     lines apart; emphasis alone marks the rows that head or add up others. */
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-responsive="stack"]
+    [data-ui="ft-row"][data-level]
+    > [data-ui="ft-cell"] {
+    padding-inline-start: var(--faifo-space-3);
+  }
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-responsive="stack"]
+    [data-ui="ft-row"][data-emphasis="total"]
+    > [data-ui="ft-cell"] {
+    border-top: 0;
+  }
+  :where([data-faifo-design]) [data-ui="faifo-table"][data-responsive="stack"] [data-ui="ft-cell"] {
+    display: flex;
+    min-height: var(--faifo-row-height);
+    height: auto;
+    gap: var(--faifo-space-3);
+    justify-content: space-between;
+    white-space: normal;
+  }
+  /* A stacked row wraps its values, so the fixed grid's one-line clip does not apply. */
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-responsive="stack"][data-layout="fixed"]
+    :is([data-ui="ft-cell"], [data-ui="ft-cell"] > [data-ui="stack"] > *) {
+    overflow: visible;
+  }
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-responsive="stack"]
+    [data-ui="ft-cell"][data-wrap="true"] {
+    min-inline-size: 0;
+    max-inline-size: none;
+  }
+  /*
+   * The label breaks between words only: a wrapping cell breaks anywhere, and beside a wide
+   * value (a row of tags) that would squeeze the label to a letter per line.
+   */
+  :where([data-faifo-design]) [data-ui="faifo-table"][data-responsive="stack"] [data-ui="ft-cell"]::before {
+    content: attr(data-label);
+    color: var(--faifo-text-secondary);
+    font-weight: var(--faifo-weight-semibold);
+    overflow-wrap: normal;
+  }
+  /*
+   * A stacked row is a summary that opens its record: it lists the primary and secondary
+   * columns and leaves `tertiary` ones to the record, so a wide table does not become a tall
+   * card. The cell that carries the row's link always stays, whatever its priority.
+   */
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][data-responsive="stack"]
+    :is([data-ui="ft-col"], [data-ui="ft-cell"])[data-priority="tertiary"]:not(
+      :has([data-ui="ft-row-link"])
+    ) {
+    display: none;
+  }
+}
+
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="ft-selection-target"] {
+    position: relative;
+    z-index: var(--faifo-layer-local-raised);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--faifo-space-6);
+    min-block-size: var(--faifo-space-6);
+    vertical-align: middle;
+    cursor: pointer;
+  }
+  :where([data-faifo-design]) [data-ui="ft-scroll"]:focus-visible {
+    outline: 2px solid var(--faifo-accent);
+    outline-offset: -2px;
+  }
+  @media (max-width: 47.9375rem) {
+    :where([data-faifo-design]) [data-ui="faifo-table"] {
+      --faifo-row-height: var(--faifo-touch-target);
+    }
+    :where([data-faifo-design]) [data-ui="ft-selection-target"] {
+      min-inline-size: var(--faifo-touch-target);
+      min-block-size: var(--faifo-touch-target);
+    }
+    :where([data-faifo-design]) [data-ui="ft-select-cell"] {
+      padding-block: 0;
+    }
+  }
+
+  /* Forced colours: a stacked current row's leading bar is a shadow; foundations/forced-colors.css has
+     the rest. Rows stack only below the breakpoint, so the bar moves from the first cell to the whole
+     row there and nowhere else. */
+  @media (forced-colors: active) and (max-width: 47.9375rem) {
+    :where([data-faifo-design])
+      [data-ui="faifo-table"][data-responsive="stack"]
+      [data-ui="ft-row"][data-current="true"] {
+      border-inline-start: 4px solid Highlight;
+    }
+    :where([data-faifo-design])
+      [data-ui="faifo-table"][data-responsive="stack"]
+      [data-ui="ft-row"][data-current="true"]
+      > :first-child {
+      border-inline-start: 0;
+    }
+  }
+}

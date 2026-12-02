@@ -1,0 +1,613 @@
+@layer ket.app {
+  /* FaifoGrid: one bordered scrolling region, its tools and messages below. Rows have one height
+     (virtualized drawing depends on it): cells truncate rather than wrap. */
+  :where([data-faifo-design]) [data-ui="faifo-grid"] {
+    --kg-row-height: var(--faifo-control-height-md);
+    --kg-cell-padding: var(--faifo-space-2-5);
+    --kg-handle: 1.75rem;
+    display: grid;
+    gap: var(--faifo-space-2);
+    min-width: 0;
+    color: var(--faifo-text-main);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+  }
+
+  :where([data-faifo-design]) [data-ui="faifo-grid"][data-density="compact"] {
+    --kg-row-height: var(--faifo-control-height-sm);
+    --kg-cell-padding: var(--faifo-space-2);
+  }
+
+  :where([data-faifo-design]) [data-ui="faifo-grid"][data-density="comfortable"] {
+    --kg-row-height: var(--faifo-table-row-height);
+    --kg-cell-padding: var(--faifo-space-3);
+  }
+
+  @media (max-width: 47.9375rem) {
+    :where([data-faifo-design]) [data-ui="faifo-grid"],
+    :where([data-faifo-design]) [data-ui="faifo-grid"][data-density] {
+      --kg-row-height: var(--faifo-touch-target);
+    }
+  }
+
+  :where([data-faifo-design]) [data-ui="faifo-grid-island"] {
+    display: block;
+    min-width: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-placeholder"] {
+    padding: var(--faifo-space-3);
+    border: 1px solid var(--faifo-table-border);
+    border-radius: var(--faifo-radius-sm);
+    background: var(--faifo-panel-bg);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-placeholder"][hidden] {
+    display: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-viewport"] {
+    position: relative;
+    min-width: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--faifo-table-border);
+    border-radius: var(--faifo-radius-sm);
+    background: var(--faifo-panel-bg);
+    outline: none;
+    contain: inline-size;
+    container: fg-viewport / inline-size;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-viewport"]:focus-visible {
+    box-shadow: var(--faifo-focus-ring);
+  }
+
+  :where([data-faifo-design]) [data-ui="faifo-grid"][aria-busy="true"] [data-ui="fg-body"] {
+    opacity: 0.6;
+  }
+
+  :where([data-faifo-design]) [data-ui="faifo-grid"][data-resizing="true"],
+  :where([data-faifo-design]) [data-ui="faifo-grid"][data-resizing="true"] * {
+    cursor: col-resize;
+  }
+
+  :where([data-faifo-design]) [data-ui="faifo-grid"][data-dragging="true"],
+  :where([data-faifo-design]) [data-ui="faifo-grid"][data-dragging="true"] * {
+    cursor: grabbing;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-header"] {
+    position: sticky;
+    z-index: var(--faifo-layer-local-edge);
+    top: 0;
+    min-width: var(--kg-min-width);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-body"] {
+    position: relative;
+    min-width: var(--kg-min-width);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-footer"] {
+    position: sticky;
+    z-index: var(--faifo-layer-local-edge);
+    bottom: 0;
+    min-width: var(--kg-min-width);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-row"] {
+    display: grid;
+    grid-template-columns: var(--kg-template);
+    min-width: var(--kg-min-width);
+    height: var(--kg-row-height);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-row"][data-kind="probe"] {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-spacer"] {
+    min-width: 1px;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-header-cell"],
+  :where([data-faifo-design]) [data-ui="fg-cell"],
+  :where([data-faifo-design]) [data-ui="fg-row"] > [data-ui="fg-handle"] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding-inline: var(--kg-cell-padding);
+    overflow: clip;
+    border-right: 1px solid var(--faifo-table-border);
+    border-bottom: 1px solid var(--faifo-table-border);
+    /* A state tint (selection, error, conflict) lies over the edit fill, both over an opaque
+       background, so pinned cells never show what scrolls beneath. */
+    background-color: var(--faifo-panel-bg);
+    background-image:
+      linear-gradient(var(--kg-tint, transparent), var(--kg-tint, transparent)),
+      linear-gradient(var(--kg-fill, transparent), var(--kg-fill, transparent));
+    white-space: nowrap;
+    outline: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-row"] > :last-child {
+    border-right: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-header-cell"] {
+    gap: var(--faifo-space-1);
+    background-color: var(--faifo-table-header-bg);
+    color: var(--faifo-table-header-text);
+    font-weight: var(--faifo-weight-semibold);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-header-cell"][data-sortable="true"] {
+    cursor: pointer;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-header-cell"][data-sortable="true"]:hover {
+    color: var(--faifo-text-main);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-header-label"] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-sort"] {
+    display: inline-flex;
+    flex: none;
+    color: var(--faifo-accent-text);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-sort"]:empty {
+    display: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-resize"] {
+    position: absolute;
+    z-index: var(--faifo-layer-local-raised);
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--faifo-space-2);
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-resize"]:hover,
+  :where([data-faifo-design]) [data-ui="faifo-grid"][data-resizing="true"] [data-ui="fg-resize"]:active {
+    background: var(--faifo-accent-border);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-header-cell"][data-align="end"],
+  :where([data-faifo-design]) [data-ui="fg-cell"][data-align="end"] {
+    justify-content: flex-end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-header-cell"][data-align="center"],
+  :where([data-faifo-design]) [data-ui="fg-cell"][data-align="center"] {
+    justify-content: center;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-header-cell"][data-pinned],
+  :where([data-faifo-design]) [data-ui="fg-cell"][data-pinned] {
+    position: sticky;
+    z-index: var(--faifo-layer-local-raised);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-header-cell"][data-pinned="end"],
+  :where([data-faifo-design]) [data-ui="fg-cell"][data-pinned="end"] {
+    box-shadow: inset 1px 0 0 var(--faifo-table-border);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-row"] > [data-ui="fg-handle"] {
+    position: sticky;
+    z-index: var(--faifo-layer-local-raised);
+    left: 0;
+    justify-content: center;
+    padding-inline: 0;
+    color: var(--faifo-text-muted);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-header"] [data-ui="fg-handle"],
+  :where([data-faifo-design]) [data-ui="fg-footer"] [data-ui="fg-handle"] {
+    cursor: default;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-header"] [data-ui="fg-row"] > [data-ui="fg-handle"] {
+    background-color: var(--faifo-table-header-bg);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-footer"] [data-ui="fg-row"] > [data-ui="fg-handle"] {
+    border-top: 1px solid var(--faifo-border-strong);
+    border-bottom: 0;
+    background-color: var(--faifo-panel-bg-subtle);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-cell-value"] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-cell-value"][data-placeholder="true"] {
+    color: var(--faifo-text-muted);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-check"] {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--faifo-accent);
+    cursor: pointer;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-check"]:disabled {
+    cursor: default;
+  }
+
+  /* Fills. Light green marks a cell the reader may edit; light yellow, one holding a value not saved
+     yet. A row is filled as a whole, its handle too, only when every cell is: all editable, or all
+     unsaved because the row is new or was moved. Saving clears the yellow; read-only cells stay
+     plain. */
+  :where([data-faifo-design]) [data-ui="fg-body"] [data-ui="fg-cell"][data-editable="true"],
+  :where([data-faifo-design])
+    [data-ui="fg-body"]
+    [data-ui="fg-row"][data-editable="true"]
+    > [data-ui="fg-handle"] {
+    --kg-fill: var(--faifo-success-bg);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-body"] [data-ui="fg-cell"][data-dirty="true"],
+  :where([data-faifo-design])
+    [data-ui="fg-body"]
+    [data-ui="fg-row"][data-unsaved="true"]
+    > :is([data-ui="fg-cell"], [data-ui="fg-handle"]) {
+    --kg-fill: var(--faifo-warning-bg);
+  }
+
+  /* States. The active cell is drawn inside its box so neighbours keep their borders. */
+  :where([data-faifo-design]) [data-ui="fg-cell"][aria-selected="true"] {
+    --kg-tint: var(--faifo-table-row-selected);
+  }
+
+  /* The active cell is marked only while the grid has focus; elsewhere it is just remembered. */
+  :where([data-faifo-design])
+    [data-ui="fg-viewport"]:focus-within
+    [data-ui="fg-cell"][data-active="true"]::after,
+  :where([data-faifo-design])
+    [data-ui="fg-viewport"]:focus-within
+    [data-ui="fg-header-cell"][data-active="true"]::after {
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--faifo-focus-border);
+    border-radius: var(--faifo-radius-xs);
+    content: "";
+    pointer-events: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-cell"][data-dirty="true"]::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-top: 0.375rem solid var(--faifo-accent);
+    border-right: 0.375rem solid transparent;
+    content: "";
+    pointer-events: none;
+  }
+
+  :where([data-faifo-design])
+    [data-ui="fg-row"][data-new="true"]
+    > [data-ui="fg-cell"]:nth-child(1 of [data-ui="fg-cell"]) {
+    box-shadow: inset 3px 0 0 var(--faifo-accent-border);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-cell"][data-invalid="true"] {
+    --kg-tint: var(--faifo-danger-bg);
+    box-shadow: inset 0 0 0 1px var(--faifo-danger-border);
+  }
+
+  /* An edited cell is already yellow, so a conflict is told by its stronger outline and flag. */
+  :where([data-faifo-design]) [data-ui="fg-cell"][data-conflict="true"] {
+    --kg-tint: var(--faifo-warning-bg);
+    box-shadow: inset 0 0 0 1px var(--faifo-warning);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-row"][data-removed-elsewhere="true"] > [data-ui="fg-cell"] {
+    color: var(--faifo-text-secondary);
+    text-decoration: line-through;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-flag"] {
+    display: inline-flex;
+    flex: none;
+    margin-inline-start: auto;
+    padding-inline-start: var(--faifo-space-1);
+    color: var(--faifo-danger);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-flag"][data-tone="warning"] {
+    color: var(--faifo-warning);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-cell"][data-align="end"] [data-ui="fg-flag"] {
+    order: -1;
+    margin-inline: 0 auto;
+    padding-inline: 0 var(--faifo-space-1);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-cell"][data-flash="true"] {
+    animation: fg-flash 1.2s var(--faifo-ease-out);
+  }
+
+  /* An inset shadow paints over both tints, so the flash shows on a tinted row too. */
+  @keyframes fg-flash {
+    from {
+      box-shadow: inset 0 0 0 100vmax var(--faifo-accent-muted);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-faifo-design]) [data-ui="fg-cell"][data-flash="true"] {
+      --kg-tint: var(--faifo-accent-subtle);
+      animation: none;
+    }
+  }
+
+  /* Rows that span the grid: a section heading or a note. */
+  :where([data-faifo-design]) [data-ui="fg-cell"][data-full-width] {
+    grid-column: 1 / -1;
+  }
+
+  /* A row wider than the viewport keeps its text in view, ending in an ellipsis. */
+  :where([data-faifo-design]) [data-ui="fg-cell"][data-full-width] > [data-ui="fg-cell-value"] {
+    position: sticky;
+    left: calc(var(--kg-pin-start, 0px) + var(--kg-cell-padding));
+    max-width: calc(var(--kg-viewport-width, 100%) - var(--kg-pin-start, 0px) - 2 * var(--kg-cell-padding));
+  }
+
+  :where([data-faifo-design])
+    [data-ui="fg-row"]:has(> [data-ui="fg-handle"])
+    > [data-ui="fg-cell"][data-full-width] {
+    grid-column: 2 / -1;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-cell"][data-full-width="section"] {
+    background-color: var(--faifo-panel-bg-subtle);
+    font-weight: var(--faifo-weight-semibold);
+  }
+
+  /* `attr()` reads the element the content belongs to: the tag sits on the cell's value. */
+  :where([data-faifo-design])
+    [data-ui="fg-cell"][data-full-width]
+    > [data-ui="fg-cell-value"][data-tag]::after {
+    content: " · " attr(data-tag);
+    color: var(--faifo-text-secondary);
+    font-weight: var(--faifo-weight-normal);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-cell"][data-full-width="note"] {
+    color: var(--faifo-text-secondary);
+    font-style: italic;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-footer"] [data-ui="fg-cell"] {
+    border-top: 1px solid var(--faifo-border-strong);
+    border-bottom: 0;
+    background-color: var(--faifo-panel-bg-subtle);
+    font-weight: var(--faifo-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-empty"] {
+    display: grid;
+    min-width: var(--kg-min-width);
+    padding: var(--faifo-space-6) var(--faifo-space-3);
+    color: var(--faifo-text-secondary);
+    text-align: center;
+  }
+
+  /* A grid wider than its viewport keeps the empty message in sight, centred on what is visible. */
+  :where([data-faifo-design]) [data-ui="fg-empty"] > [role="gridcell"] {
+    position: sticky;
+    inset-inline-start: var(--faifo-space-3);
+    inline-size: calc(100cqi - 2 * var(--faifo-space-3));
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-drop"] {
+    position: absolute;
+    z-index: var(--faifo-layer-local-overlay);
+    right: 0;
+    left: 0;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--faifo-accent);
+    pointer-events: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-drop"][hidden] {
+    display: none;
+  }
+
+  /* The editor covers its cell and the cell's right and bottom grid lines: it is as tall as the row,
+     the height of a default input, and its focus border sits on the lines. The cell keeps its size. */
+  :where([data-faifo-design]) [data-ui="fg-editor"] {
+    position: absolute;
+    z-index: var(--faifo-layer-local-overlay);
+    inset: 0 -1px -1px 0;
+    min-width: 0;
+    margin: 0;
+    padding: 0 calc(var(--kg-cell-padding) - 2px);
+    border: 2px solid var(--faifo-focus-border);
+    border-radius: var(--faifo-radius-xs);
+    outline: none;
+    background: var(--faifo-panel-bg);
+    color: var(--faifo-text-main);
+    font: inherit;
+    font-size: var(--faifo-input-font-size, inherit);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-editor"][data-align="end"] {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-editor"][aria-invalid="true"] {
+    border-color: var(--faifo-danger);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-cell"][data-editing="true"] {
+    overflow: visible;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-cell"][data-editing="true"]::after {
+    display: none;
+  }
+
+  /* The value under the editor is hidden from sight and from assistive technology. */
+  :where([data-faifo-design])
+    [data-ui="fg-cell"][data-editing="true"]
+    > :is([data-ui="fg-cell-value"], [data-ui="fg-flag"]) {
+    visibility: hidden;
+  }
+
+  /* Choices for a select or combobox cell, in the top layer so the grid's scrolling cannot clip them. */
+  :where([data-faifo-design]) [data-ui="fg-popup"] {
+    position: fixed;
+    z-index: var(--faifo-layer-popover);
+    inset: auto;
+    display: grid;
+    max-height: min(18rem, 60vh);
+    margin: 0;
+    padding: var(--faifo-space-1);
+    overflow: auto;
+    border: 1px solid var(--faifo-border-default);
+    border-radius: var(--faifo-radius-md);
+    background: var(--faifo-panel-bg);
+    box-shadow: var(--faifo-shadow-popover);
+    color: var(--faifo-text-main);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-options"] {
+    display: grid;
+    gap: 1px;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-options-status"] {
+    padding: var(--faifo-space-1-5) var(--faifo-space-2);
+    color: var(--faifo-text-secondary);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-options-status"][hidden] {
+    display: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-option"] {
+    display: grid;
+    padding: var(--faifo-space-1-5) var(--faifo-space-2);
+    border-radius: var(--faifo-radius-sm);
+    cursor: pointer;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-option"]:hover {
+    background: var(--faifo-surface-hover);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-option"][aria-selected="true"] {
+    background: var(--faifo-accent-subtle);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-option"][data-current="true"] [data-ui="fg-option-label"] {
+    font-weight: var(--faifo-weight-semibold);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-option-label"] {
+    overflow-wrap: anywhere;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-option-description"] {
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+  }
+
+  /* What the active cell needs: an error to fix, or a value set elsewhere. */
+  :where([data-faifo-design]) [data-ui="fg-message"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--faifo-space-2);
+    padding: var(--faifo-space-1-5) var(--faifo-space-3);
+    border: 1px solid var(--faifo-danger-border);
+    border-radius: var(--faifo-radius-sm);
+    background: var(--faifo-danger-bg);
+    color: var(--faifo-danger);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-message"][data-tone="warning"] {
+    border-color: var(--faifo-warning-border);
+    background: var(--faifo-warning-bg);
+    color: var(--faifo-warning);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-message"][hidden] {
+    display: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-message"] [data-ui="fg-flag"] {
+    margin: 0;
+    padding: 0;
+    color: inherit;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-message-actions"] {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--faifo-space-2);
+    margin-inline-start: auto;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-tools"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--faifo-space-1);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-tools"][hidden] {
+    display: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-status"] {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--faifo-space-3);
+    margin-inline-start: auto;
+    color: var(--faifo-text-secondary);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-status"] [data-tone="danger"] {
+    color: var(--faifo-danger);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-status"] [data-tone="warning"] {
+    color: var(--faifo-warning);
+  }
+
+  :where([data-faifo-design]) [data-ui="fg-value"] {
+    display: none;
+  }
+}

@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { renderToStaticString } from '@ketvietlab/ketjs-view'
-import { Stack, Text } from '@ketvietlab/design-system'
+import { Stack, Text } from 'faifo-design'
 
 // The page break behaviour itself is checked on A4 paper by e2e/commerce_supply/count-minutes-a4.spec.ts;
 // these pin the contract that spec relies on.
-const css = (path: string) => readFileSync(`packages/design-system/src/${path}/styles.css`, 'utf8')
+const css = (path: string) => readFileSync(`packages/faifo-design/src/${path}/styles.css`, 'utf8')
 const printBlocks = (sheet: string) =>
   [...sheet.matchAll(/@media print \{([\s\S]*?)\n {2}\}/g)].map((match) => match[1]).join('\n')
 
@@ -33,11 +33,11 @@ test('a grid narrows to one column on a phone screen only, so printed signatures
   const sheet = css('layouts/layout')
   assert.match(
     sheet,
-    /@media screen and \(max-width: 47\.9375rem\) \{\s*:where\(\[data-kv-design-system\]\) \[data-ui="grid"\] \{\s*grid-template-columns: 1fr;/,
+    /@media screen and \(max-width: 47\.9375rem\) \{\s*:where\(\[data-faifo-design\]\) \[data-ui="grid"\] \{\s*grid-template-columns: 1fr;/,
   )
   assert.doesNotMatch(
     sheet,
-    /@media \(max-width: 47\.9375rem\) \{\s*:where\(\[data-kv-design-system\]\) \[data-ui="grid"\]/,
+    /@media \(max-width: 47\.9375rem\) \{\s*:where\(\[data-faifo-design\]\) \[data-ui="grid"\]/,
   )
   assert.doesNotMatch(sheet, /@media \(max-width: 47\.9375rem\) \{[^@]*data-mobile-columns/)
 })

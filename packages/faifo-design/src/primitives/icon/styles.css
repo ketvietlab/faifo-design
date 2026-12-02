@@ -1,0 +1,32 @@
+@layer ket.app {
+  :where([data-faifo-design]) [data-ui="icon"][data-size] {
+    display: inline-block;
+    flex: none;
+    width: var(--faifo-space-5);
+    height: var(--faifo-space-5);
+    vertical-align: middle;
+  }
+  :where([data-faifo-design]) [data-ui="icon"][data-size="small"] {
+    width: var(--faifo-space-4);
+    height: var(--faifo-space-4);
+  }
+  :where([data-faifo-design]) [data-ui="icon"][data-size="large"] {
+    width: var(--faifo-space-6);
+    height: var(--faifo-space-6);
+  }
+  :where([data-faifo-design]) [data-ui="icon"][data-tone="muted"] {
+    color: var(--faifo-text-secondary);
+  }
+  :where([data-faifo-design]) [data-ui="icon"][data-tone="info"] {
+    color: var(--faifo-color-info);
+  }
+  :where([data-faifo-design]) [data-ui="icon"][data-tone="positive"] {
+    color: var(--faifo-color-positive);
+  }
+  :where([data-faifo-design]) [data-ui="icon"][data-tone="warning"] {
+    color: var(--faifo-color-warning);
+  }
+  :where([data-faifo-design]) [data-ui="icon"][data-tone="danger"] {
+    color: var(--faifo-color-danger);
+  }
+}
