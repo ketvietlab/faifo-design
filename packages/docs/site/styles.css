@@ -1008,9 +1008,12 @@ body {
   padding: var(--faifo-space-4) var(--faifo-space-4) var(--faifo-space-3);
 }
 
-.doc .demo-head h3:not(.demo-stage *) {
+.doc .demo-head :is(h2, h3):not(.demo-stage *) {
   margin: 0;
+  padding-block-start: 0;
+  border-block-start: 0;
   font-size: var(--faifo-text-md);
+  font-weight: var(--faifo-weight-semibold);
   line-height: var(--faifo-line-md);
 }
 
