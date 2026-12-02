@@ -1,0 +1,362 @@
+import { each } from '@ketvietlab/ketjs-view'
+import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { Spinner } from '../../interactions/spinner/index.tsx'
+import { ModalSheet } from '../../patterns/modal-sheet/index.tsx'
+import { IconButton } from '../../primitives/actions/index.tsx'
+import { Icon } from '../../primitives/icon/index.tsx'
+import type { IconName } from '../../primitives/icon/index.tsx'
+import { Progress } from '../../primitives/progress/index.tsx'
+import { describedBy } from '../shared.tsx'
+import type { FileUploadProps } from './index.tsx'
+import {
+  droppedPictures,
+  gridPicker,
+  openPicturePreview,
+  pictureSelectionError,
+  showPictureSelectionError,
+  updatePictureWithFocus,
+} from './picture-grid-runtime.ts'
+
+export type DropZonePictureAction = 'preview' | 'replace' | 'remove' | 'retry'
+
+export type DropZonePictureItem = {
+  id: string
+  name: string
+  thumbnailSrc?: string
+  previewSrc?: string
+  status?: 'uploading' | 'done' | 'error'
+  progress?: number
+  error?: string
+  disabledActions?: readonly DropZonePictureAction[]
+}
+
+export type DropZonePictureLabels = {
+  add: string
+  full: string
+  limit: string
+  invalidType: string
+  /** Item labels accept a `{name}` placeholder. */
+  preview: string
+  replace: string
+  remove: string
+  retry: string
+  uploading: string
+  pending: string
+  done: string
+  failed: string
+  close: string
+}
+
+const defaultLabels: DropZonePictureLabels = {
+  add: 'Add images',
+  full: 'Image limit reached',
+  limit: 'Choose fewer images to stay within the limit.',
+  invalidType: 'Choose a supported image format.',
+  preview: 'Preview {name}',
+  replace: 'Replace {name}',
+  remove: 'Remove {name}',
+  retry: 'Retry {name}',
+  uploading: 'Uploading {name}',
+  pending: 'Uploading…',
+  done: 'Uploaded',
+  failed: 'Upload failed',
+  close: 'Close preview',
+}
+
+export type DropZonePictureGridProps = {
+  items?: readonly DropZonePictureItem[]
+  maxItems?: number
+  labels?: Partial<DropZonePictureLabels>
+  onFiles?: (files: File[]) => void
+  onPreview?: (item: DropZonePictureItem, trigger: HTMLButtonElement) => void
+  onReplace?: (item: DropZonePictureItem) => void
+  onRemove?: (item: DropZonePictureItem) => void | Promise<void>
+  onRetry?: (item: DropZonePictureItem) => void
+}
+
+type PictureGridProps = FileUploadProps & DropZonePictureGridProps & { dragging?: boolean }
+
+const itemLabel = (template: string, name: string): string =>
+  template.includes('{name}') ? template.replaceAll('{name}', () => name) : `${template} ${name}`
+
+const actionIcons: Record<DropZonePictureAction, IconName> = {
+  preview: 'eye',
+  replace: 'redo-2',
+  remove: 'trash-2',
+  retry: 'refresh-cw',
+}
+
+const itemActions: readonly DropZonePictureAction[] = ['preview', 'replace', 'remove', 'retry']
+const rejectedPickerInputs = new WeakSet<HTMLInputElement>()
+
+const previewSource = (item: DropZonePictureItem): string => item.previewSrc || item.thumbnailSrc || ''
+
+const pictureStatus = (item: DropZonePictureItem, labels: DropZonePictureLabels): TemplateResult => {
+  const uploading = item.status === 'uploading'
+  const label = itemLabel(labels.uploading, item.name)
+  const percent =
+    item.progress !== undefined && Number.isFinite(item.progress)
+      ? Math.round(Math.min(100, Math.max(0, item.progress)))
+      : null
+  const statusText =
+    item.status === 'error' ? item.error || labels.failed : item.status === 'done' ? labels.done : ''
+  return (
+    <div data-ui="picture-grid-status">
+      <span role="status" aria-atomic="true">
+        {statusText && (
+          <>
+            <span data-ui="visually-hidden">{`${item.name}: `}</span>
+            {statusText}
+          </>
+        )}
+        {uploading && <span data-ui="visually-hidden">{label}</span>}
+      </span>
+      {uploading &&
+        (percent === null ? (
+          <span role="progressbar" aria-label={label}>
+            <Spinner label={label} size="small" decorative />
+            <span aria-hidden="true">{labels.pending}</span>
+          </span>
+        ) : (
+          <>
+            <Progress value={percent} label={label} showValue={false} size="small" />
+            <span aria-hidden="true">{`${percent}%`}</span>
+          </>
+        ))}
+    </div>
+  )
+}
+
+export function pictureGridControl(props: PictureGridProps, fieldError: string | null): TemplateResult {
+  const items = props.items ?? []
+  const labels = { ...defaultLabels, ...props.labels }
+  const maximum =
+    props.maxItems !== undefined && Number.isFinite(props.maxItems)
+      ? Math.max(0, Math.floor(props.maxItems))
+      : Infinity
+  const remaining = Math.max(0, maximum - items.length)
+  const full = remaining === 0
+  const accept = props.accept ?? 'image/*'
+  const multiple = props.multiple === true
+  const validationId = `${props.id}-selection-error`
+  const pickerDescription = [
+    describedBy(props.id, props.help, fieldError),
+    validationId,
+    props.status !== undefined ? `${props.id}-status` : null,
+    full ? `${props.id}-limit` : null,
+  ]
+    .filter(Boolean)
+    .join(' ')
+  const previewId = `${props.id}-preview`
+  const actions = {
+    preview: props.onPreview,
+    replace: props.onReplace,
+    remove: props.onRemove,
+    retry: props.onRetry,
+  }
+  const actionAvailable = (item: DropZonePictureItem, action: DropZonePictureAction): boolean => {
+    if (action === 'preview') return Boolean(actions.preview || previewSource(item))
+    return Boolean(actions[action]) && (action !== 'retry' || item.status === 'error')
+  }
+  const actionDisabled = (item: DropZonePictureItem, action: DropZonePictureAction): boolean =>
+    props.disabled === true ||
+    !actionAvailable(item, action) ||
+    item.disabledActions?.includes(action) === true
+
+  const validate = (input: HTMLInputElement, files: File[]): boolean => {
+    const error = pictureSelectionError(files, accept, remaining, multiple)
+    showPictureSelectionError(
+      input,
+      error === 'limit' ? labels.limit : error === 'type' ? labels.invalidType : '',
+    )
+    return error === null
+  }
+
+  return (
+    // The click delegate answers only native, keyboard-operable buttons.
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Native picture actions already handle Enter and Space.
+    <div
+      data-ui="picture-grid"
+      data-drag={props.dragging && !props.disabled && !full ? 'true' : null}
+      data-disabled={props.disabled ? 'true' : null}
+      role="group"
+      aria-label={props.label}
+      tabindex={-1}
+      onClick={(event: Event) => {
+        const target = event.target as Element | null
+        const button = target?.closest('button')
+        const grid = event.currentTarget as HTMLElement
+        if (!button || button.disabled || button.closest('[data-ui="picture-grid"]') !== grid) return
+        if (button.matches('[data-ui="modal-close"], [data-ui="modal-backdrop"]')) {
+          button.closest('dialog')?.close()
+          return
+        }
+        const row = button.closest<HTMLElement>('[data-picture-id]')
+        const item = row && items.find(({ id }) => id === row.getAttribute('data-picture-id'))
+        const action = itemActions.find(
+          (key) => button.parentElement?.getAttribute('data-picture-action') === key,
+        )
+        if (!row || !item || !action || actionDisabled(item, action)) return
+        if (action === 'preview') {
+          if (actions.preview) actions.preview(item, button)
+          else openPicturePreview(grid, button, previewSource(item), item.name)
+        } else if (action === 'remove' && actions.remove) {
+          const remove = actions.remove
+          updatePictureWithFocus(row, button, () => remove(item))
+        } else if (action === 'retry' && actions.retry) {
+          const retry = actions.retry
+          updatePictureWithFocus(row, button, () => {
+            // The host can remove the focused retry button as soon as the upload restarts.
+            if (button.ownerDocument.activeElement === button) row.focus()
+            return retry(item)
+          })
+        } else if (action === 'replace') actions.replace?.(item)
+      }}
+      onDragOver={(event: DragEvent) => {
+        if (!droppedPictures(event)) return
+        event.preventDefault()
+        const grid = event.currentTarget as HTMLElement
+        if (event.dataTransfer) event.dataTransfer.dropEffect = props.disabled || full ? 'none' : 'copy'
+        if (!props.disabled && !full) grid.setAttribute('data-drag', 'true')
+      }}
+      onDragLeave={(event: DragEvent) => {
+        const grid = event.currentTarget as HTMLElement
+        if (!grid.contains(event.relatedTarget as Node | null)) grid.removeAttribute('data-drag')
+      }}
+      onDrop={(event: DragEvent) => {
+        if (!droppedPictures(event)) return
+        event.preventDefault()
+        const grid = event.currentTarget as HTMLElement
+        grid.removeAttribute('data-drag')
+        const input = gridPicker(grid)
+        const fileList = event.dataTransfer?.files
+        if (!input || input.disabled || !fileList?.length) return
+        const files = Array.from(fileList)
+        if (!validate(input, files)) return
+        if (props.onFiles) props.onFiles(files)
+        else {
+          input.files = fileList
+          input.dispatchEvent(new Event('input', { bubbles: true }))
+          input.dispatchEvent(new Event('change', { bubbles: true }))
+        }
+      }}
+    >
+      {/* biome-ignore lint/a11y/noRedundantRoles: Preserve the list role when Safari drops it for list-style: none. */}
+      <ul data-ui="picture-grid-items" role="list">
+        {each(
+          items,
+          (item) => item.id,
+          (item) => (
+            <li
+              data-ui="picture-grid-item"
+              data-picture-id={item.id}
+              data-status={item.status ?? 'done'}
+              tabindex={-1}
+            >
+              <div data-ui="picture-grid-thumbnail">
+                {item.thumbnailSrc || item.previewSrc ? (
+                  <img src={item.thumbnailSrc || item.previewSrc} alt="" loading="lazy" decoding="async" />
+                ) : (
+                  <Icon name="image" size="large" />
+                )}
+              </div>
+              <span data-ui="picture-grid-name" title={item.name}>
+                {item.name}
+              </span>
+              {pictureStatus(item, labels)}
+              {itemActions.some((action) => actionAvailable(item, action)) && (
+                <div data-ui="picture-grid-actions">
+                  {itemActions
+                    .filter((action) => actionAvailable(item, action))
+                    .map((action) => (
+                      <span data-picture-action={action}>
+                        <IconButton
+                          icon={<Icon name={actionIcons[action]} size="small" />}
+                          label={itemLabel(labels[action], item.name)}
+                          size="compact"
+                          tone={action === 'remove' ? 'danger' : 'default'}
+                          controls={action === 'preview' && !actions.preview ? previewId : undefined}
+                          disabled={actionDisabled(item, action)}
+                        />
+                      </span>
+                    ))}
+                </div>
+              )}
+            </li>
+          ),
+        )}
+        <li data-ui="picture-grid-add" data-full={full ? 'true' : null}>
+          <Icon name="plus" size="large" />
+          <span aria-hidden="true">{labels.add}</span>
+          {full && <small id={`${props.id}-limit`}>{labels.full}</small>}
+          <input
+            data-ui="field-control"
+            id={props.id}
+            type="file"
+            name={props.name}
+            accept={accept}
+            multiple={multiple}
+            required={props.required === true && items.length === 0}
+            disabled={props.disabled === true}
+            aria-label={`${labels.add} · ${props.label}`}
+            aria-disabled={full ? 'true' : null}
+            aria-invalid={fieldError ? 'true' : null}
+            data-field-invalid={fieldError ? 'true' : null}
+            aria-describedby={pickerDescription}
+            onClick={(event: Event) => {
+              if (full) event.preventDefault()
+            }}
+            onInput={(event: Event) => {
+              const input = event.currentTarget as HTMLInputElement
+              rejectedPickerInputs.delete(input)
+              const files = Array.from(input.files ?? [])
+              if (!files.length || input.disabled) return
+              // The browser dispatches input before change. Validate before form listeners see the batch.
+              if (!validate(input, files)) {
+                rejectedPickerInputs.add(input)
+                input.value = ''
+                event.stopPropagation()
+              } else if (props.onFiles) event.stopPropagation()
+            }}
+            onChange={(event: Event) => {
+              const input = event.currentTarget as HTMLInputElement
+              const files = Array.from(input.files ?? [])
+              if (rejectedPickerInputs.delete(input) && !files.length) {
+                event.stopPropagation()
+                return
+              }
+              if (!files.length || input.disabled) return
+              if (!validate(input, files)) {
+                input.value = ''
+                event.stopPropagation()
+              } else if (props.onFiles) {
+                input.value = ''
+                event.stopPropagation()
+                props.onFiles(files)
+              }
+            }}
+          />
+        </li>
+      </ul>
+      {props.status !== undefined && (
+        <div data-ui="upload-status" id={`${props.id}-status`}>
+          {props.status}
+        </div>
+      )}
+      <div data-ui="picture-grid-validation" id={validationId} role="alert" />
+      {!actions.preview && items.some(previewSource) && (
+        <dialog data-ui="picture-grid-preview" aria-labelledby={`${previewId}-title`}>
+          <ModalSheet
+            id={previewId}
+            title={props.label}
+            closeLabel={labels.close}
+            body={<img alt="" />}
+            mode="client"
+            presentation="dialog"
+            dialogSemantics="parent"
+          />
+        </dialog>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,324 @@
+/*
+ * Forced colours (Windows contrast themes, `forced-colors: active`).
+ *
+ * The browser drops box-shadow and background images and replaces author colours with the
+ * user's palette, so every edge, focus ring and state the design system draws with a shadow or
+ * a tinted fill would vanish. This sheet redraws them with outlines and borders in system
+ * colours. It is imported last and only acts inside the media query: normal light and dark
+ * rendering is untouched.
+ *
+ *   edge            -> 1px outline, ButtonText (controls) or CanvasText (surfaces)
+ *   keyboard focus  -> 2px outline, Highlight
+ *   selected/active -> 2px inset outline, Highlight (rows, items, tabs, navigation)
+ *   menu item hover -> 1px dashed inset outline, Highlight (keyboard focus keeps the 2px ring)
+ *   current row     -> leading 4px border, Highlight
+ *   disabled        -> GrayText
+ *   invalid         -> 3px double outline, CanvasText
+ *   edited (grid)   -> 1px dashed inset outline, CanvasText, plus the corner mark
+ *   focus on a control that shows a state (selected, active, pressed, invalid)
+ *                   -> 4px double outline, Highlight, outside the box: the ring moves to where
+ *                      focus is drawn and stays distinct from both plain focus and the state alone
+ *
+ * An edited grid cell that is also invalid shows the invalid outline; the corner mark still says
+ * it was edited.
+ */
+@layer ket.app {
+  @media (forced-colors: active) {
+    /* Focus. Several controls draw focus only with a shadow and set `outline: none`. */
+    :where([data-kv-design-system])
+      :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+    :where([data-kv-design-system]) [data-ui="field-control"]:focus-visible,
+    :where([data-kv-design-system])
+      [data-ui="table-scroll"][data-pattern="data-table"]
+      [data-ui="row-link"]:focus-visible,
+    :where([data-kv-design-system])
+      [data-ui="list-chrome"][data-pattern="list-chrome"]
+      [data-ui="list-search-input"]:focus-visible,
+    :where([data-kv-design-system])
+      [data-ui="switch-control"]
+      input:focus-visible
+      + [data-ui="switch-track"] {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+
+    /* Buttons, icon buttons and link buttons keep a visible edge. */
+    :where([data-kv-design-system]) :is([data-ui="action"], [data-ui="menu-trigger"]) {
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
+    }
+
+    :where([data-kv-design-system]) [data-ui="action"]:focus-visible,
+    :where([data-kv-design-system]) [data-ui="menu-trigger"]:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+
+    :where([data-kv-design-system]) [data-ui="action"][aria-pressed="true"],
+    :where([data-kv-design-system]) [data-ui="menu"][data-active="true"] [data-ui="menu-trigger"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    :where([data-kv-design-system])
+      :is([data-ui="action"], [data-ui="menu-trigger"]):is(:disabled, [aria-disabled="true"]) {
+      outline-color: GrayText;
+      color: GrayText;
+    }
+
+    /* Text, select and textarea fields: the border is a shadow. */
+    :where([data-kv-design-system])
+      [data-ui="field-control"]:not([type="checkbox"], [type="radio"], [data-appearance="embedded"]) {
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
+    }
+
+    :where([data-kv-design-system])
+      [data-ui="field-control"]:not(
+        [type="checkbox"],
+        [type="radio"],
+        [data-appearance="embedded"]
+      ):focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 0;
+    }
+
+    :where([data-kv-design-system]) [data-ui="field-control"]:disabled {
+      outline-color: GrayText;
+      color: GrayText;
+    }
+
+    :where([data-kv-design-system])
+      [data-ui="field-control"]:is([aria-invalid="true"], [data-invalid="true"]),
+    :where([data-kv-design-system]) [data-ui="field"][data-invalid="true"] [data-ui="field-control"] {
+      outline: 3px double CanvasText;
+      outline-offset: -3px;
+    }
+
+    /* Date and relation fields draw their box on a wrapper; the input inside it is embedded. */
+    :where([data-kv-design-system]) [data-ui="field-control"][data-appearance="embedded"]:focus-visible {
+      outline: none;
+    }
+
+    :where([data-kv-design-system]) [data-ui="date-field-control"],
+    :where([data-kv-design-system]) [data-ui="relation-trigger"],
+    :where([data-kv-design-system]) [data-presentation="tags"] [data-ui="relation-control"] {
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
+    }
+
+    :where([data-kv-design-system]) [data-ui="date-field-control"]:focus-within,
+    :where([data-kv-design-system]) [data-ui="relation-trigger"]:focus-visible,
+    :where([data-kv-design-system]) [data-presentation="tags"] [data-ui="relation-control"]:focus-within {
+      outline: 2px solid Highlight;
+      outline-offset: 0;
+    }
+
+    /* An invalid date or relation field marks its box, not the entry inside it. */
+    :where([data-kv-design-system])
+      [data-ui="field-control"][data-appearance="embedded"]:is([aria-invalid="true"], [data-invalid="true"]),
+    :where([data-kv-design-system])
+      [data-ui="field"][data-invalid="true"]
+      [data-ui="field-control"][data-appearance="embedded"] {
+      outline: none;
+    }
+
+    :where([data-kv-design-system])
+      [data-ui="date-field-control"]:has([aria-invalid="true"], [data-invalid="true"]),
+    :where([data-kv-design-system])
+      [data-ui="field"][data-invalid="true"]
+      :is([data-ui="date-field-control"], [data-ui="relation-trigger"]) {
+      outline: 3px double CanvasText;
+      outline-offset: -3px;
+    }
+
+    :where([data-kv-design-system]) [data-ui="relation-trigger"]:disabled {
+      outline-color: GrayText;
+      color: GrayText;
+    }
+
+    /* Checkbox and radio are native controls and follow the palette; disabled text greys out. */
+    :where([data-kv-design-system]) [data-ui="field"][data-disabled="true"] [data-ui="field-label"],
+    :where([data-kv-design-system]) [data-ui="field-option"]:has(input:disabled) {
+      color: GrayText;
+    }
+
+    /* Switch: the track and thumb are drawn with fills. */
+    :where([data-kv-design-system]) [data-ui="switch-track"] {
+      border-color: ButtonText;
+    }
+
+    :where([data-kv-design-system]) [data-ui="switch-track"]::after {
+      background: ButtonText;
+    }
+
+    :where([data-kv-design-system]) [data-ui="switch-control"] input:checked + [data-ui="switch-track"] {
+      border-color: Highlight;
+      background: Highlight;
+    }
+
+    :where([data-kv-design-system])
+      [data-ui="switch-control"]
+      input:checked
+      + [data-ui="switch-track"]::after {
+      background: HighlightText;
+    }
+
+    :where([data-kv-design-system]) [data-ui="switch-control"] input:disabled + [data-ui="switch-track"] {
+      border-color: GrayText;
+      background: Canvas;
+    }
+
+    :where([data-kv-design-system])
+      [data-ui="switch-control"]
+      input:disabled
+      + [data-ui="switch-track"]::after {
+      background: GrayText;
+    }
+
+    /* An invalid switch marks its visible track; `aria-invalid` sits on the hidden input. */
+    :where([data-kv-design-system])
+      [data-ui="switch-control"]
+      input[aria-invalid="true"]
+      + [data-ui="switch-track"] {
+      outline: 3px double CanvasText;
+      outline-offset: 1px;
+    }
+
+    /* Tabs: the active underline is a filled pseudo-element. */
+    :where([data-kv-design-system])
+      [data-ui="tabs"][data-pattern="tabs"]
+      [data-ui="tab"][data-active="true"]::after {
+      background: Highlight;
+    }
+
+    :where([data-kv-design-system])
+      [data-ui="tabs"][data-pattern="tabs"]
+      [data-ui="tab"][data-active="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    /* Menu items: the pointer and keyboard highlight is a fill. The pointer gets a thin dashed line
+       and keyboard focus the solid ring, so with the pointer resting on one item and focus on
+       another the two never look alike; on the same item focus wins. */
+    :where([data-kv-design-system]) [data-ui="menu-item"]:hover {
+      outline: 1px dashed Highlight;
+      outline-offset: -1px;
+    }
+
+    :where([data-kv-design-system]) [data-ui="menu-item"]:is(:focus-visible, [data-active="true"]) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    /* A disabled item greys out whole: its description and shortcut set their own colour, and the
+       check mark is drawn in the item's colour. */
+    :where([data-kv-design-system]) [data-ui="menu-item"][aria-disabled="true"],
+    :where([data-kv-design-system]) [data-ui="menu-item"][aria-disabled="true"] :is(small, kbd) {
+      color: GrayText;
+    }
+
+    :where([data-kv-design-system]) [data-ui="menu-panel"] {
+      outline: 1px solid CanvasText;
+    }
+
+    /* Selected and current rows or items. */
+    :where([data-kv-design-system]) [data-ui="kt-row"][data-selected="true"] > *,
+    :where([data-kv-design-system])
+      [data-ui="resource-list-item"]:is([data-selected="true"], [data-current="true"]) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    :where([data-kv-design-system]) [data-ui="kt-row"][data-current="true"] > :first-child,
+    :where([data-kv-design-system]) [data-ui="resource-list-item"][data-current="true"] {
+      border-inline-start: 4px solid Highlight;
+    }
+
+    /* A stacked KetTable marks its current row in interactions/ket-table/styles.css. */
+
+    /* Navigation: the active entry is a fill. */
+    :where([data-kv-design-system]) [data-ui="nav-item"][data-active="true"],
+    :where([data-kv-design-system]) [data-ui="nav-item"][aria-current="page"],
+    :where([data-kv-design-system]) [data-ui="navigation-item"][data-active="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    /* Surfaces that float above the page need an edge once their shadow is gone. */
+    :where([data-kv-design-system])
+      :is([data-ui="modal-sheet"], [data-ui="dialog"], [data-ui="popover"], [data-ui="kg-popup"]) {
+      outline: 1px solid CanvasText;
+    }
+
+    /* KetGrid: selection, edits and errors are tints; they must not rely on colour alone. */
+    :where([data-kv-design-system]) [data-ui="kg-cell"][aria-selected="true"] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+
+    :where([data-kv-design-system]) [data-ui="kg-body"] [data-ui="kg-cell"][data-dirty="true"] {
+      outline: 1px dashed CanvasText;
+      outline-offset: -3px;
+    }
+
+    :where([data-kv-design-system]) [data-ui="kg-cell"][data-dirty="true"]::before {
+      border-top-color: CanvasText;
+    }
+
+    /* Invalid outranks edited: the body selector matches the edited rule's specificity and comes later. */
+    :where([data-kv-design-system]) [data-ui="kg-cell"]:is([data-invalid="true"], [aria-invalid="true"]),
+    :where([data-kv-design-system])
+      [data-ui="kg-body"]
+      [data-ui="kg-cell"]:is([data-invalid="true"], [aria-invalid="true"]) {
+      outline: 3px double CanvasText;
+      outline-offset: -3px;
+    }
+
+    :where([data-kv-design-system])
+      [data-ui="kg-viewport"]:focus-within
+      :is([data-ui="kg-cell"], [data-ui="kg-header-cell"])[data-active="true"]::after,
+    :where([data-kv-design-system]) [data-ui="kg-editor"] {
+      border-color: Highlight;
+    }
+
+    /* Focus on a control that already shows a state. Last, and more specific than either rule. */
+    :where([data-kv-design-system]) [data-ui="action"][aria-pressed="true"]:focus-visible,
+    :where([data-kv-design-system])
+      [data-ui="menu"][data-active="true"]
+      [data-ui="menu-trigger"]:focus-visible,
+    :where([data-kv-design-system])
+      [data-ui="tabs"][data-pattern="tabs"]
+      [data-ui="tab"][data-active="true"]:focus-visible,
+    :where([data-kv-design-system])
+      :is([data-ui="nav-item"], [data-ui="navigation-item"])[data-active="true"]:focus-visible,
+    :where([data-kv-design-system]) [data-ui="nav-item"][aria-current="page"]:focus-visible,
+    :where([data-kv-design-system])
+      [data-ui="resource-list-item"]:is([data-selected="true"], [data-current="true"]):focus-visible,
+    :where([data-kv-design-system])
+      [data-ui="field-control"]:not([data-appearance="embedded"]):is(
+        [aria-invalid="true"],
+        [data-invalid="true"]
+      ):focus-visible,
+    :where([data-kv-design-system])
+      [data-ui="field"][data-invalid="true"]
+      [data-ui="field-control"]:not(
+        [type="checkbox"],
+        [type="radio"],
+        [data-appearance="embedded"]
+      ):focus-visible,
+    :where([data-kv-design-system])
+      [data-ui="date-field-control"]:has([aria-invalid="true"], [data-invalid="true"]):focus-within,
+    :where([data-kv-design-system])
+      [data-ui="field"][data-invalid="true"]
+      :is([data-ui="date-field-control"]:focus-within, [data-ui="relation-trigger"]:focus-visible),
+    :where([data-kv-design-system])
+      [data-ui="switch-control"]
+      input[aria-invalid="true"]:focus-visible
+      + [data-ui="switch-track"] {
+      outline: 4px double Highlight;
+      outline-offset: 2px;
+    }
+  }
+}

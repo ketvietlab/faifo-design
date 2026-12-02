@@ -1,0 +1,602 @@
+@layer ket.app {
+  /* Relational selectors keep the short path compact and put full CRUD in the
+     modal. The footer action remains visible even when the relation is empty. */
+  :where([data-kv-design-system]) [data-ui="relation-select"] {
+    position: relative;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-native"] {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-trigger"] {
+    display: flex;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: var(--kv-control-height);
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kv-space-2);
+    padding: var(--kv-control-padding-block) var(--kv-control-padding-inline);
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--kv-relation-stroke, var(--kv-field-border));
+    border-radius: var(--kv-control-radius);
+    background: var(--kv-input-bg);
+    color: var(--kv-input-text);
+    font: inherit;
+    /* The same type metrics as a design-system field control. Without them the
+       button inherits the body's larger line box and stands 2px taller than every
+       other control on the row. */
+    font-size: var(--kv-input-font-size);
+    line-height: var(--kv-input-line-height);
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background-color var(--kv-motion-fast),
+      box-shadow var(--kv-motion-fast);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-trigger"][data-empty="true"] {
+    color: var(--kv-input-placeholder);
+  }
+  /* The trigger answers as a field control does: the same stroke and fill at rest, under the
+     pointer and in focus. While its list is open it keeps the focused stroke, so the control and
+     the list read as one thing although focus has moved to the search. */
+  :where([data-kv-design-system])
+  [data-ui="relation-trigger"]:hover:not(:focus-visible, :disabled, [aria-expanded="true"]) {
+    --kv-relation-stroke: var(--kv-input-border-hover);
+    background: var(--kv-input-bg-hover);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-trigger"][aria-expanded="true"] {
+    --kv-relation-stroke: var(--kv-input-border-focus);
+    background: var(--kv-input-bg-focus);
+  }
+  /* A locked picker reads as a disabled field control does: the same stroke, fill, ink
+     and cursor, so a value that can no longer change does not look like an open choice. */
+  :where([data-kv-design-system]) [data-ui="relation-trigger"]:disabled {
+    box-shadow: inset 0 0 0 1px var(--kv-panel-border);
+    background: var(--kv-interactive-disabled);
+    color: var(--kv-text-disabled);
+    cursor: not-allowed;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-trigger"]:focus-visible {
+    --kv-relation-stroke: var(--kv-input-border-focus);
+    background: var(--kv-input-bg-focus);
+    box-shadow:
+      inset 0 0 0 1px var(--kv-relation-stroke),
+      var(--kv-relation-ring, var(--kv-input-ring));
+    outline: none;
+  }
+  /* An invalid picker keeps its danger edge at rest, under the pointer and while it is corrected. */
+  :where([data-kv-design-system])
+    [data-ui="field"][data-invalid="true"]
+    [data-ui="relation-trigger"]:not(:disabled),
+  :where([data-kv-design-system]) [data-ui="relation-trigger"][aria-invalid="true"]:not(:disabled) {
+    --kv-relation-stroke: var(--kv-color-danger);
+    --kv-relation-ring: var(--kv-focus-ring-danger);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-value"] {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-caret"] {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: 1rem;
+    block-size: 1rem;
+    color: var(--kv-text-secondary);
+    transition: transform var(--kv-motion-fast);
+  }
+  :where([data-kv-design-system])
+    [data-ui="relation-trigger"][aria-expanded="true"]
+    > [data-ui="relation-caret"] {
+    transform: rotate(180deg);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-trigger"]:disabled > [data-ui="relation-caret"] {
+    color: var(--kv-text-disabled);
+  }
+  /* A multi-valued relation shows what it holds beneath the trigger, so the
+     trigger itself stays an "add another" affordance at a fixed height. */
+  :where([data-kv-design-system]) [data-ui="relation-chips"] {
+    display: flex;
+    flex-wrap: wrap;
+    margin: var(--kv-space-1) 0 0;
+    padding: 0;
+    gap: var(--kv-space-1);
+    list-style: none;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-chip"] {
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+    gap: 0.25rem;
+    padding: 0.125rem 0.25rem 0.125rem 0.5rem;
+    border: 1px solid var(--kv-border-default);
+    border-radius: var(--kv-radius-sm);
+    background: var(--kv-surface-raised);
+    color: var(--kv-text-main);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-chip"] > span {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-chip-clear"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: var(--kv-radius-sm);
+    background: transparent;
+    color: var(--kv-text-muted);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-chip-clear"]:is(:hover, :focus-visible) {
+    color: var(--kv-text-main);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-chip-clear"]:focus-visible {
+    outline: 2px solid var(--kv-focus-border);
+    outline-offset: 1px;
+  }
+  /* The mark shares the label's row, in its own column, rather than falling onto
+     a grid row of its own below a two-line (label + description) option. */
+  :where([data-kv-design-system]) [data-ui="relation-option"] > [data-ui="icon"] {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: center;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-menu"] {
+    position: absolute;
+    inset-block-start: calc(100% + var(--kv-space-1));
+    inset-inline: 0;
+    z-index: var(--kv-layer-menu);
+    display: grid;
+    min-inline-size: min(22rem, calc(100vw - 2rem));
+    overflow: hidden;
+    border: 1px solid var(--kv-border-default);
+    border-radius: var(--kv-radius-md);
+    background: var(--kv-panel-bg);
+    color: var(--kv-text-main);
+    box-shadow: var(--kv-shadow-popover);
+  }
+  /* The search heads the list as its first row rather than as a boxed field inside a box. A
+     hairline divides it from the choices, and takes the focus colour while typing goes there. */
+  :where([data-kv-design-system]) [data-ui="relation-search"] {
+    inline-size: 100%;
+    min-block-size: calc(var(--kv-control-height) + var(--kv-space-2));
+    margin: 0;
+    padding: var(--kv-space-1) var(--kv-space-4);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: inset 0 -1px 0 var(--kv-color-line);
+    color: var(--kv-text-main);
+    caret-color: var(--kv-color-accent);
+    font: inherit;
+    font-size: var(--kv-input-font-size);
+    line-height: var(--kv-input-line-height);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-search"]::placeholder {
+    color: var(--kv-input-placeholder);
+    opacity: 1;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-search"]:focus-visible {
+    box-shadow: inset 0 -1px 0 var(--kv-input-border-focus);
+    outline: none;
+  }
+  /* Its glyph stands on the line the names below start on; the typed text clears it. */
+  :where([data-kv-design-system])
+    [data-ui="relation-menu"]
+    > [data-ui="relation-search-field"]
+    > [data-ui="relation-search-icon"] {
+    inset-inline-start: var(--kv-space-4);
+  }
+  :where([data-kv-design-system])
+    [data-ui="relation-menu"]
+    > [data-ui="relation-search-field"]
+    > [data-ui="relation-search"] {
+    padding-inline-start: calc(var(--kv-space-4) + 1rem + var(--kv-space-2));
+  }
+  :where([data-kv-design-system]) [data-ui="relation-menu"][popover] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    max-inline-size: calc(100vw - var(--kv-space-2) * 2);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    scroll-margin-top: var(--kv-space-1);
+    scroll-margin-inline-start: var(--kv-space-2);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-menu"][popover]:not(:popover-open) {
+    display: none;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-options"] {
+    display: grid;
+    grid-auto-rows: max-content;
+    max-block-size: 16rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: var(--kv-space-1);
+  }
+  /* A load that failed says so and offers the retry beneath it, both on the centre line. */
+  :where([data-kv-design-system]) [data-ui="relation-options"] > div {
+    display: grid;
+    justify-items: center;
+    padding-block-end: var(--kv-space-2);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-option"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--kv-space-2);
+    min-block-size: var(--kv-control-height);
+    padding: var(--kv-space-1-5) var(--kv-space-3);
+    border: 0;
+    border-radius: var(--kv-radius-sm);
+    background: transparent;
+    color: var(--kv-text-main);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  /* The row under the pointer or the keyboard takes the fill every menu row takes. The chosen
+     row is told apart by its weight and its mark, not by that fill, so the two never look alike. */
+  :where([data-kv-design-system]) [data-ui="relation-option"]:is(:hover, :focus-visible) {
+    background: var(--kv-interactive-hover);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-option"]:focus-visible {
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-option"]:active {
+    background: var(--kv-interactive-active);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-option"][aria-selected="true"] > span {
+    font-weight: var(--kv-weight-medium);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-option"][aria-selected="true"] > [data-ui="icon"] {
+    color: var(--kv-accent-text);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-option"] > span {
+    grid-column: 1;
+    grid-row: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-option"] small {
+    grid-column: 1;
+    grid-row: 2;
+    color: var(--kv-text-muted);
+    font-size: var(--kv-text-xs);
+    line-height: var(--kv-line-xs);
+  }
+  /* The footer holds rows rather than chip-sized buttons, so hovering one feels like hovering
+     an option above it. A hairline and the accent ink say these are commands, not records. */
+  :where([data-kv-design-system]) [data-ui="relation-footer"] {
+    display: flex;
+    gap: var(--kv-space-1);
+    padding: var(--kv-space-1);
+    border-block-start: 1px solid var(--kv-color-line);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-footer"] [data-ui="action"] {
+    flex: 1;
+    justify-content: flex-start;
+    min-block-size: var(--kv-control-height);
+    padding: var(--kv-space-1-5) var(--kv-space-3);
+    border-radius: var(--kv-radius-sm);
+    color: var(--kv-accent-text);
+    font-weight: var(--kv-weight-medium);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-footer"] [data-ui="action"]:hover:not(:disabled) {
+    background: var(--kv-interactive-hover);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-footer"] [data-ui="action"]:active:not(:disabled) {
+    background: var(--kv-interactive-active);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-footer"] [data-ui="action"]:disabled {
+    color: var(--kv-text-disabled);
+  }
+  /* The picker's dialogs are narrow, single-column sheets. Browsing keeps one height so a
+     search or an empty answer never resizes it: the search band stays put and the list
+     scrolls under it. Adding or editing a record, the sheet is as tall as its form. */
+  :where([data-kv-design-system]) [data-ui="modal-sheet"][data-relation-dialog="browse"] {
+    --kv-modal-fixed-height: min(36rem, calc(100dvh - var(--kv-space-12)));
+  }
+  :where([data-kv-design-system]) [data-ui="modal-sheet"][data-relation-dialog] > [data-ui="modal-body"] {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+  /* The record being edited, beside the verb that names the dialog. */
+  :where([data-kv-design-system]) [data-ui="relation-dialog-subject"] {
+    color: var(--kv-text-secondary);
+    font-weight: var(--kv-weight-normal);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-dialog-toolbar"] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--kv-space-2);
+    padding: var(--kv-space-3) var(--kv-surface-inset);
+    border-block-end: 1px solid var(--kv-color-line);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-dialog-toolbar"] [data-ui="relation-search-field"] {
+    flex: 1 1 auto;
+  }
+  /* Own box, own icon: the field itself is a plain [data-ui="field-control"] (the
+     same portable box every other design-system text input uses — this used to be
+     the ketsuite-only "form-control" hook, which had no styling once relation-select
+     moved somewhere ketsuite's own stylesheet is not loaded), with a leading glyph
+     that needs the input's own inline-start padding pushed over to make room. */
+  :where([data-kv-design-system]) [data-ui="relation-search-field"] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-search-field"] > input {
+    padding-inline-start: calc(var(--kv-space-2-5) + 1rem + var(--kv-space-2));
+  }
+  :where([data-kv-design-system]) [data-ui="relation-search-icon"] {
+    position: absolute;
+    inset-inline-start: var(--kv-space-2-5);
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1rem;
+    block-size: 1rem;
+    color: var(--kv-text-muted);
+    pointer-events: none;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-search-icon"] svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  /* What scrolls: the list, or the form. Rows are inset by a small gutter so their hover
+     fill has rounded ends; the form and a notice take the sheet's own inset. */
+  :where([data-kv-design-system]) [data-ui="relation-dialog-content"] {
+    display: flex;
+    min-block-size: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    padding: var(--kv-space-2);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-dialog-content"] > [data-ui="notice"],
+  :where([data-kv-design-system]) [data-ui="relation-dialog-content"] > [data-ui="relation-editor"] {
+    margin: calc(var(--kv-surface-inset) - var(--kv-space-2));
+  }
+  :where([data-kv-design-system]) [data-ui="relation-dialog-content"] > [data-ui="notice"] {
+    flex: none;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-dialog-content"] > [data-ui="relation-empty"] {
+    margin-block: auto;
+    padding: var(--kv-space-8) var(--kv-space-4);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-dialog-list"] {
+    display: grid;
+    gap: var(--kv-space-0-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transition: opacity var(--kv-motion-normal);
+  }
+  /* A search or a removal on its way keeps the rows it is replacing, held back. */
+  :where([data-kv-design-system])
+    [data-ui="relation-dialog-content"][aria-busy="true"]
+    > [data-ui="relation-dialog-list"] {
+    opacity: 0.6;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-dialog-row"] {
+    display: grid;
+    min-inline-size: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--kv-space-2);
+    padding-inline-end: calc(var(--kv-surface-inset) - var(--kv-space-2));
+    border-radius: var(--kv-radius-sm);
+    transition: background-color var(--kv-motion-fast);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-dialog-row"]:is(:hover, :focus-within) {
+    background: var(--kv-interactive-hover);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-dialog-row"][data-selected="true"] {
+    background: var(--kv-accent-subtle);
+  }
+  /* Asked to confirm a removal, the row itself turns to the danger tint. */
+  :where([data-kv-design-system]) [data-ui="relation-dialog-row"][data-pending="true"] {
+    background: var(--kv-danger-bg);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-dialog-main"] {
+    display: grid;
+    min-inline-size: 0;
+    min-block-size: calc(var(--kv-control-height) + var(--kv-space-2));
+    align-content: center;
+    align-self: stretch;
+    gap: var(--kv-space-0-5);
+    padding: var(--kv-space-2) calc(var(--kv-surface-inset) - var(--kv-space-2));
+    border: 0;
+    border-radius: var(--kv-radius-sm);
+    background: transparent;
+    color: var(--kv-text-main);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-dialog-main"]:focus-visible {
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-dialog-main"] > strong {
+    font-weight: var(--kv-weight-medium);
+    overflow-wrap: anywhere;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-dialog-main"] > strong > [data-ui="icon"] {
+    color: var(--kv-accent-text);
+    vertical-align: text-bottom;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-dialog-meta"] {
+    overflow: hidden;
+    color: var(--kv-text-muted);
+    font-size: var(--kv-text-xs);
+    line-height: var(--kv-line-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-dialog-actions"] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--kv-space-1);
+  }
+  /* A row's other commands sit behind one "more" button; its panel hangs from that button's
+     end edge, and opens upward near the end of the list, where the scroller would cut it. */
+  :where([data-kv-design-system]) [data-ui="relation-row-menu"] {
+    position: relative;
+    display: inline-flex;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-row-more"] {
+    inline-size: 1rem;
+    block-size: 1rem;
+    fill: currentColor;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-row-menu"] > [data-ui="menu-panel"] {
+    right: 0;
+    left: auto;
+    /* Two short words: the panel is as wide as its longest command, not a menu's usual width. */
+    min-width: 5rem;
+  }
+  :where([data-kv-design-system])
+    [data-ui="relation-row-menu"][data-placement="top"]
+    > [data-ui="menu-panel"] {
+    top: auto;
+    bottom: calc(100% + var(--kv-space-1));
+  }
+  /* The form is the dialog's body: one column of fields, no frame of its own. */
+  :where([data-kv-design-system]) [data-ui="relation-editor"] {
+    display: grid;
+    gap: var(--kv-space-3);
+  }
+  :where([data-kv-design-system]) [data-ui="relation-empty"] {
+    margin: 0;
+    padding: var(--kv-space-3);
+    color: var(--kv-text-muted);
+    text-align: center;
+  }
+  /* The tags presentation: a combobox whose chips sit inside the control box before
+     the input that searches. The box is one field control (stroke, fill, focus ring,
+     invalid and disabled states as every other control); chips and input share its
+     line and wrap together. */
+  :where([data-kv-design-system]) [data-presentation="tags"] [data-ui="relation-control"] {
+    --kv-relation-stroke: var(--kv-field-border, var(--kv-border-strong));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kv-space-1);
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: var(--kv-control-height);
+    padding: var(--kv-space-0-5, 0.125rem) var(--kv-space-2) var(--kv-space-0-5, 0.125rem) var(--kv-space-1);
+    box-shadow: inset 0 0 0 1px var(--kv-relation-stroke);
+    border-radius: var(--kv-control-radius);
+    background: var(--kv-input-bg, var(--kv-panel-bg));
+    color: var(--kv-text-main);
+    font-size: var(--kv-input-font-size);
+    line-height: var(--kv-input-line-height);
+    cursor: text;
+  }
+  :where([data-kv-design-system]) [data-presentation="tags"] [data-ui="relation-control"]:focus-within {
+    --kv-relation-stroke: var(--kv-input-border-focus, var(--kv-focus-border));
+    box-shadow:
+      inset 0 0 0 1px var(--kv-relation-stroke),
+      var(--kv-input-ring, 0 0 0 3px var(--kv-color-focus-ring));
+  }
+  :where([data-kv-design-system])
+    [data-presentation="tags"]
+    [data-ui="relation-control"][data-invalid="true"] {
+    --kv-relation-stroke: var(--kv-color-danger);
+  }
+  :where([data-kv-design-system])
+    [data-presentation="tags"]
+    [data-ui="relation-control"][data-disabled="true"] {
+    --kv-relation-stroke: var(--kv-panel-border);
+    background: var(--kv-interactive-disabled);
+    color: var(--kv-text-disabled);
+    cursor: not-allowed;
+  }
+  /* A Field's action row keeps a short entry compact; a tag picker holds a list, so it
+     takes the row's width and its action (remove, say) stays at the end. */
+  :where([data-kv-design-system]) [data-ui="field-row"] > :first-child:has([data-presentation="tags"]) {
+    max-inline-size: none;
+  }
+  /* The list keeps its semantics; its chips join the control's own flex line. */
+  :where([data-kv-design-system]) [data-presentation="tags"] [data-ui="relation-chips"] {
+    display: contents;
+  }
+  :where([data-kv-design-system]) [data-presentation="tags"] [data-ui="relation-chip"] {
+    padding-block: 0;
+    min-block-size: calc(var(--kv-control-height) - var(--kv-space-2));
+  }
+  :where([data-kv-design-system]) [data-ui="relation-input"] {
+    flex: 1 1 4rem;
+    min-inline-size: 4rem;
+    min-block-size: calc(var(--kv-control-height) - var(--kv-space-1));
+    margin: 0;
+    padding: 0 var(--kv-space-2);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    outline: none;
+  }
+  /* The control box draws the focus ring; the input inside it draws none of its own. */
+  :where([data-kv-design-system]) [data-ui="relation-input"]:is(:focus, :focus-visible) {
+    box-shadow: none;
+    outline: none;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-input"]::placeholder {
+    color: var(--kv-text-muted);
+    opacity: 1;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-input"]:disabled {
+    cursor: not-allowed;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-clear-all"] {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--kv-radius-sm);
+    background: transparent;
+    color: var(--kv-text-muted);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+  }
+  :where([data-kv-design-system]) [data-ui="relation-clear-all"]:hover {
+    color: var(--kv-text-main);
+  }
+  :where([data-kv-design-system]) [data-presentation="tags"] [data-ui="relation-option"][data-active="true"] {
+    background: var(--kv-interactive-hover);
+  }
+}

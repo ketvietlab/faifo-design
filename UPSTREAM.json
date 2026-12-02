@@ -1,0 +1,30 @@
+{
+  "repository": "https://github.com/ketvietlab/ketviet.git",
+  "ref": "refs/heads/integration",
+  "revision": "cbbd8a68d7dd56ccb52a2c7f82757917a6ba67cb",
+  "committedAt": "2026-12-02T09:57:19+07:00",
+  "trees": {
+    "ketsuite": "dcd335ad56008ddb54480ae54abad5f21d9fb7fc",
+    "ketsuite/packages/design-system": "349e44015f41ecff5ee6fd149d064b3a80d76ba1"
+  },
+  "paths": {
+    "ketsuite/packages/design-system": "packages/design-system",
+    "ketsuite/skills/ket-design-system": "skills/ket-design-system",
+    "ketsuite/test/design-system*": "test/",
+    "ketsuite/test/helpers/dom.ts": "test/helpers/dom.ts",
+    "ketsuite/tools/build-design-system.mjs": "tools/build-design-system.mjs",
+    "ketsuite/tools/build-design-system-styles.mjs": "tools/build-design-system-styles.mjs",
+    "ketsuite/tools/build-design-system-atlas-runtime.mjs": "tools/build-design-system-atlas-runtime.mjs",
+    "ketsuite/tools/design-system-inventory.mjs": "tools/design-system-inventory.mjs",
+    "ketsuite/tools/design-system-governance.mjs": "tools/design-system-governance.mjs",
+    "ketsuite/tools/design-system-release-audit.mjs": "tools/design-system-release-audit.mjs",
+    "ketsuite/LICENSE": "LICENSE",
+    "ketsuite/.nvmrc": ".nvmrc"
+  },
+  "notStarted": [
+    "ketsuite/apps/design-system",
+    "ketsuite/tools/design-system-browser-e2e.ts",
+    "ketsuite/tools/design-system-consumer-admission.mjs",
+    "ketsuite/tools/build-design-system-mermaid.mjs"
+  ]
+}
