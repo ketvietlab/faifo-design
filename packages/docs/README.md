@@ -144,6 +144,12 @@ nothing when pressed.
   view is the header (navigation, search, theme, the phone drawer); its `mount` owns everything
   that runs in the browser: navigation between pages, the package runtime, the islands of the
   examples, copy buttons and the "On this page" marker. Everything else is static HTML.
+- On phones the island opens a native modal navigation drawer. It reuses the current section's
+  sidebar groups and adjusts only the drawer's scroll position to reveal the current page.
+  Wide articles occupy the full single column at the phone breakpoint. To run the browser
+  regression against a local build, copy `test/mobile-navigation.html` into its served directory
+  and open `/mobile-navigation.html`. The page runs the Components → Button flow at 390 × 844
+  and displays the result. The fixture is outside the production build.
 - `site/navigation.ts` moves between pages without a document load: a click on a link of the
   site fetches the next document and replaces the title, the description and the body of the
   site in place, so the stylesheet, the fonts and the scripts stay loaded. Every page remains a

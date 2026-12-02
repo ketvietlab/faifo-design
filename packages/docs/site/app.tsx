@@ -13,7 +13,7 @@ import {
 import { Badge, Icon, IconButton, Text } from 'faifo-design'
 import { attachDesignSystemInteractions } from 'faifo-design/runtime'
 import { DEFERRED_ISLAND_TAG, exampleIslands } from './islands.ts'
-import { startNavigation } from './navigation.ts'
+import { destinationOf, startNavigation } from './navigation.ts'
 import { searchItems, type SearchItem } from './search.ts'
 
 export type AppProps = { active: string; version: string; repository: string }
@@ -91,12 +91,32 @@ const app: IslandFactory<AppProps> = (props) => ({
                 label="Open navigation"
                 icon={<Icon name="menu" />}
                 expanded={false}
-                controls="site-sidebar"
+                controls="site-navigation"
               />
             </span>
           </div>
         </div>
       </header>
+      <dialog class="site-drawer" id="site-navigation" aria-labelledby="site-navigation-title">
+        <div class="site-drawer-panel">
+          <header class="site-drawer-head">
+            <Text as="h2" id="site-navigation-title" variant="headingMd">
+              Navigation
+            </Text>
+            <IconButton id="close-navigation" label="Close navigation" icon={<Icon name="x" />} />
+          </header>
+          <nav class="site-drawer-scroll" aria-label="Documentation">
+            {mainLinks.map((link) => (
+              <section class="site-drawer-section">
+                <a class="site-drawer-section-link" href={link.href}>
+                  {link.label}
+                </a>
+                <div data-section={link.href} />
+              </section>
+            ))}
+          </nav>
+        </div>
+      </dialog>
       <dialog class="site-search" id="site-search" aria-labelledby="site-search-title">
         <form method="dialog" class="site-search-head">
           <Text as="h2" id="site-search-title" variant="headingMd">
@@ -199,22 +219,59 @@ const app: IslandFactory<AppProps> = (props) => ({
       listen,
     )
 
-    // Phone navigation: the sidebar is rendered outside the island and opened as a drawer.
     const menuButton = root.querySelector<HTMLButtonElement>('#menu-toggle')
-    const setMenu = (open: boolean) => {
-      html.toggleAttribute('data-navigation-open', open)
-      menuButton?.setAttribute('aria-expanded', String(open))
-      menuButton?.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation')
-    }
-    menuButton?.addEventListener('click', () => setMenu(!html.hasAttribute('data-navigation-open')), listen)
-    document.addEventListener(
+    const drawer = root.querySelector<HTMLDialogElement>('#site-navigation')
+    const drawerScroll = drawer?.querySelector<HTMLElement>('.site-drawer-scroll')
+    const drawerClose = drawer?.querySelector<HTMLButtonElement>('#close-navigation')
+    const phoneLayout = matchMedia('(max-width: 55.9375rem)')
+    const closeDrawer = () => drawer?.close()
+    menuButton?.addEventListener(
       'click',
-      (event) => {
-        if (!(event.target instanceof Element)) return
-        if (event.target.closest('.site-sidebar a, .site-scrim')) setMenu(false)
+      () => {
+        if (!drawer || !drawerScroll || !phoneLayout.matches || drawer.open) return
+        const section = mainLinks.find((link) => location.pathname.startsWith(link.href))
+        const groups = document.querySelectorAll('.site-sidebar .site-sidebar-group')
+        for (const slot of drawerScroll.querySelectorAll<HTMLElement>('[data-section]')) {
+          const active = slot.dataset.section === section?.href
+          const link = slot.previousElementSibling
+          link?.toggleAttribute('data-current-section', active)
+          if (slot.dataset.section === location.pathname) link?.setAttribute('aria-current', 'page')
+          else link?.removeAttribute('aria-current')
+          slot.replaceChildren(...(active ? [...groups].map((group) => group.cloneNode(true)) : []))
+        }
+        menuButton.focus({ preventScroll: true })
+        drawer.showModal()
+        drawerClose?.focus({ preventScroll: true })
+        menuButton.setAttribute('aria-expanded', 'true')
+        const current = drawerScroll.querySelector<HTMLElement>(
+          '.site-sidebar-group [aria-current="page"], .site-drawer-section-link[aria-current="page"]',
+        )
+        drawerScroll.scrollTop = 0
+        const bounds = current?.getBoundingClientRect()
+        const scrollBounds = drawerScroll.getBoundingClientRect()
+        if (bounds && bounds.bottom > scrollBounds.bottom)
+          drawerScroll.scrollTop = bounds.top - scrollBounds.top
       },
       listen,
     )
+    drawerClose?.addEventListener('click', closeDrawer, listen)
+    drawer?.addEventListener(
+      'close',
+      () => {
+        if (!drawer.open) menuButton?.setAttribute('aria-expanded', 'false')
+      },
+      listen,
+    )
+    drawer?.addEventListener(
+      'click',
+      (event) => {
+        if (event.target === drawer) closeDrawer()
+        const link = event.target instanceof Element ? event.target.closest('a[href]') : null
+        if (link instanceof HTMLAnchorElement && destinationOf(event, link, location.href)) closeDrawer()
+      },
+      listen,
+    )
+    phoneLayout.addEventListener('change', closeDrawer, listen)
 
     // Search: the index is fetched the first time the dialog opens.
     const dialog = root.querySelector<HTMLDialogElement>('#site-search')
@@ -269,6 +326,7 @@ const app: IslandFactory<AppProps> = (props) => ({
     }
     const open = () => {
       if (!dialog || dialog.open) return
+      closeDrawer()
       dialog.showModal()
       input?.focus()
       input?.select()
@@ -326,9 +384,6 @@ const app: IslandFactory<AppProps> = (props) => ({
         ) {
           event.preventDefault()
           open()
-        } else if (event.key === 'Escape' && html.hasAttribute('data-navigation-open')) {
-          setMenu(false)
-          menuButton?.focus()
         }
       },
       listen,
@@ -363,10 +418,12 @@ const app: IslandFactory<AppProps> = (props) => ({
       lifetime,
       // A link inside an example belongs to the specimen's imaginary application.
       ignore: '.demo-stage',
-      leave: leavePage,
+      leave: () => {
+        closeDrawer()
+        leavePage()
+      },
       enter: () => {
         if (dialog?.open) dialog.close()
-        setMenu(false)
         enterPage()
         if (routeStatus) routeStatus.textContent = document.title
       },

@@ -11,7 +11,7 @@ import { Badge, Icon, type IconName, LinkButton } from 'faifo-design'
 import { ApiReference, type TypeLinks } from './api-view.tsx'
 import { DEMO_START } from './demo-app.tsx'
 import { renderDemo } from './demos.tsx'
-import app, { mainLinks } from './app.tsx'
+import app from './app.tsx'
 import { examplesIndex, type loadExamples } from './examples.mjs'
 import { highlight, slugify } from './markdown.mjs'
 import { categories, origin, repositoryUrl } from './site-data.mjs'
@@ -60,13 +60,6 @@ const Heading = (props: { level: 2 | 3; id: string; children: string }) => {
 
 const Sidebar = (props: { label: string; groups: readonly SidebarGroup[]; active: string }) => (
   <aside class="site-sidebar" id="site-sidebar" aria-label={props.label}>
-    <nav class="site-sidebar-main" aria-label="Sections">
-      {mainLinks.map((link) => (
-        <a href={link.href} aria-current={props.active.startsWith(link.href) ? 'page' : null}>
-          {link.label}
-        </a>
-      ))}
-    </nav>
     <nav aria-label={props.label}>
       {props.groups.map((group) => (
         <section class="site-sidebar-group">
@@ -142,7 +135,6 @@ const Shell = (props: {
       ) : (
         <Sidebar label="Sections" groups={[]} active={props.route} />
       )}
-      <div class="site-scrim" aria-hidden="true" />
       <main class="site-main" id="main" tabindex="-1" data-wide={props.wide ? 'true' : null}>
         {props.children}
       </main>

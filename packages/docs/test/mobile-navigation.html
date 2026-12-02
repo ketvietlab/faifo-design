@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <title>Docs mobile navigation browser test</title>
+  <style>
+    iframe { display: block; width: 390px; height: 844px; border: 0; }
+  </style>
+  <h1>Docs mobile navigation browser test</h1>
+  <pre id="result" role="status">Running</pre>
+  <iframe title="Docs at 390 × 844"></iframe>
+  <script type="module">
+    const frame = document.querySelector('iframe')
+    const result = document.querySelector('#result')
+    const assert = (condition, message) => {
+      if (!condition) throw new Error(message)
+    }
+    const until = async (condition) => {
+      const deadline = performance.now() + 5000
+      while (!condition()) {
+        assert(performance.now() < deadline, 'Timed out waiting for docs navigation')
+        await new Promise((resolve) => setTimeout(resolve, 20))
+      }
+    }
+    const nextPaint = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    const checkWidth = (doc, route) => {
+      const root = doc.scrollingElement
+      const body = doc.querySelector('.site-body').getBoundingClientRect()
+      const main = doc.querySelector('main').getBoundingClientRect()
+      assert(doc.defaultView.innerWidth === 390 && doc.defaultView.innerHeight === 844, 'Wrong viewport')
+      assert(root.scrollLeft === 0, `${route}: page scrollLeft is ${root.scrollLeft}`)
+      assert(root.scrollWidth <= root.clientWidth, `${route}: page overflows (${root.scrollWidth} > ${root.clientWidth})`)
+      assert(Math.abs(main.left - body.left) < 1 && Math.abs(main.width - body.width) < 1,
+        `${route}: main starts at ${main.left} and is ${main.width}px wide; body is ${body.width}px wide`)
+    }
+
+    try {
+      frame.src = '/'
+      await until(() => frame.contentDocument.documentElement.dataset.faifoInteractions === 'attached')
+      for (const path of ['/components/', '/components/button/']) {
+        const doc = frame.contentDocument
+        doc.getElementById('menu-toggle').click()
+        // The legacy drawer used the sidebar; keep the same user path when checking the baseline.
+        const navigation = doc.querySelector('#site-navigation[open], :root[data-navigation-open] .site-sidebar')
+        assert(navigation, 'Opening the menu must expose its navigation')
+        const link = navigation.querySelector(`a[href="${path}"]`)
+        assert(link, `Missing ${path} link in the menu`)
+        link.click()
+        await until(() => frame.contentWindow.location.pathname === path)
+        await nextPaint()
+        await nextPaint()
+        checkWidth(frame.contentDocument, path)
+      }
+      result.textContent = 'PASS: Components and Button fill the mobile viewport without horizontal scrolling'
+    } catch (error) {
+      result.textContent = `FAIL: ${error.message}`
+      throw error
+    }
+  </script>
+</html>
