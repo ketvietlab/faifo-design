@@ -68,7 +68,8 @@ Three long-lived branches, in the order a change travels:
   (`faifo-design-<type>-<name>`), and remove it once its pull request is opened, reviewed or merged.
   Never use a bare `git stash`.
 - Publishing to npm and deploying the documentation site are the owner's decisions; an agent does
-  neither on its own. The site is deployed by Cloudflare Workers Builds from `main`
+  neither on its own. The owner manually triggers the [npm publishing workflow](RELEASING.md)
+  from `main`. The site is deployed by Cloudflare Workers Builds from `main`
   ([packages/docs/README.md](packages/docs/README.md#deployment)), so it follows a release merge;
   the Worker's settings and its deploy hook are the owner's.
 
