@@ -71,6 +71,11 @@ export type DropZonePictureGridProps = {
   onReplace?: (item: DropZonePictureItem) => void
   onRemove?: (item: DropZonePictureItem) => void | Promise<void>
   onRetry?: (item: DropZonePictureItem) => void
+  /**
+   * Shows the pictures without the add tile or drop target, for a viewer who may not add any.
+   * Unlike `disabled`, each picture keeps the actions the host passes (preview, remove).
+   */
+  readOnly?: boolean
 }
 
 type PictureGridProps = FileUploadProps & DropZonePictureGridProps & { dragging?: boolean }
@@ -135,6 +140,7 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
       : Infinity
   const remaining = Math.max(0, maximum - items.length)
   const full = remaining === 0
+  const adding = props.readOnly !== true
   const accept = props.accept ?? 'image/*'
   const multiple = props.multiple === true
   const validationId = `${props.id}-selection-error`
@@ -176,10 +182,11 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
     // biome-ignore lint/a11y/useKeyWithClickEvents: Native picture actions already handle Enter and Space.
     <div
       data-ui="picture-grid"
-      data-drag={props.dragging && !props.disabled && !full ? 'true' : null}
+      data-drag={props.dragging && adding && !props.disabled && !full ? 'true' : null}
       data-disabled={props.disabled ? 'true' : null}
       role="group"
-      aria-label={props.label}
+      aria-label={adding ? props.label : null}
+      aria-labelledby={adding ? null : `${props.id}-label`}
       tabindex={-1}
       onClick={(event: Event) => {
         const target = event.target as Element | null
@@ -215,6 +222,10 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
         if (!droppedPictures(event)) return
         event.preventDefault()
         const grid = event.currentTarget as HTMLElement
+        if (!adding) {
+          if (event.dataTransfer) event.dataTransfer.dropEffect = 'none'
+          return
+        }
         if (event.dataTransfer) event.dataTransfer.dropEffect = props.disabled || full ? 'none' : 'copy'
         if (!props.disabled && !full) grid.setAttribute('data-drag', 'true')
       }}
@@ -284,58 +295,61 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
             </li>
           ),
         )}
-        <li data-ui="picture-grid-add" data-full={full ? 'true' : null}>
-          <Icon name="plus" size="large" />
-          <span aria-hidden="true">{labels.add}</span>
-          {full && <small id={`${props.id}-limit`}>{labels.full}</small>}
-          <input
-            data-ui="field-control"
-            id={props.id}
-            type="file"
-            name={props.name}
-            accept={accept}
-            multiple={multiple}
-            required={props.required === true && items.length === 0}
-            disabled={props.disabled === true}
-            aria-label={`${labels.add} · ${props.label}`}
-            aria-disabled={full ? 'true' : null}
-            aria-invalid={fieldError ? 'true' : null}
-            data-field-invalid={fieldError ? 'true' : null}
-            aria-describedby={pickerDescription}
-            onClick={(event: Event) => {
-              if (full) event.preventDefault()
-            }}
-            onInput={(event: Event) => {
-              const input = event.currentTarget as HTMLInputElement
-              rejectedPickerInputs.delete(input)
-              const files = Array.from(input.files ?? [])
-              if (!files.length || input.disabled) return
-              // The browser dispatches input before change. Validate before form listeners see the batch.
-              if (!validate(input, files)) {
-                rejectedPickerInputs.add(input)
-                input.value = ''
-                event.stopPropagation()
-              } else if (props.onFiles) event.stopPropagation()
-            }}
-            onChange={(event: Event) => {
-              const input = event.currentTarget as HTMLInputElement
-              const files = Array.from(input.files ?? [])
-              if (rejectedPickerInputs.delete(input) && !files.length) {
-                event.stopPropagation()
-                return
-              }
-              if (!files.length || input.disabled) return
-              if (!validate(input, files)) {
-                input.value = ''
-                event.stopPropagation()
-              } else if (props.onFiles) {
-                input.value = ''
-                event.stopPropagation()
-                props.onFiles(files)
-              }
-            }}
-          />
-        </li>
+        {adding && (
+          <li data-ui="picture-grid-add" data-full={full ? 'true' : null}>
+            <Icon name="plus" size="large" />
+            <span aria-hidden="true">{labels.add}</span>
+            {full && <small id={`${props.id}-limit`}>{labels.full}</small>}
+            <input
+              data-ui="field-control"
+              id={props.id}
+              type="file"
+              name={props.name}
+              form={props.form}
+              accept={accept}
+              multiple={multiple}
+              required={props.required === true && items.length === 0}
+              disabled={props.disabled === true}
+              aria-label={`${labels.add} · ${props.label}`}
+              aria-disabled={full ? 'true' : null}
+              aria-invalid={fieldError ? 'true' : null}
+              data-field-invalid={fieldError ? 'true' : null}
+              aria-describedby={pickerDescription}
+              onClick={(event: Event) => {
+                if (full) event.preventDefault()
+              }}
+              onInput={(event: Event) => {
+                const input = event.currentTarget as HTMLInputElement
+                rejectedPickerInputs.delete(input)
+                const files = Array.from(input.files ?? [])
+                if (!files.length || input.disabled) return
+                // The browser dispatches input before change. Validate before form listeners see the batch.
+                if (!validate(input, files)) {
+                  rejectedPickerInputs.add(input)
+                  input.value = ''
+                  event.stopPropagation()
+                } else if (props.onFiles) event.stopPropagation()
+              }}
+              onChange={(event: Event) => {
+                const input = event.currentTarget as HTMLInputElement
+                const files = Array.from(input.files ?? [])
+                if (rejectedPickerInputs.delete(input) && !files.length) {
+                  event.stopPropagation()
+                  return
+                }
+                if (!files.length || input.disabled) return
+                if (!validate(input, files)) {
+                  input.value = ''
+                  event.stopPropagation()
+                } else if (props.onFiles) {
+                  input.value = ''
+                  event.stopPropagation()
+                  props.onFiles(files)
+                }
+              }}
+            />
+          </li>
+        )}
       </ul>
       {props.status !== undefined && (
         <div data-ui="upload-status" id={`${props.id}-status`}>

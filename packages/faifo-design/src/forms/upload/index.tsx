@@ -43,6 +43,11 @@ export type FileUploadProps = {
   issues?: readonly FieldIssue[]
   status?: JSXChild
   span?: 'half' | 'full'
+  /**
+   * The id of the form the native input submits with, when that form is not the element around
+   * it: a picker shown inside one form (a record page's save) that sends its own command.
+   */
+  form?: string
 }
 
 export type DropZoneProps = FileUploadProps &
@@ -74,6 +79,7 @@ const uploadControl = (props: DropZoneProps, error: string | null, drop: boolean
       id={props.id}
       type="file"
       name={props.name}
+      form={props.form}
       accept={props.accept}
       multiple={props.multiple === true}
       required={props.required === true}
@@ -96,9 +102,12 @@ const uploadControl = (props: DropZoneProps, error: string | null, drop: boolean
 const renderUpload = (props: DropZoneProps, drop: boolean): TemplateResult => {
   const error = props.error ?? issueFor(props.issues, props.name)
   const pictureGrid = drop && props.variant === 'picture-grid'
+  // A read-only picture grid renders no native picker, so the label cannot point at one: it names the grid.
+  const labelGroup = pictureGrid && props.readOnly === true
   return (
     <FieldFrame
       {...props}
+      group={labelGroup || undefined}
       labelHidden={drop && !pictureGrid}
       kind={pictureGrid ? 'picture-grid' : drop ? 'drop-zone' : 'file-upload'}
       error={error}
