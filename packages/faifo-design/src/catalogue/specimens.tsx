@@ -3470,7 +3470,14 @@ export const componentGroups: readonly ComponentGroup[] = [
                   />
                 }
               />,
-              <FileUpload id="invoice" name="invoice" label="Invoice" accept="application/pdf" />,
+              <form id="invoice-upload" method="post" enctype="multipart/form-data" hidden />,
+              <FileUpload
+                id="invoice"
+                name="invoice"
+                label="Invoice"
+                accept="application/pdf"
+                form="invoice-upload"
+              />,
               <DropZone
                 id="photos"
                 name="photos"
@@ -3489,6 +3496,12 @@ export const componentGroups: readonly ComponentGroup[] = [
                 renderIsland('design-system.picture-grid-demo', pictureGridDemo, {
                   id: 'catalogue-gallery-empty',
                   empty: true,
+                }),
+              ),
+              trustedMarkup(
+                renderIsland('design-system.picture-grid-demo', pictureGridDemo, {
+                  id: 'catalogue-gallery-read-only',
+                  readOnly: true,
                 }),
               ),
               disabledPictureGridDemo(),

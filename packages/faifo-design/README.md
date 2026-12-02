@@ -1136,7 +1136,8 @@ fields or a generic `Grid`:
 Use `<DropZone variant="picture-grid" id="gallery" name="photos" label="Gallery" multiple />`
 to show an image field as a responsive list of cards with a native picker. The default
 `accept` is `image/*`. Pass `span="full"` when the field should take a whole form row.
-The default DropZone frame, `ImageDropZone` and `FileUpload` keep their existing APIs.
+`FileUpload` and both `DropZone` variants accept `form`, the ID of the form that owns the
+native input. Use it to submit the file with a separate form. Omit it to use the enclosing form.
 
 - Supply `items` as a controlled array of `DropZonePictureItem`. `id` must be unique and
   stay stable through upload, retry and replacement. `name` is the visible filename and
@@ -1154,6 +1155,10 @@ The default DropZone frame, `ImageDropZone` and `FileUpload` keep their existing
   to accept at most one file per selection. At capacity the picker remains focusable for
   its limit notice. `required` applies to the native input while `items` is empty. A host
   using `onFiles` validates upload completion and saved state in its own save flow.
+- Set `readOnly` to show the pictures without the Add tile, native picker or file drops.
+  Preview and any item actions supplied by the host remain available. The field label is
+  rendered as a span with ID `<id>-label`, which names the group through `aria-labelledby`.
+  An editable grid keeps the native label association with its picker.
 - `onPreview(item, trigger)` can open a host viewer. The default opens a named image
   dialog and returns focus when it closes. `onReplace(item)` requests the host's replacement
   flow, `onRemove(item)` requests removal, and `onRetry(item)` appears on failed items.

@@ -172,6 +172,23 @@ prop, export, `data-ui` hook or token changes.
 
 - Add `--faifo-terminal-ansi-0` … `--faifo-terminal-ansi-15`, the 16 ANSI colours for a terminal on `--faifo-page-bg`, in light and dark. Every colour except the background's own slot (black on dark, bright white on light) reads at 4.5:1 or more.
 
+## 0.1.45
+
+### Upload controls name their form
+
+`FileUpload` and both `DropZone` variants accept `form`, the ID of the form that
+owns the native input. Omitting it keeps the input associated with the enclosing form.
+
+### Read-only picture grids
+
+`DropZone variant="picture-grid"` accepts `readOnly` to show its pictures without the
+add tile, picker or drop target. Preview and actions supplied by the host remain available.
+
+### A read-only picture grid is named by its label
+
+With `readOnly`, the field label names the grid through `aria-labelledby`. An editable
+grid keeps its native label associated with the picker.
+
 ## 0.1.44 — Inter by default
 
 - Stop shipping KÉT Sans. Its license does not allow redistributing the font files and its use is limited to Két Việt products; 0.1.42 and 0.1.43 bundled KÉT Sans Optical 1.0. Inter 4.1 is now the interface typeface of the public package.
