@@ -1,0 +1,13 @@
+// The Cloudflare Worker that serves the built site (dist/) as static assets. Cloudflare
+// Workers Builds runs the build and `wrangler deploy` with this file; see README.md.
+{
+  "name": "faifo-design-docs",
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "./dist",
+    // /design/index.html is served at /design/, with a redirect from /design.
+    "html_handling": "auto-trailing-slash",
+    // An address without a page gets dist/404.html with status 404.
+    "not_found_handling": "404-page"
+  }
+}

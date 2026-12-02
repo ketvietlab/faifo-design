@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   /* Dashboards are working canvases, not records. Their context and identity use
      the same quiet bands as lists and forms; KPI, workflow and analytical blocks
      own their surfaces on the grey page canvas below. Never paint the whole

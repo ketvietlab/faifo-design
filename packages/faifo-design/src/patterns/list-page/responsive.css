@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   @media (max-width: 42rem) {
     :where([data-faifo-design]) [data-ui="list-page"] {
       gap: var(--faifo-space-3);

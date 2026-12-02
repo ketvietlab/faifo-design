@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   /*
    * The main column holding an embedded page becomes one viewport-high column, so the page takes
    * whatever the location bar leaves: that bar is taller on touch screens than the top bar token.

@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="action-label"][data-truncate="true"] {
     min-width: 0;
     overflow: hidden;
@@ -237,7 +237,7 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design])
     [data-ui="action"][data-loading="true"]
     > :is([data-ui="action-label"], [data-ui="action-leading"]) {
@@ -335,7 +335,7 @@
 
 /* Forced colours drop every box shadow, and the button stroke is one. An outline inside the
    box redraws it without moving the layout; a chromeless action stays chromeless. */
-@layer ket.app {
+@layer faifo.app {
   @media (forced-colors: active) {
     :where([data-faifo-design]) [data-ui="action"]:not([data-variant="tertiary"]) {
       outline: 1px solid ButtonBorder;

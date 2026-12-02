@@ -1,32 +1,33 @@
-<!-- Tiêu đề bằng tiếng Anh; mô tả bằng tiếng Việt. Xem AGENTS.md. -->
+<!-- Title and description in English. See AGENTS.md. -->
 
-## Thay đổi
+## Changes
 
-<!-- Vấn đề gì, sửa thế nào, vì sao theo cách này. -->
+<!-- What the problem was, how it is fixed, and why this way. -->
 
-## Luồng nhánh
+## Branch flow
 
-- [ ] Pull request nhắm `integration`; chỉ pull request promotion có head `integration` mới nhắm
-      `develop`; `main` chỉ nhận `release/<version>` hoặc `hotfix/<version>`.
-- [ ] Không có tên khách hàng, domain nội bộ, secret hay dữ liệu thật: repo và package là public.
-- [ ] Không dùng lại tên cũ; định danh của design system đều mang `faifo`.
+- [ ] The pull request targets `integration`; only the promotion pull request with head
+      `integration` targets `develop`; `main` takes only `release/<version>` or `hotfix/<version>`.
+- [ ] No customer name, internal domain, secret or real data: the repository and the package are
+      public.
+- [ ] No former names; every identifier of the design system says `faifo`.
 
 ## Design system
 
-- [ ] Đổi API hoặc hành vi của package: đã thêm mục `###` dưới `## Unreleased` trong
-      `packages/faifo-design/CHANGELOG.md`.
-- [ ] Component hoặc export mới: có specimen, test, `inventory-policy.json`, `registry.ts` và trang
-      tài liệu trong `packages/docs/content/components`.
-- [ ] Tài liệu của hành vi/hợp đồng thay đổi đã được cập nhật trong cùng thay đổi.
+- [ ] A change to the API or behaviour of the package: a `###` entry is added under
+      `## Unreleased` in `packages/faifo-design/CHANGELOG.md`.
+- [ ] A new component or export: it has a specimen, a test, `inventory-policy.json`, `registry.ts`
+      and a documentation page under `packages/docs/content/components`.
+- [ ] The documentation of every changed behaviour or contract is updated in the same change.
 
-## Kiểm tra tại local
+## Local verification
 
-<!-- Integration không có CI: ghi lệnh đã chạy và kết quả. Không ghi "CI xanh". -->
+<!-- Integration has no CI: write the commands that ran and their results. Do not write "CI green". -->
 
 ```text
-# Lệnh và kết quả
+# Commands and results
 ```
 
-## Chưa kiểm tra
+## Not verified
 
-<!-- Phần nào chưa chạy, vì sao. -->
+<!-- What did not run, and why. -->

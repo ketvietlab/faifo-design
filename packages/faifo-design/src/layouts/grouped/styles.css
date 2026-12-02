@@ -1,5 +1,5 @@
 /* Grey canvas and chrome, off-white working groups under white fields, and a single boundary per group. */
-@layer ket.app {
+@layer faifo.app {
   [data-faifo-design][data-presentation="grouped"] {
     --faifo-page-bg: var(--faifo-grouped-page-bg);
     --faifo-panel-bg: var(--faifo-grouped-panel-bg);

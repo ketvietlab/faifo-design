@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   /* A process read left to right. The rail is drawn as two half-lines per step
      rather than one line behind the row, so it starts at the first node and stops
      at the last instead of running off both ends of the grid. */

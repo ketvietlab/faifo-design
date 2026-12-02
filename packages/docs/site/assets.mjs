@@ -1,10 +1,8 @@
 // Prepares the files the pages link to but ket-view does not build: the search index,
-// the bundled design-system runtime, brand images and, when the site has a public
-// address, the sitemap. Files are rewritten only when they change, so the development
+// brand images and, when the site has a public address, the sitemap. Files are rewritten only when they change, so the development
 // watcher does not rebuild in a loop.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { buildSync } from 'esbuild'
 import { packageRoot } from './api.mjs'
 import { docsRoot, origin } from './site-data.mjs'
 
@@ -22,26 +20,11 @@ const writeChanged = (path, value) => {
  * @param {ReturnType<typeof import('./site-data.mjs').loadSite>} site
  */
 export function prepareAssets(site) {
-  const runtime = join(packageRoot, 'dist/runtime/auto.js')
-  if (!existsSync(runtime))
+  // The pages import the package the way a consumer does, through its built entry points.
+  if (!existsSync(join(packageRoot, 'dist/runtime/index.js')))
     throw new Error(
       'packages/faifo-design/dist is missing. Run `npm run build` at the repository root first.',
     )
-  // Server-rendered examples get their behaviour from the package's own runtime.
-  const bundle = buildSync({
-    entryPoints: [runtime],
-    bundle: true,
-    format: 'esm',
-    platform: 'browser',
-    target: 'es2022',
-    minify: true,
-    write: false,
-    logLevel: 'silent',
-  })
-  writeChanged(
-    join(generated, 'faifo-design-runtime.js'),
-    /** @type {Uint8Array} */ (bundle.outputFiles[0]?.contents),
-  )
   for (const name of ['faifo-design-mark-96.png', 'faifo-design-mark.png'])
     writeChanged(join(generated, 'brand', name), readFileSync(join(packageRoot, 'src/brand', name)))
 

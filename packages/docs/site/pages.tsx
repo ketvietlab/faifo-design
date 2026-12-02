@@ -1,5 +1,5 @@
 // Every route of the site as a ket-view page. Views are pure: they render the data
-// site-data.mjs read; the header island is the only part that runs in the browser.
+// site-data.mjs read. The application island (site/app.tsx) is what runs in the browser.
 import {
   type JSXChild,
   renderToStaticString,
@@ -9,8 +9,9 @@ import {
 import { definePage, island, type PageDefinition } from '@ketvietlab/ketjs-view-tools'
 import { Badge, Icon, type IconName, LinkButton } from 'faifo-design'
 import { ApiReference, type TypeLinks } from './api-view.tsx'
+import { DEMO_START } from './demo-app.tsx'
 import { renderDemo } from './demos.tsx'
-import header, { mainLinks } from './header.tsx'
+import app, { mainLinks } from './app.tsx'
 import { highlight, slugify } from './markdown.mjs'
 import { categories, origin, repositoryUrl } from './site-data.mjs'
 import type { ArticlePage, ComponentPage, TocItem, loadSite } from './site-data.mjs'
@@ -24,7 +25,7 @@ const head = (title: string, description: string, route: string): PageDefinition
     route === '/' ? 'Faifo Design: a design system for operational applications' : `${title} · Faifo Design`,
   description,
   lang: 'en',
-  scripts: [{ src: '/theme-init.js' }, { src: '/_generated/faifo-design-runtime.js', type: 'module' }],
+  scripts: [{ src: '/theme-init.js' }],
   links: [
     { rel: 'icon', href: '/_generated/brand/faifo-design-mark-96.png', type: 'image/png' },
     ...(origin ? [{ rel: 'canonical', href: `${origin}${route}` }] : []),
@@ -129,8 +130,8 @@ const Shell = (props: {
 }): TemplateResult => (
   <div class="site" data-faifo-design="" data-layout={props.sidebar ? 'docs' : 'plain'}>
     {island(
-      'site-header',
-      header,
+      'site-app',
+      app,
       { active: props.route, version: props.site.version, repository: repositoryUrl },
       { key: [] },
     )}
@@ -234,14 +235,16 @@ export function articlePage(site: Site, page: ArticlePage): PageDefinition {
 const Demo = ({ demo }: { demo: ComponentPage['demos'][number] }) => {
   const id = `example-${slugify(demo.key)}`
   return (
-    <section class="demo" aria-labelledby={id}>
+    <section class="demo" aria-labelledby={id} data-stage={demo.stage === 'wide' ? 'wide' : null}>
       <header class="demo-head">
         <Heading level={3} id={id}>
           {demo.name}
         </Heading>
         <p>{demo.description}</p>
       </header>
-      <div class="demo-stage">{trustedMarkup(renderDemo(demo.key))}</div>
+      <div class="demo-stage" data-ui="catalogue-stage">
+        {trustedMarkup(renderDemo(demo.key))}
+      </div>
       <details class="demo-code">
         <summary>
           <span class="demo-code-show">Show code</span>
@@ -477,14 +480,24 @@ export function homePage(site: Site): PageDefinition {
               </div>
             </dl>
           </div>
-          <div
-            class="hero-stage"
-            role="group"
-            aria-label="A data table and a notice rendered by Faifo Design"
-          >
-            {trustedMarkup(renderDemo('patterns/data-table'))}
-            {trustedMarkup(renderDemo('feedback/notice'))}
+        </section>
+        <section class="hero-demo" aria-labelledby="hero-demo-title">
+          <div class="hero-demo-bar">
+            <h2 id="hero-demo-title">A sales application, built with the package</h2>
+            <a href={DEMO_START} target="_blank" rel="noopener">
+              Open it in its own tab
+              <Icon name="arrow-up-right" size="small" />
+            </a>
           </div>
+          <div class="hero-demo-frame">
+            <div class="hero-demo-view">
+              <iframe src={DEMO_START} title="Demo sales application built with Faifo Design" />
+            </div>
+          </div>
+          <p class="hero-demo-note">
+            Every screen is server-rendered HTML from the public components: an application shell, list pages
+            with filters, records and a dashboard. Follow its links, search it, and switch the theme above.
+          </p>
         </section>
         <section class="home-install" aria-labelledby="home-install-title">
           <h2 id="home-install-title">Three lines to a styled page</h2>

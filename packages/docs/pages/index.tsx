@@ -1,6 +1,7 @@
 // File: packages/docs/pages/index.tsx
 import { definePages } from '@ketvietlab/ketjs-view-tools'
 import { prepareAssets } from '../site/assets.mjs'
+import { demoPages } from '../site/demo-app.tsx'
 import {
   articlePage,
   changelogPage,
@@ -30,4 +31,5 @@ export default definePages([
   ...site.components.map((page) => componentPage(site, page, links)),
   changelogPage(site),
   notFoundPage(site),
+  ...demoPages(),
 ])

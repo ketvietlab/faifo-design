@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   /* One record's place in its process. Each chevron is the label's ::before, so the
      shape never clips the label's focus ring and a link step fills itself on hover.
      The path measures its own width: in a narrow column it folds like on a phone. */

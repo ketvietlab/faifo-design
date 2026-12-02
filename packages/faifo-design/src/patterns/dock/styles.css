@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   /*
    * A dock is a panel with a rail's width, so a record stays readable beside it. The region floats the docks at
    * the bottom end of the viewport, over the page and its dialogs (a call runs across them) and under toasts.

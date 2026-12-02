@@ -1,5 +1,5 @@
 /* Opt-in white, unframed workspace. Sidebar appearance is independent. */
-@layer ket.app {
+@layer faifo.app {
   [data-faifo-design][data-presentation="flat"] :is([data-ui="app-main"], [data-ui="modal-layer"]) {
     color-scheme: light;
     --faifo-page-bg: var(--faifo-flat-bg);

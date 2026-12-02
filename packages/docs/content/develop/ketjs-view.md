@@ -56,7 +56,7 @@ import { defineConfig } from '@ketvietlab/ketjs-view-tools'
 export default defineConfig({
   pages: 'pages',
   styles: ['site/styles.css'],
-  islands: { 'site-header': 'site/header.tsx' },
+  islands: { 'site-app': 'site/app.tsx' },
   base: '/',
 })
 ```

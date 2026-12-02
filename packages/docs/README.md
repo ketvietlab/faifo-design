@@ -27,9 +27,68 @@ npm run docs:build    # write dist/, then verify links, fragments and assets
 npm run docs:preview  # serve the built dist/
 ```
 
-Publish the contents of `dist/` on a static host that serves directory indexes at the root of a
-domain (`base` is `/`) and `404/index.html` for missing routes. Set `FAIFO_DOCS_ORIGIN` to the
-public address at build time to get canonical links, `sitemap.xml` and `robots.txt`.
+`dist/` is the whole site: any static host that serves directory indexes at the root of a domain
+(`base` is `/`) can publish it. The build also writes `404.html` at the root, the page hosts answer
+an unknown address with. Set `FAIFO_DOCS_ORIGIN` to the public address at build time to get
+canonical links, `sitemap.xml` and `robots.txt`.
+
+## Deployment
+
+Production is the Cloudflare Worker `faifo-design-docs`, which serves `dist/` as static assets
+and has no code of its own. [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)
+builds it from this repository with `main` as its production branch, so the site documents
+released code and follows a release merge. A build reports a `Workers Builds: faifo-design-docs`
+check on the commit it built.
+
+In **Workers & Pages → Create application**, connect `ketvietlab/faifo-design` to a Worker with
+these build settings.
+
+| Field | Value |
+| --- | --- |
+| Project name | `faifo-design-docs` |
+| Production branch | `main` |
+| Root directory | empty (the repository root) |
+| Build command | `npm ci --ignore-scripts && npm run build && npm run docs:check && npm run docs:build` |
+| Deploy command | `npx --yes wrangler@4.168.0 deploy --config packages/docs/wrangler.jsonc` |
+| Builds for non-production branches | Off |
+| Protect with Cloudflare Access | Off |
+
+The root directory is the repository root because the site is a workspace that renders the
+package from its build: `npm run build` writes `packages/faifo-design/dist` before the site is
+built. Under **Build variables and secrets**, set:
+
+| Variable | Value |
+| --- | --- |
+| `NODE_VERSION` | `26.13.1` |
+| `SKIP_DEPENDENCY_INSTALL` | `true` (the build command installs) |
+| `FAIFO_DOCS_ORIGIN` | The public address, such as `https://docs.example.com`, once the site has one |
+
+All dependencies are public; the build needs no token.
+
+[The Wrangler configuration](wrangler.jsonc) serves `dist/` with canonical directory addresses
+(`/design` redirects to `/design/`) and answers an unknown address with `404.html` and status
+404. Every response keeps the host's default caching: stored, and revalidated by its `ETag` on
+each use. There is no `_headers` rule that keeps `/assets/` for good, because the host would put
+the same header on the 404 it answers for a name under `/assets/` that is gone.
+`compatibility_date` must be a date the pinned Wrangler knows: raise the two together.
+
+After the first deployment, add the site's domain under **Settings → Domains & Routes**, set
+`FAIFO_DOCS_ORIGIN` to it and rebuild.
+
+To rebuild without a new commit, create a **Deploy Hook** for `main` in the Worker's build
+settings and save its address as the GitHub Actions repository secret
+`FAIFO_DESIGN_DOCS_DEPLOY_HOOK`. Then run
+[Rebuild documentation site](../../.github/workflows/rebuild-docs.yml) on `main` from the Actions
+tab. The hook address needs no other credential, so keep it secret and recreate it if it leaks.
+The site is built from this repository's source and not from the published package, so an npm
+release needs no rebuild of its own.
+
+To try the host's behaviour locally, with the pages built:
+
+```bash
+# Run from: repository root
+npx --yes wrangler@4.168.0 dev --config packages/docs/wrangler.jsonc
+```
 
 ## What is written and what is generated
 
@@ -57,8 +116,10 @@ change the specimen.
 - a page that names a specimen, a source module, an export or a README section that does not exist.
 
 After the build, `site/verify.mjs` reads `dist/` and fails on a link to a page that was not
-built, a fragment no element answers, a missing asset, a duplicated anchor or a page without a
-heading.
+built, a fragment no element answers, a missing asset, a duplicated anchor, a page without a
+heading, a page navigation could not replace in place (no site regions, no application island,
+an example island that is not deferred to it) and a button of the demo application that does
+nothing when pressed.
 
 ## Content
 
@@ -69,6 +130,8 @@ heading.
     `src/index.ts` (`primitives/actions`, `interactions/faifo-grid`);
   - `only`: optional list of export names, when one module is split across pages;
   - `specimens`: catalogue specimens to render, as `group/example`;
+  - `wide`: optional list of those specimens whose example may be wider than the article and
+    take the whole main column, for a layout that needs room (an application shell);
   - `readme`: optional README section titles to quote under **Contract**.
 - Placeholders on a line of their own: a README section, a token table (optionally one family)
   and the icon gallery. The pages under `content/design` show each form.
@@ -77,15 +140,32 @@ heading.
 ## Rendering
 
 - `pages/index.tsx` returns one `definePages()` collection; `site/pages.tsx` holds the views.
-- `site/header.tsx` is the site's own island: navigation, search, theme, the phone drawer, copy
-  buttons and the "On this page" marker. Everything else is static HTML.
-- Examples that are islands in the catalogue (`FaifoGrid`, the picture grid) hydrate through the
-  entries in `ket-view.config.ts`; `site/demos.tsx` renames their hosts to the kebab-case names
-  the static builder takes. Other examples get their behaviour from the package runtime, bundled
-  into `public/_generated/` by `site/assets.mjs`.
+- `site/app.tsx` is the application island, the one part of the site that outlives a page. Its
+  view is the header (navigation, search, theme, the phone drawer); its `mount` owns everything
+  that runs in the browser: navigation between pages, the package runtime, the islands of the
+  examples, copy buttons and the "On this page" marker. Everything else is static HTML.
+- `site/navigation.ts` moves between pages without a document load: a click on a link of the
+  site fetches the next document and replaces the title, the description and the body of the
+  site in place, so the stylesheet, the fonts and the scripts stay loaded. Every page remains a
+  complete document, so links work without script, and a document from another build (other
+  stylesheet or script addresses) is loaded the ordinary way. History entries carry their scroll
+  position.
+- Examples that are islands in the catalogue (`FaifoGrid`, the picture grid) are registered in
+  `ket-view.config.ts` and listed in `site/islands.ts`. `site/demos.tsx` renames their hosts to
+  the kebab-case names the static builder takes and writes them as `<deferred-island>`, which the
+  page-wide hydration skips: the application island turns them into hosts, starts them, and
+  disposes them when the page changes. Other examples get their behaviour from the package
+  runtime, which the application island attaches to each page.
+- `site/demo-app.tsx` is the demo application the home page shows in a frame: a few screens
+  under `/demo/`, built from the public components and outside the site shell. Its island
+  (`site/demo-runtime.tsx`) attaches the runtime, follows the theme chosen on the site, filters
+  a list for its search form and answers a sample command with a notice. A button that the demo
+  cannot carry out carries `name={SAMPLE_COMMAND}` and the sentence to show as its `value`; the
+  build fails on a demo button without one.
 - `site/styles.css` imports the package stylesheet from source, so fonts are emitted as files,
   and styles the site with the same tokens. Its rules are class-scoped: they never select an
-  element a component renders.
+  element a component renders. It also imports the catalogue stylesheet, which the specimens'
+  own helper markup needs; an example stage is marked `data-ui="catalogue-stage"` for it.
 
 `typescript/unstable/sync` is the checker API of TypeScript 7. It is pinned by the lockfile and
 `test/api.test.mjs` holds the shapes the extractor relies on, so an upgrade that changes them
