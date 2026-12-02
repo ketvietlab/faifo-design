@@ -5,8 +5,11 @@ Porto Faifo Sans and Porto Faifo Mono are distributed under SIL OFL 1.1
 [portofaifo.com](https://portofaifo.com/). The unmodified WOFF2 files are from
 [Porto Faifo at fff107b](https://github.com/ketvietlab/porto-faifo/tree/fff107bff9b9e024c3f22eed01a6d89ef240c5af).
 
-- `fonts/variable/PortoFaifoSans[opsz,wght].woff2` supplies the sans and display
-  roles with weights 300–900 and optical sizes 8–72.
+- `fonts/variable/PortoFaifoSans[opsz,wght].woff2`, kept here as
+  `PortoFaifoSans-Variable.woff2`, supplies the sans and display roles with weights 300–900 and
+  optical sizes 8–72. The name has no brackets or comma because a site that serves the file
+  under its own name would otherwise depend on how its host treats those characters in an
+  address: some answer the address a browser asks for with a redirect to the encoded one.
 - `fonts/mono/woff2/PortoFaifoMono-{Regular,Medium}.woff2` supplies the mono role
   at weights 400 and 500. CSS font matching and synthesis also support other roles.
 

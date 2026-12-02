@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "ket-view dev",
-    "build": "ket-view build && node site/verify.mjs",
+    "build": "ket-view build && node site/static-host.mjs && node site/verify.mjs",
     "preview": "ket-view preview --host 127.0.0.1 --port 3710",
     "check": "tsc --noEmit && ket-view check",
     "test": "node --test test/*.test.mjs"

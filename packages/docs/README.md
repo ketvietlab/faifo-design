@@ -27,9 +27,68 @@ npm run docs:build    # write dist/, then verify links, fragments and assets
 npm run docs:preview  # serve the built dist/
 ```
 
-Publish the contents of `dist/` on a static host that serves directory indexes at the root of a
-domain (`base` is `/`) and `404/index.html` for missing routes. Set `FAIFO_DOCS_ORIGIN` to the
-public address at build time to get canonical links, `sitemap.xml` and `robots.txt`.
+`dist/` is the whole site: any static host that serves directory indexes at the root of a domain
+(`base` is `/`) can publish it. The build also writes `404.html` at the root, the page hosts answer
+an unknown address with. Set `FAIFO_DOCS_ORIGIN` to the public address at build time to get
+canonical links, `sitemap.xml` and `robots.txt`.
+
+## Deployment
+
+Production is the Cloudflare Worker `faifo-design-docs`, which serves `dist/` as static assets
+and has no code of its own. [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)
+builds it from this repository with `main` as its production branch, so the site documents
+released code and follows a release merge. A build reports a `Workers Builds: faifo-design-docs`
+check on the commit it built.
+
+In **Workers & Pages → Create application**, connect `ketvietlab/faifo-design` to a Worker with
+these build settings.
+
+| Field | Value |
+| --- | --- |
+| Project name | `faifo-design-docs` |
+| Production branch | `main` |
+| Root directory | empty (the repository root) |
+| Build command | `npm ci --ignore-scripts && npm run build && npm run docs:check && npm run docs:build` |
+| Deploy command | `npx --yes wrangler@4.168.0 deploy --config packages/docs/wrangler.jsonc` |
+| Builds for non-production branches | Off |
+| Protect with Cloudflare Access | Off |
+
+The root directory is the repository root because the site is a workspace that renders the
+package from its build: `npm run build` writes `packages/faifo-design/dist` before the site is
+built. Under **Build variables and secrets**, set:
+
+| Variable | Value |
+| --- | --- |
+| `NODE_VERSION` | `26.13.1` |
+| `SKIP_DEPENDENCY_INSTALL` | `true` (the build command installs) |
+| `FAIFO_DOCS_ORIGIN` | The public address, such as `https://docs.example.com`, once the site has one |
+
+All dependencies are public; the build needs no token.
+
+[The Wrangler configuration](wrangler.jsonc) serves `dist/` with canonical directory addresses
+(`/design` redirects to `/design/`) and answers an unknown address with `404.html` and status
+404. Every response keeps the host's default caching: stored, and revalidated by its `ETag` on
+each use. There is no `_headers` rule that keeps `/assets/` for good, because the host would put
+the same header on the 404 it answers for a name under `/assets/` that is gone.
+`compatibility_date` must be a date the pinned Wrangler knows: raise the two together.
+
+After the first deployment, add the site's domain under **Settings → Domains & Routes**, set
+`FAIFO_DOCS_ORIGIN` to it and rebuild.
+
+To rebuild without a new commit, create a **Deploy Hook** for `main` in the Worker's build
+settings and save its address as the GitHub Actions repository secret
+`FAIFO_DESIGN_DOCS_DEPLOY_HOOK`. Then run
+[Rebuild documentation site](../../.github/workflows/rebuild-docs.yml) on `main` from the Actions
+tab. The hook address needs no other credential, so keep it secret and recreate it if it leaks.
+The site is built from this repository's source and not from the published package, so an npm
+release needs no rebuild of its own.
+
+To try the host's behaviour locally, with the pages built:
+
+```bash
+# Run from: repository root
+npx --yes wrangler@4.168.0 dev --config packages/docs/wrangler.jsonc
+```
 
 ## What is written and what is generated
 
