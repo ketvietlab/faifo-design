@@ -3,7 +3,11 @@ import { type FaifoGridIslandConfig, faifoGrid } from './interactions/faifo-grid
 import type { FaifoGridOptions } from './interactions/faifo-grid/runtime.ts'
 import { createFaifoTableView, type FaifoTableConfig } from './interactions/faifo-table/index.tsx'
 import { createLightboxView, type LightboxIslandProps } from './interactions/lightbox/index.tsx'
-import { createRelationSelectView, type RelationSelectConfig } from './interactions/relation-select/index.tsx'
+import {
+  createRelationSelectView,
+  type RelationSelectConfig,
+  relationSelectInitialValues,
+} from './interactions/relation-select/index.tsx'
 import {
   createSearchFilterView,
   type SearchFilterConfig,
@@ -51,6 +55,10 @@ function mountIsland<Props extends { id: string; config: object }>(
   element: HTMLElement,
   props: Props,
   create: (props: Props, latest: () => Props) => IslandController,
+  lifecycle?: {
+    onReplace?: (props: Props) => void
+    restoreFocus?: () => void
+  },
 ): IslandHandle<Props> {
   if (mountedHosts.has(element) || element.hasChildNodes())
     throw new Error('A Faifo Design island requires an empty host element.')
@@ -79,6 +87,9 @@ function mountIsland<Props extends { id: string; config: object }>(
 
     // Validate the new configuration before disposing the current instance.
     const controller = create(next, () => current)
+    const replacing = dispose !== undefined
+    const restoreFocus = lifecycle?.restoreFocus
+    const hadFocus = restoreFocus && element.contains(document.activeElement)
     dispose?.()
     if (destroyed) return
     // An abort handler may request a newer update during teardown.
@@ -94,6 +105,7 @@ function mountIsland<Props extends { id: string; config: object }>(
     dispose = () => {
       dispose = undefined
       disposing = true
+      const restoreAfterDestroy = restoreFocus && element.contains(document.activeElement)
       try {
         lifetime.abort()
         try {
@@ -104,7 +116,10 @@ function mountIsland<Props extends { id: string; config: object }>(
       } finally {
         element.replaceChildren()
         disposing = false
-        if (destroyed) mountedHosts.delete(element)
+        if (destroyed) {
+          if (restoreAfterDestroy) restoreFocus()
+          mountedHosts.delete(element)
+        }
       }
     }
     try {
@@ -114,6 +129,10 @@ function mountIsland<Props extends { id: string; config: object }>(
       // A mount callback can synchronously install a replacement.
       if (!lifetime.signal.aborted) dispose?.()
       throw error
+    }
+    if (replacing && !lifetime.signal.aborted) {
+      if (hadFocus) restoreFocus()
+      if (!lifetime.signal.aborted) lifecycle?.onReplace?.(current)
     }
   }
 
@@ -147,8 +166,27 @@ export function mountLightbox(
   element: HTMLElement,
   props: LightboxMountProps,
 ): IslandHandle<LightboxMountProps> {
-  return mountIsland(element, props, (initial, latest) =>
-    createLightboxView(initial, (index) => latest().onChange?.(index)),
+  return mountIsland(
+    element,
+    props,
+    (initial, latest) => createLightboxView(initial, (index) => latest().onChange?.(index)),
+    {
+      onReplace: (next) => next.onChange?.(null),
+      restoreFocus: () => {
+        const thumbnail = element.querySelector<HTMLElement>('[data-ui="lightbox-thumb"]')
+        if (thumbnail) {
+          thumbnail.focus()
+          return
+        }
+        const temporaryTabIndex = !element.hasAttribute('tabindex')
+        if (temporaryTabIndex) element.tabIndex = -1
+        try {
+          element.focus()
+        } finally {
+          if (temporaryTabIndex) element.removeAttribute('tabindex')
+        }
+      },
+    },
   )
 }
 
@@ -156,10 +194,15 @@ export function mountRelationSelect(
   element: HTMLElement,
   props: RelationSelectMountProps,
 ): IslandHandle<RelationSelectMountProps> {
-  return mountIsland(element, props, (initial, latest) => {
-    requireLocalConfig('RelationSelect', initial.config.manager)
-    return createRelationSelectView(initial, { onChange: (values) => latest().onChange?.(values) })
-  })
+  return mountIsland(
+    element,
+    props,
+    (initial, latest) => {
+      requireLocalConfig('RelationSelect', initial.config.manager)
+      return createRelationSelectView(initial, { onChange: (values) => latest().onChange?.(values) })
+    },
+    { onReplace: (next) => next.onChange?.(relationSelectInitialValues(next.config)) },
+  )
 }
 
 export function mountSearchFilter(
@@ -184,12 +227,17 @@ export function mountFaifoTable(
   element: HTMLElement,
   props: FaifoTableMountProps,
 ): IslandHandle<FaifoTableMountProps> {
-  return mountIsland(element, props, (initial, latest) => {
-    requireLocalConfig('FaifoTable', initial.config.manager)
-    return createFaifoTableView(initial, undefined, undefined, {
-      onSelectionChange: (ids) => latest().onSelectionChange?.(ids),
-    })
-  })
+  return mountIsland(
+    element,
+    props,
+    (initial, latest) => {
+      requireLocalConfig('FaifoTable', initial.config.manager)
+      return createFaifoTableView(initial, undefined, undefined, {
+        onSelectionChange: (ids) => latest().onSelectionChange?.(ids),
+      })
+    },
+    { onReplace: (next) => next.onSelectionChange?.([]) },
+  )
 }
 
 export function mountFaifoGrid(

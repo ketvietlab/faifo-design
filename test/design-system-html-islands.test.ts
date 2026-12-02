@@ -186,8 +186,13 @@ test('Lightbox update keeps active image for stable config and replaces it for a
     const next = host.querySelector('[data-direction="next"]')
     assert.ok(next)
     next.dispatchEvent(new dom.window.Event('click', { bubbles: true }))
-    assert.deepEqual(events, [0, 11])
-    handle.update({ ...props, config: { ...props.config, items: [] } })
+    assert.deepEqual([...events], [0, 11])
+    handle.update({
+      ...props,
+      config: { ...props.config, items: [] },
+      onChange: (index) => events.push(index),
+    })
+    assert.deepEqual(events, [0, 11, null])
     assert.equal(host.querySelector('[role="dialog"]'), null)
     assert.ok(host.querySelector('[data-ui="lightbox-empty"]'))
     handle.destroy()
@@ -276,7 +281,12 @@ test('FaifoTable keeps selection when callbacks change and applies the next conf
     assert.equal(row?.getAttribute('data-selected'), 'true')
     handle.update(props)
     assert.equal(row?.getAttribute('data-selected'), 'true')
-    handle.update({ ...props, config: { ...tableConfig, rows: [], total: 0 } })
+    handle.update({
+      ...props,
+      config: { ...tableConfig, rows: [], total: 0 },
+      onSelectionChange: (ids) => events.push(ids),
+    })
+    assert.deepEqual(events, [[String(tableConfig.rows[0][tableConfig.idField])], []])
     assert.equal(host.querySelector('[data-ui="ft-row-select"]'), null)
     handle.destroy()
   } finally {
@@ -305,6 +315,64 @@ test('destroy during a SearchFilter apply abort leaves the host available for re
     assert.equal(host.hasChildNodes(), false)
     mounts.mountLightbox(host, 'gallery').destroy()
   } finally {
+    dom.restore()
+  }
+})
+
+test('RelationSelect replacement reports its configured selection to the new callback', () => {
+  const dom = browser()
+  try {
+    const host = dom.host()
+    const events: string[][] = []
+    const props = { id: 'relations', config: relationConfig }
+    const handle = html.mountRelationSelect(host, props)
+    handle.update({
+      ...props,
+      config: { ...relationConfig, multiple: true, values: ['one', '', 'two'] },
+      onChange: (values) => events.push(values),
+    })
+    assert.deepEqual(events, [['one', 'two']])
+    handle.destroy()
+  } finally {
+    dom.restore()
+  }
+})
+
+test('Lightbox restores focus when replacing or destroying the focused viewer', async () => {
+  const dom = browser()
+  const elementPrototype = dom.window.HTMLElement.prototype
+  const focus = Object.getOwnPropertyDescriptor(elementPrototype, 'focus')
+  let activeElement: HTMLElement | null = null
+  Object.defineProperty(dom.document, 'activeElement', { get: () => activeElement })
+  Object.defineProperty(elementPrototype, 'focus', {
+    configurable: true,
+    value(this: HTMLElement) {
+      if (this.isConnected) activeElement = this
+    },
+  })
+  try {
+    const host = dom.host()
+    const props = { id: 'gallery', config: lightboxDemoConfig }
+    const handle = html.mountLightbox(host, props)
+    const open = async () => {
+      const thumb = host.querySelector<HTMLElement>('[data-ui="lightbox-thumb"]')
+      assert.ok(thumb)
+      thumb.dispatchEvent(new dom.window.Event('click', { bubbles: true }))
+      await setImmediate()
+      assert.equal(dom.document.activeElement?.id, 'gallery-lightbox-close')
+      return thumb
+    }
+    const oldThumb = await open()
+    handle.update({ ...props, config: { ...props.config } })
+    assert.equal(oldThumb.isConnected, false)
+    assert.equal(dom.document.activeElement, host.querySelector('[data-ui="lightbox-thumb"]'))
+    await open()
+    handle.destroy()
+    assert.equal(dom.document.activeElement, host)
+    assert.equal(host.hasAttribute('tabindex'), false)
+  } finally {
+    if (focus) Object.defineProperty(elementPrototype, 'focus', focus)
+    else Reflect.deleteProperty(elementPrototype, 'focus')
     dom.restore()
   }
 })

@@ -98,6 +98,14 @@ object. With the same `id` and the same `config` object, it swaps the callbacks 
 preserves local state. A different `id` or `config` reference replaces the island and
 initializes its state from the new configuration. Treat configuration objects as
 immutable and hold their identity stable between unrelated renders.
+
+On replacement, the new Lightbox callback receives `null`, the RelationSelect
+callback receives the configured selection, and the FaifoTable callback receives
+an empty selection. FaifoGrid emits `faifo:grid-ready` with the new controller.
+SearchFilter calls `onApply` when a user applies changes and starts from the new
+configuration on replacement. If focus was inside a Lightbox being replaced, it
+moves to the first new thumbnail or the host if no thumbnails remain. Destroying
+a focused Lightbox returns focus to the host.
 `destroy()` removes the island's descendants and listeners and releases the host for
 reuse. Subsequent calls to either method on the destroyed handle have no effect.
 

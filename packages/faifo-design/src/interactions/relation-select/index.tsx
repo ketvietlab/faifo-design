@@ -212,6 +212,11 @@ const forgetOption = (key: string, id: string): void => {
     )
 }
 
+export const relationSelectInitialValues = (config: RelationSelectConfig): string[] =>
+  config.multiple === true
+    ? array<unknown>(config.values).map(string).filter(Boolean)
+    : [string(config.value)].filter(Boolean)
+
 export function createRelationSelectView(
   props: RelationSelectIslandProps,
   callbacks: RelationSelectCallbacks = {},
@@ -225,11 +230,7 @@ export function createRelationSelectView(
   const multiple = config.multiple === true
   const tags = multiple && config.presentation === 'tags'
   const inputId = config.triggerId || `${islandId}-relation-input`
-  const chosen = signal(
-    multiple
-      ? array<unknown>(config.values).map(string).filter(Boolean)
-      : [string(config.value)].filter(Boolean),
-  )
+  const chosen = signal(relationSelectInitialValues(config))
   const selected = (): string => chosen()[0] ?? ''
   const isChosen = (value: unknown): boolean => chosen().includes(string(value))
   // Pickers of one list function over different inputs (the values of one attribute and of
