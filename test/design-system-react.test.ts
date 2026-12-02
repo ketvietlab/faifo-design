@@ -132,7 +132,8 @@ test('React adapter keeps each keys when items move in a JSX slot', () => {
     const listElement = faifoJsxs('ul', {
       children: [faifoJsx('li', { children: 'Header' }), list],
     })
-    const children = listElement.props.children[1] as ReactNode[]
+    assert.ok(isValidElement<{ children: [ReactNode, ReactNode[]] }>(listElement))
+    const [, children] = listElement.props.children
     return children.map((child) => {
       assert.ok(isValidElement(child))
       return child.key
