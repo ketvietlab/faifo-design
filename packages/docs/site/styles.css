@@ -317,6 +317,7 @@ body {
   box-shadow: var(--faifo-focus-ring);
 }
 
+/* The wrapper draws the focus ring; the input inside it must not draw a second one. */
 .site-search-field input {
   min-inline-size: 0;
   flex: 1;
@@ -324,6 +325,7 @@ body {
   border: 0;
   outline: 0;
   background: transparent;
+  box-shadow: none;
   color: var(--faifo-text-main);
   font: inherit;
   font-size: var(--faifo-text-md);
@@ -650,7 +652,7 @@ body {
 }
 
 .prose :not(pre) > code,
-.doc code:not(pre code),
+.doc code:not(pre code, .demo-stage *),
 .api-table code {
   padding: 0.1em 0.35em;
   border-radius: var(--faifo-radius-xs);
@@ -674,14 +676,16 @@ body {
   border-block-start: 1px solid var(--faifo-panel-border);
 }
 
-.doc :is(h2, h3, h4) {
+/* Headings of the page itself. An example's stage is the specimen's own document:
+   nothing here may select into it. */
+.doc :is(h2, h3, h4):not(.demo-stage *) {
   position: relative;
   color: var(--faifo-text-main);
   font-family: var(--faifo-font-display);
   text-wrap: balance;
 }
 
-.doc h2 {
+.doc h2:not(.demo-stage *) {
   margin: var(--faifo-space-12) 0 var(--faifo-space-4);
   padding-block-start: var(--faifo-space-6);
   border-block-start: 1px solid var(--faifo-panel-border);
@@ -690,14 +694,14 @@ body {
   line-height: var(--faifo-line-2xl);
 }
 
-.doc h3 {
+.doc h3:not(.demo-stage *) {
   margin: var(--faifo-space-8) 0 var(--faifo-space-3);
   font-size: var(--faifo-text-xl);
   font-weight: var(--faifo-weight-semibold);
   line-height: var(--faifo-line-xl);
 }
 
-.doc h4 {
+.doc h4:not(.demo-stage *) {
   margin: var(--faifo-space-6) 0 var(--faifo-space-2);
   font-size: var(--faifo-text-md);
   font-weight: var(--faifo-weight-semibold);
@@ -800,6 +804,10 @@ body {
   white-space: nowrap;
 }
 
+.api-table td:nth-child(3) {
+  min-inline-size: 9rem;
+}
+
 .api-table td:nth-child(2) {
   min-inline-size: 14rem;
   color: var(--faifo-text-secondary);
@@ -840,7 +848,7 @@ body {
 }
 
 /* A name in a heading is set in the code face without the inline-code box. */
-.doc :is(h3, h4) > code {
+.doc :is(h3, h4):not(.demo-stage *) > code:not(pre code) {
   padding: 0;
   background: none;
   box-shadow: none;
@@ -948,7 +956,7 @@ body {
   padding: var(--faifo-space-4) var(--faifo-space-4) var(--faifo-space-3);
 }
 
-.doc .demo-head h3 {
+.doc .demo-head h3:not(.demo-stage *) {
   margin: 0;
   font-size: var(--faifo-text-md);
   line-height: var(--faifo-line-md);

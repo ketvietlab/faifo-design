@@ -91,3 +91,46 @@ test('Markdown compiles to anchored headings, a table of contents, callouts and 
   assert.match(compiled.html, /<pre class="shiki faifo"/u)
   assert.equal(slugify('Cards & metrics: Một'), 'cards-metrics-mot')
 })
+
+test('site styles never select into an example stage', async () => {
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(new URL('../site/styles.css', import.meta.url), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//gu,
+    '',
+  )
+  // A stage holds a specimen's own markup. A site rule that ends on a bare element under
+  // the article would restyle the headings and code a component renders there.
+  const offenders = []
+  /** Splits a selector list on the commas that are not inside parentheses. */
+  const selectors = (/** @type {string} */ list) => {
+    const parts = ['']
+    let depth = 0
+    for (const character of list) {
+      if (character === '(') depth++
+      if (character === ')') depth--
+      if (character === ',' && depth === 0) parts.push('')
+      else parts[parts.length - 1] += character
+    }
+    return parts.map((part) => part.trim())
+  }
+  for (const match of css.matchAll(/(^|\})\s*([^{}@]+)\{/gu)) {
+    for (const selector of selectors(/** @type {string} */ (match[2]))) {
+      if (!/^\.doc\b/u.test(selector)) continue
+      const subject =
+        selector
+          .replace(/:not\([^)]*\)/gu, '')
+          .split(/[\s>+~]+/u)
+          .at(-1) ?? ''
+      const bare = /^(?:h[1-6]|code|p|a|ul|ol|li|table|pre|:is\(h[^)]*\))$/u.test(
+        subject.replace(/:[a-z-]+$/u, ''),
+      )
+      if (
+        bare &&
+        !selector.includes('.demo-stage *') &&
+        !/\.(?:demo-head|doc-header|doc-pager)\b/u.test(selector)
+      )
+        offenders.push(selector)
+    }
+  }
+  assert.deepEqual(offenders, [])
+})
