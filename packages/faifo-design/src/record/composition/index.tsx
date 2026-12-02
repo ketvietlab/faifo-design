@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { ActionGroup } from '../../primitives/actions/index.tsx'
 import { Section } from '../../layouts/layout/index.tsx'
 import { DescriptionList, Person, Status } from '../display/index.tsx'

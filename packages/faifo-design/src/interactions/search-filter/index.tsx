@@ -1,7 +1,8 @@
+import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 import { ModalSheet } from '../../patterns/modal-sheet/index.tsx'
-import { each, signal } from '@ketvietlab/ketjs-view'
-import type { IslandController, IslandElement, IslandProps, TemplateResult } from '@ketvietlab/ketjs-view'
+import { signal } from '@ketvietlab/ketjs-view'
+import type { IslandController, IslandElement, IslandProps } from '@ketvietlab/ketjs-view'
 
 export const HOOKS = [
   'search-filter',

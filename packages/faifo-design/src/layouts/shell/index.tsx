@@ -1,4 +1,4 @@
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon, type IconName } from '../../primitives/icon/index.tsx'
 import { Menu, type MenuEntry } from '../../interactions/menu/index.tsx'
 import type { NavigationToolsProps } from '../app-navigation/index.tsx'

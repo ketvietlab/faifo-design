@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 import type { FieldProps } from './index.tsx'
 import { describedBy } from './frame.tsx'
 import { Text } from '../status/index.tsx'

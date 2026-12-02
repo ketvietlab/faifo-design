@@ -5,8 +5,9 @@
 // mounts it through its own island runtime (see `defineIsland` in `@ketvietlab/ketjs-view`)
 // and supplies the `manager` config that names which functions to call.
 
-import { each, effect, signal } from '@ketvietlab/ketjs-view'
-import type { IslandController, IslandProps, TemplateResult } from '@ketvietlab/ketjs-view'
+import { effect, signal } from '@ketvietlab/ketjs-view'
+import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
+import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { relationMenuPlacement } from './placement.ts'
 import { searchText } from '../faifo-grid/values.ts'
 import { restoreRelationSelectionFocus } from './focus.ts'

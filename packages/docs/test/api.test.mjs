@@ -109,3 +109,11 @@ test('dedent removes the indentation a block shares and keeps the rest', () => {
   assert.equal(dedent('<a\n      b="1"\n    />'), '<a\n  b="1"\n/>')
   assert.equal(dedent('one'), 'one')
 })
+
+test('example sources import render types from ketjs-view', () => {
+  const typedExamples = [...demos.values()].filter(({ code }) => code.includes(': TemplateResult'))
+  assert.ok(typedExamples.length > 0)
+  for (const { code } of typedExamples) {
+    assert.match(code, /^import \{ [^}]*\bTemplateResult\b[^}]* \} from '@ketvietlab\/ketjs-view'/u)
+  }
+})

@@ -1,6 +1,5 @@
+import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { DatePicker, DateTimePicker } from '../../forms/date-time/index.tsx'
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 import { Disclosure } from '../../layouts/index.tsx'
 import { FieldFrame, FieldMessages, describedBy } from './frame.tsx'
 import { ChoiceControls } from './choices.tsx'
