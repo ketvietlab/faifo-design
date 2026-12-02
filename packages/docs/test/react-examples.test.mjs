@@ -151,3 +151,29 @@ test('React islands open the gallery and choose a project owner', async (t) => {
     () => get(document, '#owner-selection', window.HTMLElement).textContent === 'Selected owner: Priya Nair.',
   )
 })
+
+test('React islands create a demo owner and show that nothing was saved', async (t) => {
+  const window = await preview(t, 'islands', '[data-ui="relation-trigger"]')
+  const { document } = window
+  assert.equal(document.querySelector('[data-ui="toast"]'), null)
+
+  get(document, '[data-ui="relation-trigger"]', window.HTMLButtonElement).click()
+  const search = get(document, '[data-ui="relation-search"]', window.HTMLInputElement)
+  search.value = 'Mina Park'
+  search.dispatchEvent(new window.Event('input', { bubbles: true }))
+  const create = await until(window, () =>
+    Array.from(document.querySelectorAll('button')).find(
+      (button) => button.textContent.trim() === 'Create “Mina Park”',
+    ),
+  )
+  create.click()
+  await until(window, () => document.querySelector('[data-ui="toast"]'))
+  assert.equal(
+    get(document, '[data-ui="toast"]', window.HTMLElement).textContent.trim(),
+    'This is a demo: nothing was saved.',
+  )
+  assert.equal(
+    get(document, '#owner-selection', window.HTMLElement).textContent,
+    'Selected owner: Mina Park.',
+  )
+})

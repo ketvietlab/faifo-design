@@ -7,6 +7,7 @@ import {
   type RelationSelectMountProps,
   Section,
   Stack,
+  ToastRegion,
 } from 'faifo-design/react'
 import 'faifo-design/styles.css'
 import { useState } from 'react'
@@ -65,6 +66,7 @@ const owner: RelationSelectMountProps['config'] = {
 
 function ProjectIslands() {
   const [selected, setSelected] = useState('')
+  const [showDemoToast, setShowDemoToast] = useState(false)
 
   return (
     <Stack
@@ -85,6 +87,10 @@ function ProjectIslands() {
                   id="project-owner"
                   config={owner}
                   onChange={([name]) => setSelected(name ?? '')}
+                  onCreate={(query) => {
+                    setShowDemoToast(true)
+                    return { value: query, label: query }
+                  }}
                 />,
                 <output key="selection" id="owner-selection">
                   {selected && `Selected owner: ${selected}.`}
@@ -92,6 +98,11 @@ function ProjectIslands() {
               ]}
             />
           }
+        />,
+        <ToastRegion
+          key="notifications"
+          label="Notifications"
+          toasts={showDemoToast ? [{ id: 'demo-create', title: 'This is a demo: nothing was saved.' }] : []}
         />,
       ]}
     />
