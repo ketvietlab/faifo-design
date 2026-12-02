@@ -74,7 +74,7 @@ Components, import island wrappers from a client component.
 | `FaifoGridIsland` | `id`, `config`, `onChange` |
 | `FaifoTableIsland` | `id`, `config`, `onSelectionChange` |
 | `LightboxIsland` | `id`, `config`, `onChange` |
-| `RelationSelectIsland` | `id`, `config`, `onChange` |
+| `RelationSelectIsland` | `id`, `config`, `onChange`, `onCreate` |
 | `SearchFilterIsland` | `id`, `config`, `onApply` (required) |
 
 ```tsx
@@ -103,3 +103,8 @@ preserve local state through parent renders. You can change callbacks without
 resetting the island. Change `id` or supply a new `config` object to replace it.
 The wrappers use ketjs-view for the island subtree and follow the same supported
 configurations, callbacks and replacement behavior as the [standalone mount API](/develop/vanilla/#mount-stateful-islands).
+
+Set `config.labels.createNamed` and pass `onCreate` to a single `RelationSelectIsland`
+to offer creation for a new name. The callback takes the trimmed query and returns
+the option to select or a promise for it. Rerendering with a different `onCreate`
+and the same `id` and `config` keeps the current search and selection.

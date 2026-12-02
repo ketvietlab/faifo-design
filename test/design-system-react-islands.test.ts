@@ -18,6 +18,7 @@ import {
   FaifoTableIsland,
   LightboxIsland,
   RelationSelectIsland,
+  type RelationSelectMountProps,
   SearchFilterIsland,
 } from '../packages/faifo-design/src/react/islands.ts'
 
@@ -139,6 +140,60 @@ function installGlobals(window: JSDOM['window']) {
     }
   }
 }
+
+test('RelationSelectIsland updates the create callback without replacing the open picker', async () => {
+  const { window } = new JSDOM('<div id="root"></div>', { pretendToBeVisual: true })
+  const restore = installGlobals(window)
+  const container = get(window.document.body, '#root')
+  const root = createRoot(container)
+  const events: string[][] = []
+  const props: RelationSelectMountProps = {
+    id: 'products',
+    config: {
+      ...relationConfig,
+      labels: { ...relationConfig.labels, createNamed: 'Create “{query}”' },
+    },
+    onChange: (values) => events.push(values),
+  }
+  const render = (onCreate?: RelationSelectMountProps['onCreate']) =>
+    act(() => root.render(createElement(RelationSelectIsland, { ...props, onCreate })))
+  try {
+    await render()
+    const trigger = get(container, '[data-ui="relation-trigger"]')
+    await act(() => trigger.click())
+    const search = get<HTMLInputElement>(container, '[data-ui="relation-search"]')
+    await act(() => {
+      search.value = 'Herbal tea'
+      search.dispatchEvent(new window.Event('input', { bubbles: true }))
+    })
+    assert.equal(container.querySelector('#products-relation-create'), null)
+
+    const queries: string[] = []
+    const create: NonNullable<RelationSelectMountProps['onCreate']> = async (query) => {
+      queries.push(query)
+      await setImmediate()
+      return { value: 'product-tea', label: query }
+    }
+    await render(create)
+    assert.equal(get(container, '#products-relation-create').textContent?.trim(), 'Create “Herbal tea”')
+    await render()
+    assert.equal(container.querySelector('#products-relation-create'), null)
+    await render(() => assert.fail('The previous create callback was used'))
+    await render(create)
+    assert.equal(get(container, '[data-ui="relation-search"]'), search)
+    await act(async () => {
+      get(container, '#products-relation-create').click()
+      await setImmediate()
+    })
+    assert.deepEqual(queries, ['Herbal tea'])
+    assert.deepEqual(events, [['product-tea']])
+    assert.equal(get(container, '[data-ui="relation-value"]').textContent, 'Herbal tea')
+  } finally {
+    await act(() => root.unmount())
+    restore()
+    window.close()
+  }
+})
 
 for (const [name, fixture] of Object.entries(fixtures)) {
   test(`${name} hydrates, preserves local state, replaces on update and disposes in Strict Mode`, async (t) => {

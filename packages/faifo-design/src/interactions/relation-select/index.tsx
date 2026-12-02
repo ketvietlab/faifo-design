@@ -147,7 +147,8 @@ export type RelationSelectCallbacks = {
   disabled?: () => boolean
   onSelect?: (option: RelationOption) => void
   onChange?: (values: string[]) => void
-  onCreate?: (query: string) => void
+  /** Return an option to add and select it. A void callback handles creation itself. */
+  onCreate?: (query: string) => RelationOption | Promise<RelationOption> | Promise<void> | void
   /** An add-to-list picker returns to its placeholder after each selection. */
   resetAfterSelect?: boolean
 }
@@ -262,6 +263,8 @@ export function createRelationSelectView(
   const dropdownRows = signal<{ query: string; options: RelationOption[] } | null>(null)
   const loading = signal(false)
   const error = signal('')
+  const creating = signal(false)
+  const createError = signal('')
   // Whether `error` is a save or a removal the server refused, rather than a list that did not load.
   const refused = signal(false)
   const editor = signal<RelationEditor | null>(null)
@@ -429,12 +432,32 @@ export function createRelationSelectView(
   // else through the host's own `onCreate`.
   const canCreate = (): boolean =>
     Boolean(manager?.saveFunction && manager.fields?.length) || !!callbacks.onCreate
+  const createWithCallback = async (): Promise<void> => {
+    const onCreate = callbacks.onCreate
+    if (!onCreate || disabled() || creating()) return
+    creating.set(true)
+    createError.set('')
+    try {
+      const result = onCreate(query().trim())
+      const option = result && (await result)
+      if (disposed) return
+      if (option) choose(option.value, option.label, option.description)
+      else {
+        open.set(false)
+        query.set('')
+      }
+    } catch (caught) {
+      if (!disposed) createError.set(caught instanceof Error ? caught.message : labels.loadError)
+    } finally {
+      if (!disposed) creating.set(false)
+    }
+  }
   const createTyped = (): void => {
     if (disabled()) return
     const name = query().trim()
-    open.set(false)
-    query.set('')
     if (manager?.saveFunction && manager.fields?.length) {
+      open.set(false)
+      query.set('')
       quick.set(true)
       dialog.set(true)
       pendingRemove.set('')
@@ -443,7 +466,7 @@ export function createRelationSelectView(
       focusWithin(editorControl)
       return
     }
-    callbacks.onCreate?.(name)
+    void createWithCallback()
   }
 
   const searchManager = (event: Event): void => {
@@ -908,7 +931,7 @@ export function createRelationSelectView(
   // has failed, nobody knows whether the name exists.
   const createOffered = (): boolean => {
     const typed = query().trim()
-    if (multiple || !typed || !canCreate() || callbacks.onCreate) return false
+    if (multiple || !typed || !canCreate() || (callbacks.onCreate && !labels.createNamed)) return false
     if (manager?.searchInDropdown && (loading() || error() || dropdownRows()?.query !== typed)) return false
     const needle = searchText(typed)
     return !matchingOptions().some((entry) => searchText(string(entry.label)) === needle)
@@ -1148,7 +1171,7 @@ export function createRelationSelectView(
                   data-variant="tertiary"
                   type="button"
                   tabindex="-1"
-                  disabled={disabled()}
+                  disabled={disabled() || creating()}
                   onMousedown={(event: Event) => event.preventDefault()}
                   onClick={createTyped}
                 >
@@ -1350,7 +1373,7 @@ export function createRelationSelectView(
                       type="button"
                       tabindex="-1"
                       data-active={String(active() >= filteredOptions().length)}
-                      disabled={disabled()}
+                      disabled={disabled() || creating()}
                       onMousedown={(event: Event) => event.preventDefault()}
                       onClick={createTyped}
                     >
@@ -1364,19 +1387,13 @@ export function createRelationSelectView(
                       {labels.more}
                     </button>
                   ) : null}
-                  {callbacks.onCreate ? (
+                  {callbacks.onCreate && (multiple || !labels.createNamed) ? (
                     <button
                       data-ui="action"
                       data-variant="tertiary"
                       type="button"
-                      disabled={disabled()}
-                      onClick={() => {
-                        if (disabled()) return
-                        const name = query().trim()
-                        open.set(false)
-                        query.set('')
-                        callbacks.onCreate?.(name)
-                      }}
+                      disabled={disabled() || creating()}
+                      onClick={createWithCallback}
                     >
                       {labels.create}
                     </button>
@@ -1384,6 +1401,11 @@ export function createRelationSelectView(
                 </footer>
               ) : null}
             </div>
+          ) : null}
+          {createError() ? (
+            <p data-ui="relation-empty" role="alert">
+              {createError()}
+            </p>
           ) : null}
           {dialog() ? dialogView() : null}
         </div>

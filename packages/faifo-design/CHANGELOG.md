@@ -10,6 +10,12 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Local RelationSelect creation
+
+Pass `onCreate` to the HTML mount or React island to create an option from a typed
+name and select it. The callback can return the option directly or asynchronously
+and can be updated while the picker retains its state.
+
 ### React island components
 
 Mount Lightbox, RelationSelect, SearchFilter, FaifoTable, and FaifoGrid in React

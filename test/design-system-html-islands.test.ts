@@ -55,6 +55,7 @@ function browser() {
     Node: window.Node,
     HTMLElement: window.HTMLElement,
     HTMLSelectElement: window.HTMLSelectElement,
+    HTMLInputElement: window.HTMLInputElement,
     HTMLFormElement: window.HTMLFormElement,
     Event: window.Event,
     CustomEvent: window.CustomEvent,
@@ -334,6 +335,55 @@ test('RelationSelect replacement reports its configured selection to the new cal
     assert.deepEqual(events, [['one', 'two']])
     handle.destroy()
   } finally {
+    dom.restore()
+  }
+})
+
+test('RelationSelect mount offers and selects a local creation using the latest callback', async () => {
+  const dom = browser()
+  let handle: html.IslandHandle<html.RelationSelectMountProps> | undefined
+  try {
+    const host = dom.host()
+    const events: string[][] = []
+    const props: html.RelationSelectMountProps = {
+      id: 'units',
+      config: {
+        ...relationConfig,
+        value: null,
+        labels: { ...relationConfig.labels, createNamed: 'Create “{query}”' },
+      },
+      onChange: (values) => events.push(values),
+    }
+    handle = html.mountRelationSelect(host, props)
+    const trigger = host.querySelector<HTMLElement>('[data-ui="relation-trigger"]')
+    assert.ok(trigger)
+    trigger.click()
+    const search = host.querySelector<HTMLInputElement>('[data-ui="relation-search"]')
+    assert.ok(search)
+    search.value = '  Carton  '
+    search.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+    assert.equal(host.querySelector('#units-relation-create'), null)
+
+    const queries: string[] = []
+    handle.update({
+      ...props,
+      onCreate(query) {
+        queries.push(query)
+        return { value: 'unit-carton', label: query }
+      },
+    })
+    assert.equal(host.querySelector('[data-ui="relation-search"]'), search)
+    const create = host.querySelector<HTMLElement>('#units-relation-create')
+    assert.ok(create)
+    assert.equal(create?.textContent?.trim(), 'Create “Carton”')
+    create.click()
+    await setImmediate()
+    assert.deepEqual(queries, ['Carton'])
+    assert.deepEqual(events, [['unit-carton']])
+    assert.equal(host.querySelector('[data-ui="relation-value"]')?.textContent, 'Carton')
+  } finally {
+    handle?.destroy()
+    await setImmediate()
     dom.restore()
   }
 })
