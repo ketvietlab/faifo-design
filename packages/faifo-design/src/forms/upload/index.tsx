@@ -1,4 +1,4 @@
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { describedBy, FieldFrame, issueFor } from '../shared.tsx'
 import type { FieldIssue } from '../shared.tsx'
 import { pictureGridControl } from './picture-grid.tsx'
@@ -135,7 +135,7 @@ export const ImageDropZone = (props: {
     data-ui="image-drop-zone"
     role="group"
     aria-label={props.label}
-    aria-busy={props.busy === true}
+    aria-busy={props.busy ? 'true' : undefined}
     data-drag={props.dragging ? 'true' : null}
   >
     <div data-ui="image-drop-preview">{props.viewer ?? <span>{props.label}</span>}</div>

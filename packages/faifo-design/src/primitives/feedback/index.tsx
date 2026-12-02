@@ -1,8 +1,8 @@
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../icon/index.tsx'
 import type { IconName } from '../icon/index.tsx'
 import { Text } from '../status/index.tsx'
 import { Skeleton } from '../../interactions/skeleton/index.tsx'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 
 export const HOOKS = [
   'notice',

@@ -7,6 +7,7 @@ sources:
   - forms/upload
 specimens:
   - form-controls/uploads
+  - form-controls/upload-picture-islands
 readme:
   - Picture-grid uploads
 ---
@@ -21,6 +22,7 @@ actions.
 - Use `ImageDropZone` when the files are pictures the reader arranges.
 - Set `form` to the target form's ID when a `FileUpload` or `DropZone` input belongs to
   a separate form. The example links the invoice picker to a multipart form by ID.
+  In React JSX, set `encType="multipart/form-data"` on the form.
 - Use `<DropZone variant="picture-grid" readOnly />` with the field's ID, name, label and
   items when viewers can browse the existing pictures. Preview and the item actions
   supplied by the application stay available. The grid omits the picker and accepts no drops.

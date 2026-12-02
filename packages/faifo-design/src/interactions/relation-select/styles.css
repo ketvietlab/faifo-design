@@ -591,7 +591,9 @@
   :where([data-faifo-design]) [data-ui="relation-clear-all"]:hover {
     color: var(--faifo-text-main);
   }
-  :where([data-faifo-design]) [data-presentation="tags"] [data-ui="relation-option"][data-active="true"] {
+  /* The option, or the create command after the matches, that the arrow keys stand on. */
+  :where([data-faifo-design]) [data-ui="relation-option"][data-active="true"],
+  :where([data-faifo-design]) [data-ui="relation-footer"] [data-ui="action"][data-active="true"] {
     background: var(--faifo-interactive-hover);
   }
 }

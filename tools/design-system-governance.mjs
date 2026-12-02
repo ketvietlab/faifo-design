@@ -149,6 +149,8 @@ const publicEntries = [
   'date-picker',
   'date-picker/runtime',
   'help/runtime',
+  'html',
+  'react',
   'runtime',
   'styles.css',
   'tokens.css',

@@ -1,4 +1,4 @@
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { ActionGroup, Button, LinkButton } from '../../primitives/actions/index.tsx'
 import type { ActionVariant } from '../../primitives/actions/index.tsx'
 import { ModalSheet } from '../../patterns/modal-sheet/index.tsx'

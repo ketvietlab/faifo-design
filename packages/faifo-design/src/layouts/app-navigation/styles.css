@@ -483,10 +483,17 @@
     :where([data-faifo-design]) [data-ui="navigation-drawer"] {
       grid-column: 1;
       grid-row: 1;
+      box-sizing: border-box;
       height: 100dvh;
       min-height: 100dvh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
       box-shadow: var(--faifo-shadow-float);
       animation: faifo-navigation-enter var(--faifo-motion-normal);
+    }
+
+    :where([data-faifo-design]) [data-ui="navigation-groups"] {
+      overscroll-behavior: contain;
     }
 
     :where([data-faifo-design]) [data-ui="navigation-close"] {

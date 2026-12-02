@@ -1,4 +1,4 @@
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderResult as TemplateResult } from '../../renderer.ts'
 import { workspacePage, type WorkspacePageProps } from '../workspace-page.tsx'
 
 export const HOOKS = [

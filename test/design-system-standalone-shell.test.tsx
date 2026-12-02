@@ -74,6 +74,15 @@ test('the catalogue specimen connects its mobile navigation toggle to the standa
   assert.match(drawer ?? '', /id="demo-navigation-standalone-app-shell-drawer"/)
 })
 
+test('the mobile navigation drawer includes safe areas and contains overscroll', () => {
+  const css = readFileSync('packages/faifo-design/src/layouts/app-navigation/styles.css', 'utf8')
+  assert.match(
+    css,
+    /navigation-drawer"\] \{[^}]*box-sizing: border-box;[^}]*padding: env\(safe-area-inset-top\) env\(safe-area-inset-right\) env\(safe-area-inset-bottom\)\s*env\(safe-area-inset-left\);/,
+  )
+  assert.match(css, /navigation-groups"\] \{\s*overscroll-behavior: contain;/)
+})
+
 test('a standalone mobile header leaves an intrinsic sidebar row before main', () => {
   const css = readFileSync('packages/faifo-design/src/layouts/shell/styles.css', 'utf8')
   assert.match(

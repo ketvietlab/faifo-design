@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { EmptyState, LoadingState } from '../../primitives/feedback/index.tsx'
 import { PagerBar } from '../../patterns/list-chrome/index.tsx'
 import type { PagerBarProps } from '../../patterns/list-chrome/index.tsx'

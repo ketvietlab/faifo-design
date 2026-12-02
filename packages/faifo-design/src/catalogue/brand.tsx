@@ -1,4 +1,4 @@
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderResult as TemplateResult } from '../renderer.ts'
 
 // The Faifo Design wordmark: "Faifo" in Porto Faifo Sans Bold and "Design" in Medium, outlined so
 // that it does not wait for the font. One unit is 1% of the cap height; the box leaves the same

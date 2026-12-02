@@ -1,5 +1,5 @@
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 
 export const HOOKS = [
   'modal-layer',
@@ -86,7 +86,7 @@ export const ModalSheet = (props: {
         style={
           props.height === 'fixed' && props.fixedHeight
             ? `--faifo-modal-fixed-height: ${props.fixedHeight}`
-            : ''
+            : undefined
         }
         {...(props.dialogSemantics === 'parent'
           ? {}
