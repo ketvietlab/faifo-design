@@ -1307,6 +1307,22 @@ instead of acting at once, and a refused save or removal is reported in a notice
 with the server's reason, while a failed load offers **Retry**. Escape steps back one
 layer at a time: the row menu, then a pending removal, then the dialog.
 
+#### Single picker search and create
+
+The search in a single picker's dropdown drives the list from the keyboard. Arrow
+Up and Down move the active option (`aria-activedescendant`, drawn as `data-active`),
+Enter takes it and never submits the form around the picker, and Escape closes the
+dropdown and returns focus to the trigger. A choice made in the dropdown or the
+dialog also hands focus back to the trigger.
+
+With a `manager` that has `saveFunction` and `fields`, a typed name adds
+`labels.createNamed` (`{query}` is what was typed) to the footer, after the
+matches; the arrows reach it last, and Enter takes it at once when nothing
+matches. It opens the same small create dialog as the tags presentation, its label
+field filled with the typed name, and the record the save function returns becomes
+the choice. A picker without a save function, or one whose host creates through
+`callbacks.onCreate`, keeps its footer as it was.
+
 #### Tags presentation
 
 A multiple picker set to `presentation: 'tags'` is a combobox. Its chips sit

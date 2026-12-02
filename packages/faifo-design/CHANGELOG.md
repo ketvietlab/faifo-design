@@ -21,6 +21,15 @@ Use `faifo-design/html` to mount Lightbox, RelationSelect, SearchFilter, FaifoTa
 and FaifoGrid into caller-owned elements. Each mount returns `update` and `destroy`
 methods, with callbacks for application-visible changes.
 
+### Single RelationSelect creates what was typed
+
+A single (not `multiple`) `RelationSelect` whose `manager` has `saveFunction` and `fields`
+offers `labels.createNamed` in its dropdown footer when a name is typed, and opens the small
+create dialog with that name; the saved record becomes the choice. The dropdown search now
+moves the active option with Arrow Up and Down, takes it with Enter without submitting the
+form, and returns focus to the trigger after a choice. Tag pickers and pickers that create
+through `callbacks.onCreate` are unchanged.
+
 ### React markup entry
 
 The `faifo-design/react` entry renders shared markup components in React 19.2 on the

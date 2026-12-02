@@ -3258,6 +3258,38 @@ export const componentGroups: readonly ComponentGroup[] = [
                   },
                 }).view(),
               }),
+              // Single with create: a name with no match offers “Create “{query}””, reached by the arrows.
+              Field({
+                id: 'demo-relation-create',
+                name: 'unitId',
+                label: 'Unit',
+                control: createRelationSelectView({
+                  id: 'demo-relation-create-picker',
+                  config: {
+                    ...relationSelectDemoConfig,
+                    name: 'unitId',
+                    ariaLabel: 'Unit',
+                    triggerId: 'demo-relation-create',
+                    value: null,
+                    options: ['Box', 'Kilogram', 'Piece'].map((label) => ({
+                      value: label.toLowerCase(),
+                      label,
+                    })),
+                    manager: {
+                      listFunction: 'catalog.listUnits',
+                      saveFunction: 'catalog.saveUnit',
+                      fields: [{ name: 'name', label: 'Unit name', required: true }],
+                    },
+                    labels: {
+                      ...relationSelectDemoConfig.labels,
+                      choose: 'Choose a unit',
+                      search: 'Search or create a unit',
+                      createTitle: 'New unit',
+                      createNamed: 'Create “{query}”',
+                    },
+                  },
+                }).view(),
+              }),
               // Tags: chips inside the control, searched as typed; a row of a product's attributes.
               Field({
                 id: 'demo-relation-tags',

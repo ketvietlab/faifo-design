@@ -321,14 +321,18 @@ export function createRelationSelectView(
       callbacks.onSelect?.({ value: id, label: string(label), description: string(description) })
       return
     }
+    // A choice made in the dropdown or the dialog hands the keyboard back to the field.
+    const returning = open() || dialog()
     chosen.set(id ? [id] : [])
     open.set(false)
     dialog.set(false)
+    active.set(0)
     query.set('')
     editor.set(null)
     pendingRemove.set('')
     if (callbacks.resetAfterSelect) chosen.set([])
     callbacks.onSelect?.({ value: id, label: string(label), description: string(description) })
+    if (returning) focusInput()
   }
 
   const unchoose = (value: unknown): void => {
@@ -400,7 +404,11 @@ export function createRelationSelectView(
   // The input again, after a choice the host may have answered by mounting this picker anew.
   const focusInput = (): void => {
     if (typeof document === 'undefined') return
-    const find = () => document.getElementById(inputId)
+    // A single picker's field is its trigger, which only carries an id when the host gave one.
+    const find = () =>
+      document.getElementById(inputId) ??
+      host?.querySelector<HTMLElement>('[data-ui="relation-trigger"], [data-ui="relation-input"]') ??
+      null
     queueMicrotask(() => find()?.focus())
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => find()?.focus())
   }
@@ -888,6 +896,33 @@ export function createRelationSelectView(
     trigger?.focus()
   }
 
+  // ── The single picker's search ─────────────────────────────────────────────
+  // The arrows walk the matches and, after them, the command creating what was typed;
+  // Enter takes the one they stand on and never submits the form around the picker.
+  const createOffered = (): boolean => Boolean(query().trim()) && canCreate() && !callbacks.onCreate
+  const searchKeydown = (event: Event): void => {
+    if (!(event instanceof KeyboardEvent)) return
+    const list = filteredOptions()
+    const last = list.length - (createOffered() ? 0 : 1)
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      active.set(Math.min(Math.max(active() + step, 0), Math.max(last, 0)))
+      return
+    }
+    if (event.key !== 'Enter') return
+    event.preventDefault()
+    const entry = list[active()]
+    if (entry) choose(entry.value, entry.label, entry.description)
+    else if (createOffered()) createTyped()
+  }
+  const createId = `${islandId}-relation-create`
+  const activeId = (): string | undefined => {
+    const list = filteredOptions()
+    if (active() < list.length) return list.length ? optionId(active()) : undefined
+    return createOffered() ? createId : undefined
+  }
+
   const handleInvalid = (event: Event): void => {
     event.preventDefault()
     open.set(true)
@@ -1229,14 +1264,23 @@ export function createRelationSelectView(
                   autocomplete="off"
                   placeholder={labels.search}
                   aria-label={labels.search}
+                  aria-controls={`${islandId}-relation-options`}
+                  aria-activedescendant={activeId()}
                   onInput={(event) => {
+                    active.set(0)
                     if (manager?.searchInDropdown) searchManager(event)
                     else if (event.currentTarget instanceof HTMLInputElement)
                       query.set(event.currentTarget.value)
                   }}
+                  onKeydown={searchKeydown}
                 />
               </div>
-              <div data-ui="relation-options" role="listbox" aria-busy={loading() ? 'true' : undefined}>
+              <div
+                data-ui="relation-options"
+                id={`${islandId}-relation-options`}
+                role="listbox"
+                aria-busy={loading() ? 'true' : undefined}
+              >
                 {manager?.searchInDropdown && loading() ? (
                   <p data-ui="relation-empty" role="status">
                     {labels.loading}
@@ -1257,13 +1301,15 @@ export function createRelationSelectView(
                   </div>
                 ) : filteredOptions().length ? (
                   each(
-                    filteredOptions(),
-                    (entry) => entry.value,
-                    (entry) => (
+                    filteredOptions().map((entry, index) => ({ entry, index })),
+                    ({ entry }) => entry.value,
+                    ({ entry, index }) => (
                       <button
                         data-ui="relation-option"
+                        id={optionId(index)}
                         type="button"
                         role="option"
+                        data-active={String(index === active())}
                         data-selected={String(isChosen(entry.value))}
                         aria-selected={String(isChosen(entry.value))}
                         onClick={() => choose(entry.value, entry.label, entry.description)}
@@ -1280,6 +1326,23 @@ export function createRelationSelectView(
               </div>
               {manager || callbacks.onCreate ? (
                 <footer data-ui="relation-footer">
+                  {createOffered() ? (
+                    <button
+                      data-ui="action"
+                      data-variant="tertiary"
+                      id={createId}
+                      type="button"
+                      tabindex="-1"
+                      data-active={String(active() >= filteredOptions().length)}
+                      disabled={disabled()}
+                      onMousedown={(event: Event) => event.preventDefault()}
+                      onClick={createTyped}
+                    >
+                      {labels.createNamed
+                        ? labels.createNamed.replace('{query}', query().trim())
+                        : labels.create}
+                    </button>
+                  ) : null}
                   {manager ? (
                     <button data-ui="action" data-variant="tertiary" type="button" onClick={openDialog}>
                       {labels.more}
