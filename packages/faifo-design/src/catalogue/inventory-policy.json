@@ -3,7 +3,14 @@
   "entryPoints": {
     "./react": {
       "owner": "Components",
-      "decision": "Render shared markup components as React elements."
+      "decision": "Render shared markup components as React elements and mount standalone islands in React hosts.",
+      "islandComponents": [
+        "FaifoGridIsland",
+        "FaifoTableIsland",
+        "LightboxIsland",
+        "RelationSelectIsland",
+        "SearchFilterIsland"
+      ]
     },
     "./html": {
       "owner": "Components",

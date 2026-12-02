@@ -10,6 +10,12 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### React island components
+
+Mount Lightbox, RelationSelect, SearchFilter, FaifoTable, and FaifoGrid in React
+with `faifo-design/react`. The wrappers render empty hosts on the server and
+start the uncontrolled islands after hydration.
+
 ### Multipart forms in React SSR
 
 Shared markup with a multipart form renders through the React adapter without a DOM

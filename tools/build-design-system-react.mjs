@@ -26,6 +26,19 @@ export const reactMarkup = {
   },
 }
 
+/** @param {string} path @returns {import('esbuild').Plugin} */
+export function externalReactIslands(path) {
+  return {
+    name: 'faifo-react-islands',
+    setup(context) {
+      // Islands keep their own ketjs-view renderer outside the React markup bundle.
+      context.onResolve({ filter: /^\.\/islands\.ts$/ }, ({ importer }) => {
+        if (importer === join(sourceRoot, 'react/index.ts')) return { path, external: true }
+      })
+    },
+  }
+}
+
 /**
  * Reuse the canonical declarations, with the React renderer types substituted at
  * the root of their dependency graph. Mirror only declarations reachable from
@@ -34,7 +47,8 @@ export const reactMarkup = {
  */
 function writeReactDeclarations(stage) {
   const output = join(stage, 'react')
-  const visited = new Set(['renderer.d.ts'])
+  // The island declarations already reference the compiled mount API.
+  const visited = new Set(['renderer.d.ts', 'islands.d.ts'])
   /** @param {string} relativePath @param {string} original */
   function visit(relativePath, original) {
     if (visited.has(relativePath)) return
@@ -77,12 +91,13 @@ export async function buildDesignSystemReact(stage) {
     outfile: entry,
     metafile: true,
     write: false,
-    plugins: [reactMarkup],
+    plugins: [reactMarkup, externalReactIslands('./islands.js')],
   })
   const ketjs = Object.keys(metafile.inputs).filter((path) => path.includes('/@ketvietlab/ketjs-view/'))
   if (ketjs.length) throw new Error(`React entry includes ketjs-view: ${ketjs.join(', ')}`)
   // The bundle replaces the JavaScript emitted by TypeScript for this entry.
   for (const file of readdirSync(dirname(entry))) {
+    if (file === 'islands.js' || file === 'islands.js.map') continue
     if (file.endsWith('.js') || file.endsWith('.js.map')) rmSync(join(dirname(entry), file))
   }
   // The table shim is internal to the bundle and has no public declaration.
@@ -90,9 +105,11 @@ export async function buildDesignSystemReact(stage) {
   writeReactDeclarations(stage)
   const [bundle] = outputFiles
   writeFileSync(entry, bundle.contents)
+  // A consumer of only markup can drop the standalone island module and its runtime.
+  writeFileSync(join(dirname(entry), 'package.json'), '{"type":"module","sideEffects":["./index.js"]}\n')
   const cssTree = dirname(require.resolve('css-tree/package.json'))
   copyFileSync(join(cssTree, 'LICENSE'), join(dirname(entry), 'CSS-TREE-LICENSE.txt'))
   console.log(
-    `React entry: ${bundle.contents.length} bytes, ${gzipSync(bundle.contents).length} gzip, 0 ketjs-view bytes`,
+    `React markup bundle: ${bundle.contents.length} bytes, ${gzipSync(bundle.contents).length} gzip (islands compiled separately)`,
   )
 }
