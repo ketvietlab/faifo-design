@@ -368,12 +368,15 @@ export function createFaifoTableView(
   props: FaifoTableIslandProps,
   extensions?: FaifoTableExtensions,
   server?: ServerRendering,
+  standalone?: { onSelectionChange: (ids: string[]) => void },
 ): IslandController {
   const { config } = props
   const labels = config.labels
   const manager = config.manager ?? { listFunction: '' }
   const pageSize = manager.pageSize ?? 50
-  const columns = config.columns
+  const columns = standalone
+    ? config.columns.map((column) => ({ ...column, sortable: false }))
+    : config.columns
 
   const rows = signal<FaifoTableRow[]>(config.rows ?? [])
   const total = signal(config.total ?? 0)
@@ -405,7 +408,10 @@ export function createFaifoTableView(
     server?.selectionState ? new Set(server.selectionState.ids) : selectedIds()
   const setSelected = (ids: Set<string>, anchor: string | null): void => {
     if (server?.selectionState) server.selectionState.onChange([...ids], anchor)
-    else selectedIds.set(ids)
+    else {
+      selectedIds.set(ids)
+      standalone?.onSelectionChange([...ids])
+    }
   }
   const isSelected = (row: FaifoTableRow): boolean => selected().has(idOf(row))
   // A row is announced by its leading cell (the name the reader sees), falling back to its id.
@@ -738,7 +744,8 @@ export function createFaifoTableView(
     const open = openGroups().has(pathKey(path))
     const offset = node.offset ?? 0
     const hasPager =
-      node.pager !== undefined || (node.rows !== undefined && node.count > pageSize && !node.href)
+      node.pager !== undefined ||
+      (!standalone && node.rows !== undefined && node.count > pageSize && !node.href)
     const from = node.count === 0 ? 0 : offset + 1
     const to = Math.min(offset + (node.rows?.length ?? 0), node.count)
     return (
@@ -1024,7 +1031,7 @@ export function createFaifoTableView(
             </table>
           </div>
         )}
-        {!isGrouped() && config.pager !== false ? pagerView() : null}
+        {!isGrouped() && (config.pager || (!standalone && config.pager !== false)) ? pagerView() : null}
       </div>
     ),
     mount: ({ root, lifetime }) => {
@@ -1048,7 +1055,7 @@ export function createFaifoTableView(
           (event: Event) => {
             const command = event.target instanceof Element ? event.target.closest('button') : null
             if (command?.name !== BULK_CLEAR_COMMAND || command.getAttribute('form') !== formId) return
-            selectedIds.set(new Set())
+            setSelected(new Set(), null)
             // The `checked` binding writes the attribute, which no longer drives a box
             // the user has toggled; clear the live property too.
             for (const box of element.querySelectorAll<HTMLInputElement>(

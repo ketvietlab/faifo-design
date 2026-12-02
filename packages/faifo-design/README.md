@@ -42,7 +42,8 @@ Import static components from `faifo-design/html` to render strings from plain J
 TypeScript. Use `htmlFragment` to pass trusted component output into another component's markup
 slot. In the browser, load the same stylesheet and call `attachDesignSystemInteractions(document)`
 from `faifo-design/runtime`. See the [plain HTML guide](../docs/content/develop/vanilla.md) and
-the [catalogue exclusions](src/html-exclusions.ts).
+the [catalogue exclusions](src/html-exclusions.ts). The HTML entry also offers standalone island
+mounts for Lightbox, RelationSelect, SearchFilter, FaifoTable, and FaifoGrid.
 
 ### Hook ownership ratchet
 

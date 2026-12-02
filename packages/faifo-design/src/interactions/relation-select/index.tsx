@@ -146,6 +146,7 @@ export type RelationSelectCallbacks = {
   options?: () => RelationOption[]
   disabled?: () => boolean
   onSelect?: (option: RelationOption) => void
+  onChange?: (values: string[]) => void
   onCreate?: (query: string) => void
   /** An add-to-list picker returns to its placeholder after each selection. */
   resetAfterSelect?: boolean
@@ -211,6 +212,11 @@ const forgetOption = (key: string, id: string): void => {
     )
 }
 
+export const relationSelectInitialValues = (config: RelationSelectConfig): string[] =>
+  config.multiple === true
+    ? array<unknown>(config.values).map(string).filter(Boolean)
+    : [string(config.value)].filter(Boolean)
+
 export function createRelationSelectView(
   props: RelationSelectIslandProps,
   callbacks: RelationSelectCallbacks = {},
@@ -224,11 +230,7 @@ export function createRelationSelectView(
   const multiple = config.multiple === true
   const tags = multiple && config.presentation === 'tags'
   const inputId = config.triggerId || `${islandId}-relation-input`
-  const chosen = signal(
-    multiple
-      ? array<unknown>(config.values).map(string).filter(Boolean)
-      : [string(config.value)].filter(Boolean),
-  )
+  const chosen = signal(relationSelectInitialValues(config))
   const selected = (): string => chosen()[0] ?? ''
   const isChosen = (value: unknown): boolean => chosen().includes(string(value))
   // Pickers of one list function over different inputs (the values of one attribute and of
@@ -1422,7 +1424,7 @@ export function createRelationSelectView(
       }
       let first = true
       const stop = effect(() => {
-        chosen()
+        const values = chosen()
         if (first) {
           first = false
           return
@@ -1436,6 +1438,7 @@ export function createRelationSelectView(
           const field = root instanceof HTMLElement ? root.parentElement : null
           if (native instanceof HTMLSelectElement)
             native.dispatchEvent(new Event('change', { bubbles: true }))
+          if (!lifetime.aborted) callbacks.onChange?.([...values])
           // A tag picker keeps its input focused for the next choice, as a single picker keeps its trigger.
           if ((!multiple || tags) && !open() && !dialog() && !disabled()) {
             const restore = () => {

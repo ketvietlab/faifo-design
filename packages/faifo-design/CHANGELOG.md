@@ -10,6 +10,12 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Standalone island mounts
+
+Use `faifo-design/html` to mount Lightbox, RelationSelect, SearchFilter, FaifoTable,
+and FaifoGrid into caller-owned elements. Each mount returns `update` and `destroy`
+methods, with callbacks for application-visible changes.
+
 ### React markup entry
 
 The `faifo-design/react` entry renders shared markup components in React 19.2 on the

@@ -172,7 +172,7 @@ test('React SSR matches markup catalogue specimens without warnings', async (t) 
     assert.deepEqual(
       Object.keys(react).sort(),
       Object.keys(html)
-        .filter((name) => !htmlHelpers.has(name))
+        .filter((name) => !htmlHelpers.has(name) && !name.startsWith('mount'))
         .sort(),
     )
   })
