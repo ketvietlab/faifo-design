@@ -24,7 +24,7 @@ export function startExample(root) {
                 { value: 'sam-okafor', label: 'Sam Okafor' },
               ],
             },
-            { id: 'project-due-date', name: 'dueDate', label: 'Due date', type: 'date' },
+            { id: 'project-due-date', name: 'dueDate', label: 'Due date', type: 'date', locale: 'en' },
           ],
         }),
       ),

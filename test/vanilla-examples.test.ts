@@ -88,6 +88,7 @@ test('vanilla form validates fields and confirms a valid submission', (t) => {
   )
   assert.equal(dueDate.type, 'date')
   assert.equal(dueDate.required, false)
+  assert.ok(dom.element('button[aria-label="Choose date: Due date"]'))
   assert.equal(name.labels?.[0]?.textContent?.trim(), 'Project name *')
   assert.equal(submit.textContent?.trim(), 'Save project')
 
