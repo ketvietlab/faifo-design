@@ -57,21 +57,6 @@ The `app-shell` specimen ("Collection shell") no longer fills the right rail wit
 panel: the list workspace is shown with its sidebar and the page alone. `AppShell` still takes
 `rightRail`, and the workspace specimens still show it.
 
-### Upload controls name their form
-
-`FileUpload` and both `DropZone` variants accept `form`, the ID of the form that
-owns the native input. Omitting it keeps the input associated with the enclosing form.
-
-### Read-only picture grids
-
-`DropZone variant="picture-grid"` accepts `readOnly` to show its pictures without the
-add tile, picker or drop target. Preview and actions supplied by the host remain available.
-
-### A read-only picture grid is named by its label
-
-With `readOnly`, the field label names the grid through `aria-labelledby`. An editable
-grid keeps its native label associated with the picker.
-
 ### Metric-matched fallback fonts
 
 Text no longer moves when a brand font arrives. The brand faces load with `font-display: swap`,
@@ -227,6 +212,23 @@ prop, export, `data-ui` hook or token changes.
 ### Terminal colours
 
 - Add `--faifo-terminal-ansi-0` … `--faifo-terminal-ansi-15`, the 16 ANSI colours for a terminal on `--faifo-page-bg`, in light and dark. Every colour except the background's own slot (black on dark, bright white on light) reads at 4.5:1 or more.
+
+## 0.1.45
+
+### Upload controls name their form
+
+`FileUpload` and both `DropZone` variants accept `form`, the ID of the form that
+owns the native input. Omitting it keeps the input associated with the enclosing form.
+
+### Read-only picture grids
+
+`DropZone variant="picture-grid"` accepts `readOnly` to show its pictures without the
+add tile, picker or drop target. Preview and actions supplied by the host remain available.
+
+### A read-only picture grid is named by its label
+
+With `readOnly`, the field label names the grid through `aria-labelledby`. An editable
+grid keeps its native label associated with the picker.
 
 ## 0.1.44 — Inter by default
 
