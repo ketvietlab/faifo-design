@@ -67,7 +67,7 @@ REFERENCES = {
     "Menlo": "/System/Library/Fonts/Menlo.ttc",
 }
 
-SANS = FOUNDATIONS / "fonts/PortoFaifoSans[opsz,wght].woff2"
+SANS = FOUNDATIONS / "fonts/PortoFaifoSans-Variable.woff2"
 MONO = FOUNDATIONS / "fonts/PortoFaifoMono-Regular.woff2"
 
 # The optical size of body text. The advances do not change between 8 and 16.

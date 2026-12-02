@@ -8,7 +8,7 @@ import { buildDesignSystemStyles } from '../tools/build-design-system-styles.mjs
 
 const FONTS = 'packages/faifo-design/src/foundations/fonts'
 const FACES = [
-  { file: 'PortoFaifoSans[opsz,wght].woff2', family: 'Porto Faifo Sans', weight: '300 900', style: 'normal' },
+  { file: 'PortoFaifoSans-Variable.woff2', family: 'Porto Faifo Sans', weight: '300 900', style: 'normal' },
   { file: 'PortoFaifoMono-Regular.woff2', family: 'Porto Faifo Mono', weight: '400', style: 'normal' },
   { file: 'PortoFaifoMono-Medium.woff2', family: 'Porto Faifo Mono', weight: '500', style: 'normal' },
   { file: 'InterVariable.woff2', family: 'Inter', weight: '100 900', style: 'normal' },
@@ -58,7 +58,7 @@ test('design system ships Porto Faifo and Inter under OFL-1.1', async () => {
     'PortoFaifo-OFL.txt',
     'PortoFaifoMono-Medium.woff2',
     'PortoFaifoMono-Regular.woff2',
-    'PortoFaifoSans[opsz,wght].woff2',
+    'PortoFaifoSans-Variable.woff2',
     'README.md',
   ])
   const tokens = await readFile('packages/faifo-design/src/foundations/tokens.css', 'utf8')
@@ -141,7 +141,7 @@ test('each brand family is followed by a stand-in with its metrics, drawn by a p
     faces.filter((face) => descriptor(face, 'font-family') === `"${family}"`)
 
   for (const { brand, file, weights } of [
-    { brand: 'Porto Faifo Sans', file: 'PortoFaifoSans[opsz,wght].woff2', weights: [400, 500, 600, 700] },
+    { brand: 'Porto Faifo Sans', file: 'PortoFaifoSans-Variable.woff2', weights: [400, 500, 600, 700] },
     { brand: 'Porto Faifo Mono', file: 'PortoFaifoMono-Regular.woff2', weights: [400, 500] },
   ]) {
     const fallback = `${brand} Fallback`
