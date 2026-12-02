@@ -89,6 +89,7 @@ The stylesheet follows the system colour scheme. Pin one with `data-theme`:
 
 ## Next
 
+- [Using plain HTML](/develop/vanilla/) covers string rendering and adding interactions in the browser.
 - [Using ketjs-view](/develop/ketjs-view/) covers server rendering, static sites and islands.
 - [Styles and theming](/develop/styles/) explains the layers and what you may override.
 - [Components](/components/) is the reference.
