@@ -252,7 +252,7 @@ body {
   color: var(--faifo-text-main);
 }
 
-.site-menu-toggle {
+.site-mobile-navigation {
   display: none;
 }
 
@@ -285,7 +285,6 @@ body {
 
 .site-header :is(a, button):focus-visible,
 .site-sidebar a:focus-visible,
-.site-drawer a:focus-visible,
 .site-toc a:focus-visible,
 .site-footer a:focus-visible,
 .overview-card:focus-visible,
@@ -481,7 +480,7 @@ body {
   text-transform: uppercase;
 }
 
-:is(.site-sidebar, .site-drawer) ul {
+.site-sidebar ul {
   display: grid;
   gap: var(--faifo-space-0-5);
   margin: 0;
@@ -505,8 +504,7 @@ body {
   color: var(--faifo-text-main);
 }
 
-:is(.site-sidebar, .site-drawer) a[aria-current="page"],
-.site-drawer a[data-current-section] {
+.site-sidebar a[aria-current="page"] {
   background: var(--faifo-nav-selected);
   color: var(--faifo-nav-selected-text);
   font-weight: var(--faifo-weight-semibold);
@@ -1477,11 +1475,8 @@ body {
   }
 }
 
-@media (max-width: 55.9375rem) {
-  :root {
-    --site-gutter: var(--faifo-space-4);
-  }
-
+/* Match AppNavigation's drawer breakpoint. */
+@media (width < 48rem) {
   .site[data-layout="docs"] .site-body {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1495,8 +1490,19 @@ body {
     display: none;
   }
 
-  .site-menu-toggle {
+  .site-sidebar {
+    display: none;
+  }
+
+  .site-mobile-navigation {
+    position: absolute;
     display: block;
+  }
+}
+
+@media (max-width: 55.9375rem) {
+  :root {
+    --site-gutter: var(--faifo-space-4);
   }
 
   .search-trigger {
@@ -1516,113 +1522,6 @@ body {
 
   .site-tools {
     gap: var(--faifo-space-2);
-  }
-
-  .site-sidebar {
-    display: none;
-  }
-
-  :is(.site-menu-toggle, .site-drawer-head) button {
-    min-inline-size: 44px;
-    min-block-size: 44px;
-  }
-
-  .site-drawer {
-    position: fixed;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    max-inline-size: none;
-    max-block-size: none;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--faifo-text-main);
-  }
-
-  .site-drawer::backdrop {
-    background: color-mix(in srgb, var(--faifo-panel-bg) 45%, transparent);
-    backdrop-filter: blur(var(--faifo-space-1));
-  }
-
-  :root:has(.site-drawer[open]) {
-    overflow: hidden;
-  }
-
-  .site-drawer-panel {
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    inline-size: min(20rem, 86%);
-    block-size: 100%;
-    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
-    padding-inline-start: env(safe-area-inset-left);
-    border-inline-end: 1px solid var(--faifo-panel-border);
-    background: var(--faifo-panel-bg);
-    box-shadow: var(--faifo-shadow-dialog);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .site-drawer[open] .site-drawer-panel {
-      animation: site-drawer-enter var(--faifo-motion-normal) both;
-    }
-  }
-
-  @keyframes site-drawer-enter {
-    from {
-      transform: translateX(-100%);
-    }
-  }
-
-  .site-drawer-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--faifo-space-2) var(--faifo-space-4);
-    border-block-end: 1px solid var(--faifo-panel-divider);
-  }
-
-  .site-drawer-head h2 {
-    margin: 0;
-  }
-
-  .site-drawer-scroll {
-    min-block-size: 0;
-    overflow: auto;
-    overscroll-behavior: contain;
-    padding: var(--faifo-space-3) var(--faifo-space-4) var(--faifo-space-5);
-  }
-
-  .site-drawer-section + .site-drawer-section {
-    margin-block-start: var(--faifo-space-1);
-  }
-
-  .site-drawer a {
-    display: flex;
-    align-items: center;
-    box-sizing: border-box;
-    min-block-size: 44px;
-    padding: var(--faifo-space-2) var(--faifo-space-3);
-    border-radius: var(--faifo-radius-sm);
-    color: var(--faifo-text-secondary);
-    font-size: var(--faifo-text-sm);
-    text-decoration: none;
-    overflow-wrap: anywhere;
-  }
-
-  .site-drawer a:hover {
-    background: var(--faifo-interactive-hover);
-  }
-
-  .site-drawer .site-drawer-section-link {
-    font-weight: var(--faifo-weight-semibold);
-  }
-
-  .site-drawer .site-sidebar-group {
-    margin: var(--faifo-space-3) 0 var(--faifo-space-3) var(--faifo-space-3);
-    padding-inline-start: var(--faifo-space-2);
-    border-inline-start: 1px solid var(--faifo-panel-divider);
   }
 
   .site-main {
@@ -1671,7 +1570,6 @@ body {
 @media (forced-colors: active) {
   .site-nav a[aria-current="page"],
   .site-sidebar a[aria-current="page"],
-  .site-drawer a[aria-current="page"],
   .site-toc a[aria-current="location"] {
     outline: 2px solid Highlight;
     outline-offset: -2px;

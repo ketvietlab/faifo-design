@@ -10,6 +10,12 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Mobile navigation drawer scrolling
+
+AppNavigation reveals the active link by scrolling within the drawer and returns focus without
+scrolling the page. The drawer accounts for device safe-area insets and makes surrounding content
+inert within the design-system scope when it opens outside AppShell.
+
 ### Local RelationSelect creation
 
 Pass `onCreate` to the HTML mount or React island and update it while the picker

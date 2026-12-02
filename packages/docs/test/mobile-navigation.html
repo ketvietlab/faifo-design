@@ -38,16 +38,24 @@
       await until(() => frame.contentDocument.documentElement.dataset.faifoInteractions === 'attached')
       for (const path of ['/components/', '/components/button/']) {
         const doc = frame.contentDocument
-        doc.getElementById('menu-toggle').click()
-        // The legacy drawer used the sidebar; keep the same user path when checking the baseline.
-        const navigation = doc.querySelector('#site-navigation[open], :root[data-navigation-open] .site-sidebar')
+        const trigger = doc.querySelector('[aria-controls="site-navigation-drawer"], #menu-toggle')
+        assert(trigger, 'Missing navigation trigger')
+        trigger.click()
+        const navigation = doc.querySelector(
+          '.site-mobile-navigation > details[open], :root[data-navigation-open] .site-sidebar',
+        )
         assert(navigation, 'Opening the menu must expose its navigation')
+        if (navigation.matches('[data-ui="app-navigation"]'))
+          assert(doc.querySelector('main').inert, 'The open drawer must make the page content inert')
         const link = navigation.querySelector(`a[href="${path}"]`)
         assert(link, `Missing ${path} link in the menu`)
+        const branch = link.closest('details[data-ui="navigation-branch"]')
+        if (branch && !branch.open) branch.querySelector('summary').click()
         link.click()
         await until(() => frame.contentWindow.location.pathname === path)
         await nextPaint()
         await nextPaint()
+        assert(!frame.contentDocument.querySelector('main').inert, 'Navigation must restore the page content')
         checkWidth(frame.contentDocument, path)
       }
       result.textContent = 'PASS: Components and Button fill the mobile viewport without horizontal scrolling'

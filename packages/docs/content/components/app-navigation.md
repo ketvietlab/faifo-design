@@ -21,3 +21,8 @@ shells that compose their own.
 - Pass one model for every breakpoint. Do not maintain a second menu for mobile.
 - The active item is a fact of the URL; mark it on the server.
 - Counts beside items are data the host provides, already filtered by what the reader may see.
+- On phones the drawer respects device safe areas and reveals the active item in its own scroll
+  area. For an external trigger, pass the drawer ID to `NavigationToggle` and set `externalTrigger`
+  on `AppNavigation`.
+- Outside AppShell, the open mobile drawer makes the surrounding content within the nearest
+  `data-faifo-design` scope inert until the drawer closes.

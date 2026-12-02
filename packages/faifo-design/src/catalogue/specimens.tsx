@@ -1142,7 +1142,7 @@ export const componentGroups: readonly ComponentGroup[] = [
         id: 'app-navigation',
         name: 'Responsive application navigation',
         description:
-          'One navigation model becomes a persistent desktop sidebar and an accessible mobile drawer.',
+          'On a narrow screen, open the drawer to reveal the active workspace link without moving the page.',
         render: () => (
           <DemoShell
             id="app-navigation"
