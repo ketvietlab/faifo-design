@@ -16,6 +16,11 @@ Mount Lightbox, RelationSelect, SearchFilter, FaifoTable, and FaifoGrid in React
 with `faifo-design/react`. The wrappers render empty hosts on the server and
 start the uncontrolled islands after hydration.
 
+### Multipart forms in React SSR
+
+Shared markup with a multipart form renders through the React adapter without a DOM
+property warning. File inputs can keep their association with a separate form by ID.
+
 ### Standalone island mounts
 
 Use `faifo-design/html` to mount Lightbox, RelationSelect, SearchFilter, FaifoTable,

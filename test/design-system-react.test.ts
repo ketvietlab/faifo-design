@@ -152,6 +152,29 @@ test('React adapter preserves semicolons and declaration priority in SSR styles'
   }
 })
 
+test('React adapter preserves multipart encoding and the external file input form in SSR', () => {
+  const form = faifoJsx('form', {
+    id: 'invoice-upload',
+    method: 'post',
+    enctype: 'multipart/form-data',
+  })
+  assert.ok(isValidElement<{ encType?: string }>(form))
+  assert.equal(form.props.encType, 'multipart/form-data')
+
+  const input = faifoJsx('input', { type: 'file', name: 'invoice', form: 'invoice-upload' })
+  const dom = new JSDOM(renderToStaticMarkup(faifoJsxs('div', { children: [form, input] })))
+  try {
+    const { document } = dom.window
+    const renderedForm = document.querySelector('form')
+    const renderedInput = document.querySelector('input[type="file"]')
+    assert.equal(renderedForm?.enctype, 'multipart/form-data')
+    assert.ok(renderedInput instanceof dom.window.HTMLInputElement)
+    assert.equal(renderedInput.form, renderedForm)
+  } finally {
+    dom.window.close()
+  }
+})
+
 test('React adapter keeps each keys when items move in a JSX slot', () => {
   function slotKeys(ids: string[]) {
     const list = each(
