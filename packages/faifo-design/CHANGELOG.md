@@ -32,6 +32,11 @@ owns the native input. Omitting it keeps the input associated with the enclosing
 `DropZone variant="picture-grid"` accepts `readOnly` to show its pictures without the
 add tile, picker or drop target. Preview and actions supplied by the host remain available.
 
+### A read-only picture grid is named by its label
+
+With `readOnly`, the field label names the grid through `aria-labelledby`. An editable
+grid keeps its native label associated with the picker.
+
 ### Metric-matched fallback fonts
 
 Text no longer moves when a brand font arrives. The brand faces load with `font-display: swap`,

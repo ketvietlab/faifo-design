@@ -185,7 +185,8 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
       data-drag={props.dragging && adding && !props.disabled && !full ? 'true' : null}
       data-disabled={props.disabled ? 'true' : null}
       role="group"
-      aria-label={props.label}
+      aria-label={adding ? props.label : null}
+      aria-labelledby={adding ? null : `${props.id}-label`}
       tabindex={-1}
       onClick={(event: Event) => {
         const target = event.target as Element | null

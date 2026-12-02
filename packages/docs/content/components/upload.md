@@ -24,3 +24,4 @@ actions.
 - Use `<DropZone variant="picture-grid" readOnly />` with the field's ID, name, label and
   items when viewers can browse the existing pictures. Preview and the item actions
   supplied by the application stay available. The grid omits the picker and accepts no drops.
+  The visible field label names the read-only group through `aria-labelledby`.

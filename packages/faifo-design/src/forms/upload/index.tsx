@@ -102,9 +102,12 @@ const uploadControl = (props: DropZoneProps, error: string | null, drop: boolean
 const renderUpload = (props: DropZoneProps, drop: boolean): TemplateResult => {
   const error = props.error ?? issueFor(props.issues, props.name)
   const pictureGrid = drop && props.variant === 'picture-grid'
+  // A read-only picture grid renders no native picker, so the label cannot point at one: it names the grid.
+  const labelGroup = pictureGrid && props.readOnly === true
   return (
     <FieldFrame
       {...props}
+      group={labelGroup || undefined}
       labelHidden={drop && !pictureGrid}
       kind={pictureGrid ? 'picture-grid' : drop ? 'drop-zone' : 'file-upload'}
       error={error}

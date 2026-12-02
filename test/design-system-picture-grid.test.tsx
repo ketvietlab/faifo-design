@@ -68,6 +68,30 @@ test('a read-only picture grid drops the add tile but keeps preview and the host
   assert.match(locked, /data-picture-action="preview"><button[^>]*disabled/)
 })
 
+test('a read-only picture grid names the grid with its label instead of pointing at a missing picker', () => {
+  const items = [{ id: 'p1', name: 'front.jpg', thumbnailSrc: '/front.jpg' }]
+  const ids = (html: string) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]))
+  const targets = (html: string) => [...html.matchAll(/<label[^>]*\sfor="([^"]+)"/g)].map((match) => match[1])
+
+  const readOnly = renderToStaticString(
+    <DropZone {...gallery} variant="picture-grid" items={items} readOnly />,
+  )
+  assert.deepEqual(targets(readOnly), [])
+  assert.match(readOnly, /<span data-ui="field-label" id="product-gallery-label">/)
+  const grid = readOnly.match(/<div data-ui="picture-grid"[^>]*>/)![0]
+  assert.match(grid, /role="group"/)
+  assert.match(grid, /aria-labelledby="product-gallery-label"/)
+  assert.doesNotMatch(grid, /aria-label=/)
+
+  const editable = renderToStaticString(<DropZone {...gallery} variant="picture-grid" items={items} />)
+  assert.deepEqual(targets(editable), ['product-gallery'])
+  for (const target of targets(editable)) assert.ok(ids(editable).has(target), `label points at #${target}`)
+  assert.doesNotMatch(editable, /id="product-gallery-label"/)
+  const editableGrid = editable.match(/<div data-ui="picture-grid"[^>]*>/)![0]
+  assert.match(editableGrid, /aria-label="Product gallery"/)
+  assert.doesNotMatch(editableGrid, /aria-labelledby=/)
+})
+
 test('picture grid renders stable items, actions, progress modes and item error on the server', () => {
   const noop = () => {}
   const html = renderToStaticString(
