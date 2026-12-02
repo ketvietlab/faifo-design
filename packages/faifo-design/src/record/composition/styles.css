@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="record-summary"] {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

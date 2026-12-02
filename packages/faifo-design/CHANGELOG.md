@@ -10,6 +10,32 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Collection shell specimen without the context rail
+
+The `app-shell` specimen ("Collection shell") no longer fills the right rail with a "Context"
+panel: the list workspace is shown with its sidebar and the page alone. `AppShell` still takes
+`rightRail`, and the workspace specimens still show it.
+
+### Metric-matched fallback fonts
+
+Text no longer moves when a brand font arrives. The brand faces load with `font-display: swap`,
+so a page that fetches them as files paints first with the next family of the stack; that family
+had other advances and another ascent, and every line re-broke on arrival.
+
+- `tokens.css` declares `Porto Faifo Sans Fallback` (regular and bold) and
+  `Porto Faifo Mono Fallback`: platform fonts (`local()` only, nothing is downloaded) scaled with
+  `size-adjust` to the brand face's average advance over English, Vietnamese and label text, and
+  given its ascent and descent. Their `unicode-range` is the brand face's own coverage, so a
+  character Porto Faifo lacks still falls through to Inter.
+- `--faifo-font-sans` and `--faifo-font-mono` name the stand-in directly after the brand family.
+  Inter keeps its role: it is fetched when a page shows a character Porto Faifo does not have.
+- The sans stand-in draws with Arial, Liberation Sans or Arimo; the mono stand-in with Menlo.
+  A platform with none of them falls through to the rest of the stack as before.
+- `tools/design/font-fallback-metrics.py` regenerates the faces from the font files.
+
+A host does nothing to adopt this; a stylesheet that overrides `--faifo-font-sans` or
+`--faifo-font-mono` keeps its own stack.
+
 ### Renamed to faifo-design
 
 The design system is now the package `faifo-design`, developed in its own repository. This is a
@@ -31,9 +57,13 @@ breaking rename for every consumer; no component behaviour changes with it.
 - Commands: `ket-design-system-atlas` → `faifo-design-atlas`, `ket-design-system-layout-audit` →
   `faifo-design-layout-audit`; materialized KetAtlas assets are `assets/faifo-design*.{css,js}`.
   The skill is `faifo-design`.
-- Unchanged, because the KetJS framework owns them: `@ketvietlab/ketjs-view`, the
-  `ket.reset|theme|app|user` cascade layers, `data-ket-*` fragment attributes and
-  `ket:navigation-*` events.
+- Cascade layers: `ket.reset`, `ket.theme`, `ket.app`, `ket.user` → `faifo.reset`, `faifo.theme`,
+  `faifo.app`, `faifo.user`. A host that declares a layer order of its own, or writes its
+  overrides in `ket.user`, names the new layers.
+- Unchanged, because another project defines them: the package `@ketvietlab/ketjs-view` with its
+  island host (`ket-island`, `data-ket-island`), and the protocol of a KetJS host that
+  components speak to (`data-ket-slot`, `data-ket-reload`, `data-ket-preserve-context`,
+  `ket:navigation-*`, `_ket/fn`).
 
 ### Elevation, control states and finish
 

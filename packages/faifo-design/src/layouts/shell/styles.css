@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="app-shell"] {
     display: grid;
     min-width: 0;
@@ -170,7 +170,7 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="app-shell"][data-has-topbar="true"] {
     grid-template-rows: var(--faifo-app-topbar-height) minmax(0, 1fr);
   }
@@ -365,7 +365,7 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="app-brand"] {
     display: inline-flex;
     align-items: center;
@@ -443,7 +443,7 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   /* Follow the system until an explicit preference is set on the root or a local theme scope. */
   :where(:root) {
     --faifo-brand-light-display: block;
@@ -471,7 +471,7 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="app-switcher"] {
     display: flex;
     flex-direction: column;

@@ -1,5 +1,5 @@
 /* Opt-in large controls; existing defaults and density remain unchanged. */
-@layer ket.theme {
+@layer faifo.theme {
   :root,
   [data-faifo-design] {
     --faifo-control-height-large: 2.25rem;
@@ -11,7 +11,7 @@
     }
   }
 }
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="field"][data-size="large"] {
     --faifo-control-height: var(--faifo-control-height-large);
   }

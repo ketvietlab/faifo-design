@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   /* Relational selectors keep the short path compact and put full CRUD in the
      modal. The footer action remains visible even when the relation is empty. */
   :where([data-faifo-design]) [data-ui="relation-select"] {

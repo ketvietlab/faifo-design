@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="progress"] {
     display: grid;
     min-width: 0;
@@ -49,7 +49,7 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="progress"][data-size="small"] [data-ui="progress-track"] {
     height: var(--faifo-space-0-5);
   }

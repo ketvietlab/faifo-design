@@ -2,7 +2,7 @@
    so it reads the reference palette rather than the themed ink and surface. Its width is the
    component's own geometry; the quiet zone is part of the drawing, not padding. */
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="qr-code"] {
     --faifo-qr-code-size: 10rem;
     display: inline-grid;

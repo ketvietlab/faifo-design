@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   /* Every full-page recipe delegates its location and identity band to
      `pageIdentity`. Keep the visual contract here, rather than allowing list,
      record and workspace recipes to drift when their bodies evolve. */

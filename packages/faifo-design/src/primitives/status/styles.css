@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="text"][data-tone="muted"] {
     color: var(--faifo-text-secondary);
   }
@@ -189,7 +189,7 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="text"] {
     margin: 0;
     font-size: inherit;

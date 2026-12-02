@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   /* A Fancybox-style viewer: thumbnails open a full-screen stage above every
      other layer, including a record modal, with zoom, pan and previous/next. */
   :where([data-faifo-design]) [data-ui="lightbox"] {

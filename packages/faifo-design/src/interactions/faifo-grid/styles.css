@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   /* FaifoGrid: one bordered scrolling region, its tools and messages below. Rows have one height
      (virtualized drawing depends on it): cells truncate rather than wrap. */
   :where([data-faifo-design]) [data-ui="faifo-grid"] {

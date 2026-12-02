@@ -22,7 +22,7 @@
  * An edited grid cell that is also invalid shows the invalid outline; the corner mark still says
  * it was edited.
  */
-@layer ket.app {
+@layer faifo.app {
   @media (forced-colors: active) {
     /* Focus. Several controls draw focus only with a shadow and set `outline: none`. */
     :where([data-faifo-design]) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,

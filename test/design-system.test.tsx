@@ -227,7 +227,7 @@ test('design system: foundations expose reference, semantic and component tokens
   assert.match(tokens, /--faifo-table-header-height: 2\.625rem/)
   assert.match(tokens, /--faifo-radius-md: 0\.4375rem/)
   assert.match(tokens, /--faifo-radius-app-region: 0/)
-  assert.match(tokens, /--faifo-font-sans:\s+"Porto Faifo Sans", "Inter", /)
+  assert.match(tokens, /--faifo-font-sans:\s+"Porto Faifo Sans", "Porto Faifo Sans Fallback", "Inter", /)
   assert.match(tokens, /--faifo-font-display: var\(--faifo-font-sans\)/)
   assert.doesNotMatch(tokens, /Iowan Old Style|Palatino Linotype|ui-serif/)
 })
@@ -2880,7 +2880,7 @@ test('design system: density, layer, focus, motion and container tokens are cont
   const tokens = readFileSync('packages/faifo-design/src/foundations/tokens.css', 'utf8')
   const reset = readFileSync('packages/faifo-design/src/foundations/reset.css', 'utf8')
   const entry = readFileSync('packages/faifo-design/src/styles.css', 'utf8')
-  assert.match(entry, /@layer ket\.reset, ket\.theme, ket\.app, ket\.user;/)
+  assert.match(entry, /@layer faifo\.reset, faifo\.theme, faifo\.app, faifo\.user;/)
   for (const token of [
     '--faifo-density-control-height',
     '--faifo-density-row-height',

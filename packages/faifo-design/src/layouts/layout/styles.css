@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="stack"][data-pattern="stack"] {
     --faifo-stack-gap: var(--faifo-layout-gap);
     display: grid;
@@ -847,7 +847,7 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design])
     :is([data-ui="stack"][data-pattern="stack"], [data-ui="inline"], [data-ui="grid"])[data-gap="none"] {
     --faifo-stack-gap: var(--faifo-space-0);

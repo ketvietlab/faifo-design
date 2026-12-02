@@ -1206,7 +1206,7 @@ export const componentGroups: readonly ComponentGroup[] = [
         id: 'app-shell',
         name: 'Collection shell',
         description:
-          'A full list workspace with sidebar navigation, URL-owned list chrome, selectable rows and a context rail.',
+          'A full list workspace with sidebar navigation, URL-owned list chrome and selectable rows.',
         render: () => (
           <DemoShell
             id="app-shell"
@@ -1226,13 +1226,6 @@ export const componentGroups: readonly ComponentGroup[] = [
                 body={<OrdersTable title="Order list" />}
               />
             }
-            railTitle="List health"
-            railDetail="Seven orders need a human decision before invoicing."
-            railProgress={72}
-            railItems={[
-              <Badge label="91 ready" tone="positive" />,
-              <Badge label="7 review" tone="warning" />,
-            ]}
           />
         ),
       },

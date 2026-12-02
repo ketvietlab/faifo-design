@@ -14,7 +14,7 @@
  *
  * Loaded after every presentation, so these rules win at equal specificity.
  */
-@layer ket.app {
+@layer faifo.app {
   [data-faifo-design]
     :is(
       [data-ui="surface"],

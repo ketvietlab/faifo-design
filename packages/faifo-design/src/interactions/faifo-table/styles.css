@@ -1,4 +1,4 @@
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="faifo-table"] {
     display: flex;
     flex-direction: column;
@@ -479,7 +479,7 @@
   }
 }
 
-@layer ket.app {
+@layer faifo.app {
   :where([data-faifo-design]) [data-ui="ft-selection-target"] {
     position: relative;
     z-index: var(--faifo-layer-local-raised);
