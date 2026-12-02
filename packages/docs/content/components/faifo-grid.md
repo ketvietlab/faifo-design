@@ -7,6 +7,7 @@ sources:
   - interactions/faifo-grid
 specimens:
   - data-operations/faifo-grid
+  - data-operations/faifo-grid-placeholder
 readme:
   - "Editable grids: FaifoGrid"
 ---

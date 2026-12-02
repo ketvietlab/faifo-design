@@ -6,6 +6,7 @@ import { renderToStaticString } from '@ketvietlab/ketjs-view'
 import { Button, IconButton } from '../../primitives/actions/index.tsx'
 import { Icon } from '../../primitives/icon/index.tsx'
 import type { IconName } from '../../primitives/icon/index.tsx'
+import { gridLoadingLabel } from './labels.ts'
 import { fromTsv, toTsv } from './clipboard.ts'
 import type { FaifoGridColumn, FaifoGridRow, ResolvedColumn } from './columns.ts'
 import { clearedValue, resolveColumn } from './columns.ts'
@@ -83,7 +84,7 @@ export type FaifoGridLabels = {
 }
 
 export const defaultFaifoGridLabels: FaifoGridLabels = {
-  loading: 'Loading rows…',
+  loading: gridLoadingLabel,
   empty: 'No rows yet',
   addRow: 'Add row',
   removeRows: 'Remove rows',

@@ -8,7 +8,8 @@ This repository holds Faifo Design only:
 
 - `packages/faifo-design`: the public package `faifo-design` (components, tokens, `data-ui` contract,
   runtime, catalogue). Its only runtime dependency is `@ketvietlab/ketjs-view`. The root entry
-  returns ketjs-view templates, and `faifo-design/html` returns HTML strings for static components.
+  returns ketjs-view templates. Static components render to HTML strings through `faifo-design/html`
+  and React elements through `faifo-design/react`, which uses optional React peers.
 - `packages/docs`: the documentation site, a static ketjs-view site built with `ket-view build`.
 - `skills/faifo-design`: the agent skill for people building screens with the design system.
 - `test/`, `tools/`: the design-system tests and the build, inventory, governance and release tools.
@@ -68,7 +69,8 @@ Three long-lived branches, in the order a change travels:
   (`faifo-design-<type>-<name>`), and remove it once its pull request is opened, reviewed or merged.
   Never use a bare `git stash`.
 - Publishing to npm and deploying the documentation site are the owner's decisions; an agent does
-  neither on its own. The site is deployed by Cloudflare Workers Builds from `main`
+  neither on its own. The owner manually triggers the [npm publishing workflow](RELEASING.md)
+  from `main`. The site is deployed by Cloudflare Workers Builds from `main`
   ([packages/docs/README.md](packages/docs/README.md#deployment)), so it follows a release merge;
   the Worker's settings and its deploy hook are the owner's.
 

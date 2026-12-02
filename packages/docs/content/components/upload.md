@@ -7,6 +7,7 @@ sources:
   - forms/upload
 specimens:
   - form-controls/uploads
+  - form-controls/upload-picture-islands
 readme:
   - Picture-grid uploads
 ---

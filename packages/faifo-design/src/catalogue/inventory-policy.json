@@ -1,6 +1,10 @@
 {
   "schemaVersion": "faifo-design.inventory-policy.v1",
   "entryPoints": {
+    "./react": {
+      "owner": "Components",
+      "decision": "Render shared markup components as React elements."
+    },
     "./html": {
       "owner": "Components",
       "decision": "Render registered static components to HTML strings and mount standalone islands.",

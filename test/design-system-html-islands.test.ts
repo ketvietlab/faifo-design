@@ -365,10 +365,10 @@ test('Lightbox restores focus when replacing or destroying the focused viewer', 
     const oldThumb = await open()
     handle.update({ ...props, config: { ...props.config } })
     assert.equal(oldThumb.isConnected, false)
-    assert.equal(dom.document.activeElement, host.querySelector('[data-ui="lightbox-thumb"]'))
+    assert.ok(dom.document.activeElement === host.querySelector('[data-ui="lightbox-thumb"]'))
     await open()
     handle.destroy()
-    assert.equal(dom.document.activeElement, host)
+    assert.ok(dom.document.activeElement === host)
     assert.equal(host.hasAttribute('tabindex'), false)
   } finally {
     if (focus) Object.defineProperty(elementPrototype, 'focus', focus)

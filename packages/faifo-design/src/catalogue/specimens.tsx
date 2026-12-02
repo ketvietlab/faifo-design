@@ -3050,7 +3050,7 @@ export const componentGroups: readonly ComponentGroup[] = [
           }).view(),
       },
       {
-        id: 'faifo-table',
+        id: 'faifo-table-island',
         name: 'Faifo table',
         description:
           'Selectable table island with either manager RPCs or native URL navigation. Shown flat, grouped with preloaded rows, URL-driven with an active sort, and with the row the reader came back to marked current beside a selected row. The last specimen delegates paging to its surrounding toolbar. Demo links target this catalogue section; production routes supply real sort, group and page URLs.',
@@ -3058,6 +3058,42 @@ export const componentGroups: readonly ComponentGroup[] = [
           <Stack
             items={[
               createFaifoTableView({ id: 'demo-faifo-table', config: faifoTableDemoConfig }).view(),
+              <Surface
+                title="Table inside a working surface"
+                body={createFaifoTableView({
+                  id: 'demo-faifo-table-in-surface',
+                  config: faifoTableDemoConfig,
+                }).view()}
+              />,
+              createFaifoTableView({
+                id: 'demo-faifo-table-grouped',
+                config: faifoTableGroupedDemoConfig,
+              }).view(),
+              createFaifoTableView({
+                id: 'demo-faifo-table-navigation',
+                config: {
+                  ...faifoTableDemoConfig,
+                  manager: undefined,
+                  pager: false,
+                  sort: { field: 'name', direction: 'asc' },
+                  columns: faifoTableDemoConfig.columns.map((column) => ({
+                    ...column,
+                    sortable: false,
+                    sortHref: column.key === 'name' ? '#faifo-table' : undefined,
+                  })),
+                },
+              }).view(),
+            ]}
+          />
+        ),
+      },
+      {
+        id: 'faifo-table',
+        name: 'Faifo table markup',
+        description: 'Server-rendered rows, retained results, loading and grouped outlines.',
+        render: () => (
+          <Stack
+            items={[
               <FaifoTable
                 columns={[
                   { key: 'work', label: 'Initial collection read', cell: (row: { id: string }) => row.id },
@@ -3079,13 +3115,6 @@ export const componentGroups: readonly ComponentGroup[] = [
                 busy
                 labels={faifoTableDemoConfig.labels}
                 caption="Delayed refresh retains and dims the previous answer"
-              />,
-              <Surface
-                title="Table inside a working surface"
-                body={createFaifoTableView({
-                  id: 'demo-faifo-table-in-surface',
-                  config: faifoTableDemoConfig,
-                }).view()}
               />,
               <FaifoTable
                 columns={[
@@ -3163,24 +3192,6 @@ export const componentGroups: readonly ComponentGroup[] = [
                 Native record links carry the measured row position and table scroll in returnTo. Back and the
                 record header restore that position; unmeasured links centre the row.
               </Text>,
-              createFaifoTableView({
-                id: 'demo-faifo-table-grouped',
-                config: faifoTableGroupedDemoConfig,
-              }).view(),
-              createFaifoTableView({
-                id: 'demo-faifo-table-navigation',
-                config: {
-                  ...faifoTableDemoConfig,
-                  manager: undefined,
-                  pager: false,
-                  sort: { field: 'name', direction: 'asc' },
-                  columns: faifoTableDemoConfig.columns.map((column) => ({
-                    ...column,
-                    sortable: false,
-                    sortHref: column.key === 'name' ? '#faifo-table' : undefined,
-                  })),
-                },
-              }).view(),
             ]}
           />
         ),
@@ -3480,6 +3491,17 @@ export const componentGroups: readonly ComponentGroup[] = [
                 preview={null}
                 status="Drop images here or click to choose · Up to 10 files"
               />,
+            ]}
+          />
+        ),
+      },
+      {
+        id: 'upload-picture-islands',
+        name: 'Interactive upload galleries',
+        description: 'An island updates pictures after the application handles transport and storage.',
+        render: () => (
+          <Stack
+            items={[
               trustedMarkup(
                 renderIsland('design-system.picture-grid-demo', pictureGridDemo, {
                   id: 'catalogue-gallery',
@@ -3691,10 +3713,15 @@ export const componentGroups: readonly ComponentGroup[] = [
                   config: faifoGridStockDemoConfig,
                 }),
               ),
-              <FaifoGridPlaceholder label="Loading order lines" rows={3} />,
             ]}
           />
         ),
+      },
+      {
+        id: 'faifo-grid-placeholder',
+        name: 'Faifo grid placeholder',
+        description: 'Reserves space while order lines load.',
+        render: () => <FaifoGridPlaceholder label="Loading order lines" rows={3} />,
       },
       {
         id: 'timeframe-filter',

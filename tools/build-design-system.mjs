@@ -5,6 +5,7 @@ import { cpSync, mkdirSync, readdirSync, rmSync, chmodSync } from 'node:fs'
 import { dirname, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
+import { buildDesignSystemReact } from './build-design-system-react.mjs'
 import { buildDesignSystemStyles } from './build-design-system-styles.mjs'
 import { buildDesignSystemAtlasRuntime } from './build-design-system-atlas-runtime.mjs'
 import { writeDesignSystemInventory } from './design-system-inventory.mjs'
@@ -35,6 +36,7 @@ try {
   )
   if (result.error) throw result.error
   if (result.status !== 0) throw new Error('Scoped design-system compilation failed')
+  await buildDesignSystemReact(stage)
   copyAssets(join(root, 'packages/faifo-design/src'), stage)
   await buildDesignSystemStyles(join(stage, 'styles.css'))
   for (const cli of ['atlas-cli.js', 'layout-audit-cli.js']) chmodSync(join(stage, cli), 0o755)
