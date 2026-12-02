@@ -24,8 +24,13 @@
     "design:inventory:check": "node tools/design-system-inventory.mjs --check",
     "design:governance:check": "node tools/design-system-governance.mjs",
     "design:release:check": "node tools/design-system-inventory.mjs && node tools/design-system-release-audit.mjs",
-    "verify": "npm run format:check && npm run lint && npm run design:governance:check && npm run build && npm run check && npm test && npm run design:release:check",
-    "precommit": "node tools/precommit.mjs"
+    "precommit": "node tools/precommit.mjs",
+    "docs:dev": "npm run dev --workspace faifo-design-docs",
+    "docs:build": "npm run build --workspace faifo-design-docs",
+    "docs:check": "npm run check --workspace faifo-design-docs",
+    "docs:test": "npm run test --workspace faifo-design-docs",
+    "docs:preview": "npm run preview --workspace faifo-design-docs",
+    "verify": "npm run format:check && npm run lint && npm run design:governance:check && npm run build && npm run check && npm test && npm run design:release:check && npm run docs:check && npm run docs:test && npm run docs:build"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.9",

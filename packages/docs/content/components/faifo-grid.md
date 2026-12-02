@@ -1,0 +1,22 @@
+---
+title: "FaifoGrid"
+description: "An editable grid for entering many lines."
+category: Data Entry
+order: 10
+sources:
+  - interactions/faifo-grid
+specimens:
+  - data-operations/faifo-grid
+readme:
+  - "Editable grids: FaifoGrid"
+---
+`FaifoGrid` is an editable grid drawn in the browser: arrow keys move, Enter, F2 or typing edits,
+Tab goes to the next editable cell, and a block can be pasted from a spreadsheet. The server renders
+only `FaifoGridPlaceholder`; the `faifoGrid` island draws the grid, and `createFaifoGrid` builds one
+in a container an application owns.
+
+## When to use
+
+- Use it for the lines of a document: an order, a bill, a count.
+- The grid posts its changes through one named field, so the form around it still saves once.
+- For read-only rows use `DataTable` or `FaifoTable`.

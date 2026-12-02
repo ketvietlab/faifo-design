@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { compileMarkdown, slugify } from '../site/markdown.mjs'
+import { categories, loadSite, parseTokens, readmeSection } from '../site/site-data.mjs'
+
+const site = loadSite()
+
+test('the content model is complete: nothing exported or shown is left without a page', () => {
+  assert.deepEqual(site.problems, [])
+})
+
+test('every export is documented on exactly one component page', () => {
+  const documented = site.components.flatMap((page) => page.entries.map((entry) => entry.name))
+  assert.equal(new Set(documented).size, documented.length)
+  assert.deepEqual(new Set(documented), new Set(site.entries.map((entry) => entry.name)))
+})
+
+test('component pages carry what a reader needs to choose and use a component', () => {
+  assert.ok(site.components.length >= 60)
+  for (const page of site.components) {
+    assert.ok(categories.includes(page.category), `${page.slug}: category`)
+    assert.ok(page.title && page.description, `${page.slug}: title and description`)
+    assert.ok(
+      page.toc.some((item) => item.id === 'when-to-use'),
+      `${page.slug}: no "When to use"`,
+    )
+    assert.ok(page.entries.length > 0, `${page.slug}: documents no export`)
+    for (const demo of page.demos)
+      assert.match(demo.codeHtml, /^<pre class="shiki/u, `${page.slug}: ${demo.key}`)
+  }
+  // Pages are ordered as the sidebar shows them.
+  const order = site.components.map((page) => categories.indexOf(page.category))
+  assert.deepEqual(
+    order,
+    [...order].sort((a, b) => a - b),
+  )
+})
+
+test('guides have a title, a description and a route of their own', () => {
+  for (const page of [...site.design, ...site.develop]) {
+    assert.ok(page.title && page.description, page.slug)
+    assert.match(page.route, /^\/(?:design|develop)\/(?:[a-z0-9-]+\/)?$/u)
+  }
+  assert.ok(site.design.some((page) => page.route === '/design/'))
+  assert.ok(site.develop.some((page) => page.route === '/develop/getting-started/'))
+})
+
+test('a README section is quoted up to the next heading of its level, code fences aside', () => {
+  const readme =
+    '# P\n\n### One\n\ntext\n\n```sh\n# not a heading\n```\n\n#### Inside\n\nmore\n\n### Two\n\nother\n'
+  assert.equal(readmeSection(readme, 'One'), 'text\n\n```sh\n# not a heading\n```\n\n#### Inside\n\nmore')
+  assert.equal(readmeSection(readme, 'Two'), 'other')
+  assert.throws(() => readmeSection(readme, 'Three'), /no section "Three"/u)
+})
+
+test('tokens are read from the stylesheet with a family and a colour flag', () => {
+  const tokens = parseTokens(
+    ':root {\n    --faifo-ref-white: #ffffff;\n    --faifo-accent: #365fd6;\n    --faifo-color-accent: var(--faifo-accent);\n    --faifo-space-2: 0.5rem;\n    --faifo-shadow-xs: 0 1px 2px\n      rgb(0 0 0 / 8%);\n    --faifo-layer-menu: 40;\n  }\n',
+  )
+  assert.deepEqual(
+    tokens.map((token) => [token.name, token.group, token.colour]),
+    [
+      ['--faifo-ref-white', 'Reference palette', true],
+      ['--faifo-accent', 'Colour', true],
+      ['--faifo-color-accent', 'Colour', true],
+      ['--faifo-space-2', 'Spacing', false],
+      ['--faifo-shadow-xs', 'Elevation and layers', false],
+      ['--faifo-layer-menu', 'Elevation and layers', false],
+    ],
+  )
+  assert.equal(tokens[4]?.value, '0 1px 2px rgb(0 0 0 / 8%)')
+  assert.ok(site.tokens.length > 300)
+  assert.ok(site.icons.includes('search') && site.icons.includes('arrow-up-right'))
+})
+
+test('Markdown compiles to anchored headings, a table of contents, callouts and highlighted code', () => {
+  const compiled = compileMarkdown(
+    '---\ntitle: T\n---\n# T\n\n## When to use\n\n### Twice\n\n### Twice\n\n:::note[Heads up]\nA *callout*.\n:::\n\n```tsx\nconst a = 1\n```\n',
+    { label: 'test' },
+  )
+  assert.equal(compiled.metadata.title, 'T')
+  assert.deepEqual(
+    compiled.toc.map((item) => item.id),
+    ['when-to-use', 'twice', 'twice-1'],
+  )
+  assert.doesNotMatch(compiled.html, /<h1/u)
+  assert.match(
+    compiled.html,
+    /<aside class="callout" data-tone="note"><p class="callout-title">Heads up<\/p>/u,
+  )
+  assert.match(compiled.html, /<pre class="shiki faifo"/u)
+  assert.equal(slugify('Cards & metrics: Một'), 'cards-metrics-mot')
+})

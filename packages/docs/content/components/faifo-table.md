@@ -1,0 +1,25 @@
+---
+title: "FaifoTable"
+description: "A selectable, sortable, groupable table island."
+category: Data Display
+order: 6
+sources:
+  - interactions/faifo-table
+specimens:
+  - interactions/faifo-table
+readme:
+  - Collections are client islands
+  - Opening a record from a collection
+  - Record changes and client collections
+---
+`FaifoTable` is the interactive collection table: selection that survives paging, sorting, grouped
+rows with their own pagers, and a bounded height with a sticky header. `faifoTable` is its ketjs-
+view island and `createFaifoTableView` renders the first page on the server. Rows come from manager
+functions or from native URL navigation.
+
+## When to use
+
+- Use it for the main table of a collection screen.
+- Selection posts through a named form field, so a bulk action is an ordinary form submission.
+- Each row has one keyboard link; the row the reader came back to is restored by the row anchor
+  helpers.

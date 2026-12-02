@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.generated/
+public/_generated/
+public/search-index.json
+public/sitemap.xml
+public/robots.txt
+*.tsbuildinfo

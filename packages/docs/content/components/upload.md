@@ -1,0 +1,21 @@
+---
+title: "Upload"
+description: "File inputs, drop zones and image grids."
+category: Data Entry
+order: 6
+sources:
+  - forms/upload
+specimens:
+  - form-controls/uploads
+readme:
+  - Picture-grid uploads
+---
+`FileUpload` is a native file input with the design system's frame. `DropZone` adds a drop target
+and a list of chosen files; `ImageDropZone` is the image-only surface with thumbnails and inline
+actions.
+
+## When to use
+
+- The native input owns submission. The application owns transport, storage and the URLs of stored
+  files.
+- Use `ImageDropZone` when the files are pictures the reader arranges.

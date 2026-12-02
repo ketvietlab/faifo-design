@@ -1,0 +1,20 @@
+---
+title: "MarkdownContent"
+description: "Server-rendered Markdown with safe links and diagrams."
+category: Data Display
+order: 16
+sources:
+  - content/markdown
+  - runtime/mermaid
+specimens:
+  - application-structure/help-drawer
+---
+`MarkdownContent` renders Markdown on the server with HTML escaped and unsafe links made inert.
+`MermaidDiagram` shows a diagram's source until the host's lazy renderer draws it with the shared
+theme.
+
+## When to use
+
+- Use it for guidance and notes written by people, such as screen help.
+- The host bundles and pins Mermaid and registers it with `configureMermaidLoader`; presentation
+  stays with the design system.
