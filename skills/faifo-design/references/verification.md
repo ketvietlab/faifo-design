@@ -24,23 +24,22 @@ For surface changes exercise canvas->Surface->Section, nested Surface, modal->Fi
 modal->TabbedView->table, and Surface->object cards. Count working frames separately
 from input borders and row dividers. Check a boundary/inset has exactly one owner.
 
-## KétJS repository commands
+## Repository commands
 
-After public component/hook edits (the inventory itself is derived on build and not committed;
-the check fails when an export has no entry in `inventory-policy.json`):
+In the faifo-design repository, after public component or hook edits (the inventory itself is
+derived on build and not committed; the check fails when an export has no entry in
+`inventory-policy.json`):
 
 ```sh
 npm run design:inventory:check
 npm run design:governance:check
 ```
 
-Run focused tests and `npm run check`; use `npm run verify` for a PR-sized DS/runtime
-change. Run `npm run test:design-system:browser` for geometry/composition changes.
-Browser suites are not a merge gate: CI runs them on a schedule (`browser.yml`), so the local
-run is the evidence a change has before it merges.
-The Polaris fixture at `test/fixtures/polaris-dimensions.json` pins reference values.
-The catalogue runs with `npm run design:system` at port 4100, with `/primitives` and
-`/layering?presentation=grouped` showing actual public components.
+Run the focused tests (`npm run test:one -- test/<file>`) and `npm run check`; use
+`npm run verify` for a PR-sized component or runtime change. The Polaris fixture at
+`test/fixtures/polaris-dimensions.json` pins reference values. `npm run docs:dev` serves the
+documentation site, where every specimen renders with the actual public components; check
+geometry and composition changes there in a browser, in both themes.
 
 `auditLayoutCss` / `faifo-design-layout-audit` currently catches owned-hook
 restyling, handmade frames and revert-layer. It does not prove correct component

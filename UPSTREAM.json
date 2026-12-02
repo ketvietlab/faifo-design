@@ -19,7 +19,10 @@
     "ketsuite/tools/design-system-governance.mjs": "tools/design-system-governance.mjs",
     "ketsuite/tools/design-system-release-audit.mjs": "tools/design-system-release-audit.mjs",
     "ketsuite/LICENSE": "LICENSE",
-    "ketsuite/.nvmrc": ".nvmrc"
+    "ketsuite/.nvmrc": ".nvmrc",
+    "ketsuite/test/fixtures/polaris-dimensions.json": "test/fixtures/polaris-dimensions.json",
+    "tools/design/generate-porto-faifo-symbols.py": "tools/design/generate-porto-faifo-symbols.py",
+    "tools/design/porto-faifo-symbols.json": "tools/design/porto-faifo-symbols.json"
   },
   "leftUpstream": [
     "ketsuite/apps/design-system",

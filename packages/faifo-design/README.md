@@ -83,7 +83,7 @@ The disposable runtime removes its form listener.
 Code comments, the layout audit and the agent skill cite the layout rules by number,
 L1–L8. They replace the former `LAYOUT.md`. The components and the audit enforce
 them; the detail lives in the
-[visual contract](https://github.com/ketvietlab/ketsuite/blob/develop/skills/faifo-design/references/visual-contract.md).
+[visual contract](../../skills/faifo-design/references/visual-contract.md).
 
 | Rule | What it decides | Detail in the visual contract |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ them; the detail lives in the
 for those two. `auditLayoutCss` (`faifo-design/contract`) and
 `faifo-design-layout-audit` report `owned-hook` (L8), `hand-made-frame` (L2) and
 `revert-layer` (L8); see
-[verification](https://github.com/ketvietlab/ketsuite/blob/develop/skills/faifo-design/references/verification.md) for adopting
+[verification](../../skills/faifo-design/references/verification.md) for adopting
 the audit area by area.
 
 ### Logo
@@ -123,18 +123,16 @@ products of the same family, and is not part of the published package.
 ### Changelog
 
 Every pull request that changes the API or behaviour of this package adds an entry
-under the single `## Unreleased` heading of [CHANGELOG.md](https://github.com/ketvietlab/ketsuite/blob/develop/packages/faifo-design/CHANGELOG.md), one `###`
+under the single `## Unreleased` heading of [CHANGELOG.md](CHANGELOG.md), one `###`
 subheading per change. A release renames `Unreleased` to its version number, for
 example `## 0.1.45 — …`, in the same change that sets `version` in `package.json`.
 
-### Scoped source build
+### Build
 
-Native consumers and the KetAtlas renderer can build this public package alone
-from the repository root with `npm run build:design-system --prefix ketsuite`.
-The scoped tsconfig compiles canonical component source; the existing atlas
-runtime and CSS builders produce the package assets. The build stages its output
-before replacing `dist`, so an unsuccessful compile keeps the prior package.
-This command does not compile or test unrelated KetSuite deployments.
+`npm run build` at the repository root builds this package alone: the generated inventory,
+the KetAtlas island runtime, compiled modules with their declarations, copied assets and the
+bundled stylesheet. The build stages its output before replacing `dist`, so an unsuccessful
+compile keeps the prior package.
 
 ### Empty states and long content
 
@@ -220,9 +218,9 @@ and account controls. Context copy should use Text's `breakWord` for long names.
 
 ### Primitive harness
 
-Run `npm run design:system` and open `/primitives` for a comparison surface of every
-registered primitive. The catalogue rail links to it. `theme=light|dark|system`,
-`density=compact|default|comfortable`, and `tab=overview|activity` are URL-backed;
+`PrimitiveHarness` (`faifo-design/catalogue`) is a comparison surface of every registered
+primitive, for a host that serves the catalogue. Its `theme=light|dark|system`,
+`density=compact|default|comfortable` and `tab=overview|activity` choices are URL-backed;
 theme and density changes retain the navigation specimen's active tab.
 
 The seven families cover action hierarchy and sizes, loading/disabled states,
@@ -281,12 +279,12 @@ Existing `IconName` values select Porto Faifo Symbols. The regular glyphs use
 inherits `currentColor` and works in both server and client rendering. A supplied
 `label` gives the icon its own accessible name. Omit it when the control owns the label.
 
-The [name mapping](../../../tools/design/porto-faifo-symbols.json) pins symbols from
+The [name mapping](../../tools/design/porto-faifo-symbols.json) pins symbols from
 [Porto Faifo at fff107b](https://github.com/ketvietlab/porto-faifo/tree/fff107bff9b9e024c3f22eed01a6d89ef240c5af)
 under [SIL OFL 1.1](src/foundations/fonts/PortoFaifo-OFL.txt). Regenerate geometry
 with `python3 tools/design/generate-porto-faifo-symbols.py <porto-faifo-checkout>`
-from the repository root after installing the `ketsuite` development dependencies. KetSuite keeps the Lucide handshake and fingerprint glyphs
-under ISC because the pinned manifest has no equivalent. Its legacy sort icon names
+from the repository root after `npm ci`. An application that needs a glyph the pinned
+manifest lacks keeps its own under that glyph's licence. Legacy sort icon names
 continue to render chevrons.
 
 ### Date pickers
@@ -851,7 +849,7 @@ Component CSS reads only semantic and component tokens: no `--faifo-ref-*`, no h
 numeric `z-index`. The exceptions sit outside CSS and are deliberate: `QrCode` writes a white
 quiet-zone rect into its server-rendered SVG (`fill="#fff"`) so a copied or printed code still
 scans, and the `Lightbox` specimen pictures (`demo.ts`) are sample images, not interface colour.
-`ketsuite/test/design-system-layer-colour-tokens.test.ts` fails when component CSS reintroduces
+`test/design-system-layer-colour-tokens.test.ts` fails when component CSS reintroduces
 any of them.
 
 Stacking uses one scale, `--faifo-layer-*`:
@@ -1418,46 +1416,23 @@ states and a rendered specimen. Component implementation and selector-bearing CS
 live below per-component-family directories; consumers still import only from the
 package root.
 
-Run the component catalogue from the repository root:
-
-```bash
-# Run from: ketjs/
-npm run design:system
-```
-
-Then open `http://127.0.0.1:4100`.
-
-Open `http://127.0.0.1:4100/inventory` for the documentation-style governance
-registry. It lists current public exports, the KetSuite compatibility kit, and
-the planned component catalog with ownership, maturity, Wave, evidence posture,
-and promotion decisions. Filters are URL-owned and work without client JavaScript.
+The documentation site in `packages/docs` renders every specimen with its source and an API
+reference generated from this package (`npm run docs:dev` at the repository root). A host can
+also serve the package's own pages from `faifo-design/catalogue`: `CataloguePage` for the
+specimens and `InventoryPage` for the governance registry, which lists public exports with
+ownership, maturity, evidence posture and promotion decisions. Its filters are URL-owned and
+work without client JavaScript.
 
 The registry reads `src/catalogue/inventory.generated.{ts,json}`, which `npm run build` and
 `npm run check` derive from source. They are ignored by Git, so branches never conflict on them. Check
 that every export has a policy entry, and the governance contract, with:
 
 ```bash
-# Run from: ketsuite/
+# Run from: repository root
 npm run design:inventory:check
 npm run design:governance:check
 ```
 
-### Operational demo
-
-Run the same app on a separate port to inspect a connected sales workflow:
-
-```bash
-# Run from: ketjs/
-PORT=4000 npm run design:system
-```
-
-Open `http://127.0.0.1:4000/demo`. The Vietnamese demo includes a flow overview,
-searchable and paginated order collection, inline record forms, activity and
-document tabs, a delivery board, creation sheet and state confirmation dialog.
-It consumes public design-system components directly. App-owned behavior includes
-selection, native form submission, validation, modal focus management and CSV export.
-Synthetic orders live in the server process only and reset when it restarts;
-the demo has no connection to production records, email or delivery services.
 
 Pass `applications` to render an `AppSwitcher` before the primary sidebar.
 Single-application hosts can omit `applications`. The `topbar` slot then spans the
@@ -1723,8 +1698,9 @@ as `RecordPage` `path`: the header's last row, so the header owns its spacing. `
 stays for a working editor below the header.
 
 Before release, run `npm run design:release:check` from the repository root. It
-requires zero planned components, current migration/rollback notes, and locked
-deprecation admission. Publishing remains a post-merge operation from `master`.
+requires zero planned components, a specimen and test evidence for every registered
+component, and a changelog entry for the version. Publishing remains the owner's
+decision, from `main`.
 
 Button/input dimensions are pinned to Polaris React 13.9.5: default buttons map to large (32px desktop / 36px mobile), matching inputs. Compact is 28/32px. Density does not resize controls. See [the dimension matrix](../../skills/faifo-design/references/visual-contract.md) and run `npm run test:design-system:browser` to enforce measured geometry.
 
@@ -1936,7 +1912,7 @@ Mermaid when it clarifies a workflow, with the ecosystem theme below.
 Render the screen-owned drawer in the changing content slot and enable the
 shell's `AppSwitcher.helpLabel` only when that screen's guide works. The shared
 `faifo:screen-help-request` hook binds it; do not build a separate drawer or listener.
-See `apps/design-system/help.tsx` for the composition. Verify open/close, Escape,
+Verify open/close, Escape,
 focus return, Markdown/diagrams and guide replacement on navigation in the current
 deployment at desktop/mobile widths. This rule does not require migrating untouched
 screens as part of an unrelated task.
@@ -2079,7 +2055,7 @@ A control outside a `Field` is a no-op, so say that message elsewhere (a toast o
 
 ### Record changes and client collections
 
-The shared KetSuite record runtime emits cancelable `faifo:records-changed`. A mounted paged collection claims the event in capture phase and refreshes its read, preserving list query and focus. The backend shell remains the fallback for server-rendered collections. Closing a record through its own history entry does not navigate the collection. See [the record runtime contract](../../docs/src/content/docs/ketsuite/record-modal.md).
+The shared KetSuite record runtime emits cancelable `faifo:records-changed`. A mounted paged collection claims the event in capture phase and refreshes its read, preserving list query and focus. The backend shell remains the fallback for server-rendered collections. Closing a record through its own history entry does not navigate the collection. See the host's record runtime contract.
 
 `RecordForm.groups` renders peer groups inside one native form and one save. Each group supplies a stable `id`, translated `title`, optional `description` and public `FieldProps[]`. `fields` remain the leading ungrouped fields (use an empty array for a fully grouped form). The form owns divided `Stack`/`Section` and `FormGrid` composition. The caller owns the working `Surface`, so groups add no nested frame or inset. Specimen: `record-form-groups`.
 
