@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
 import { EmptyState, LoadingState, Notice } from '../../primitives/feedback/index.tsx'
 import { Person } from '../display/index.tsx'
 
@@ -15,10 +14,10 @@ export type ActivityItem = {
   id: string
   actor: string
   actorDetail?: string
-  action: JSXChild
+  action: RenderChild
   datetime: string
   timeLabel: string
-  detail?: JSXChild
+  detail?: RenderChild
   redacted?: boolean
 }
 
@@ -33,7 +32,7 @@ type FeedProps = {
   redactedLabel?: string
 }
 
-const state = (props: FeedProps): TemplateResult | null => {
+const state = (props: FeedProps): RenderResult | null => {
   if (props.loading) return <LoadingState label={props.loadingLabel ?? 'Loading activity'} />
   if (props.error) return <Notice title="Activity unavailable" message={props.error} tone="danger" />
   if (!props.items.length)
@@ -46,7 +45,7 @@ const state = (props: FeedProps): TemplateResult | null => {
   return null
 }
 
-export const ActivityTimeline = (props: FeedProps): TemplateResult => {
+export const ActivityTimeline = (props: FeedProps): RenderResult => {
   const placeholder = state(props)
   if (placeholder) return placeholder
   return (
@@ -70,7 +69,7 @@ export const ActivityTimeline = (props: FeedProps): TemplateResult => {
   )
 }
 
-export const AuditLog = (props: FeedProps): TemplateResult => {
+export const AuditLog = (props: FeedProps): RenderResult => {
   const placeholder = state(props)
   if (placeholder) return placeholder
   return (

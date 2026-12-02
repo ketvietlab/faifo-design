@@ -1,10 +1,9 @@
+import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 import { EmptyState } from '../../primitives/feedback.tsx'
 import { Surface } from '../../layouts/index.tsx'
 
-export type Cell = JSXChild
+export type Cell = RenderChild
 export type SortDirection = 'ascending' | 'descending'
 export type TablePager = {
   label: string
@@ -41,7 +40,7 @@ export type TableSelection = {
 
 export type TableGroup<Row> = {
   id: string
-  label: JSXChild
+  label: RenderChild
   count?: number
   href?: string | null
   rows?: readonly Row[]
@@ -63,7 +62,7 @@ export type DataTableProps<Row> = {
   title?: string
   /** One line under the title, such as how the rows relate; shown only with `title`. */
   description?: string | null
-  actions?: JSXChild
+  actions?: RenderChild
   columns: readonly Column<Row>[]
   rows: readonly Row[]
   id: (row: Row) => string
@@ -77,7 +76,7 @@ export type DataTableProps<Row> = {
   selected?: (row: Row) => boolean
   emptyTitle?: string
   emptyMessage?: string
-  emptyActions?: JSXChild
+  emptyActions?: RenderChild
   /** Stack labelled cells on narrow screens, or retain horizontal scrolling. */
   responsive?: 'scroll' | 'stack'
   /** Use a denser gutter for high-volume operational lists. */
@@ -129,10 +128,7 @@ const sortLabel = <Row,>(column: Column<Row>, labels: DataTableLabels<Row> | und
     : (labels?.sortedDescending ?? 'Sorted descending')
 }
 
-const columnHeader = <Row,>(
-  column: Column<Row>,
-  labels: DataTableLabels<Row> | undefined,
-): TemplateResult => (
+const columnHeader = <Row,>(column: Column<Row>, labels: DataTableLabels<Row> | undefined): RenderResult => (
   <th
     data-ui="col"
     data-col={column.key}
@@ -159,7 +155,7 @@ const columnHeader = <Row,>(
   </th>
 )
 
-const selectionHeader = <Row,>(props: DataTableProps<Row>): TemplateResult | null =>
+const selectionHeader = <Row,>(props: DataTableProps<Row>): RenderResult | null =>
   props.selection ? (
     <th data-ui="select-col" scope="col">
       <input
@@ -181,7 +177,7 @@ const rowCells = <Row,>(
   props: DataTableProps<Row>,
   columns: readonly Column<Row>[],
   row: Row,
-): TemplateResult => (
+): RenderResult => (
   <>
     {props.selection && (
       <td data-ui="select-cell">
@@ -227,7 +223,7 @@ const tableRow = <Row,>(
   props: DataTableProps<Row>,
   columns: readonly Column<Row>[],
   row: Row,
-): TemplateResult => (
+): RenderResult => (
   <tr data-ui="row" data-row={props.id(row)} data-selected={isSelected(props, row) ? 'true' : null}>
     {rowCells(props, columns, row)}
   </tr>
@@ -237,7 +233,7 @@ const groupPager = <Row,>(
   props: DataTableProps<Row>,
   columns: readonly Column<Row>[],
   pager: TablePager | null | undefined,
-): TemplateResult | null =>
+): RenderResult | null =>
   pager ? (
     <tr data-ui="group-pager">
       <td colSpan={String(colSpan(props, columns))}>
@@ -263,7 +259,7 @@ const groupRows = <Row,>(
   columns: readonly Column<Row>[],
   group: TableGroup<Row>,
   depth: number,
-): TemplateResult => (
+): RenderResult => (
   <>
     <tr data-ui="group-row" data-group={group.id} data-depth={String(depth)}>
       <th data-ui="group-cell" colSpan={String(colSpan(props, columns))} scope="rowgroup">
@@ -288,7 +284,7 @@ const groupRows = <Row,>(
   </>
 )
 
-export const DataTable = <Row,>(props: DataTableProps<Row>): TemplateResult => {
+export const DataTable = <Row,>(props: DataTableProps<Row>): RenderResult => {
   const columns = visibleColumns(props)
   const groups = props.groups ?? []
   const hasRows = props.rows.length > 0 || groups.length > 0

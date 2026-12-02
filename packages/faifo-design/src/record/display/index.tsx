@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
 import { Avatar, Badge } from '../../primitives/status/index.tsx'
 import type { Tone } from '../../primitives/status/index.tsx'
 
@@ -14,8 +13,8 @@ export const HOOKS = [
   'status',
 ] as const
 
-export type KeyValueProps = { label: JSXChild; value: JSXChild; emptyLabel?: string }
-export const KeyValue = (props: KeyValueProps): TemplateResult => (
+export type KeyValueProps = { label: RenderChild; value: RenderChild; emptyLabel?: string }
+export const KeyValue = (props: KeyValueProps): RenderResult => (
   <div data-ui="key-value">
     <dt data-ui="key-value-label">{props.label}</dt>
     <dd data-ui="key-value-value">{props.value ?? props.emptyLabel ?? '—'}</dd>
@@ -34,7 +33,7 @@ export const DescriptionList = (props: {
   items: readonly (KeyValueProps & { id: string })[]
   columns?: 1 | 2 | 3 | 'auto'
   layout?: 'grid' | 'strip'
-}): TemplateResult => (
+}): RenderResult => (
   <dl
     data-ui="description-list"
     aria-label={props.label}
@@ -53,11 +52,11 @@ export const DescriptionList = (props: {
 
 export type PersonProps = {
   name: string
-  detail?: JSXChild
+  detail?: RenderChild
   href?: string
   size?: 'small' | 'default' | 'large'
 }
-export const Person = (props: PersonProps): TemplateResult => (
+export const Person = (props: PersonProps): RenderResult => (
   <span data-ui="person" data-pattern="person">
     <Avatar name={props.name} size={props.size} />
     <span data-ui="person-body">
@@ -71,7 +70,7 @@ export const AvatarGroup = (props: {
   label: string
   people: readonly { id: string; name: string }[]
   max?: number
-}): TemplateResult => {
+}): RenderResult => {
   const visible = props.people.slice(0, props.max ?? 4)
   const remaining = props.people.length - visible.length
   return (
@@ -92,7 +91,7 @@ export const AvatarGroup = (props: {
   )
 }
 
-export const Status = (props: { label: string; tone?: Tone; detail?: string }): TemplateResult => (
+export const Status = (props: { label: string; tone?: Tone; detail?: string }): RenderResult => (
   <span data-ui="status" title={props.detail}>
     <Badge label={props.label} tone={props.tone} />
   </span>

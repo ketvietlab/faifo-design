@@ -1,3 +1,4 @@
+import type { RenderResult } from '../../renderer.ts'
 import {
   computedGridValue,
   sumGridDecimals,
@@ -10,7 +11,7 @@ import {
 // client code; `faifoGrid` is the same grid as a ketjs-view island whose server view is only a
 // loading placeholder. Reading a collection is FaifoTable's job; FaifoGrid is for editing rows in place.
 
-import type { IslandController, IslandProps, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
 import { Skeleton } from '../skeleton/index.tsx'
 import type { FaifoGridColumn, FaifoGridRow } from './columns.ts'
 import type { FaifoGridApi, FaifoGridLabels, FaifoGridOptions, FaifoGridPosted } from './runtime.ts'
@@ -528,7 +529,7 @@ export const faifoGridOptions = (config: FaifoGridIslandConfig): FaifoGridOption
 }
 
 /** The server's stand-in until the grid draws itself: a frame of loading lines. */
-export const FaifoGridPlaceholder = (props: { label?: string; rows?: number }): TemplateResult => (
+export const FaifoGridPlaceholder = (props: { label?: string; rows?: number }): RenderResult => (
   <div data-ui="fg-placeholder" aria-busy="true">
     <Skeleton
       label={props.label ?? defaultFaifoGridLabels.loading}

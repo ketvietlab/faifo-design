@@ -1,9 +1,8 @@
+import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
 import { Spinner } from '../../interactions/spinner/index.tsx'
 import { Icon } from '../icon/index.tsx'
 import type { IconName } from '../icon/index.tsx'
 import { Text } from '../status/index.tsx'
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 
 export const HOOKS = [
   'action',
@@ -30,7 +29,7 @@ type ActionBase = {
   fullWidth?: boolean
   pressed?: boolean
   size?: ActionSize
-  leading?: JSXChild
+  leading?: RenderChild
   disabled?: boolean
   loading?: boolean
   /** Keep a long record value inside its control, with the whole value in the native tooltip. */
@@ -67,11 +66,11 @@ export type LinkButtonProps = Omit<ActionBase, 'pressed'> & {
   iconOnly?: boolean
 }
 export type IconButtonProps = Omit<ButtonProps, 'leading' | 'icon' | 'logo'> & {
-  icon: JSXChild
+  icon: RenderChild
   pressed?: boolean
 }
 
-const ActionContent = (props: ActionBase & { iconOnly?: boolean }): TemplateResult => (
+const ActionContent = (props: ActionBase & { iconOnly?: boolean }): RenderResult => (
   <>
     {props.loading === true && (
       <span data-ui="action-spinner" aria-hidden="true">
@@ -103,7 +102,7 @@ const actionAttributes = (props: ActionBase) => ({
   'data-viewport': props.viewport ?? null,
 })
 
-export const Button = (props: ButtonProps): TemplateResult => (
+export const Button = (props: ButtonProps): RenderResult => (
   <button
     {...actionAttributes(props)}
     data-ui="action"
@@ -143,7 +142,7 @@ export const Button = (props: ButtonProps): TemplateResult => (
 )
 
 /** Named icon action with a native title; compose Tooltip for an enhanced description. */
-export const IconButton = (props: IconButtonProps): TemplateResult => (
+export const IconButton = (props: IconButtonProps): RenderResult => (
   <button
     {...actionAttributes({ ...props, icon: undefined })}
     data-ui="action"
@@ -168,7 +167,7 @@ export const IconButton = (props: IconButtonProps): TemplateResult => (
   </button>
 )
 
-export const LinkButton = (props: LinkButtonProps): TemplateResult =>
+export const LinkButton = (props: LinkButtonProps): RenderResult =>
   props.disabled || props.loading ? (
     <button
       {...actionAttributes(props)}
@@ -202,9 +201,9 @@ export const LinkButton = (props: LinkButtonProps): TemplateResult =>
   )
 
 export const ActionGroup = (props: {
-  actions: readonly JSXChild[]
+  actions: readonly RenderChild[]
   label?: string | null
-}): TemplateResult => (
+}): RenderResult => (
   <div data-ui="action-group" role="group" aria-label={props.label ?? null}>
     {each(
       props.actions,
@@ -227,7 +226,7 @@ export type LinkProps = {
 }
 
 /** Inline navigation. Use Button for commands and LinkButton for a navigation action. */
-export const Link = (props: LinkProps): TemplateResult => (
+export const Link = (props: LinkProps): RenderResult => (
   <a
     data-ui="link"
     data-tone={props.tone ?? 'default'}

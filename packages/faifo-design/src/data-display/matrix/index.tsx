@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
 
 export const HOOKS = [
   'data-matrix',
@@ -31,10 +30,10 @@ export type DataMatrixRow = {
   id: string
   label: string
   description?: string | null
-  leading?: JSXChild
-  status?: JSXChild
-  actions?: JSXChild
-  cells: Readonly<Record<string, JSXChild>>
+  leading?: RenderChild
+  status?: RenderChild
+  actions?: RenderChild
+  cells: Readonly<Record<string, RenderChild>>
 }
 
 export type DataMatrixProps = {
@@ -46,7 +45,7 @@ export type DataMatrixProps = {
   eyebrow?: string | null
   title?: string | null
   description?: string | null
-  summary?: JSXChild
+  summary?: RenderChild
   /** Controls only the scrollable table's readable floor, never the viewport. */
   width?: 'default' | 'wide'
 }
@@ -56,7 +55,7 @@ export type DataMatrixProps = {
  * Applications own cell content and workflow actions; the matrix owns table
  * semantics, sticky row identity, horizontal containment and responsive chrome.
  */
-export const DataMatrix = (props: DataMatrixProps): TemplateResult => (
+export const DataMatrix = (props: DataMatrixProps): RenderResult => (
   <section data-ui="data-matrix" aria-label={props.label} data-width={props.width ?? 'default'}>
     {(props.title || props.description || props.summary !== undefined) && (
       <header data-ui="data-matrix-head">

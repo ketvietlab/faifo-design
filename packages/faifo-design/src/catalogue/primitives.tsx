@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderChild, type RenderResult } from '../renderer.ts'
 import {
   ActionGroup,
   Avatar,
@@ -65,7 +64,7 @@ export const primitiveSections = [
   { id: 'progress', label: 'Progress', components: ['Progress'] },
 ] as const
 
-const Row = (props: { label: string; detail: string; children: JSXChild }): TemplateResult => (
+const Row = (props: { label: string; detail: string; children: RenderChild }): RenderResult => (
   <div data-ui="primitive-row">
     <div data-ui="primitive-caption">
       <h3>{props.label}</h3>
@@ -75,7 +74,7 @@ const Row = (props: { label: string; detail: string; children: JSXChild }): Temp
   </div>
 )
 
-const Plus = (): TemplateResult => <Icon name="plus" />
+const Plus = (): RenderResult => <Icon name="plus" />
 
 export type PrimitiveHarnessProps = {
   theme?: 'light' | 'dark' | 'system'
@@ -84,11 +83,11 @@ export type PrimitiveHarnessProps = {
 }
 
 /** A render-pure comparison surface. Every sample uses the public component contract. */
-export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): TemplateResult => {
+export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): RenderResult => {
   const href = (tab: 'overview' | 'activity') =>
     `/primitives?theme=${props.theme ?? 'system'}&density=${props.density ?? 'default'}&tab=${tab}#primitive-navigation`
   const tab = props.tab ?? 'overview'
-  const specimens: Record<(typeof primitiveSections)[number]['id'], JSXChild> = {
+  const specimens: Record<(typeof primitiveSections)[number]['id'], RenderChild> = {
     foundations: (
       <>
         <Row label="Type roles" detail="Body and heading styles are independent of HTML heading level.">

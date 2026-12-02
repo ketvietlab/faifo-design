@@ -1,4 +1,4 @@
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderChild, RenderResult } from '../../renderer.ts'
 import { describedBy, FieldFrame, issueFor } from '../shared.tsx'
 import type { FieldIssue } from '../shared.tsx'
 import { pictureGridControl } from './picture-grid.tsx'
@@ -41,7 +41,7 @@ export type FileUploadProps = {
   help?: string | null
   error?: string | null
   issues?: readonly FieldIssue[]
-  status?: JSXChild
+  status?: RenderChild
   span?: 'half' | 'full'
 }
 
@@ -54,7 +54,7 @@ export type DropZoneProps = FileUploadProps &
     dragging?: boolean
   }
 
-const uploadControl = (props: DropZoneProps, error: string | null, drop: boolean): TemplateResult => (
+const uploadControl = (props: DropZoneProps, error: string | null, drop: boolean): RenderResult => (
   <div
     data-ui={drop ? 'drop-zone' : 'file-upload'}
     data-preview={drop && props.preview !== undefined ? 'true' : null}
@@ -93,7 +93,7 @@ const uploadControl = (props: DropZoneProps, error: string | null, drop: boolean
   </div>
 )
 
-const renderUpload = (props: DropZoneProps, drop: boolean): TemplateResult => {
+const renderUpload = (props: DropZoneProps, drop: boolean): RenderResult => {
   const error = props.error ?? issueFor(props.issues, props.name)
   const pictureGrid = drop && props.variant === 'picture-grid'
   return (
@@ -107,21 +107,21 @@ const renderUpload = (props: DropZoneProps, drop: boolean): TemplateResult => {
   )
 }
 
-export const FileUpload = (props: FileUploadProps): TemplateResult => renderUpload(props, false)
-export const DropZone = (props: DropZoneProps): TemplateResult => renderUpload(props, true)
+export const FileUpload = (props: FileUploadProps): RenderResult => renderUpload(props, false)
+export const DropZone = (props: DropZoneProps): RenderResult => renderUpload(props, true)
 
 /** Image-only upload surface. The record adapter owns commands and file events;
  * this component owns the thumbnail, hidden native picker and inline actions. */
 export const ImageDropZone = (props: {
   label: string
-  viewer?: JSXChild | null
-  picker?: JSXChild
-  actions?: JSXChild
+  viewer?: RenderChild | null
+  picker?: RenderChild
+  actions?: RenderChild
   help?: string | null
   error?: string | null
   busy?: boolean
   dragging?: boolean
-}): TemplateResult => (
+}): RenderResult => (
   <div
     data-ui="image-drop-zone"
     role="group"

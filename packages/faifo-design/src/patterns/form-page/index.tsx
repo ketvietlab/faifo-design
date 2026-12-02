@@ -1,4 +1,4 @@
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderResult } from '../../renderer.ts'
 import { recordPage, type RecordPageProps, type RecordPageSlots } from '../record-page.tsx'
 
 export const HOOKS = [
@@ -24,4 +24,4 @@ export type FormPageSlots = RecordPageSlots
 export type FormPageProps = RecordPageProps
 
 /** @deprecated Use RecordPage. Retained while application call sites migrate. */
-export const FormPage = (props: FormPageProps): TemplateResult => recordPage(props, 'form-page')
+export const FormPage = (props: FormPageProps): RenderResult => recordPage(props, 'form-page')

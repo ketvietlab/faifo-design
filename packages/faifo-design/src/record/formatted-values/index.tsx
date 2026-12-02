@@ -1,4 +1,4 @@
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderResult } from '../../renderer.ts'
 
 export const HOOKS = ['formatted-date', 'formatted-number', 'formatted-money'] as const
 
@@ -6,7 +6,7 @@ export const FormattedDate = (props: {
   value: string
   locale?: string
   emptyLabel?: string
-}): TemplateResult => {
+}): RenderResult => {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(props.value)
   const date = match ? new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))) : null
   const valid =
@@ -30,7 +30,7 @@ export const FormattedNumber = (props: {
   locale?: string
   minimumFractionDigits?: number
   maximumFractionDigits?: number
-}): TemplateResult => (
+}): RenderResult => (
   <data data-ui="formatted-number" value={String(props.value)}>
     {new Intl.NumberFormat(props.locale ?? 'vi-VN', {
       minimumFractionDigits: props.minimumFractionDigits,
@@ -44,7 +44,7 @@ export const FormattedMoney = (props: {
   value: number | string
   currency: string
   locale?: string
-}): TemplateResult => (
+}): RenderResult => (
   <data data-ui="formatted-money" value={String(props.value)} data-currency={props.currency}>
     {(
       new Intl.NumberFormat(props.locale ?? 'vi-VN', { style: 'currency', currency: props.currency })

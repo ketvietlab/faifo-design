@@ -1,10 +1,9 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderResult } from '../../renderer.ts'
 import type { FieldProps } from './index.tsx'
 import { describedBy } from './frame.tsx'
 import { Text } from '../status/index.tsx'
 
-export const ChoiceControls = (props: FieldProps): TemplateResult => {
+export const ChoiceControls = (props: FieldProps): RenderResult => {
   const radio = props.type === 'radio'
   return (
     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: both group and radiogroup support aria-labelledby.

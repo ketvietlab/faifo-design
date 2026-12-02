@@ -1,4 +1,4 @@
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderChild, RenderResult } from '../../renderer.ts'
 import { pageIdentityContent, type PageIdentityKind } from '../page-shell.tsx'
 
 export const HOOKS = [
@@ -28,22 +28,22 @@ export type RecordPageSlots = {
 
 export type RecordPageProps = {
   title: string
-  body: JSXChild
-  context?: JSXChild
+  body: RenderChild
+  context?: RenderChild
   variant?: 'operational'
   width?: 'default' | 'wide'
   scope?: string | null
-  status?: JSXChild
-  actions?: JSXChild
-  meta?: JSXChild
+  status?: RenderChild
+  actions?: RenderChild
+  meta?: RenderChild
   /**
    * Where the record stands in its process (a `StagePath`). It belongs to the record's identity, so it is
    * the header's last row and the header owns its spacing; `controller` is for a working editor below it.
    */
-  path?: JSXChild
-  controller?: JSXChild
-  navigation?: JSXChild
-  aside?: JSXChild
+  path?: RenderChild
+  controller?: RenderChild
+  navigation?: RenderChild
+  aside?: RenderChild
   asideLabel?: string | null
   /**
    * Where the rail goes once the page stacks into one column. `after` (default) follows the record;
@@ -59,7 +59,7 @@ export type RecordPageProps = {
 
 type RecordPageKind = Extract<PageIdentityKind, 'record-page' | 'form-page'>
 
-export const recordPage = (props: RecordPageProps, compatibilityKind?: RecordPageKind): TemplateResult => {
+export const recordPage = (props: RecordPageProps, compatibilityKind?: RecordPageKind): RenderResult => {
   const kind = compatibilityKind ?? 'record-page'
   const leading = props.asideWhenStacked === 'before'
   const path = props.path !== undefined && <div data-ui={`${kind}-path`}>{props.path}</div>
@@ -108,4 +108,4 @@ export const recordPage = (props: RecordPageProps, compatibilityKind?: RecordPag
 }
 
 /** One durable subject: create, edit, inspect or advance its workflow. */
-export const RecordPage = (props: RecordPageProps): TemplateResult => recordPage(props)
+export const RecordPage = (props: RecordPageProps): RenderResult => recordPage(props)

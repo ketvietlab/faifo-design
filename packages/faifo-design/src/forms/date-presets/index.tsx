@@ -1,4 +1,4 @@
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderResult } from '../../renderer.ts'
 import { Menu } from '../../interactions/menu/index.tsx'
 import { Inline } from '../../layouts/index.tsx'
 import { Icon } from '../../primitives/icon/index.tsx'
@@ -97,7 +97,7 @@ export type DatePresetPickerProps = {
 }
 
 /** Dashboard period filter. Menu owns control geometry, popup, keyboard and selected state. */
-export const DatePresetPicker = (props: DatePresetPickerProps): TemplateResult => (
+export const DatePresetPicker = (props: DatePresetPickerProps): RenderResult => (
   <Menu
     id={props.id}
     label={`${props.label}: ${datePresetLabel(props.value, props.locale)}`}

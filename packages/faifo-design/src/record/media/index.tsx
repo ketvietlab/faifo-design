@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 import { EmptyState, LoadingState, Notice } from '../../primitives/feedback/index.tsx'
 
@@ -14,7 +13,7 @@ export type ThumbnailProps = {
 }
 
 /** Square object media for list rows and ContentCard.leading; people use Avatar. */
-export const Thumbnail = (props: ThumbnailProps): TemplateResult => (
+export const Thumbnail = (props: ThumbnailProps): RenderResult => (
   <span
     data-ui="thumbnail"
     data-size={props.size ?? 'default'}
@@ -36,7 +35,7 @@ export type AttachmentItem = {
   id: string
   name: string
   href?: string
-  meta?: JSXChild
+  meta?: RenderChild
   redacted?: boolean
 }
 
@@ -46,7 +45,7 @@ export const Attachments = (props: {
   loading?: boolean
   error?: string | null
   redactedLabel?: string
-}): TemplateResult => {
+}): RenderResult => {
   if (props.loading) return <LoadingState label="Loading attachments" />
   if (props.error) return <Notice title="Attachments unavailable" message={props.error} tone="danger" />
   if (!props.items.length) return <EmptyState title="No attachments" message="No files have been attached." />
@@ -74,7 +73,7 @@ export type MediaItem = {
   id: string
   src?: string
   alt: string
-  caption?: JSXChild
+  caption?: RenderChild
   href?: string
   redacted?: boolean
 }
@@ -83,7 +82,7 @@ export const MediaGallery = (props: {
   items: readonly MediaItem[]
   emptyTitle?: string
   redactedLabel?: string
-}): TemplateResult => {
+}): RenderResult => {
   if (!props.items.length)
     return <EmptyState title={props.emptyTitle ?? 'No media'} message="No media is available." />
   return (

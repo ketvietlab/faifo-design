@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
 
 export const HOOKS = [
   'breadcrumbs',
@@ -41,7 +40,7 @@ export type BreadcrumbsProps = {
   overflowLabel?: string
 }
 
-export const Breadcrumbs = (props: BreadcrumbsProps): TemplateResult => {
+export const Breadcrumbs = (props: BreadcrumbsProps): RenderResult => {
   const limit = Math.max(3, Math.floor(props.maxItems ?? props.items.length))
   const overflow = props.items.length > limit
   const omitted = overflow ? props.items.slice(1, props.items.length - (limit - 2)) : []
@@ -104,12 +103,12 @@ export const Breadcrumbs = (props: BreadcrumbsProps): TemplateResult => {
 export type NavItemProps = {
   label: string
   href: string
-  leading?: JSXChild
+  leading?: RenderChild
   count?: number | string
   active?: boolean
 }
 
-export const NavItem = (props: NavItemProps): TemplateResult => (
+export const NavItem = (props: NavItemProps): RenderResult => (
   <a
     data-ui="nav-item"
     data-active={props.active === true ? 'true' : null}
@@ -126,7 +125,7 @@ export const NavItem = (props: NavItemProps): TemplateResult => (
   </a>
 )
 
-export const NavList = (props: { label: string; items: readonly NavItemProps[] }): TemplateResult => (
+export const NavList = (props: { label: string; items: readonly NavItemProps[] }): RenderResult => (
   <nav data-ui="nav-list" aria-label={props.label}>
     {each(
       props.items,
@@ -154,7 +153,7 @@ export type TabProps = TabItem & {
   controls?: string
 }
 
-export const Tab = (props: TabProps): TemplateResult => (
+export const Tab = (props: TabProps): RenderResult => (
   <a
     data-ui="tab"
     data-active={props.active === true ? 'true' : null}
@@ -173,7 +172,7 @@ export type TabsProps = {
   id?: string
   label: string
   items: readonly TabItem[]
-  extension?: JSXChild
+  extension?: RenderChild
   /** Panel controlled by these route-navigation tabs. */
   panelId?: string
 }
@@ -181,7 +180,7 @@ export type TabsProps = {
 const tabElementId = (tabsId: string, itemId: string): string =>
   `${tabsId}-${itemId.replace(/[^a-zA-Z0-9_-]+/gu, '-')}-tab`
 
-export const Tabs = (props: TabsProps): TemplateResult => (
+export const Tabs = (props: TabsProps): RenderResult => (
   <nav data-ui="tabs" data-pattern="tabs" aria-label={props.label}>
     {each(
       props.items,
@@ -201,7 +200,7 @@ export const Tabs = (props: TabsProps): TemplateResult => (
 export type TabPanelProps = {
   id?: string
   labelledBy?: string
-  body: JSXChild
+  body: RenderChild
   /** Page content participates in the containing page's scroll, rather than trapping it. */
   scroll?: 'panel' | 'page'
 }
@@ -210,7 +209,7 @@ export type TabPanelProps = {
  * Content associated with route-navigation tabs. It owns scrolling and vertical
  * rhythm, but deliberately adds no left or right padding.
  */
-export const TabPanel = (props: TabPanelProps): TemplateResult => (
+export const TabPanel = (props: TabPanelProps): RenderResult => (
   <section
     data-ui="tab-panel"
     data-scroll={props.scroll}
@@ -226,16 +225,16 @@ export type TabbedViewProps = {
   id: string
   label: string
   items: readonly TabItem[]
-  body: JSXChild
+  body: RenderChild
   /** Stable content above the tab bar, such as a record summary or issues. */
-  context?: JSXChild
-  extension?: JSXChild
+  context?: RenderChild
+  extension?: RenderChild
   /** Use page for unbounded routed content; panel retains bounded modal scrolling. */
   scroll?: 'panel' | 'page'
 }
 
 /** A complete tabbed region with one stable navigation bar and one content panel. */
-export const TabbedView = (props: TabbedViewProps): TemplateResult => {
+export const TabbedView = (props: TabbedViewProps): RenderResult => {
   const tabsId = `${props.id}-tabs`
   const panelId = `${props.id}-panel`
   const active = props.items.find((item) => item.active === true)

@@ -1,4 +1,4 @@
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderChild, RenderResult } from '../../renderer.ts'
 import { pageIdentity } from '../page-shell.tsx'
 
 export const HOOKS = [
@@ -21,12 +21,12 @@ export const HOOKS = [
 
 export type ListPageProps = {
   title: string
-  body: JSXChild
+  body: RenderChild
   /**
    * A narrow application context strip above the page identity. The application
    * owns its breadcrumbs and organisation switcher; the pattern owns the slot.
    */
-  context?: JSXChild
+  context?: RenderChild
   /**
    * `operational` is the full workspace composition used by application collection
    * screens. The unadorned variant remains available for embedded specimens.
@@ -34,25 +34,25 @@ export type ListPageProps = {
   variant?: 'operational'
   eyebrow?: string | null
   /** Short operational guidance shown below the title and above controls. */
-  description?: JSXChild
+  description?: RenderChild
   /** Primary actions beside the title of an operational page, above its query controls. */
-  headerActions?: JSXChild
+  headerActions?: RenderChild
   /** Tool actions follow query controls by default, or join primary actions in the header. */
-  actions?: JSXChild
+  actions?: RenderChild
   /** Place operational tools next to primary header actions without a separate body row. */
   actionsPlacement?: 'header'
   /** Hide only the operational tool slot without unmounting associated forms or hiding primary actions. */
   actionsHidden?: boolean
-  controls?: JSXChild
+  controls?: RenderChild
   /**
    * Commands for the rows the reader has checked. They take the place of the
    * query controls while a selection exists, right beside the checkboxes that
    * made it, and give the place back when it is cleared. The slot starts hidden;
    * the selection runtime reveals it.
    */
-  selection?: JSXChild
-  status?: JSXChild
-  footer?: JSXChild
+  selection?: RenderChild
+  status?: RenderChild
+  footer?: RenderChild
   /** The island owns timing; the pattern owns stale-result emphasis. */
   busy?: boolean
   dimmed?: boolean
@@ -65,7 +65,7 @@ export type ListPageProps = {
  * pattern owns their order and rhythm: identity and optional primary actions,
  * query controls, optional separate tools, then the collection itself.
  */
-export const ListPage = (props: ListPageProps): TemplateResult => {
+export const ListPage = (props: ListPageProps): RenderResult => {
   const operational = props.variant === 'operational'
   const headerTools = operational && props.actionsPlacement === 'header'
   const headerActions =

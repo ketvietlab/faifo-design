@@ -5,8 +5,9 @@
 // mounts it through its own island runtime (see `defineIsland` in `@ketvietlab/ketjs-view`)
 // and supplies the `manager` config that names which functions to call.
 
-import { each, effect, signal } from '@ketvietlab/ketjs-view'
-import type { IslandController, IslandProps, TemplateResult } from '@ketvietlab/ketjs-view'
+import { effect, signal } from '@ketvietlab/ketjs-view'
+import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
+import { each, type RenderResult } from '../../renderer.ts'
 import { relationMenuPlacement } from './placement.ts'
 import { searchText } from '../faifo-grid/values.ts'
 import { restoreRelationSelectionFocus } from './focus.ts'
@@ -530,7 +531,7 @@ export function createRelationSelectView(
   }
 
   // The editor's fields are the design system's own Field, so they read as every other form does.
-  const editorField = (field: RelationEditorField): TemplateResult => {
+  const editorField = (field: RelationEditorField): RenderResult => {
     const held = editor()?.row ?? manager?.saveDefaults ?? {}
     return Field({
       id: `${islandId}-relation-editor-${field.name}`,
@@ -544,7 +545,7 @@ export function createRelationSelectView(
   }
 
   const editorFormId = `${islandId}-relation-editor`
-  const editorActions = (): TemplateResult => (
+  const editorActions = (): RenderResult => (
     <div data-ui="action-group">
       <button
         data-ui="action"
@@ -561,7 +562,7 @@ export function createRelationSelectView(
   )
   // The form is the dialog's whole body, whether it opened from a typed name or from the
   // list: one column of fields, its actions in the dialog's footer.
-  const editorForm = (): TemplateResult => (
+  const editorForm = (): RenderResult => (
     <form
       data-ui="relation-editor"
       data-presentation={quick() ? 'plain' : undefined}
@@ -628,7 +629,7 @@ export function createRelationSelectView(
           : (at + step + items.length) % items.length
     items[next]?.focus()
   }
-  const rowMenuView = (row: RelationRow, id: string): TemplateResult => {
+  const rowMenuView = (row: RelationRow, id: string): RenderResult => {
     const shown = rowMenu()?.id === id
     return (
       <div data-ui="relation-row-menu" data-placement={shown ? rowMenu()?.placement : undefined}>
@@ -691,7 +692,7 @@ export function createRelationSelectView(
     )
   }
 
-  const managerRow = (row: RelationRow): TemplateResult => {
+  const managerRow = (row: RelationRow): RenderResult => {
     const id = rowId(row)
     const description = rowDescription(row)
     const pending = pendingRemove() === id
@@ -755,7 +756,7 @@ export function createRelationSelectView(
   }
 
   // What the dialog is doing names it: browsing, adding a record, or editing the one named beside the verb.
-  const dialogHeading = (): TemplateResult | string => {
+  const dialogHeading = (): RenderResult | string => {
     const editing = editor()
     if (!editing) return labels.dialogTitle
     if (!editing.id) return labels.createTitle ?? labels.create
@@ -766,7 +767,7 @@ export function createRelationSelectView(
     )
   }
 
-  const dialogView = (): TemplateResult => (
+  const dialogView = (): RenderResult => (
     <div data-ui="modal-layer" data-presentation="dialog">
       <button data-ui="modal-backdrop" type="button" aria-label={labels.close} onClick={closeDialog}>
         <span>{labels.close}</span>
@@ -938,7 +939,7 @@ export function createRelationSelectView(
     }
     if (event.key === 'Tab') open.set(false)
   }
-  const tagsView = (): TemplateResult => (
+  const tagsView = (): RenderResult => (
     <div
       data-ui="relation-select"
       data-presentation="tags"

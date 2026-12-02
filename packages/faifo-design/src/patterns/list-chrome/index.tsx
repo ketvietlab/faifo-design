@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
 import { Button, LinkButton } from '../../primitives/actions.tsx'
 import type { ActionVariant } from '../../primitives/actions.tsx'
 import { Icon } from '../../primitives/icon/index.tsx'
@@ -59,7 +58,7 @@ export type BulkActionsProps = {
    * `bulk-count` and `data-has-selection` current.
    */
   selectedCount?: number
-  summary?: JSXChild
+  summary?: RenderChild
   /** Clears the selection by navigation. Without it, `clearLabel` asks the table bound to `form` to clear. */
   clearHref?: string | null
   clearLabel?: string
@@ -75,7 +74,7 @@ export type PagerPage = {
 }
 
 export type PagerBarProps = {
-  summary?: JSXChild
+  summary?: RenderChild
   previousHref?: string | null
   nextHref?: string | null
   previousLabel?: string
@@ -95,7 +94,7 @@ export type ListChromeProps = {
    * Filters that pick from a list rather than toggle — a `Menu` each, whose
    * default size is the facets' height. They lead the facet row.
    */
-  filterMenus?: JSXChild
+  filterMenus?: RenderChild
   /**
    * Folds the filter menus, facets, views and sort into one disclosure on a
    * phone, where they would take several lines; wider screens show them in the
@@ -109,14 +108,14 @@ export type ListChromeProps = {
    * query row at its own width; views, sort and actions sit at the end of that row, level with its
    * search bar, and wrap under it where the row runs out.
    */
-  query?: JSXChild
+  query?: RenderChild
   facets?: readonly ListFacet[]
   views?: readonly ListFacet[]
   sort?: ListSort
-  status?: JSXChild
-  actions?: JSXChild
+  status?: RenderChild
+  actions?: RenderChild
   /** Full-width command form, separate from the inline toolbar actions. */
-  commands?: JSXChild
+  commands?: RenderChild
   bulk?: BulkActionsProps
   /** Replace the query toolbar while controlled page selection is nonempty. */
   bulkPresentation?: 'below' | 'replace'
@@ -158,7 +157,7 @@ export const HOOKS = [
   'pager-link',
 ] as const
 
-const hiddenFields = (fields: Readonly<Record<string, string>> | undefined): JSXChild =>
+const hiddenFields = (fields: Readonly<Record<string, string>> | undefined): RenderChild =>
   fields
     ? each(
         Object.entries(fields),
@@ -167,7 +166,7 @@ const hiddenFields = (fields: Readonly<Record<string, string>> | undefined): JSX
       )
     : ''
 
-const SearchControl = (props: ListSearch): TemplateResult => (
+const SearchControl = (props: ListSearch): RenderResult => (
   <form data-ui="list-search" action={props.action} method="get" role="search">
     {hiddenFields(props.hidden)}
     <label data-ui="list-search-label" for={props.id ?? `${props.name ?? 'q'}-search`}>
@@ -193,7 +192,7 @@ const FacetNav = (props: {
   ui: 'list-facets' | 'list-view-switch'
   itemUi: string
   items: readonly ListFacet[]
-}): TemplateResult => (
+}): RenderResult => (
   <nav data-ui={props.ui} aria-label={props.label}>
     {each(
       props.items,
@@ -213,7 +212,7 @@ const FacetNav = (props: {
   </nav>
 )
 
-const SortControl = (props: ListSort): TemplateResult => (
+const SortControl = (props: ListSort): RenderResult => (
   <form data-ui="list-sort" action={props.action} method="get">
     {hiddenFields(props.hidden)}
     <label data-ui="list-sort-label" for={props.id ?? `${props.name ?? 'sort'}-select`}>
@@ -239,7 +238,7 @@ const SortControl = (props: ListSort): TemplateResult => (
   </form>
 )
 
-export const BulkActions = (props: BulkActionsProps): TemplateResult => (
+export const BulkActions = (props: BulkActionsProps): RenderResult => (
   <div
     data-ui="bulk-actions"
     data-form={props.form ?? null}
@@ -298,7 +297,7 @@ export const BulkActions = (props: BulkActionsProps): TemplateResult => (
   </div>
 )
 
-export const PagerBar = (props: PagerBarProps): TemplateResult => (
+export const PagerBar = (props: PagerBarProps): RenderResult => (
   <nav data-ui="pager-bar" aria-label={props.label ?? 'Pagination'}>
     {props.summary !== undefined && <span data-ui="pager-summary">{props.summary}</span>}
     {props.pages && props.pages.length > 0 && (
@@ -332,7 +331,7 @@ export const PagerBar = (props: PagerBarProps): TemplateResult => (
 
 // A step is the same link whether it leads anywhere or not, so a runtime that pages in place keeps the
 // focus on the step that reached the end: without an address it is a disabled link, out of the tab order.
-const pagerStep = (href: string | null | undefined, rel: 'prev' | 'next', label: string): TemplateResult => (
+const pagerStep = (href: string | null | undefined, rel: 'prev' | 'next', label: string): RenderResult => (
   <a
     data-ui="pager-link"
     data-disabled={href ? null : 'true'}
@@ -347,7 +346,7 @@ const pagerStep = (href: string | null | undefined, rel: 'prev' | 'next', label:
   </a>
 )
 
-export const ListChrome = (props: ListChromeProps): TemplateResult => {
+export const ListChrome = (props: ListChromeProps): RenderResult => {
   const filterRow =
     props.filterMenus !== undefined ||
     (props.facets?.length ?? 0) > 0 ||

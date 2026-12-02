@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 import { Text } from '../../primitives/status/index.tsx'
 import type { Tone } from '../../primitives/status.tsx'
@@ -59,12 +58,12 @@ export const HOOKS = [
 
 export { AppShell, Page, PageHeader, RecordCanvas, RecordSection } from '../shell.tsx'
 
-const Items = (props: { items: readonly JSXChild[] }): TemplateResult => (
+const Items = (props: { items: readonly RenderChild[] }): RenderResult => (
   <>
     {each(
       props.items,
       (_, index) => index,
-      // biome-ignore lint/complexity/noUselessFragments: `each` requires a TemplateResult callback.
+      // biome-ignore lint/complexity/noUselessFragments: `each` requires a RenderResult callback.
       (item) => (typeof item === 'string' || typeof item === 'number' ? <span>{item}</span> : <>{item}</>),
     )}
   </>
@@ -83,7 +82,7 @@ const gapAttributes = (gap: ResponsiveGap | undefined, fallback: LayoutGap) => (
  * an item. `print` says how the stack behaves on a printed page.
  */
 export const Stack = (props: {
-  items: readonly JSXChild[]
+  items: readonly RenderChild[]
   gap?: ResponsiveGap
   inlineAlign?: 'start' | 'center' | 'end' | 'stretch'
   divided?: boolean
@@ -92,7 +91,7 @@ export const Stack = (props: {
    * on one; `omit` leaves out what only serves the screen, such as a way back or a printing hint.
    */
   print?: 'keep' | 'omit'
-}): TemplateResult => (
+}): RenderResult => (
   <div
     data-ui="stack"
     data-pattern="stack"
@@ -106,12 +105,12 @@ export const Stack = (props: {
 )
 
 export const Inline = (props: {
-  items: readonly JSXChild[]
+  items: readonly RenderChild[]
   gap?: ResponsiveGap
   align?: 'start' | 'center' | 'end' | 'between'
   blockAlign?: 'start' | 'center' | 'end' | 'baseline' | 'stretch'
   wrap?: boolean
-}): TemplateResult => (
+}): RenderResult => (
   <div
     data-ui="inline"
     {...gapAttributes(props.gap, 'compact')}
@@ -131,13 +130,13 @@ export const Inline = (props: {
  * follows the room it has (beside an open sidebar) rather than the viewport.
  */
 export const Grid = (props: {
-  items: readonly JSXChild[]
+  items: readonly RenderChild[]
   columns?: 2 | 3 | 4
   mobileColumns?: 1 | 2
   gap?: ResponsiveGap
   align?: 'start' | 'stretch'
   minimum?: 'compact' | 'default' | 'wide'
-}): TemplateResult => (
+}): RenderResult => (
   <div
     data-ui="grid"
     data-columns={String(props.columns ?? 3)}
@@ -153,28 +152,28 @@ export const Grid = (props: {
 export type CardGridProps<T> = {
   items: readonly T[]
   id: (item: T) => unknown
-  card: (item: T) => TemplateResult
+  card: (item: T) => RenderResult
   minimum?: 'compact' | 'default' | 'wide'
 }
 
 /** An adaptive card collection; unlike `Grid`, column count follows available width. */
-export const CardGrid = <T,>(props: CardGridProps<T>): TemplateResult => (
+export const CardGrid = <T,>(props: CardGridProps<T>): RenderResult => (
   <div data-ui="card-grid" data-minimum={props.minimum === 'default' ? null : props.minimum}>
     {each(props.items, props.id, (item) => props.card(item))}
   </div>
 )
 
 export const Surface = (props: {
-  body: JSXChild
+  body: RenderChild
   title?: string
   /** One line under the title. A dashboard block keeps its heading, context and content in one card. */
   description?: string | null
-  actions?: JSXChild
+  actions?: RenderChild
   tone?: 'default' | 'subtle' | 'raised'
   padding?: 'none' | 'compact' | 'default'
   /** The card's anchor, for a link elsewhere on the page that points at it (`#id`). */
   id?: string
-}): TemplateResult => (
+}): RenderResult => (
   <div
     data-ui="surface"
     id={props.id}
@@ -210,12 +209,12 @@ export const Surface = (props: {
  */
 export const Disclosure = (props: {
   summary: string
-  meta?: JSXChild
+  meta?: RenderChild
   /** What the line starts with, before its label: a small image or icon of the item (a variant's photo). */
-  leading?: JSXChild
-  body: JSXChild
+  leading?: RenderChild
+  body: RenderChild
   open?: boolean
-}): TemplateResult => (
+}): RenderResult => (
   <details data-ui="disclosure" open={props.open === true ? true : undefined}>
     <summary data-ui="disclosure-summary">
       {props.meta === undefined && props.leading === undefined ? (
@@ -235,16 +234,16 @@ export const Disclosure = (props: {
 
 export const Section = (props: {
   title: string
-  body: JSXChild
+  body: RenderChild
   description?: string | null
   eyebrow?: string | null
-  actions?: JSXChild
+  actions?: RenderChild
   /**
    * Names the section by its title. Give one when sections repeat the same fields (one per guest, one per
    * line): a field's label alone ("Name") then does not say whose it is.
    */
   id?: string | null
-}): TemplateResult => (
+}): RenderResult => (
   <section
     data-ui="section"
     id={props.id ?? undefined}
@@ -268,25 +267,25 @@ export type ContentCardProps = {
   title: string
   eyebrow?: string | null
   summary?: string | null
-  leading?: JSXChild
-  media?: JSXChild
+  leading?: RenderChild
+  media?: RenderChild
   /**
    * `top` (default) runs `media` edge to edge above the card. `start` keeps a square
    * picture beside all of the card's content, for catalogue items whose image identifies
    * them; the `meta` row then holds the item's key figure (a price) at the content's end.
    */
   mediaPlacement?: 'top' | 'start'
-  status?: JSXChild
-  body?: JSXChild
-  meta?: JSXChild
-  actions?: JSXChild
+  status?: RenderChild
+  body?: RenderChild
+  meta?: RenderChild
+  actions?: RenderChild
   href?: string | null
   selected?: boolean
   tone?: 'default' | 'subtle' | 'raised'
   padding?: 'compact' | 'default'
 }
 
-export const ContentCard = (props: ContentCardProps): TemplateResult => {
+export const ContentCard = (props: ContentCardProps): RenderResult => {
   const besideMedia = props.media !== undefined && props.mediaPlacement === 'start'
   const content = (
     <>
@@ -327,16 +326,16 @@ export type KanbanCardProps = {
   id: string
   title: string
   href?: string | null
-  media?: JSXChild
-  meta?: JSXChild
+  media?: RenderChild
+  meta?: RenderChild
   note?: string | null
-  actions?: JSXChild
+  actions?: RenderChild
   selected?: boolean
   /** Native drag source; the product runtime validates and handles the move. */
   draggable?: boolean
 }
 
-export const KanbanCard = (props: KanbanCardProps): TemplateResult => (
+export const KanbanCard = (props: KanbanCardProps): RenderResult => (
   <article
     data-ui="kanban-card"
     data-key={props.id}
@@ -364,14 +363,14 @@ export const KanbanCard = (props: KanbanCardProps): TemplateResult => (
 export type KanbanGridProps<T> = {
   rows: readonly T[]
   id: (row: T) => unknown
-  card: (row: T) => TemplateResult
+  card: (row: T) => RenderResult
   /** A lane remains a usable drop target even when rows is empty. */
   dropTarget?: string
   dropLabel?: string
   emptyLabel?: string
 }
 
-export const KanbanGrid = <T,>(props: KanbanGridProps<T>): TemplateResult => (
+export const KanbanGrid = <T,>(props: KanbanGridProps<T>): RenderResult => (
   <div data-ui="kanban" data-drop-target={props.dropTarget} role="group" aria-label={props.dropLabel}>
     {each(props.rows, props.id, (row) => props.card(row))}
     {props.dropTarget && props.rows.length === 0 && (
@@ -414,10 +413,10 @@ export const Metric = (props: {
    * A glyph naming the quantity, in a tile beside it. Decorative: the label is
    * the name of the number, so this is hidden from assistive technology.
    */
-  icon?: JSXChild
+  icon?: RenderChild
   href?: string | null
   change?: MetricChange | null
-}): TemplateResult => {
+}): RenderResult => {
   const attributes = {
     'data-ui': 'metric',
     'data-tone': props.tone ?? 'neutral',

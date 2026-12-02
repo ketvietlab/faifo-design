@@ -1,6 +1,5 @@
+import { each, type RenderResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
-import { each } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
 
 export const HOOKS = [
   'timeframe',
@@ -49,7 +48,7 @@ export type TimeframeFilterProps = {
  * script. The resolved range and the build time sit beside the choice, because
  * a period label alone does not say what a number covers.
  */
-export const TimeframeFilter = (props: TimeframeFilterProps): TemplateResult => {
+export const TimeframeFilter = (props: TimeframeFilterProps): RenderResult => {
   const active = props.options.find((option) => option.active) ?? props.options[0]
   return (
     <div data-ui="timeframe" role="group" aria-label={props.label}>

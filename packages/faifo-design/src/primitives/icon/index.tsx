@@ -1,5 +1,4 @@
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
-
+import type { RenderResult } from '../../renderer.ts'
 import { portoFaifoSymbols } from './porto-faifo.generated.ts'
 
 export const HOOKS = ['icon'] as const
@@ -15,7 +14,7 @@ export type IconProps = {
 
 const opticalSize = { small: 16, default: 20, large: 24 } as const
 
-export const Icon = (props: IconProps): TemplateResult => {
+export const Icon = (props: IconProps): RenderResult => {
   const size = props.size ?? 'default'
   const geometry = opticalSize[size]
   const paths: { d: string; opacity?: string }[] = portoFaifoSymbols[props.name][geometry]

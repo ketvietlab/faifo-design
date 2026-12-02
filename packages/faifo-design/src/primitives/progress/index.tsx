@@ -1,4 +1,4 @@
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderResult } from '../../renderer.ts'
 
 export const HOOKS = [
   'progress',
@@ -16,7 +16,7 @@ export const Progress = (props: {
   tone?: ProgressTone
   showValue?: boolean
   size?: 'small' | 'default' | 'large'
-}): TemplateResult => {
+}): RenderResult => {
   const value = Number.isFinite(props.value) ? Math.max(0, Math.min(100, props.value)) : 0
   return (
     <div data-ui="progress" data-tone={props.tone ?? 'primary'} data-size={props.size ?? 'default'}>

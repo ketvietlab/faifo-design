@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
 import { Progress } from '../../primitives/progress/index.tsx'
 import type { Tone } from '../../primitives/status/index.tsx'
 
@@ -18,7 +17,7 @@ export type ToastProps = {
   title: string
   message?: string
   tone?: Tone
-  actions?: JSXChild
+  actions?: RenderChild
   /**
    * How far the work this toast reports has got, for work that runs in the background
    * (an import). The bar and its label are not announced: a live region would read every
@@ -27,7 +26,7 @@ export type ToastProps = {
   progress?: { value: number; label: string }
 }
 
-export const Toast = (props: ToastProps): TemplateResult => (
+export const Toast = (props: ToastProps): RenderResult => (
   <article
     data-ui="toast"
     data-tone={props.tone ?? 'neutral'}
@@ -46,7 +45,7 @@ export const Toast = (props: ToastProps): TemplateResult => (
   </article>
 )
 
-export const ToastRegion = (props: { label: string; toasts: readonly ToastProps[] }): TemplateResult => (
+export const ToastRegion = (props: { label: string; toasts: readonly ToastProps[] }): RenderResult => (
   <section data-ui="toast-region" aria-label={props.label} aria-live="polite" aria-relevant="additions text">
     {each(
       props.toasts,

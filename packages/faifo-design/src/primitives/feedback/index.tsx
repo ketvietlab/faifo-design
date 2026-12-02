@@ -1,8 +1,8 @@
+import type { RenderChild, RenderResult } from '../../renderer.ts'
 import { Icon } from '../icon/index.tsx'
 import type { IconName } from '../icon/index.tsx'
 import { Text } from '../status/index.tsx'
 import { Skeleton } from '../../interactions/skeleton/index.tsx'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 
 export const HOOKS = [
   'notice',
@@ -35,9 +35,9 @@ export const Notice = (props: {
   title: string
   message: string
   tone?: NoticeTone
-  actions?: JSXChild
+  actions?: RenderChild
   announcement?: 'off' | 'polite' | 'assertive'
-}): TemplateResult => (
+}): RenderResult => (
   <aside
     data-ui="notice"
     data-pattern="notice"
@@ -88,11 +88,11 @@ const EMPTY_BADGES: Record<EmptyVisual, IconName> = {
 export const EmptyState = (props: {
   title: string
   message: string
-  actions?: JSXChild
+  actions?: RenderChild
   visual?: EmptyVisual
   /** Replaces the badge glyph of the chosen visual. */
   icon?: IconName
-}): TemplateResult => {
+}): RenderResult => {
   const visual = props.visual ?? 'empty'
   return (
     <div data-ui="empty" data-visual={visual} role="status">
@@ -129,7 +129,7 @@ export const EmptyState = (props: {
   )
 }
 
-export const LoadingState = (props: { label: string; lines?: number }): TemplateResult => (
+export const LoadingState = (props: { label: string; lines?: number }): RenderResult => (
   <div data-ui="loading" role="status" aria-live="polite">
     <span data-ui="loading-label">{props.label}</span>
     <Skeleton label={props.label} lines={props.lines} decorative />

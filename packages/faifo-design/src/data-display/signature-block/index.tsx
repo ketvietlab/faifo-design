@@ -1,4 +1,4 @@
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderResult } from '../../renderer.ts'
 
 export const HOOKS = [
   'signature-block',
@@ -21,7 +21,7 @@ export type SignatureBlockProps = {
  * name under it. Its geometry (the room to sign, the line for a name not yet known) is the component's;
  * a parent `Grid` sets several side by side.
  */
-export const SignatureBlock = (props: SignatureBlockProps): TemplateResult => (
+export const SignatureBlock = (props: SignatureBlockProps): RenderResult => (
   <div data-ui="signature-block">
     <p data-ui="signature-block-label">{props.label}</p>
     {props.hint ? <p data-ui="signature-block-hint">{props.hint}</p> : null}

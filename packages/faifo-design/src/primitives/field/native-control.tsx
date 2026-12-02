@@ -1,10 +1,9 @@
+import { each, type RenderResult } from '../../renderer.ts'
 import { Icon } from '../icon/index.tsx'
-import { each } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
 import type { FieldProps } from './index.tsx'
 import { formatLocaleNumber } from '../../runtime/number-entry.js'
 
-const NativeInput = (props: FieldProps, describedBy: string | null): TemplateResult => {
+const NativeInput = (props: FieldProps, describedBy: string | null): RenderResult => {
   if (props.control !== undefined) return <>{props.control}</>
   // A localized number is text the reader types in their own marks; the runtime submits the plain decimal.
   const localized = Boolean(props.numberLocale) && (props.type === 'number' || props.type === 'decimal')
@@ -125,7 +124,7 @@ const NativeInput = (props: FieldProps, describedBy: string | null): TemplateRes
   )
 }
 
-export const NativeFieldControl = (props: FieldProps, description: string | null): TemplateResult => {
+export const NativeFieldControl = (props: FieldProps, description: string | null): RenderResult => {
   if (props.control !== undefined) return <>{props.control}</>
   const input = NativeInput(props, description)
   if (

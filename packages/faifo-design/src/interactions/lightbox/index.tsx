@@ -1,3 +1,4 @@
+import { each, type RenderResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 // A Fancybox-style image viewer, as a ketjs-view island: a thumbnail (or a row of
 // them) that opens a full-screen stage over several images, with zoom (buttons,
@@ -9,8 +10,8 @@ import { Icon } from '../../primitives/icon/index.tsx'
 // change on every pointer move. A consuming app mounts it through its own island
 // runtime; everything it needs (the images, the labels) arrives as JSON props.
 
-import { each, signal } from '@ketvietlab/ketjs-view'
-import type { IslandController, IslandProps, TemplateResult } from '@ketvietlab/ketjs-view'
+import { signal } from '@ketvietlab/ketjs-view'
+import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
 
 export const HOOKS = [
   'lightbox',
@@ -79,7 +80,7 @@ export type LightboxController = {
   open: (items: readonly LightboxItem[], at: number, trigger: EventTarget | null) => void
   close: () => void
   isOpen: () => boolean
-  layer: () => TemplateResult | null
+  layer: () => RenderResult | null
   attach: (lifetime: AbortSignal) => void
 }
 
@@ -175,7 +176,7 @@ export function createLightbox(labels: LightboxLabels, id = 'lightbox'): Lightbo
     if (gesture) gesture = { ...gesture, start: centerOf(), origin: pan(), zoom: zoom(), distance: null }
   }
 
-  const layer = (): TemplateResult | null => {
+  const layer = (): RenderResult | null => {
     const set = items()
     const item = set[index()]
     if (!open() || !item) return null
@@ -347,7 +348,7 @@ export function createLightboxView(props: LightboxIslandProps): IslandController
   const items = config.items
   const viewer = createLightbox(labels, id)
 
-  const thumbs = (): TemplateResult => {
+  const thumbs = (): RenderResult => {
     const shown = config.thumbnails === 'all' ? items : items.slice(0, 1)
     if (!shown.length)
       return (
@@ -389,7 +390,7 @@ export const LightboxThumb = (props: {
   labels: Pick<LightboxLabels, 'open'>
   size?: 'small' | 'medium' | 'large'
   onOpen: (trigger: EventTarget | null) => void
-}): TemplateResult => (
+}): RenderResult => (
   <button
     type="button"
     data-ui="lightbox-thumb"

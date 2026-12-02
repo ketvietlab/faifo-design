@@ -1,4 +1,4 @@
-import { each, type JSXChild, type TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
 import { Button } from '../../primitives/actions/index.tsx'
 import { reorderClick, reorderDragStart, reorderDragOver, reorderDrop } from './runtime.ts'
 
@@ -14,12 +14,12 @@ export type ReorderListProps = {
   id: string
   name: string
   label: string
-  items: readonly { id: string; content: JSXChild }[]
+  items: readonly { id: string; content: RenderChild }[]
   disabled?: boolean
   labels: { add: string; remove: string; up: string; down: string; drag: string; empty: string }
 }
 /** Editable content stays caller-owned; this control emits its ordered ids through a native change event. */
-export const ReorderList = (props: ReorderListProps): TemplateResult => (
+export const ReorderList = (props: ReorderListProps): RenderResult => (
   // biome-ignore lint/a11y/useKeyWithClickEvents: Delegates clicks from native buttons, which already handle Enter and Space.
   <div
     id={props.id}

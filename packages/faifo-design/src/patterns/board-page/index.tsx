@@ -1,4 +1,4 @@
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderResult } from '../../renderer.ts'
 import { workspacePage, type WorkspacePageProps } from '../workspace-page.tsx'
 
 export const HOOKS = [
@@ -30,5 +30,5 @@ export type BoardPageProps = Omit<WorkspacePageProps, 'layout'>
  *
  * @deprecated Compose canvas recipes with WorkspacePage layout="canvas".
  */
-export const BoardPage = (props: BoardPageProps): TemplateResult =>
+export const BoardPage = (props: BoardPageProps): RenderResult =>
   workspacePage({ ...props, layout: 'canvas' }, 'board-page')

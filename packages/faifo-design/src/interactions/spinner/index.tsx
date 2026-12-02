@@ -1,10 +1,10 @@
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderResult } from '../../renderer.ts'
 
 export const HOOKS = ['spinner', 'visually-hidden'] as const
 
 export type SpinnerProps = { label: string; size?: 'small' | 'default' | 'large'; decorative?: boolean }
 
-export const Spinner = (props: SpinnerProps): TemplateResult => (
+export const Spinner = (props: SpinnerProps): RenderResult => (
   <span
     data-ui="spinner"
     data-size={props.size ?? 'default'}

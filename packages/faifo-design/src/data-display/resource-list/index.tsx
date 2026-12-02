@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
 import { EmptyState, LoadingState } from '../../primitives/feedback/index.tsx'
 import { PagerBar } from '../../patterns/list-chrome/index.tsx'
 import type { PagerBarProps } from '../../patterns/list-chrome/index.tsx'
@@ -16,9 +15,9 @@ export type ResourceListProps<Row> = {
   rows: readonly Row[]
   id: (row: Row) => string
   href: (row: Row) => string
-  primary: (row: Row) => JSXChild
-  secondary?: (row: Row) => JSXChild
-  meta?: (row: Row) => JSXChild
+  primary: (row: Row) => RenderChild
+  secondary?: (row: Row) => RenderChild
+  meta?: (row: Row) => RenderChild
   selectedIds?: readonly string[]
   /** The item open beside the list (master-detail): marked for sight and as `aria-current`. */
   currentId?: string | null
@@ -31,7 +30,7 @@ export type ResourceListProps<Row> = {
   pager?: PagerBarProps
 }
 
-export const ResourceList = <Row,>(props: ResourceListProps<Row>): TemplateResult => {
+export const ResourceList = <Row,>(props: ResourceListProps<Row>): RenderResult => {
   if (props.loading) return <LoadingState label={props.loadingLabel ?? 'Loading resources'} />
   if (props.rows.length === 0)
     return (

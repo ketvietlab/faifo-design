@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 import { Text } from '../../primitives/status/index.tsx'
 
@@ -40,7 +39,7 @@ export const StagePath = (props: {
   /** Read after a passed step's name, for example "completed". */
   completeLabel: string
   steps: readonly StagePathStep[]
-}): TemplateResult => (
+}): RenderResult => (
   <ol data-ui="stage-path" aria-label={props.label}>
     {each(
       props.steps,

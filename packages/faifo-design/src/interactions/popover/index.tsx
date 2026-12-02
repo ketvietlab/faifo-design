@@ -1,13 +1,13 @@
+import type { RenderChild, RenderResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 
 export const HOOKS = ['popover', 'popover-trigger', 'popover-panel', 'popover-close'] as const
 
 export type PopoverProps = {
   id: string
   label: string
-  trigger: JSXChild
-  body: JSXChild
+  trigger: RenderChild
+  body: RenderChild
   open: boolean
   openHref: string
   closeHref: string
@@ -15,7 +15,7 @@ export type PopoverProps = {
   placement?: 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end'
 }
 
-export const Popover = (props: PopoverProps): TemplateResult => (
+export const Popover = (props: PopoverProps): RenderResult => (
   <span data-ui="popover" data-open={String(props.open)} data-placement={props.placement ?? 'bottom-start'}>
     <a
       data-ui="popover-trigger"

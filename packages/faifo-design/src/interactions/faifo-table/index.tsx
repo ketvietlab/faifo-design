@@ -1,6 +1,7 @@
+import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
-import { each, effect, signal } from '@ketvietlab/ketjs-view'
-import type { IslandController, IslandProps, JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { effect, signal } from '@ketvietlab/ketjs-view'
+import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
 import { Avatar, Badge, Code } from '../../primitives/status/index.tsx'
 import type { Tone } from '../../primitives/status/index.tsx'
 import { EmptyState, Notice } from '../../primitives/feedback/index.tsx'
@@ -171,7 +172,7 @@ export type FaifoTableConfig = {
 
 export type FaifoTableExtensions = Record<
   string,
-  (value: unknown, row: FaifoTableRow, options: Record<string, unknown> | undefined) => TemplateResult
+  (value: unknown, row: FaifoTableRow, options: Record<string, unknown> | undefined) => RenderResult
 >
 
 /** Server-owned collection cells keep their semantic markup and exact values.
@@ -179,7 +180,7 @@ export type FaifoTableExtensions = Record<
  * The same FaifoTable renderer and CSS serve both this surface and the island.
  */
 export type FaifoTableServerProps<Row> = {
-  columns: Array<Omit<FaifoTableColumn, 'format' | 'sortable'> & { cell: (row: Row) => JSXChild }>
+  columns: Array<Omit<FaifoTableColumn, 'format' | 'sortable'> & { cell: (row: Row) => RenderChild }>
   /** Keep column geometry stable across sorting, paging, grouping and loading. */
   layout?: 'auto' | 'fixed'
   rows: readonly Row[]
@@ -202,7 +203,7 @@ export type FaifoTableServerProps<Row> = {
   /** Initial read: non-interactive placeholders with the table's column/selection geometry. */
   loading?: { rows: number; lines?: Readonly<Record<string, 1 | 2>> }
   caption?: string | null
-  tools?: JSXChild
+  tools?: RenderChild
   responsive?: 'scroll' | 'stack'
   /** Collection-owned viewport budget. The table owns scrolling and sticky headings. */
   maxBlockSize?: string | null
@@ -237,12 +238,12 @@ type ServerRendering = {
   loading?: boolean
   selectionState?: FaifoTableServerProps<unknown>['selectionState']
   caption?: string | null
-  tools?: JSXChild
+  tools?: RenderChild
   responsive?: 'scroll' | 'stack'
   gutter?: 'compact'
 }
 
-export const FaifoTable = <Row,>(props: FaifoTableServerProps<Row>): TemplateResult => {
+export const FaifoTable = <Row,>(props: FaifoTableServerProps<Row>): RenderResult => {
   const wrap = (row: Row): FaifoTableRow => ({ id: props.id(row), source: row })
   const groups = (nodes: NonNullable<FaifoTableServerProps<Row>['groups']>): FaifoTableGroup[] =>
     nodes.map((node) => ({
@@ -312,7 +313,7 @@ export const FaifoTable = <Row,>(props: FaifoTableServerProps<Row>): TemplateRes
       maxBlockSize: props.maxBlockSize,
       gutter: props.gutter,
     },
-  ).view() as TemplateResult
+  ).view() as RenderResult
 }
 
 type FaifoTableIslandProps = IslandProps & { id: string; config: FaifoTableConfig }
@@ -599,7 +600,7 @@ export function createFaifoTableView(
   const rowHrefFor = (row: FaifoTableRow): string =>
     config.rowHrefTemplate ? config.rowHrefTemplate.replace('{id}', encodeURIComponent(idOf(row))) : ''
 
-  const renderCell = (row: FaifoTableRow, format: FaifoTableCellFormat): TemplateResult => {
+  const renderCell = (row: FaifoTableRow, format: FaifoTableCellFormat): RenderResult => {
     const value = row[format.field]
     switch (format.kind) {
       case 'text':
@@ -663,7 +664,7 @@ export function createFaifoTableView(
     return emphasis === 'group' || emphasis === 'total' ? emphasis : null
   }
 
-  const tableRow = (row: FaifoTableRow): TemplateResult => (
+  const tableRow = (row: FaifoTableRow): RenderResult => (
     <tr
       data-ui="ft-row"
       data-row={idOf(row)}
@@ -733,7 +734,7 @@ export function createFaifoTableView(
 
   const groupSpan = (): number => columns.length + (config.selection ? 1 : 0)
 
-  const groupRowView = (node: FaifoTableGroup, path: readonly string[], depth: number): TemplateResult => {
+  const groupRowView = (node: FaifoTableGroup, path: readonly string[], depth: number): RenderResult => {
     const open = openGroups().has(pathKey(path))
     const offset = node.offset ?? 0
     const hasPager =
@@ -811,7 +812,7 @@ export function createFaifoTableView(
     )
   }
 
-  const columnHeader = (column: FaifoTableColumn): TemplateResult => {
+  const columnHeader = (column: FaifoTableColumn): RenderResult => {
     const active = sort()?.field === column.key
     const direction = column.sortDirection ?? (active ? (sort()?.direction ?? null) : null)
     return (
@@ -855,7 +856,7 @@ export function createFaifoTableView(
     )
   }
 
-  const navigationPager = (links: { label: string; prev?: string; next?: string }): TemplateResult => (
+  const navigationPager = (links: { label: string; prev?: string; next?: string }): RenderResult => (
     <div data-ui="ft-pager">
       <span data-ui="ft-pager-label">{links.label}</span>
       {links.prev ? (
@@ -871,7 +872,7 @@ export function createFaifoTableView(
     </div>
   )
 
-  const pagerView = (): TemplateResult => {
+  const pagerView = (): RenderResult => {
     const totalPages = Math.max(1, Math.ceil(total() / pageSize))
     const from = total() === 0 ? 0 : (page() - 1) * pageSize + 1
     const to = Math.min(page() * pageSize, total())
@@ -904,7 +905,7 @@ export function createFaifoTableView(
     )
   }
 
-  const persistedInputs = (): TemplateResult | null =>
+  const persistedInputs = (): RenderResult | null =>
     config.selection && !server ? (
       <div data-ui="ft-select-persisted" aria-hidden="true">
         {each(

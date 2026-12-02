@@ -1,7 +1,8 @@
+import { each, type RenderResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 import { ModalSheet } from '../../patterns/modal-sheet/index.tsx'
-import { each, signal } from '@ketvietlab/ketjs-view'
-import type { IslandController, IslandElement, IslandProps, TemplateResult } from '@ketvietlab/ketjs-view'
+import { signal } from '@ketvietlab/ketjs-view'
+import type { IslandController, IslandElement, IslandProps } from '@ketvietlab/ketjs-view'
 
 export const HOOKS = [
   'search-filter',
@@ -875,7 +876,7 @@ export function createSearchFilterView(
     }
   }
 
-  const facetChip = (facet: SearchFacet): TemplateResult => (
+  const facetChip = (facet: SearchFacet): RenderResult => (
     <li data-ui="search-filter-facet" data-type={facet.type}>
       <span>
         {facet.type === 'field'
@@ -897,10 +898,7 @@ export function createSearchFilterView(
     </li>
   )
 
-  const filterMenuItem = (
-    option: SearchFilterOption,
-    previous: SearchFilterOption | null,
-  ): TemplateResult => {
+  const filterMenuItem = (option: SearchFilterOption, previous: SearchFilterOption | null): RenderResult => {
     const divider = previous && previous.group !== option.group ? <hr data-ui="menu-separator" /> : null
     if (option.options?.length)
       return (
@@ -946,7 +944,7 @@ export function createSearchFilterView(
   const groupByMenuItem = (
     option: SearchGroupByOption,
     previous: SearchGroupByOption | null,
-  ): TemplateResult => {
+  ): RenderResult => {
     const divider = previous && previous.group !== option.group ? <hr data-ui="menu-separator" /> : null
     if (option.options?.length)
       return (
@@ -988,7 +986,7 @@ export function createSearchFilterView(
     )
   }
 
-  const favoriteRow = (favorite: SearchFavorite): TemplateResult => (
+  const favoriteRow = (favorite: SearchFavorite): RenderResult => (
     <li data-ui="favorite-item" data-active={String(favorite.id === activeFavoriteId())}>
       <button data-ui="menu-item" type="button" onClick={() => applyFavorite(favorite)}>
         <span data-ui="menu-item-copy">
@@ -1023,14 +1021,14 @@ export function createSearchFilterView(
     </li>
   )
 
-  const columnTitle = (label: string, count: number): TemplateResult => (
+  const columnTitle = (label: string, count: number): RenderResult => (
     <h3 data-ui="search-filter-column-title">
       {label}
       {count ? ` (${count})` : ''}
     </h3>
   )
 
-  const groupByPipeline = (): TemplateResult => {
+  const groupByPipeline = (): RenderResult => {
     const grouped = groupByFacets()
     if (!grouped.length) return <></>
     return (
@@ -1093,7 +1091,7 @@ export function createSearchFilterView(
     )
   }
 
-  const valueEditor = (): TemplateResult | null => {
+  const valueEditor = (): RenderResult | null => {
     const field = selectedField()
     const operator = customFilterOperator() as SearchFilterOperator
     if (!field || !operator || isValuelessOperator(operator)) return null
@@ -1170,12 +1168,12 @@ export function createSearchFilterView(
     search: 'search',
     expand: 'chevron-down',
   } as const
-  const icon = (kind: keyof typeof iconNames): TemplateResult => (
+  const icon = (kind: keyof typeof iconNames): RenderResult => (
     <span data-ui="search-filter-icon">
       <Icon name={iconNames[kind]} size="small" />
     </span>
   )
-  const sectionTrigger = (kind: 'groupBy' | 'favorite', label: string): TemplateResult => (
+  const sectionTrigger = (kind: 'groupBy' | 'favorite', label: string): RenderResult => (
     <button
       data-ui="search-filter-section-toggle"
       data-section={kind}
@@ -1194,7 +1192,7 @@ export function createSearchFilterView(
       {countOf(kind) ? <span data-ui="menu-trigger-count">{String(countOf(kind))}</span> : null}
     </button>
   )
-  const panelContent = (section?: 'filter' | 'groupBy' | 'favorite'): TemplateResult => (
+  const panelContent = (section?: 'filter' | 'groupBy' | 'favorite'): RenderResult => (
     <div
       data-ui="search-filter-columns"
       data-columns={1 + Number(hasGrouping) + Number(hasFavorites())}
@@ -1434,7 +1432,7 @@ export function createSearchFilterView(
     label: string,
     options: SearchFilterOption[] = [],
     group = '',
-  ): TemplateResult => {
+  ): RenderResult => {
     const id =
       kind === 'filter' ? `${props.id}-preset-${presetGroups().indexOf(group)}` : `${props.id}-${kind}`
     const selected =
@@ -1508,7 +1506,7 @@ export function createSearchFilterView(
     )
   }
 
-  const notice = (): TemplateResult | null =>
+  const notice = (): RenderResult | null =>
     error() ? (
       <aside data-ui="notice" data-pattern="notice" data-tone="danger" role="alert">
         <div data-ui="notice-copy">

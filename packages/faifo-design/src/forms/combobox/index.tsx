@@ -1,6 +1,5 @@
+import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 import { describedBy, FieldFrame, issueFor } from '../shared.tsx'
 import type { FieldIssue } from '../shared.tsx'
 
@@ -21,7 +20,7 @@ export type ComboboxOption = {
   description?: string
   disabled?: boolean
   /** Decorative identity or color alongside the option name; does not change its accessible name. */
-  leading?: JSXChild
+  leading?: RenderChild
 }
 export type ComboboxProps = {
   id: string
@@ -54,7 +53,7 @@ export type ComboboxProps = {
 
 const ComboControl = (
   props: ComboboxProps & { resolvedError: string | null; submitValue: boolean },
-): TemplateResult => (
+): RenderResult => (
   <div data-ui="combobox" data-open={String(props.open)}>
     {props.submitValue && (
       <input type="hidden" name={props.name} value={props.value ?? ''} disabled={props.disabled === true} />
@@ -123,7 +122,7 @@ const ComboControl = (
   </div>
 )
 
-const ComboboxField = (props: ComboboxProps & { submitValue: boolean }): TemplateResult => {
+const ComboboxField = (props: ComboboxProps & { submitValue: boolean }): RenderResult => {
   const error = props.error ?? issueFor(props.issues, props.name)
   return (
     <FieldFrame
@@ -135,14 +134,14 @@ const ComboboxField = (props: ComboboxProps & { submitValue: boolean }): Templat
   )
 }
 
-export const Combobox = (props: ComboboxProps): TemplateResult => <ComboboxField {...props} submitValue />
+export const Combobox = (props: ComboboxProps): RenderResult => <ComboboxField {...props} submitValue />
 
 export type MultiComboboxProps = Omit<ComboboxProps, 'value'> & {
   values: readonly string[]
   removeHref: (value: string) => string
 }
 
-export const MultiCombobox = (props: MultiComboboxProps): TemplateResult => (
+export const MultiCombobox = (props: MultiComboboxProps): RenderResult => (
   <div data-ui="tag-picker">
     <ComboboxField {...props} value={null} submitValue={false} />
     {each(
@@ -164,4 +163,4 @@ export const MultiCombobox = (props: MultiComboboxProps): TemplateResult => (
   </div>
 )
 
-export const TagPicker = (props: MultiComboboxProps): TemplateResult => <MultiCombobox {...props} />
+export const TagPicker = (props: MultiComboboxProps): RenderResult => <MultiCombobox {...props} />

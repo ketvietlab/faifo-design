@@ -1,5 +1,5 @@
+import type { RenderChild, RenderResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 
 export const HOOKS = [
   'modal-layer',
@@ -18,7 +18,7 @@ export const HOOKS = [
 export const ModalSheet = (props: {
   id: string
   title: string
-  body: JSXChild
+  body: RenderChild
   /** Required for `overlay`: a route modal closes by navigating. Ignored in `client` mode. */
   closeHref?: string
   closeLabel: string
@@ -28,8 +28,8 @@ export const ModalSheet = (props: {
    * sentence. It belongs to the heading, so it stays put when the body scrolls
    * and is read out with the title rather than after it.
    */
-  status?: JSXChild
-  actions?: JSXChild
+  status?: RenderChild
+  actions?: RenderChild
   presentation?: 'sheet' | 'dialog'
   /** Workspace dialogs use the available viewport width, with the same overlay margin. */
   size?: 'small' | 'default' | 'large' | 'workspace'
@@ -57,7 +57,7 @@ export const ModalSheet = (props: {
   /** A native dialog ancestor can own the accessible dialog role and name. */
   dialogSemantics?: 'self' | 'parent'
   unsavedPrompt?: string | null
-}): TemplateResult => {
+}): RenderResult => {
   const client = props.mode === 'client'
   const embedded = props.mode === 'embedded'
   return (

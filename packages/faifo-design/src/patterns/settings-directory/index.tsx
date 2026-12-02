@@ -1,4 +1,4 @@
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderChild, RenderResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 import { EmptyState } from '../../primitives/feedback/index.tsx'
 
@@ -31,7 +31,7 @@ export type SettingsDirectoryModule = {
   id: string
   label: string
   /** The module's own mark, the icon its menu uses, supplied by the host. */
-  icon: JSXChild
+  icon: RenderChild
   description?: string
   links: readonly SettingsDirectoryLink[]
 }
@@ -60,7 +60,7 @@ export type SettingsDirectoryProps = {
  * supplies only permitted modules and links; a module or section left without
  * links is not drawn, so a role never sees an empty heading.
  */
-export const SettingsDirectory = (props: SettingsDirectoryProps): TemplateResult => {
+export const SettingsDirectory = (props: SettingsDirectoryProps): RenderResult => {
   const sections = props.sections
     .map((section) => ({ ...section, modules: section.modules.filter((module) => module.links.length) }))
     .filter((section) => section.modules.length)

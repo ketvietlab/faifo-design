@@ -1,4 +1,4 @@
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderChild, RenderResult } from '../../renderer.ts'
 
 export type PageIdentityKind =
   | 'page'
@@ -10,21 +10,21 @@ export type PageIdentityKind =
   | 'board-page'
 
 export type PageIdentityProps = {
-  context?: JSXChild
+  context?: RenderChild
   eyebrow?: string | null
   title: string
-  description?: JSXChild
-  status?: JSXChild
-  actions?: JSXChild
+  description?: RenderChild
+  status?: RenderChild
+  actions?: RenderChild
   /** Retain action content while removing an empty or conditional identity slot from layout. */
   actionsHidden?: boolean
-  meta?: JSXChild
+  meta?: RenderChild
 }
 
 /**
  * The single identity band shared by every full-page component and recipe.
  */
-export const pageIdentityContent = (kind: PageIdentityKind, props: PageIdentityProps): TemplateResult => (
+export const pageIdentityContent = (kind: PageIdentityKind, props: PageIdentityProps): RenderResult => (
   <>
     <div data-ui={`${kind}-heading`} data-faifo-page-identity="heading">
       {!!props.eyebrow && (
@@ -67,7 +67,7 @@ export const pageIdentityContent = (kind: PageIdentityKind, props: PageIdentityP
   </>
 )
 
-export const pageIdentity = (kind: PageIdentityKind, props: PageIdentityProps): TemplateResult => (
+export const pageIdentity = (kind: PageIdentityKind, props: PageIdentityProps): RenderResult => (
   <>
     {props.context != null && (
       <div data-ui={`${kind}-context`} data-faifo-page-identity="context">

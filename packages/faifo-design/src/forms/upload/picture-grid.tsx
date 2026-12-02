@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderResult } from '../../renderer.ts'
 import { Spinner } from '../../interactions/spinner/index.tsx'
 import { ModalSheet } from '../../patterns/modal-sheet/index.tsx'
 import { IconButton } from '../../primitives/actions/index.tsx'
@@ -91,7 +90,7 @@ const rejectedPickerInputs = new WeakSet<HTMLInputElement>()
 
 const previewSource = (item: DropZonePictureItem): string => item.previewSrc || item.thumbnailSrc || ''
 
-const pictureStatus = (item: DropZonePictureItem, labels: DropZonePictureLabels): TemplateResult => {
+const pictureStatus = (item: DropZonePictureItem, labels: DropZonePictureLabels): RenderResult => {
   const uploading = item.status === 'uploading'
   const label = itemLabel(labels.uploading, item.name)
   const percent =
@@ -127,7 +126,7 @@ const pictureStatus = (item: DropZonePictureItem, labels: DropZonePictureLabels)
   )
 }
 
-export function pictureGridControl(props: PictureGridProps, fieldError: string | null): TemplateResult {
+export function pictureGridControl(props: PictureGridProps, fieldError: string | null): RenderResult {
   const items = props.items ?? []
   const labels = { ...defaultLabels, ...props.labels }
   const maximum =

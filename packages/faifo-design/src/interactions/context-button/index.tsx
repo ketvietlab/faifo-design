@@ -1,4 +1,4 @@
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderChild, RenderResult } from '../../renderer.ts'
 import { Badge, Text } from '../../primitives/status/index.tsx'
 
 export const HOOKS = ['context-button', 'context-button-leading', 'context-button-copy'] as const
@@ -7,7 +7,7 @@ export type ContextButtonProps = {
   id?: string
   label: string
   description?: string
-  leading?: JSXChild
+  leading?: RenderChild
   count?: number
   pressed?: boolean
   disabled?: boolean
@@ -16,7 +16,7 @@ export type ContextButtonProps = {
 }
 
 /** Selects a workspace context with a second line, rather than an ordinary one-line command. */
-export const ContextButton = (props: ContextButtonProps): TemplateResult => (
+export const ContextButton = (props: ContextButtonProps): RenderResult => (
   <button
     data-ui="context-button"
     id={props.id}

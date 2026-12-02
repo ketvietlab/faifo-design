@@ -1,5 +1,5 @@
+import type { RenderChild, RenderResult } from '../renderer.ts'
 import { exampleApplications } from './application-switcher.ts'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 import { AppShell } from '../layouts/shell.tsx'
 import { Grid, Inline, Metric, Section, Stack, Surface } from '../layouts/index.tsx'
 import { ActionGroup, Button, LinkButton } from '../primitives/actions.tsx'
@@ -36,7 +36,7 @@ export type PageSurfaceProps = {
 }
 
 /** Full-page catalogue specimens; never imported by the production entry point. */
-export const PageSurfacePreview = (props: PageSurfaceProps): TemplateResult => {
+export const PageSurfacePreview = (props: PageSurfaceProps): RenderResult => {
   const vi = props.lang === 'vi'
   const labels = vi
     ? {
@@ -144,7 +144,7 @@ export const PageSurfacePreview = (props: PageSurfaceProps): TemplateResult => {
       />
     </form>
   )
-  let body: JSXChild = record ? (
+  let body: RenderChild = record ? (
     form
   ) : props.kind === 'list' ? (
     table

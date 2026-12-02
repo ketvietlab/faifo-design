@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderChild, type RenderResult } from '../../renderer.ts'
 import { ActionGroup, Button, LinkButton } from '../../primitives/actions.tsx'
 import type { ActionVariant } from '../../primitives/actions.tsx'
 import { Field } from '../../primitives/field.tsx'
@@ -36,7 +35,7 @@ export type RecordFormProps = {
 
 export type FormGridProps = {
   /** Fields of one group of a larger form; the `<form>` around the groups belongs to the caller. */
-  items: readonly JSXChild[]
+  items: readonly RenderChild[]
   /** Three peer fields per row once the group itself is 52rem wide, as a default-size dialog is. */
   columns?: 2 | 3
 }
@@ -46,13 +45,13 @@ export type FormGridProps = {
  * groups). The group measures its own width, so a section of a dialog lays its fields out the way a record
  * form does without a record form around it.
  */
-export const FormGrid = (props: FormGridProps): TemplateResult => (
+export const FormGrid = (props: FormGridProps): RenderResult => (
   <div data-ui="form-fields">
     <div data-ui="form-grid" data-columns={props.columns === 3 ? '3' : undefined}>
       {each(
         props.items.filter((item) => item !== null && item !== undefined && item !== false && item !== ''),
         (_, index) => index,
-        // `each` requires a TemplateResult callback, so the fragment wraps each item.
+        // `each` requires a RenderResult callback, so the fragment wraps each item.
         (item) => (
           <>{item}</>
         ),
@@ -63,7 +62,7 @@ export const FormGrid = (props: FormGridProps): TemplateResult => (
 
 export type FormActionsProps = {
   /** The form's commands, the one Enter submits first: a native form submits its first submit button. */
-  actions: readonly JSXChild[]
+  actions: readonly RenderChild[]
   label?: string | null
 }
 
@@ -72,13 +71,13 @@ export type FormActionsProps = {
  * `FormGrid` lays out: a multi-step form whose step needs Back as well as Continue, say. It draws the same
  * divider and alignment as `RecordForm`'s own row. Put the primary command first.
  */
-export const FormActions = (props: FormActionsProps): TemplateResult => (
+export const FormActions = (props: FormActionsProps): RenderResult => (
   <div data-ui="form-actions">
     <ActionGroup actions={props.actions} label={props.label} />
   </div>
 )
 
-export const RecordForm = (props: RecordFormProps): TemplateResult => (
+export const RecordForm = (props: RecordFormProps): RenderResult => (
   <form
     data-ui="record-form"
     data-field-dependencies={

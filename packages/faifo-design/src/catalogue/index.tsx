@@ -1,5 +1,5 @@
-import { each, html } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { html } from '@ketvietlab/ketjs-view'
+import { each, type RenderResult } from '../renderer.ts'
 import { LinkButton } from '../primitives/actions/index.tsx'
 import { Code } from '../primitives/status/index.tsx'
 import { CatalogueBrand } from './brand.tsx'
@@ -71,7 +71,7 @@ export const CATALOGUE_HOOKS = [
   'primitive-sample',
 ] as const
 
-export const CatalogueHead = (): TemplateResult =>
+export const CatalogueHead = (): RenderResult =>
   html`<meta name="description" content="Faifo Design public component documentation"><link rel="icon" type="image/png" sizes="96x96" href="/design-system/brand/faifo-design-mark-96.png"><link rel="stylesheet" href="/design-system/catalogue/styles.css"><script type="module" src="/design-system/runtime/auto.js"></script><script src="/design-system/atlas/island-runtime.mjs" defer></script>`
 
 type CataloguePageProps = {
@@ -96,7 +96,7 @@ const CatalogueRail = (props: {
   active: string
   theme: NonNullable<CataloguePageProps['theme']>
   density: NonNullable<CataloguePageProps['density']>
-}): TemplateResult => (
+}): RenderResult => (
   <aside data-ui="catalogue-rail">
     <CatalogueBrand href={pathWithPreferences('/', props.theme, props.density)} />
     <p data-ui="catalogue-kicker">Version {designSystemInventory.version}</p>
@@ -164,7 +164,7 @@ const CataloguePreferences = (props: {
   path: string
   theme: NonNullable<CataloguePageProps['theme']>
   density: NonNullable<CataloguePageProps['density']>
-}): TemplateResult => (
+}): RenderResult => (
   <div data-ui="catalogue-controls" role="group" aria-label="Catalogue preferences">
     <span>Theme</span>
     {each(
@@ -198,7 +198,7 @@ const CataloguePreferences = (props: {
 const Overview = (props: {
   theme: NonNullable<CataloguePageProps['theme']>
   density: NonNullable<CataloguePageProps['density']>
-}): TemplateResult => (
+}): RenderResult => (
   <>
     <header data-ui="catalogue-hero">
       <div>
@@ -311,7 +311,7 @@ const ComponentIndex = (props: {
   theme: NonNullable<CataloguePageProps['theme']>
   density: NonNullable<CataloguePageProps['density']>
   path: string
-}): TemplateResult => (
+}): RenderResult => (
   <>
     <header data-ui="catalogue-hero">
       <div>
@@ -359,7 +359,7 @@ const ComponentGroup = (props: {
   theme: NonNullable<CataloguePageProps['theme']>
   density: NonNullable<CataloguePageProps['density']>
   path: string
-}): TemplateResult => {
+}): RenderResult => {
   const registrations = registrationsFor(props.group.id)
   return (
     <>
@@ -426,7 +426,7 @@ const ComponentGroup = (props: {
   )
 }
 
-export const CataloguePage = (props: CataloguePageProps = {}): TemplateResult => {
+export const CataloguePage = (props: CataloguePageProps = {}): RenderResult => {
   const theme = props.theme ?? 'system'
   const density = props.density ?? 'default'
   const mode = props.mode ?? 'overview'

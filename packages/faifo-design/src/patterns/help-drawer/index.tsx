@@ -1,4 +1,4 @@
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderChild, RenderResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 
 export const HOOKS = [
@@ -10,10 +10,16 @@ export const HOOKS = [
   'help-close',
   'help-body',
 ] as const
-export type HelpDrawerProps = { id: string; label: string; title: string; closeLabel: string; body: JSXChild }
+export type HelpDrawerProps = {
+  id: string
+  label: string
+  title: string
+  closeLabel: string
+  body: RenderChild
+}
 
 /** One screen-owned guide; the shell trigger and shared runtime own opening and focus. */
-export const HelpDrawer = (props: HelpDrawerProps): TemplateResult => (
+export const HelpDrawer = (props: HelpDrawerProps): RenderResult => (
   <dialog data-ui="help-drawer" id={props.id} aria-labelledby={`${props.id}-title`}>
     <header data-ui="help-head">
       <Icon name="circle-help" />
