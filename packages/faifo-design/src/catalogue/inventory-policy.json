@@ -498,5 +498,11 @@
     }
   },
   "compatibilityModules": {},
-  "plannedComponents": []
+  "plannedComponents": [],
+  "entryPoints": {
+    "./react": {
+      "owner": "Components",
+      "decision": "Render shared markup components as React elements."
+    }
+  }
 }

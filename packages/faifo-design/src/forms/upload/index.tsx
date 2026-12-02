@@ -126,7 +126,7 @@ export const ImageDropZone = (props: {
     data-ui="image-drop-zone"
     role="group"
     aria-label={props.label}
-    aria-busy={props.busy === true}
+    aria-busy={props.busy ? 'true' : undefined}
     data-drag={props.dragging ? 'true' : null}
   >
     <div data-ui="image-drop-preview">{props.viewer ?? <span>{props.label}</span>}</div>

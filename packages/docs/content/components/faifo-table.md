@@ -7,6 +7,7 @@ sources:
   - interactions/faifo-table
 specimens:
   - interactions/faifo-table
+  - interactions/faifo-table-island
 readme:
   - Collections are client islands
   - Opening a record from a collection
