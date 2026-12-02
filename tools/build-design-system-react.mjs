@@ -81,11 +81,13 @@ export async function buildDesignSystemReact(stage) {
   })
   const ketjs = Object.keys(metafile.inputs).filter((path) => path.includes('/@ketvietlab/ketjs-view/'))
   if (ketjs.length) throw new Error(`React entry includes ketjs-view: ${ketjs.join(', ')}`)
-  writeReactDeclarations(stage)
   // The bundle replaces the JavaScript emitted by TypeScript for this entry.
   for (const file of readdirSync(dirname(entry))) {
     if (file.endsWith('.js') || file.endsWith('.js.map')) rmSync(join(dirname(entry), file))
   }
+  // The table shim is internal to the bundle and has no public declaration.
+  rmSync(join(dirname(entry), 'table-state.d.ts'))
+  writeReactDeclarations(stage)
   const [bundle] = outputFiles
   writeFileSync(entry, bundle.contents)
   const cssTree = dirname(require.resolve('css-tree/package.json'))
