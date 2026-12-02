@@ -10,6 +10,11 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Multipart forms in React SSR
+
+Shared markup with a multipart form renders through the React adapter without a DOM
+property warning. File inputs can keep their association with a separate form by ID.
+
 ### Standalone island mounts
 
 Use `faifo-design/html` to mount Lightbox, RelationSelect, SearchFilter, FaifoTable,
