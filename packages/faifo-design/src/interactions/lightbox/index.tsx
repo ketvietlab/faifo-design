@@ -84,7 +84,11 @@ export type LightboxController = {
   attach: (lifetime: AbortSignal) => void
 }
 
-export function createLightbox(labels: LightboxLabels, id = 'lightbox'): LightboxController {
+export function createLightbox(
+  labels: LightboxLabels,
+  id = 'lightbox',
+  onChange?: (activeIndex: number | null) => void,
+): LightboxController {
   const items = signal<readonly LightboxItem[]>([])
   const open = signal(false)
   const index = signal(0)
@@ -115,8 +119,9 @@ export function createLightbox(labels: LightboxLabels, id = 'lightbox'): Lightbo
     open.set(true)
     queueMicrotask(() => {
       if (typeof document === 'undefined') return
-      document.getElementById(`${id}-lightbox-close`)?.focus()
+      if (open()) document.getElementById(`${id}-lightbox-close`)?.focus()
     })
+    onChange?.(index())
   }
 
   const hide = (): void => {
@@ -127,6 +132,7 @@ export function createLightbox(labels: LightboxLabels, id = 'lightbox'): Lightbo
     gesture = null
     returnFocus?.focus()
     returnFocus = null
+    onChange?.(null)
   }
 
   const step = (delta: number): void => {
@@ -134,6 +140,7 @@ export function createLightbox(labels: LightboxLabels, id = 'lightbox'): Lightbo
     if (total < 2) return
     index.set((index() + delta + total) % total)
     resetView()
+    onChange?.(index())
   }
 
   const zoomTo = (next: number): void => {
@@ -342,11 +349,14 @@ export function createLightbox(labels: LightboxLabels, id = 'lightbox'): Lightbo
 }
 
 /** A thumbnail — or one per item — that opens the whole set in the viewer. */
-export function createLightboxView(props: LightboxIslandProps): IslandController {
+export function createLightboxView(
+  props: LightboxIslandProps,
+  onChange?: (activeIndex: number | null) => void,
+): IslandController {
   const { id, config } = props
   const labels = config.labels
   const items = config.items
-  const viewer = createLightbox(labels, id)
+  const viewer = createLightbox(labels, id, onChange)
 
   const thumbs = (): TemplateResult => {
     const shown = config.thumbnails === 'all' ? items : items.slice(0, 1)

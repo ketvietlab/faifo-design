@@ -3,7 +3,14 @@
   "entryPoints": {
     "./html": {
       "owner": "Components",
-      "decision": "Render registered static components to HTML strings."
+      "decision": "Render registered static components to HTML strings and mount standalone islands.",
+      "islandMounts": [
+        "mountFaifoGrid",
+        "mountFaifoTable",
+        "mountLightbox",
+        "mountRelationSelect",
+        "mountSearchFilter"
+      ]
     }
   },
   "publicModules": {

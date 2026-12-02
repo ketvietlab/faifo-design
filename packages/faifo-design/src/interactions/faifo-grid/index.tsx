@@ -539,7 +539,7 @@ export const FaifoGridPlaceholder = (props: { label?: string; rows?: number }): 
 )
 
 /** The grid as a ketjs-view island: the server renders the placeholder, the browser the grid. */
-export const faifoGrid = (props: IslandProps): IslandController => {
+export const faifoGrid = (props: IslandProps, onChange?: FaifoGridOptions['onChange']): IslandController => {
   const { id, config } = props as FaifoGridIslandProps
   let grid: FaifoGridApi | null = null
   let rows = JSON.stringify(config.rows)
@@ -556,7 +556,7 @@ export const faifoGrid = (props: IslandProps): IslandController => {
       if (!host) return
       const placeholder = host.querySelector<HTMLElement>('[data-ui="fg-placeholder"]')
       if (placeholder) placeholder.hidden = true
-      grid = createFaifoGrid(host, faifoGridOptions(config))
+      grid = createFaifoGrid(host, { ...faifoGridOptions(config), onChange })
       // Page code that feeds the grid (a live channel, a save) takes its API from this event.
       host.dispatchEvent(new CustomEvent('faifo:grid-ready', { bubbles: true, detail: { grid } }))
     },

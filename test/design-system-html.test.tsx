@@ -18,6 +18,15 @@ test('the HTML entry covers the catalogue except for documented exclusions', () 
   const registered = new Set(componentRegistry.map(({ name }) => name))
   const exported = new Set<string>(Object.keys(html))
   assert.ok(exported.delete('htmlFragment'))
+  for (const name of [
+    'mountFaifoGrid',
+    'mountFaifoTable',
+    'mountLightbox',
+    'mountRelationSelect',
+    'mountSearchFilter',
+  ]) {
+    assert.ok(exported.delete(name), name)
+  }
   assert.deepEqual(exported, new Set([...registered].filter((name) => !Object.hasOwn(htmlExclusions, name))))
   for (const [name, reason] of Object.entries(htmlExclusions)) {
     assert.ok(registered.has(name), name)

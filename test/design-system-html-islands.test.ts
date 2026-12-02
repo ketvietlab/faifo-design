@@ -1,0 +1,310 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { setImmediate } from 'node:timers/promises'
+import * as html from 'faifo-design/html'
+import { parseHTML } from 'linkedom'
+import { htmlExclusions } from '../packages/faifo-design/src/html-exclusions.ts'
+import { faifoTableDemoConfig } from '../packages/faifo-design/src/interactions/faifo-table/demo.ts'
+import { lightboxDemoConfig } from '../packages/faifo-design/src/interactions/lightbox/demo.ts'
+import { relationSelectDemoConfig } from '../packages/faifo-design/src/interactions/relation-select/demo.ts'
+import { searchFilterDemoConfig } from '../packages/faifo-design/src/interactions/search-filter/demo.ts'
+
+const { manager: _tableManager, ...tableConfig } = faifoTableDemoConfig
+const { manager: _relationManager, ...relationConfig } = relationSelectDemoConfig
+const { manager: _searchManager, ...searchConfig } = searchFilterDemoConfig
+const gridConfig = {
+  name: 'lines',
+  label: 'Order lines',
+  columns: [{ key: 'name', label: 'Name', kind: 'text' as const }],
+  rows: [{ id: '1', name: 'Tea' }],
+}
+
+function trackListeners(target: EventTarget) {
+  const active = new Set<EventListenerOrEventListenerObject>()
+  const add = target.addEventListener.bind(target)
+  const remove = target.removeEventListener.bind(target)
+  target.addEventListener = (type, listener, options) => {
+    if (listener) {
+      assert.equal(typeof options, 'object', type)
+      const signal = (options as AddEventListenerOptions).signal
+      assert.ok(signal, type)
+      active.add(listener)
+      signal.addEventListener('abort', () => target.removeEventListener(type, listener, options), {
+        once: true,
+      })
+    }
+    add(type, listener, options)
+  }
+  target.removeEventListener = (type, listener, options) => {
+    if (listener) active.delete(listener)
+    remove(type, listener, options)
+  }
+  return active
+}
+
+function browser() {
+  const { document, window } = parseHTML('<html><body></body></html>')
+  const browserWindow = new EventTarget()
+  const documentListeners = trackListeners(document)
+  const windowListeners = trackListeners(browserWindow)
+  const globals = {
+    document,
+    window: browserWindow,
+    Element: window.Element,
+    Node: window.Node,
+    HTMLElement: window.HTMLElement,
+    HTMLSelectElement: window.HTMLSelectElement,
+    HTMLFormElement: window.HTMLFormElement,
+    Event: window.Event,
+    CustomEvent: window.CustomEvent,
+    requestAnimationFrame: (callback: FrameRequestCallback) => setTimeout(() => callback(performance.now())),
+    cancelAnimationFrame: clearTimeout,
+  }
+  const descriptors = Object.getOwnPropertyDescriptors(globalThis)
+  for (const [name, value] of Object.entries(globals)) {
+    Object.defineProperty(globalThis, name, { value, configurable: true })
+  }
+
+  return {
+    document,
+    window,
+    get listeners() {
+      return documentListeners.size + windowListeners.size
+    },
+    host() {
+      const element = document.createElement('div')
+      element.dataset.owner = 'app'
+      document.body.append(element)
+      return element
+    },
+    restore() {
+      for (const name of Object.keys(globals)) {
+        const descriptor = descriptors[name]
+        if (descriptor) Object.defineProperty(globalThis, name, descriptor)
+        else Reflect.deleteProperty(globalThis, name)
+      }
+    },
+  }
+}
+
+const mounts = {
+  mountFaifoGrid: (host: HTMLElement, id: string) => html.mountFaifoGrid(host, { id, config: gridConfig }),
+  mountFaifoTable: (host: HTMLElement, id: string) => html.mountFaifoTable(host, { id, config: tableConfig }),
+  mountLightbox: (host: HTMLElement, id: string) =>
+    html.mountLightbox(host, { id, config: lightboxDemoConfig }),
+  mountRelationSelect: (host: HTMLElement, id: string) =>
+    html.mountRelationSelect(host, { id, config: relationConfig }),
+  mountSearchFilter: (host: HTMLElement, id: string) =>
+    html.mountSearchFilter(host, { id, config: searchConfig, onApply() {} }),
+}
+
+test('HTML island exports match the documented support and exclusions', () => {
+  const docs = readFileSync(new URL('../packages/docs/content/develop/vanilla.md', import.meta.url), 'utf8')
+  const policy = JSON.parse(
+    readFileSync(
+      new URL('../packages/faifo-design/src/catalogue/inventory-policy.json', import.meta.url),
+      'utf8',
+    ),
+  )
+  const names = Object.keys(mounts)
+  assert.deepEqual(
+    Object.keys(html)
+      .filter((name) => name.startsWith('mount'))
+      .sort(),
+    names,
+  )
+  assert.deepEqual([...docs.matchAll(/^\| `(mount\w+)` \|/gm)].map((match) => match[1]).sort(), names)
+  assert.deepEqual(policy.entryPoints['./html'].islandMounts, names)
+  for (const name of [
+    'createLightboxView',
+    'createRelationSelectView',
+    'createSearchFilterView',
+    'createFaifoTableView',
+    'createFaifoGrid',
+    'lightbox',
+    'relationSelect',
+    'searchFilter',
+    'faifoTable',
+    'faifoGrid',
+  ]) {
+    assert.ok(Object.hasOwn(htmlExclusions, name), name)
+    assert.ok(!Object.hasOwn(html, name), name)
+  }
+})
+
+for (const [name, mount] of Object.entries(mounts)) {
+  test(`${name} cleans up overlapping instances and repeated mounts`, () => {
+    const dom = browser()
+    try {
+      const first = dom.host()
+      const second = dom.host()
+      for (let cycle = 0; cycle < 2; cycle++) {
+        const handleA = mount(first, 'first')
+        const count = dom.listeners
+        assert.ok(count > 0, `${name} should exercise global listener cleanup`)
+        const handleB = mount(second, 'second')
+        assert.equal(dom.listeners, count * 2)
+        assert.throws(() => mount(first, 'duplicate'), /empty host/)
+        assert.ok(first.hasChildNodes())
+        assert.ok(second.hasChildNodes())
+        handleA.destroy()
+        handleA.destroy()
+        assert.equal(dom.listeners, count)
+        assert.equal(first.hasChildNodes(), false)
+        assert.equal(first.dataset.owner, 'app')
+        assert.ok(second.hasChildNodes())
+        handleB.destroy()
+        assert.equal(dom.listeners, 0)
+        assert.equal(second.hasChildNodes(), false)
+      }
+    } finally {
+      dom.restore()
+    }
+  })
+}
+
+test('Lightbox update keeps active image for stable config and replaces it for a new config', async () => {
+  const dom = browser()
+  try {
+    const host = dom.host()
+    const events: (number | null)[] = []
+    const props = { id: 'gallery', config: lightboxDemoConfig }
+    const handle = html.mountLightbox(host, { ...props, onChange: (index) => events.push(index) })
+    const click = (hook: string) => {
+      const button = host.querySelector(`[data-ui="${hook}"]`)
+      assert.ok(button, hook)
+      button.dispatchEvent(new dom.window.Event('click', { bubbles: true }))
+    }
+    click('lightbox-thumb')
+    await setImmediate()
+    const overlay = host.querySelector('[role="dialog"]')
+    assert.ok(overlay)
+    assert.deepEqual([...events], [0])
+    handle.update({ ...props, onChange: (index) => events.push(index === null ? null : index + 10) })
+    assert.equal(host.querySelector('[role="dialog"]'), overlay)
+    const next = host.querySelector('[data-direction="next"]')
+    assert.ok(next)
+    next.dispatchEvent(new dom.window.Event('click', { bubbles: true }))
+    assert.deepEqual(events, [0, 11])
+    handle.update({ ...props, config: { ...props.config, items: [] } })
+    assert.equal(host.querySelector('[role="dialog"]'), null)
+    assert.ok(host.querySelector('[data-ui="lightbox-empty"]'))
+    handle.destroy()
+    handle.update(props)
+    assert.equal(dom.listeners, 0)
+    assert.equal(host.hasChildNodes(), false)
+  } finally {
+    dom.restore()
+  }
+})
+
+test('SearchFilter forwards edits and aborts its in-flight apply on destroy', () => {
+  const dom = browser()
+  try {
+    const host = dom.host()
+    const requests: AbortSignal[] = []
+    const handle = html.mountSearchFilter(host, {
+      id: 'orders',
+      config: searchConfig,
+      onApply: (_, signal) => {
+        requests.push(signal)
+        return new Promise<void>(() => {})
+      },
+    })
+    for (let edit = 0; edit < 2; edit++) {
+      const button = host.querySelector('[data-ui="search-filter-facet-remove"]')
+      assert.ok(button)
+      button.dispatchEvent(new dom.window.Event('click', { bubbles: true }))
+    }
+    assert.equal(requests.length, 2)
+    assert.equal(requests[0].aborted, true)
+    assert.equal(requests[1].aborted, false)
+    handle.destroy()
+    assert.equal(requests[1].aborted, true)
+  } finally {
+    dom.restore()
+  }
+})
+
+test('HTML islands reject KetJS-backed configuration and release the host', () => {
+  const dom = browser()
+  try {
+    const host = dom.host()
+    const manager = { listFunction: 'lookup' } as never
+    assert.throws(
+      () => html.mountRelationSelect(host, { id: 'relation', config: { ...relationConfig, manager } }),
+      /KetJS manager/,
+    )
+    assert.throws(
+      () =>
+        html.mountSearchFilter(host, { id: 'filters', config: { ...searchConfig, manager }, onApply() {} }),
+      /KetJS manager/,
+    )
+    assert.throws(
+      () => html.mountFaifoTable(host, { id: 'table', config: { ...tableConfig, manager } }),
+      /KetJS manager/,
+    )
+    assert.throws(
+      () =>
+        html.mountFaifoGrid(host, {
+          id: 'grid',
+          config: { ...gridConfig, columns: [{ ...gridConfig.columns[0], search: manager }] },
+        }),
+      /KetJS column search/,
+    )
+    assert.equal(dom.listeners, 0)
+    assert.equal(host.hasChildNodes(), false)
+    mounts.mountLightbox(host, 'gallery').destroy()
+  } finally {
+    dom.restore()
+  }
+})
+
+test('FaifoTable keeps selection when callbacks change and applies the next configuration', () => {
+  const dom = browser()
+  try {
+    const host = dom.host()
+    const events: string[][] = []
+    const props = { id: 'orders', config: tableConfig }
+    const handle = html.mountFaifoTable(host, { ...props, onSelectionChange: (ids) => events.push(ids) })
+    const checkbox = host.querySelector('[data-ui="ft-row-select"]')
+    assert.ok(checkbox)
+    checkbox.dispatchEvent(new dom.window.Event('click', { bubbles: true }))
+    assert.deepEqual(events, [[String(tableConfig.rows[0][tableConfig.idField])]])
+    const row = checkbox.closest('tr')
+    assert.equal(row?.getAttribute('data-selected'), 'true')
+    handle.update(props)
+    assert.equal(row?.getAttribute('data-selected'), 'true')
+    handle.update({ ...props, config: { ...tableConfig, rows: [], total: 0 } })
+    assert.equal(host.querySelector('[data-ui="ft-row-select"]'), null)
+    handle.destroy()
+  } finally {
+    dom.restore()
+  }
+})
+
+test('destroy during a SearchFilter apply abort leaves the host available for reuse', () => {
+  const dom = browser()
+  try {
+    const host = dom.host()
+    const props: html.SearchFilterMountProps = {
+      id: 'orders',
+      config: searchConfig,
+      onApply: (_, signal) => {
+        signal.addEventListener('abort', () => handle.destroy(), { once: true })
+        return new Promise<void>(() => {})
+      },
+    }
+    const handle = html.mountSearchFilter(host, props)
+    const button = host.querySelector('[data-ui="search-filter-facet-remove"]')
+    assert.ok(button)
+    button.dispatchEvent(new dom.window.Event('click', { bubbles: true }))
+    handle.update({ ...props, config: { ...searchConfig } })
+    assert.equal(dom.listeners, 0)
+    assert.equal(host.hasChildNodes(), false)
+    mounts.mountLightbox(host, 'gallery').destroy()
+  } finally {
+    dom.restore()
+  }
+})

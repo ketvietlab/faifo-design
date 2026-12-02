@@ -5,7 +5,7 @@ group: "Start"
 order: 3.5
 ---
 
-Install `faifo-design` and import components from `faifo-design/html`. Each function accepts
+Install `faifo-design` and import components from `faifo-design/html`. Each static component accepts
 its usual props and returns a string that you can send from a server, write at build time, or
 insert into a page. Your application can call these functions from JavaScript or TypeScript
 without configuring JSX.
@@ -66,5 +66,54 @@ The `qrSvg` and `searchFilterRuleLabel` helpers keep their original signatures a
 an SVG string and a plain text label, respectively.
 
 The package's [HTML exclusions](https://github.com/ketvietlab/faifo-design/blob/main/packages/faifo-design/src/html-exclusions.ts)
-record the reason for each omitted catalogue export. These include the stateful island
-controllers and the shell and page components that use KetJS fragments or navigation.
+record the reason for each omitted catalogue export. The mount functions below cover
+standalone uses of stateful components.
+
+## Mount stateful islands
+
+Import a mount function from `faifo-design/html` and pass an empty, dedicated HTML
+element. Load the same Faifo Design stylesheet as for static components. The caller
+owns the host element and its attributes. Faifo Design owns its descendants and
+handles island interactions directly.
+
+```js
+import { mountLightbox } from 'faifo-design/html'
+
+const config = { items, labels }
+const lightbox = mountLightbox(host, {
+  id: 'order-images',
+  config,
+  onChange: (index) => showImageNumber(index),
+})
+
+// Changing only a callback keeps the active image and zoom.
+lightbox.update({ id: 'order-images', config, onChange: announceImage })
+
+// Before discarding the host:
+lightbox.destroy()
+```
+
+Use a unique `id` for each mounted instance. `update(props)` takes the full next props
+object. With the same `id` and the same `config` object, it swaps the callbacks and
+preserves local state. A different `id` or `config` reference replaces the island and
+initializes its state from the new configuration. Treat configuration objects as
+immutable and hold their identity stable between unrelated renders.
+`destroy()` removes the island's descendants and listeners and releases the host for
+reuse. Subsequent calls to either method on the destroyed handle have no effect.
+
+### Island support
+
+| Mount | Local configuration and feedback | Excluded host behavior |
+| --- | --- | --- |
+| `mountLightbox` | Images and labels. `onChange(index)` reports the active image (zero-based), or `null` on close. | None. |
+| `mountRelationSelect` | Static options and initial values. `onChange(values)` reports the selected IDs. | KetJS manager lookup, resolution and record writes. |
+| `mountSearchFilter` | Local filters, grouping, custom rules and supplied favorites. Required `onApply(input, signal)` handles application of changes, and the signal aborts when an apply is superseded or the instance is destroyed. | KetJS manager apply, favorite writes, fragment replacement and KetJS navigation. |
+| `mountFaifoTable` | Supplied rows or preloaded groups. `onSelectionChange(ids)` reports selection when configured. For server-driven sorting and paging, use the static `FaifoTable` HTML entry with links and application-supplied rows. | KetJS manager row and group fetches. |
+| `mountFaifoGrid` | Local rows and columns, including static choices. `onChange(change)` reports edits and the existing `faifo:grid-ready` event exposes the grid controller. | KetJS column search functions. |
+
+The mount functions reject KetJS manager and remote column search configuration
+where those are excluded. The catalogue controller exports (`create*View`,
+`createLightbox`, `createFaifoGrid`, and the lower-case island factories) keep their
+original renderer-specific entry points. Atlas island boot and slot scanning depend on
+KetJS navigation and remain part of Atlas. These boundaries follow the
+[runtime audit](https://github.com/ketvietlab/faifo-design/blob/main/docs/runtime-vdom-audit.md).

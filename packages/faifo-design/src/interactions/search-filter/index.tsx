@@ -351,6 +351,7 @@ const flatten = <Option extends { id: string; label: string; options?: Option[] 
 export function createSearchFilterView(
   props: SearchFilterIslandProps,
   integration?: SearchFilterIntegration,
+  { standalone = false } = {},
 ): IslandController {
   let { config } = props
   const expanded = config.presentation === 'expanded'
@@ -1809,20 +1810,21 @@ export function createSearchFilterView(
           },
           { signal: lifetime },
         )
-      document.addEventListener(
-        'ket:navigation-start',
-        () => {
-          // A link or Back/Forward supersedes an RPC which has not returned yet.
-          // Our own navigation emits this event synchronously from respondWith.
-          if (startingNavigation) return
-          applyVersion++
-          navigationRequest?.abort()
-          facets.set(settled.facets)
-          customFilterRules.set(settled.rules)
-          pending.set(false)
-        },
-        { signal: lifetime },
-      )
+      if (!standalone)
+        document.addEventListener(
+          'ket:navigation-start',
+          () => {
+            // A link or Back/Forward supersedes an RPC which has not returned yet.
+            // Our own navigation emits this event synchronously from respondWith.
+            if (startingNavigation) return
+            applyVersion++
+            navigationRequest?.abort()
+            facets.set(settled.facets)
+            customFilterRules.set(settled.rules)
+            pending.set(false)
+          },
+          { signal: lifetime },
+        )
       // Autocomplete is an island-owned popup rather than a native <details>
       // disclosure, so the shared details-menu dismissor cannot see it. Keep
       // the boundary local to the component: an outside click abandons the
@@ -1842,6 +1844,7 @@ export function createSearchFilterView(
     dispose: () => {
       clearTimeout(typing)
       applyVersion++
+      if (standalone) navigationRequest?.abort()
       pending.set(false)
       dialogElement()?.close()
       mountedRoot = null

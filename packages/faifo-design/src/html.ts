@@ -210,3 +210,17 @@ export const FormActions = render(recordForm.FormActions)
 export const FormGrid = render(recordForm.FormGrid)
 export const RecordForm = render(recordForm.RecordForm)
 export const ReorderList = render(reorderList.ReorderList)
+
+export {
+  type IslandHandle,
+  type LightboxMountProps,
+  type RelationSelectMountProps,
+  type SearchFilterMountProps,
+  type FaifoTableMountProps,
+  type FaifoGridMountProps,
+  mountLightbox,
+  mountRelationSelect,
+  mountSearchFilter,
+  mountFaifoTable,
+  mountFaifoGrid,
+} from './html-islands.ts'
