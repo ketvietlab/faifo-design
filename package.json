@@ -14,7 +14,7 @@
   "scripts": {
     "prepare": "test \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$PWD\" && git config core.hooksPath .githooks || true",
     "build": "node tools/build-design-system.mjs",
-    "check": "node tools/design-system-inventory.mjs && tsc -p tsconfig.json",
+    "check": "node tools/generate-css-api-tokens.mjs --check && node tools/design-system-inventory.mjs && tsc -p tsconfig.json",
     "test": "node tools/test.mjs",
     "test:one": "node tools/test.mjs",
     "format": "biome format --write",

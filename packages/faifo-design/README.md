@@ -41,6 +41,19 @@ Load `faifo-design/styles.css` and put `data-faifo-design` on the
 application root. Components own their markup and `data-ui` hooks; applications
 provide business data and translated labels.
 
+### CSS API
+
+Load `faifo-design/api.css` alongside `faifo-design/styles.css` for named
+utility classes such as `gap-4` and `md:p-6`. For arbitrary values and
+variants beyond the prebuilt set, generate CSS with `faifo-design/api/extract`
+on the server or during the build, or observe client markup with
+`faifo-design/api/runtime`. See the [CSS API guide](../docs/content/develop/css-api.md)
+for setup, syntax, cascade order and live examples.
+
+Utilities style application-owned markup. Faifo Design components use their own
+styles. The Faifo and Két teams make component changes through the design system
+and use the public component API when composing screens.
+
 ### HTML strings
 
 Import static components from `faifo-design/html` to render strings from plain JavaScript or
@@ -1315,6 +1328,12 @@ command. **Remove** asks on the row itself (**Cancel** beside the confirming but
 instead of acting at once, and a refused save or removal is reported in a notice
 with the server's reason, while a failed load offers **Retry**. Escape steps back one
 layer at a time: the row menu, then a pending removal, then the dialog.
+
+A manager whose save function only creates (the server refuses a rename) sets
+`editable: false`. Its rows then offer no **Edit**, while **Create** in the dialog,
+the typed-name create command and **Select** stay; with no `removeFunction` either,
+a row shows no "more" button. Leaving `editable` out keeps **Edit** for every
+manager with a `saveFunction`, as before.
 
 #### Single picker search and create
 

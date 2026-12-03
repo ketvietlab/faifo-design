@@ -339,6 +339,49 @@ test('RelationSelect replacement reports its configured selection to the new cal
   }
 })
 
+// The accessible name a screen reader gives an element named by aria-labelledby.
+function labelledName(element: Element) {
+  const ids = element.getAttribute('aria-labelledby')?.split(/\s+/).filter(Boolean) ?? []
+  return ids.map((id) => element.ownerDocument.getElementById(id)?.textContent?.trim() ?? '').join(' ')
+}
+
+test('RelationSelect mount exposes a single choice as a select-only combobox named by its field', async () => {
+  const dom = browser()
+  let handle: html.IslandHandle<html.RelationSelectMountProps> | undefined
+  try {
+    const host = dom.host()
+    const props: html.RelationSelectMountProps = { id: 'partners', config: relationConfig }
+    handle = html.mountRelationSelect(host, props)
+    const trigger = host.querySelector<HTMLElement>('[data-ui="relation-trigger"]')
+    assert.ok(trigger)
+    assert.equal(trigger.getAttribute('role'), 'combobox')
+    assert.equal(trigger.getAttribute('aria-haspopup'), 'listbox')
+    assert.equal(trigger.hasAttribute('aria-label'), false)
+    assert.equal(labelledName(trigger), 'Partner')
+    assert.equal(trigger.textContent?.trim(), 'An Việt')
+    assert.equal(trigger.getAttribute('aria-expanded'), 'false')
+
+    trigger.click()
+    assert.equal(trigger.getAttribute('aria-expanded'), 'true')
+    const listbox = host.querySelector(`#${trigger.getAttribute('aria-controls')}`)
+    assert.equal(listbox?.getAttribute('role'), 'listbox')
+
+    handle.update({ ...props, config: { ...relationConfig, value: null } })
+    const empty = host.querySelector<HTMLElement>('[data-ui="relation-trigger"]')
+    assert.equal(empty?.textContent?.trim(), 'Choose a partner')
+    assert.equal(labelledName(empty!), 'Partner')
+
+    handle.update({ ...props, config: { ...relationConfig, multiple: true, value: null } })
+    const multiple = host.querySelector<HTMLElement>('[data-ui="relation-trigger"]')
+    assert.equal(multiple?.hasAttribute('role'), false)
+    assert.equal(multiple?.getAttribute('aria-label'), 'Partner')
+  } finally {
+    handle?.destroy()
+    await setImmediate()
+    dom.restore()
+  }
+})
+
 test('RelationSelect mount offers and selects a local creation using the latest callback', async () => {
   const dom = browser()
   let handle: html.IslandHandle<html.RelationSelectMountProps> | undefined

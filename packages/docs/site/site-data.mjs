@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { collectApi, packageRoot, repositoryRoot, withDesignSystemProject } from './api.mjs'
 import { collectDemoSources } from './demo-sources.mjs'
+import { cssApiPreview, cssApiReference } from './css-api.mjs'
 import { compileMarkdown, escapeHtml, highlight, inline, slugify } from './markdown.mjs'
 
 export const docsRoot = join(repositoryRoot, 'packages/docs')
@@ -198,6 +199,8 @@ export function loadSite() {
           // Raw HTML passes through Markdown when it stands as its own block.
           `\n${blocks[/** @type {'tokens' | 'icons'} */ (name)](argument ?? '')}\n`,
       )
+      .replace(/^\{\{css-api-reference\}\}$/gmu, () => cssApiReference())
+      .replace(/^\{\{css-api-preview:([\w-]+)\}\}$/gmu, (_, platform) => cssApiPreview(platform))
       .replace(/\{\{version\}\}/gu, version)
       .replace(/\{\{[a-z]+(?::[^}]*)?\}\}/gu, (unknown) => {
         problems.push(`${label}: unknown placeholder ${unknown}`)
