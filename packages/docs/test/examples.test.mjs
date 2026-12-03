@@ -3,7 +3,27 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { readExample } from '../site/examples.mjs'
+import { examplePlatforms, readExample } from '../site/examples.mjs'
+
+test('each platform scenario has a complete reader guide', () => {
+  for (const platform of examplePlatforms) {
+    for (const scenario of platform.scenarios) {
+      const { route, guide } = scenario
+      assert.ok(scenario.description?.trim(), `${route}: short description`)
+      assert.ok(guide?.whatYouWillSee?.trim(), `${route}: What you will see`)
+      assert.ok(guide.tryIt?.length >= 2 && guide.tryIt.length <= 4, `${route}: two to four Try it steps`)
+      assert.ok(
+        guide.tryIt.every((step) => step.trim()),
+        `${route}: complete Try it steps`,
+      )
+      assert.ok(guide.components?.length, `${route}: Faifo Design components`)
+      for (const { name, slug } of guide.components) {
+        assert.ok(name?.trim() && /^[a-z0-9-]+$/u.test(slug), `${route}: named component with a link`)
+      }
+      if (scenario.id === 'islands') assert.ok(guide.explanation?.trim(), `${route}: island explanation`)
+    }
+  }
+})
 
 test('the source panel follows edits to browser entry and companion files', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'faifo-docs-examples-'))

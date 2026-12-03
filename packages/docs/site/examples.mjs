@@ -22,20 +22,74 @@ const languages = new Map([
 export const examplesIndex = {
   route: '/examples/',
   title: 'Examples',
-  description: 'Compare the same form, list and interactive controls across three platforms.',
+  description:
+    'Try the same three scenarios on ketjs-view, Vanilla and React. Choose the platform that matches your project, then open a scenario to run it and read its source.',
 }
 
 const scenarios = [
-  { id: 'form', title: 'Record form', description: 'Edit a record, validate its fields and submit it.' },
+  {
+    id: 'form',
+    title: 'Record form',
+    description: 'Use this project form when people need to enter and check several details before saving.',
+    guide: {
+      whatYouWillSee:
+        'The form asks for a project name, contact email, owner and due date. A confirmation appears below it after a successful submission.',
+      tryIt: [
+        'Enter a project name, leave Contact email blank and select Save project to see the required-field message.',
+        'Enter a valid email address, choose an owner and pick a due date.',
+        'Select Save project again and look for the confirmation below the form.',
+      ],
+      components: [
+        { name: 'RecordForm', slug: 'record-form' },
+        { name: 'Stack', slug: 'layout' },
+      ],
+    },
+  },
   {
     id: 'list',
     title: 'Searchable list',
-    description: 'Filter records with SearchFilter and display them in FaifoTable.',
+    description:
+      'Use this searchable project list when people need to find records by name, owner or status.',
+    guide: {
+      whatYouWillSee:
+        'A search box and status filters sit above a table with each project’s name, owner, status and due date. In ketjs-view, Export projects shows a demo notification below the table.',
+      tryIt: [
+        'Type Alex in Search projects to see projects owned by Alex Chen.',
+        'Open the search options and turn on Done to narrow the results to Support portal.',
+        'Remove the search and filter to show all projects again.',
+      ],
+      components: [
+        { name: 'SearchFilter', slug: 'search-filter' },
+        { name: 'FaifoTable', slug: 'faifo-table' },
+        { name: 'Stack', slug: 'layout' },
+        { name: 'Button', slug: 'button', platform: 'ketjs-view' },
+        { name: 'ToastRegion', slug: 'toast', platform: 'ketjs-view' },
+      ],
+    },
   },
   {
     id: 'islands',
-    title: 'Interactive islands',
-    description: 'Open a Lightbox and choose a record with RelationSelect.',
+    title: 'Image viewer and owner picker',
+    description:
+      'Use these interactive controls when people need to inspect project images or choose a project owner.',
+    guide: {
+      whatYouWillSee:
+        'A gallery opens images at a larger size, and an owner picker shows the person you select.',
+      explanation:
+        'An island is a part of a page with its own behavior and state, such as which image is open. It can be attached to a static HTML page and cleans up its event listeners when removed.',
+      tryIt: [
+        'Open a gallery image, move to the next image and close the viewer.',
+        'Open the owner picker, search for Alex and select Alex Chen.',
+        'Search for a new name such as Morgan Lee and select the Create option to try the creation flow.',
+      ],
+      components: [
+        { name: 'Lightbox', slug: 'media' },
+        { name: 'RelationSelect', slug: 'relation-picker' },
+        { name: 'Section', slug: 'surface' },
+        { name: 'Stack', slug: 'layout' },
+        { name: 'ToastRegion', slug: 'toast' },
+      ],
+    },
   },
 ]
 
@@ -44,14 +98,14 @@ export const examplePlatforms = [
     id: 'ketjs-view',
     title: 'ketjs-view',
     description:
-      'Mount Faifo Design with ketjs-view signals, stores and form sessions. The same scenarios use HTML strings and standalone mounts in Vanilla, and React state and component wrappers in React.',
+      'Use ketjs-view when you render HTML on the server and want parts of the page to update as people interact with them. These examples use signals, stores and form sessions. The same scenarios use HTML strings and standalone mounts in Vanilla, and React state and component wrappers in React.',
   },
   {
     id: 'vanilla',
     title: 'Vanilla',
-    description: 'Render HTML strings and attach the Faifo Design runtime.',
+    description: 'Use Vanilla when your project uses plain HTML and JavaScript without a framework.',
   },
-  { id: 'react', title: 'React', description: 'Compose Faifo Design components in a React application.' },
+  { id: 'react', title: 'React', description: 'Use React when you already have a React application.' },
 ].map((platform) => {
   const route = `${examplesIndex.route}${platform.id}/`
   return {
