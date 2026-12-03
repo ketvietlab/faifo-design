@@ -96,7 +96,7 @@ test('relation select: the More dialog keeps Edit on its rows by default', async
 
 test('relation select: editable false drops Edit from the rows and keeps Create and Select', async () => {
   await withFetch(async () => {
-    const { root, host, dispose } = await openManager(viewMount(unitManager({ editable: false })))
+    const { root, dispose } = await openManager(viewMount(unitManager({ editable: false })))
     try {
       const row = byUi(root, 'relation-dialog-row')[0]!
       // No command is left on the row, so it shows no "more" button at all.
