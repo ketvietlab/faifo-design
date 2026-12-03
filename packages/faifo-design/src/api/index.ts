@@ -159,8 +159,10 @@ export function generate(className: string): GeneratedUtility | null {
   // An explicit :scope matches the theme root itself and keeps ancestor
   // selectors, such as .group:hover, free to match outside the theme.
   const theme = seen.has('dark') ? ':where(:scope, :scope *)' : ''
+  const selector = `${grouped ? ':where(.group:hover) ' : ''}.${escapeClass(className)}${theme}${pseudo}`
+  // Utilities applied directly to a child take precedence over its parent's sibling utilities.
   return {
-    selector: `${grouped ? ':where(.group:hover) ' : ''}.${escapeClass(className)}${theme}${pseudo}${utility.selectorSuffix ?? ''}`,
+    selector: utility.selectorSuffix ? `:where(${selector}${utility.selectorSuffix})` : selector,
     declarations: important
       ? Object.fromEntries(
           Object.entries(declarations).map(([property, value]) => [property, `${value} !important`]),

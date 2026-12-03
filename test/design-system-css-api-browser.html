@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
   <title>Faifo CSS API cascade test</title>
   <link rel="stylesheet" href="../packages/faifo-design/dist/api.css">
   <link rel="stylesheet" href="../packages/faifo-design/dist/styles.css">
@@ -30,6 +31,12 @@
     <div class="divide-y-2 divide-dashed divide-line">
       <div id="division">First row</div><div>Second row</div><div hidden>Hidden row</div>
     </div>
+    <div class="flex space-x-4">
+      <span id="spacing-override" class="ms-8 me-8">Custom spacing</span><span>Next item</span>
+    </div>
+    <div class="divide-y-2 divide-line">
+      <div id="color-override" class="border-accent">Custom border color</div><div>Next row</div>
+    </div>
     <div id="square" class="size-8 bg-line"></div>
     <div id="video" class="w-16 aspect-video bg-surface-subtle">
       <span id="accessible-name" class="sr-only">Video preview</span>
@@ -50,6 +57,8 @@
     const span = style('span').gridColumn
     const spacing = style('spacing').marginInlineEnd
     const divider = style('division')
+    const spacingOverride = style('spacing-override')
+    const colorOverride = style('color-override').borderBottomColor
     const square = style('square')
     const video = style('video')
     const screenReader = style('accessible-name')
@@ -60,9 +69,12 @@
       divider.borderLeftWidth === '0px' && square.width === '32px' && square.height === '32px' &&
       video.width === '64px' && video.height === '36px' && screenReader.position === 'absolute' &&
       screenReader.clipPath === 'inset(50%)' && container === (desktop ? '1200px' : 'none')
+    const overridesPass = spacingOverride.marginInlineStart === '32px' &&
+      spacingOverride.marginInlineEnd === '32px' && colorOverride !== divider.borderBottomColor
     get('layout-result').textContent = [
-      layoutPass ? 'PASS' : 'FAIL', `grid ${span}`, `gap ${spacing}`,
+      layoutPass && overridesPass ? 'PASS' : 'FAIL', `grid ${span}`, `gap ${spacing}`,
       `divider ${divider.borderBottomWidth} ${divider.borderBottomStyle}, side ${divider.borderLeftWidth}`,
+      `child overrides ${overridesPass ? 'PASS' : 'FAIL'} (${spacingOverride.marginInlineStart} / ${spacingOverride.marginInlineEnd}, ${colorOverride})`,
       `size ${square.width} × ${square.height}`, `video ${video.width} × ${video.height}`,
       `screen-reader ${screenReader.position} ${screenReader.clipPath}`, `container ${container}`
     ].join(' | ')

@@ -63,8 +63,8 @@ const groups = {
     ['overscroll-contain', 'overscroll-behavior', 'contain'],
     ['overscroll-x-none', 'overscroll-behavior-x', 'none'],
     ['overscroll-y-auto', 'overscroll-behavior-y', 'auto'],
-    ['order-first', 'order', '-9999'],
-    ['order-last', 'order', '9999'],
+    ['order-first', 'order', 'calc(-infinity)'],
+    ['order-last', 'order', 'calc(infinity)'],
     ['order-none', 'order', '0'],
     ['flex-1', 'flex', '1'],
     ['flex-auto', 'flex', 'auto'],
@@ -135,7 +135,7 @@ test('CSS API layout: size pairs and screen-reader utilities', () => {
 })
 
 test('CSS API layout: spacing and dividers select direct non-hidden children with a visible sibling', () => {
-  const childSelector = ' > :where(:not([hidden]):has(~ :not([hidden])))'
+  const childSelector = ' > :not([hidden]):has(~ :not([hidden]))'
   const cases = [
     [
       'md:space-x-4',
@@ -165,10 +165,16 @@ test('CSS API layout: spacing and dividers select direct non-hidden children wit
     ['divide-y-reverse', '.divide-y-reverse', '--faifo-api-divide-y-reverse', '1'],
     ['divide-line', '.divide-line', 'border-color', 'var(--faifo-color-line)'],
     ['divide-dashed', '.divide-dashed', '--faifo-api-divide-style', 'dashed'],
+    [
+      'group-hover:focus:divide-line',
+      String.raw`:where(.group:hover) .group-hover\:focus\:divide-line:focus`,
+      'border-color',
+      'var(--faifo-color-line)',
+    ],
   ]
   for (const [name, selector, property, value] of cases) {
     const rule = generate(name)
-    assert.equal(rule?.selector, selector + childSelector, name)
+    assert.equal(rule?.selector, `:where(${selector}${childSelector})`, name)
     assert.equal(rule.declarations[property], value, name)
   }
 })
@@ -180,6 +186,7 @@ test('CSS API layout: rejects unsupported named values and validates the 2xl var
     'space-x-9',
     'ps-9',
     'size-9',
+    'size-screen',
     'w-unknown',
     'max-w-8xl',
     'aspect-4/0',

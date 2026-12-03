@@ -24,12 +24,13 @@ export type Utility = {
 const spacing = ['space'] as const
 const length = /^[-+]?(?:\d|\.\d)|^(?:calc|min|max|clamp)\(/i
 
-const betweenChildren = ' > :where(:not([hidden]):has(~ :not([hidden])))'
+const betweenChildren = ' > :not([hidden]):has(~ :not([hidden]))'
 const viewportSizes = Object.fromEntries(
   ['dvw', 'dvh', 'svw', 'svh', 'lvw', 'lvh'].map((unit) => [unit, `100${unit}`]),
 )
-const widthSizes = { ...viewportSizes, screen: '100vw', px: '1px' }
-const heightSizes = { ...viewportSizes, screen: '100vh', px: '1px' }
+const sizeValues = { ...viewportSizes, px: '1px' }
+const widthSizes = { ...sizeValues, screen: '100vw' }
+const heightSizes = { ...sizeValues, screen: '100vh' }
 const intrinsicSizes = ['full', 'min', 'max', 'fit']
 const widthScale = ['space', 'containerWidth'] as const
 const insets = { scales: spacing, negative: true, keywords: ['auto', 'full'] }
@@ -162,7 +163,7 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
       key: '0',
       integer: 'signed',
       negative: true,
-      values: { first: '-9999', last: '9999', none: '0' },
+      values: { first: 'calc(-infinity)', last: 'calc(infinity)', none: '0' },
     },
   ],
   items: [{ property: 'align-items', keywords: ['start', 'end', 'center', 'baseline', 'stretch'] }],
@@ -280,7 +281,7 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
       property: 'width',
       scales: spacing,
       keywords: ['auto', ...intrinsicSizes],
-      values: widthSizes,
+      values: sizeValues,
       declarations: (value) => ({ width: value, height: value }),
     },
   ],
