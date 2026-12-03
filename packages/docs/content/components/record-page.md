@@ -11,6 +11,9 @@ specimens:
   - application-structure/record-page-leading-rail
   - application-structure/record-page-stacked-rail
   - record-workspace/record-composition
+wide:
+  - application-structure/record-page
+  - application-structure/record-page-leading-rail
 readme:
   - Facts and the rail on a record page
 ---

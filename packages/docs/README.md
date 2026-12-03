@@ -130,8 +130,9 @@ nothing when pressed.
     `src/index.ts` (`primitives/actions`, `interactions/faifo-grid`);
   - `only`: optional list of export names, when one module is split across pages;
   - `specimens`: catalogue specimens to render, as `group/example`;
-  - `wide`: optional list of those specimens whose example may be wider than the article and
-    take the whole main column, for a layout that needs room (an application shell);
+  - `wide`: list the specimens that render a complete page, workspace, or application shell.
+    This gives the demo the full main column between the site gutters. Leave component and
+    slot-level examples at the article width. `npm run docs:test` checks examples using page layouts;
   - `readme`: optional README section titles to quote under **Contract**.
 - Placeholders on a line of their own: a README section, a token table (optionally one family)
   and the icon gallery. The pages under `content/design` show each form.
