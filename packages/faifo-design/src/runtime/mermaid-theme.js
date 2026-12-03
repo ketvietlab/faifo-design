@@ -3,7 +3,7 @@
 
 /** The built-in Mermaid themes with Faifo semantic node styles. Callers supply resolved token colors as hex. @param {MermaidPalette} p */
 export const createMermaidTheme = (p) => ({
-  theme: p.dark ? /** @type {const} */ ('redux-dark-color') : /** @type {const} */ ('default'),
+  theme: p.dark ? /** @type {const} */ ('redux-dark-color') : /** @type {const} */ ('redux-color'),
   startOnLoad: false,
   securityLevel: /** @type {const} */ ('strict'),
   suppressErrorRendering: true,
@@ -31,6 +31,7 @@ export const createMermaidTheme = (p) => ({
     'journey',
   ],
   themeCSS: `
+    .edgeLabel rect { opacity: 1; }
     .node.faifo-accent rect, .node.faifo-accent polygon, .node.faifo-accent circle, .node.faifo-accent path { fill: ${p.accentSoft}; stroke: ${p.accent}; }
     .node.faifo-positive rect, .node.faifo-positive polygon, .node.faifo-positive circle, .node.faifo-positive path { fill: ${p.positiveSoft}; stroke: ${p.positive}; }
     .node.faifo-warning rect, .node.faifo-warning polygon, .node.faifo-warning circle, .node.faifo-warning path { fill: ${p.warningSoft}; stroke: ${p.warning}; }

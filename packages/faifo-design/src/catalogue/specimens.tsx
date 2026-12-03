@@ -1175,9 +1175,60 @@ export const componentGroups: readonly ComponentGroup[] = [
             items={[
               <AppSwitcherHelp label="Open screen help" />,
               <MermaidDiagram
-                source={'flowchart TD\n  A[Draft] --> B[Complete]\n  class B faifo-positive'}
+                source={`flowchart LR
+  subgraph application["KetJS application"]
+    direction TB
+    subgraph client["Browser"]
+      direction TB
+      page["Page DOM"]
+      nav["Fragment navigation"]
+      subgraph views["ketjs-view"]
+        islands["Island hydration"]
+        store["Island store"]
+        form["Form controller"]
+      end
+      page --> nav
+      page --> views
+      islands --> store
+      islands --> form
+    end
+
+    subgraph server["KetJS server"]
+      direction TB
+      router["HTTP router"]
+      subgraph rendering["Page rendering"]
+        ssr["ketjs-view SSR"]
+        fragments["Fragment response"]
+      end
+      functions["Server functions"]
+      models["Models"]
+      database[("Database")]
+      router --> rendering
+      router --> functions
+      functions --> models
+      models --> database
+    end
+
+    subgraph build["Build tooling"]
+      direction TB
+      tooling["KetJS CLI"]
+      assets["Browser assets"]
+      tooling -->|Bundles| assets
+    end
+
+    subgraph faifo["Faifo Design"]
+      direction TB
+      styles["CSS tokens"]
+      runtime["data-ui runtime"]
+    end
+
+    build -.->|Ships island modules| client
+    faifo -.->|Styles and enhances| client
+    client -->|Navigates or submits| server
+    server -.->|Returns pages and fragments| client
+  end`}
                 labels={{
-                  diagram: 'Order workflow',
+                  diagram: 'KetJS framework architecture',
                   source: 'View Mermaid source',
                   loading: 'Rendering…',
                   error: 'Diagram unavailable; view its source.',

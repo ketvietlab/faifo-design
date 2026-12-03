@@ -24,7 +24,7 @@
     "@types/node": "^26.2.0",
     "esbuild": "0.28.2",
     "marked": "18.1.0",
-    "mermaid": "12.1.0",
+    "mermaid": "12.4.1",
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "shiki": "3.13.0",
