@@ -8,6 +8,14 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## Unreleased
+
+### Working screen help example and built-in Mermaid themes
+
+The documentation example opens screen help in place and loads Mermaid on demand.
+Diagrams use the built-in `default` (light) and `redux-dark-color` (dark) themes.
+Existing `faifo-*` semantic flowchart classes continue to use Faifo colors.
+
 ## 0.3.0
 
 ### RelationSelect single picker as a select-only combobox
