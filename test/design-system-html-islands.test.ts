@@ -365,6 +365,8 @@ test('RelationSelect mount exposes a single choice as a select-only combobox nam
     assert.equal(trigger.getAttribute('aria-expanded'), 'true')
     const listbox = host.querySelector(`#${trigger.getAttribute('aria-controls')}`)
     assert.equal(listbox?.getAttribute('role'), 'listbox')
+    assert.equal(listbox?.hasAttribute('aria-label'), false)
+    assert.equal(labelledName(listbox!), 'Partner')
 
     handle.update({ ...props, config: { ...relationConfig, value: null } })
     const empty = host.querySelector<HTMLElement>('[data-ui="relation-trigger"]')

@@ -212,13 +212,13 @@ const DemoSidebar = (props: {
               },
               {
                 id: `${props.active}-report-settings`,
-                label: 'Cấu hình',
+                label: 'Configuration',
                 expanded: true,
                 children: [
-                  { id: `${props.active}-terms`, label: 'Điều khoản thanh toán', href: '#navigation-terms' },
+                  { id: `${props.active}-terms`, label: 'Payment terms', href: '#navigation-terms' },
                   {
                     id: `${props.active}-long-label`,
-                    label: 'Phương thức thanh toán dành cho nhà cung cấp quốc tế',
+                    label: 'Payment methods for international suppliers',
                     href: '#navigation-long',
                   },
                 ],
@@ -228,7 +228,7 @@ const DemoSidebar = (props: {
         ],
       },
     ]}
-    footer="Signed in · Duy Kieu"
+    footer="Signed in · Avery Morgan"
   />
 )
 
@@ -289,6 +289,7 @@ const DemoShell = (props: {
     }
     sidebar={<DemoSidebar id={props.id} active={props.active} />}
     main={props.main}
+    rightRailId={`demo-context-${props.id}`}
     rightRail={
       props.railTitle !== undefined ? (
         <DemoRail
@@ -1168,17 +1169,66 @@ export const componentGroups: readonly ComponentGroup[] = [
         id: 'help-drawer',
         name: 'Screen help',
         description:
-          'Right-side modeless desktop guidance, fullscreen mobile help, SSR Markdown and the shared Mermaid theme. Hosts supply content and a lazy renderer. Open the connected demo to try the drawer; diagram source remains readable without JavaScript.',
+          'Open Screen help with the question-mark button. On desktop the guide opens at the side, and on mobile it fills the screen.',
         render: () => (
           <Stack
             items={[
-              <LinkButton href="/demo2" label="Open screen help demo" />,
-              <AppSwitcherHelp label="Screen help in standalone navigation" />,
-              <LinkButton href="/help-theme" label="Inspect Mermaid theme" />,
+              <AppSwitcherHelp label="Open screen help" />,
               <MermaidDiagram
-                source={'flowchart TD\n  A[Draft] --> B[Complete]\n  class B faifo-positive'}
+                source={`flowchart LR
+  subgraph application["KetJS application"]
+    direction TB
+    subgraph client["Browser"]
+      direction TB
+      page["Page DOM"]
+      nav["Fragment navigation"]
+      subgraph views["ketjs-view"]
+        islands["Island hydration"]
+        store["Island store"]
+        form["Form controller"]
+      end
+      page --> nav
+      page --> views
+      islands --> store
+      islands --> form
+    end
+
+    subgraph server["KetJS server"]
+      direction TB
+      router["HTTP router"]
+      subgraph rendering["Page rendering"]
+        ssr["ketjs-view SSR"]
+        fragments["Fragment response"]
+      end
+      functions["Server functions"]
+      models["Models"]
+      database[("Database")]
+      router --> rendering
+      router --> functions
+      functions --> models
+      models --> database
+    end
+
+    subgraph build["Build tooling"]
+      direction TB
+      tooling["KetJS CLI"]
+      assets["Browser assets"]
+      tooling -->|Bundles| assets
+    end
+
+    subgraph faifo["Faifo Design"]
+      direction TB
+      styles["CSS tokens"]
+      runtime["data-ui runtime"]
+    end
+
+    build -.->|Ships island modules| client
+    faifo -.->|Styles and enhances| client
+    client -->|Navigates or submits| server
+    server -.->|Returns pages and fragments| client
+  end`}
                 labels={{
-                  diagram: 'Order workflow',
+                  diagram: 'KetJS framework architecture',
                   source: 'View Mermaid source',
                   loading: 'Rendering…',
                   error: 'Diagram unavailable; view its source.',
@@ -1189,7 +1239,7 @@ export const componentGroups: readonly ComponentGroup[] = [
                 label="Screen help"
                 title="Example screen"
                 closeLabel="Close help"
-                body="Screen-owned Markdown content"
+                body="Review the draft order, then mark it complete once its details are confirmed."
               />,
             ]}
           />
@@ -1200,7 +1250,7 @@ export const componentGroups: readonly ComponentGroup[] = [
         name: 'Embedded page',
         description:
           'A page served by another site shown as the whole screen, edge to edge below the top bar, such as a product introduction for an app the company has not bought. Sandboxed, with a visually hidden heading; the host chooses the URL.',
-        render: () => <EmbeddedPage src="/help-theme" title="Product introduction" />,
+        render: () => <EmbeddedPage src="https://example.com/" title="Example website" />,
       },
       {
         id: 'app-shell',
@@ -1257,6 +1307,8 @@ export const componentGroups: readonly ComponentGroup[] = [
             }
             sidebar={<DemoSidebar id="standalone-app-shell" active="collection" externalTrigger />}
             main={<Page title="Projects" body={<OrdersTable title="Project activity" />} />}
+            rightRailId="standalone-app-shell-context"
+            rightRail={<DemoRail title="Project targets" detail="Three milestones are due this week." />}
           />
         ),
       },
@@ -1499,6 +1551,7 @@ export const componentGroups: readonly ComponentGroup[] = [
                     items={[
                       <Grid
                         columns={4}
+                        minimum="compact"
                         items={[
                           <Metric label="Quotations" value={24} detail="5 new today" />,
                           <Metric label="Sent" value={9} detail="Awaiting reply" tone="info" />,

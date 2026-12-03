@@ -3,6 +3,7 @@
 // watcher does not rebuild in a loop.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { buildSync } from 'esbuild'
 import { packageRoot } from './api.mjs'
 import { cssApiExamples } from './css-api.mjs'
 import { buildExample, examplesIndex } from './examples.mjs'
@@ -28,6 +29,17 @@ export function prepareAssets(site, examples) {
     throw new Error(
       'packages/faifo-design/dist is missing. Run `npm run build` at the repository root first.',
     )
+  const renderer = buildSync({
+    stdin: {
+      contents: "export { default } from 'mermaid'",
+      resolveDir: docsRoot,
+    },
+    bundle: true,
+    format: 'esm',
+    minify: true,
+    write: false,
+  })
+  writeChanged(join(generated, 'mermaid.js'), renderer.outputFiles[0].contents)
   for (const name of ['faifo-design-mark-96.png', 'faifo-design-mark.png'])
     writeChanged(join(generated, 'brand', name), readFileSync(join(packageRoot, 'src/brand', name)))
 
