@@ -6,15 +6,21 @@ const code = (value) => `\`${value}\``
 
 export function cssApiReference() {
   const utilityRows = Object.entries(utilities).flatMap(([prefix, rows]) =>
-    rows.map(({ property, key, scales, keywords, negative, arbitrary, arbitraryHint }) => {
-      const named = [
-        ...(key === undefined ? [] : [code(prefix)]),
-        ...(keywords ?? []).map((keyword) => code(`${prefix}-${keyword}`)),
-        ...(scales ?? []).map((scale) => code(`${prefix}-<${scale}>`)),
-      ]
-      const arbitraryValue = arbitrary === false ? '—' : code(`${prefix}-[${arbitraryHint ?? 'value'}]`)
-      return `| ${code(property)} | ${named.join(', ') || '—'} | ${arbitraryValue} | ${negative ? 'Yes' : '—'} |`
-    }),
+    rows.map(
+      ({ property, key, scales, keywords, negative, arbitrary, arbitraryHint, values, integer, ratio }) => {
+        const named = [
+          ...(key === undefined ? [] : [code(prefix)]),
+          ...[...(keywords ?? []), ...Object.keys(values ?? {})].map((keyword) =>
+            code(`${prefix}-${keyword}`),
+          ),
+          ...(integer ? [code(`${prefix}-<integer>`)] : []),
+          ...(ratio ? [code(`${prefix}-<width>/<height>`)] : []),
+          ...(scales ?? []).map((scale) => code(`${prefix}-<${scale}>`)),
+        ]
+        const arbitraryValue = arbitrary === false ? '—' : code(`${prefix}-[${arbitraryHint ?? 'value'}]`)
+        return `| ${code(property)} | ${named.join(', ') || '—'} | ${arbitraryValue} | ${negative ? 'Yes' : '—'} |`
+      },
+    ),
   )
   const scaleRows = Object.entries(tokenScales).map(
     ([scale, values]) => `| ${code(scale)} | ${Object.keys(values).map(code).join(', ')} |`,

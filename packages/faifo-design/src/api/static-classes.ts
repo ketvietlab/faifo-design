@@ -12,7 +12,13 @@ function baseClasses(): ReadonlySet<string> {
   for (const [prefix, rows] of Object.entries(utilities)) {
     for (const row of rows) {
       if (row.key !== undefined) names.add(prefix)
-      for (const key of row.keywords ?? []) names.add(`${prefix}-${key}`)
+      for (const key of [
+        ...(row.keywords ?? []),
+        ...Object.keys(row.values ?? {}),
+        ...(row.staticKeys ?? []),
+      ]) {
+        names.add(`${prefix}-${key}`)
+      }
       for (const scale of row.scales ?? []) {
         for (const key of Object.keys(tokenScales[scale])) {
           names.add(`${prefix}-${key}`)
@@ -30,10 +36,15 @@ function collectStaticClasses(): ReadonlySet<string> {
   for (const name of base) {
     const rule = generate(name)
     if (!rule) throw new Error(`Invalid static CSS API class: ${name}`)
-    const [property] = Object.keys(rule.declarations)
-    const names = colorProperties.has(property)
+    // Border dividers set a style as well as widths. Use any declaration to recognize layout.
+    const properties = Object.keys(rule.declarations)
+    const names = properties.some((property) => colorProperties.has(property))
       ? stateVariants
-      : layoutProperty.test(property)
+      : properties.some(
+            (property) =>
+              layoutProperty.test(property) ||
+              /^(?:aspect-ratio|border-(?:inline-|top|bottom)|--faifo-api-(?:space|divide))/.test(property),
+          )
         ? breakpoints
         : []
     for (const variant of names) variants.get(variant)?.push(`${variant}:${name}`)

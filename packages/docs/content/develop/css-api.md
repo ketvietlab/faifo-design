@@ -145,7 +145,7 @@ For normal declarations, precedence increases from left to right.
 
 Within `faifo.api`, a matching state variant outranks a plain responsive variant,
 which outranks a base utility. Plain responsive variants increase in precedence
-from `sm` to `xl`. State variants follow the same breakpoint order, starting
+from `sm` to `2xl`. State variants follow the same breakpoint order, starting
 with states that have no breakpoint. The order of classes in the markup does
 not change this priority.
 
@@ -176,7 +176,27 @@ Select **Review steps** to open the native disclosure.
 ## Class reference
 
 The tables use the same utility definitions and token scales as the CSS API
-engine. The named classes ship in `api.css`. For an arbitrary form, replace
+engine. The base classes for named values ship in `api.css`. The engine also
+handles arbitrary values, aspect ratios such as `aspect-4/3`, and integer
+patterns. The static sheet includes grid track and span counts 1–12,
+`flex-1`, `grow-0`, `shrink-0`, and divider widths 0, 1, 2, 4, and 8.
+The engine generates other integer values on demand.
+
+| Layout group | Examples |
+| --- | --- |
+| Grid tracks and placement | `grid-cols-3`, `grid-cols-subgrid`, `col-span-2`, `row-span-full`, `col-start-2` |
+| Logical spacing and insets | `ms-4`, `pe-2`, `start-0`, `inset-e-auto` |
+| Spacing and dividers between children | `space-x-4`, `space-x-reverse`, `divide-y-2`, `divide-line`, `divide-dashed` |
+| Dimensions and aspect ratio | `size-8`, `h-dvh`, `min-w-xs`, `max-w-prose`, `max-w-screen-lg`, `aspect-video` |
+| Flow and alignment | `float-start`, `columns-3`, `break-inside-avoid`, `object-cover`, `overscroll-y-contain`, `place-content-between` |
+| Display and accessibility | `inline-table`, `list-item`, `invisible`, `isolate`, `sr-only`, `focus:not-sr-only` |
+
+`container` caps its width at the active Faifo breakpoint. Apply `mx-auto`
+to center it and `px-4` for horizontal padding. The spacing and divider
+utilities apply between direct children and skip children with the `hidden`
+attribute.
+
+For an arbitrary form, replace
 the word inside brackets with a CSS value. When a prefix is shared, use an
 explicit hint if needed, for example `text-[length:13px]`. A negative form is
 available for the indicated scales and arbitrary values.

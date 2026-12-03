@@ -72,6 +72,31 @@ test('the browser and Node generate the same CSS and track new, unique utilities
   }
 })
 
+test('layout utilities register sibling properties on first runtime use', async () => {
+  const dom = new JSDOM('<main class="p-[13px]"></main>', { virtualConsole: new VirtualConsole() })
+  const { document } = dom.window
+  const root = document.querySelector('main')
+  assert.ok(root)
+  try {
+    start({ root })
+    const style = document.head.querySelector('style')
+    assert.ok(style)
+    root.classList.add('space-x-[3px]', 'hover:space-x-reverse', 'focus:container', '2xl:col-start-2')
+    await flush()
+    const serverStyle = document.createElement('style')
+    const css = extractCss(root.outerHTML)
+    serverStyle.textContent = css
+    document.head.append(serverStyle)
+    assert.match(css, /@property --faifo-api-space-x-reverse/)
+    assert.match(css, /@media \(width > 75rem\).*max-width:var\(--faifo-container-limit-screen-xl\)/)
+    assert.match(css, /@layer faifo\.api\.bp-2xl.*grid-column-start:2/)
+    assert.equal(cssom(style), cssom(serverStyle))
+  } finally {
+    stop()
+    dom.window.close()
+  }
+})
+
 test('extractCss reads encoded HTML class values and static source literals', () => {
   const html = '<span class=p-[13px]></span><a class="hover&#58;bg-[#0a0]"></a>'
   const jsx = 'const view = <a className={active ? "hover:bg-[#0a0]" : "p-[13px]"} />'
@@ -93,7 +118,7 @@ test('responsive utilities cascade from the base through increasing breakpoints'
   )
   assert.match(
     css,
-    /faifo\.api\.base,faifo\.api\.sm,faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl,faifo\.api\.state,/,
+    /faifo\.api\.base,faifo\.api\.sm,faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl,faifo\.api\.bp-2xl,faifo\.api\.state,/,
   )
 })
 
@@ -102,7 +127,7 @@ test('matching states override plain responsive utilities and retain their own b
     '<div class="md:p-[20px] hover:p-[15px] md:hover:p-[25px] lg:hover:p-[35px] sm:focus-visible:p-[18px]"></div>',
   )
   const [order, ...rules] = css.trim().split('\n')
-  assert.match(order, /faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl,faifo\.api\.state,/)
+  assert.match(order, /faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl,faifo\.api\.bp-2xl,faifo\.api\.state,/)
   assert.match(order, /faifo\.api\.state,faifo\.api\.state-sm,faifo\.api\.state-md,faifo\.api\.state-lg/)
   assert.deepEqual(
     rules.map((rule) => /^@layer faifo\.api\.([\w-]+).*padding:(\d+)px/.exec(rule)?.slice(1)),

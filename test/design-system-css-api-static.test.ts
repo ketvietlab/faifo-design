@@ -27,10 +27,12 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
   assert.equal(printCss(order), '@layer faifo.reset,faifo.theme,faifo.app,faifo.api,faifo.user;')
   assert.match(
     printCss(variants),
-    /faifo\.api\.base,faifo\.api\.sm,faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl,faifo\.api\.state,/,
+    /faifo\.api\.base,faifo\.api\.sm,faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl,faifo\.api\.bp-2xl,faifo\.api\.state,/,
   )
   const rules = new Map<string, { declarations: string; layer: string; wrapper?: string }>()
+  assert.equal(layers.filter((node) => node.type === 'Atrule' && node.name === 'property').length, 5)
   for (const layer of layers) {
+    if (layer.type === 'Atrule' && layer.name === 'property') continue
     assert.ok(layer.type === 'Atrule' && layer.name === 'layer' && layer.block && layer.prelude)
     const name = printCss(layer.prelude)
     for (const node of layer.block.children) {
@@ -39,7 +41,14 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
       } else {
         assert.ok(node.type === 'Atrule' && node.name === 'media' && node.prelude && node.block)
         for (const rule of node.block.children) {
+          // Container media rules add max-width to the same utility selector.
+          if (rule.type === 'Atrule' && rule.name === 'media') continue
           assert.equal(rule.type, 'Rule')
+          if (
+            printCss(rule.block).startsWith('{max-width:var(--faifo-container-limit-screen-') &&
+            /container\$/.test(printCss(rule.prelude))
+          )
+            continue
           rules.set(printCss(rule.prelude), {
             declarations: printCss(rule.block),
             layer: name,
@@ -72,7 +81,7 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
     assert.ok(rule, name)
     const declarations = Object.entries(rule.declarations).map(([property, value]) => `${property}:${value}`)
     const wrapper = rule.variants[0]?.atRulePaths[0]?.[0]
-    const actual = rules.get(rule.selector)
+    const actual = rules.get(printCss(parse(rule.selector, { context: 'selectorList' })))
     assert.equal(
       actual?.declarations,
       printCss(parse(`{${declarations.join(';')}}`, { context: 'block' })),
@@ -96,5 +105,5 @@ test('api.css package export ships the standalone layer within the gzip budget',
     readFileSync(new URL('../packages/faifo-design/package.json', import.meta.url), 'utf8'),
   )
   assert.equal(manifest.exports['./api.css'], './dist/api.css')
-  assert.ok(gzipSync(compiledStylesheet()).length <= 40_000)
+  assert.ok(gzipSync(compiledStylesheet()).length <= 64_000)
 })

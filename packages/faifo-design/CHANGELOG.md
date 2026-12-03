@@ -8,6 +8,14 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## Unreleased
+
+### CSS API layout utilities
+
+Added grid tracks and placement, logical spacing and insets, child spacing and
+dividers, sizing and aspect ratios, layout and alignment utilities, screen-reader
+visibility, and a responsive container. The `2xl:` variant starts at 96rem.
+
 ## 0.4.0
 
 ### RelationSelect leaves a refused submit's focus on the first invalid control

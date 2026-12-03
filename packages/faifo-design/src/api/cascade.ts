@@ -6,7 +6,11 @@ const layers = ['base', ...breakpoints, 'state', ...breakpoints.map((name) => `s
 // Important declarations use the reverse layer order in CSS.
 const order = [...layers.map((name) => `important-${name}`).reverse(), ...layers]
 
-export const apiLayerOrder = `@layer ${order.map((name) => `faifo.api.${name}`).join(',')};`
+function apiLayerName(name: string): string {
+  return `faifo.api.${/^\d/.test(name) ? `bp-${name}` : name}`
+}
+
+export const apiLayerOrder = `@layer ${order.map(apiLayerName).join(',')};`
 
 export function utilityLayer(rule: GeneratedUtility): number {
   let breakpoint = 0
@@ -22,5 +26,5 @@ export function utilityLayer(rule: GeneratedUtility): number {
 }
 
 export function layerRule(priority: number, css: string): string {
-  return `@layer faifo.api.${order[priority]}{${css}}`
+  return `@layer ${apiLayerName(order[priority])}{${css}}`
 }
