@@ -42,10 +42,19 @@ function get(root, selector) {
   return /** @type {T} */ (element)
 }
 
+/** The name a screen reader gives the element: aria-labelledby, then aria-label. @param {Element} element */
+function labelledBy(element) {
+  const ids = element.getAttribute('aria-labelledby')?.split(/\s+/).filter(Boolean) ?? []
+  return ids.map((id) => element.ownerDocument.getElementById(id)?.textContent?.trim() ?? '').join(' ')
+}
+
 /** @param {ParentNode} root @param {string} label */
 function click(root, label) {
   const button = Array.from(root.querySelectorAll('button')).find(
-    (element) => element.getAttribute('aria-label') === label || element.textContent?.trim() === label,
+    (element) =>
+      labelledBy(element) === label ||
+      element.getAttribute('aria-label') === label ||
+      element.textContent?.trim() === label,
   )
   assert.ok(button, label)
   button.click()

@@ -1,6 +1,6 @@
 {
   "name": "faifo-design",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Faifo Design: a public, server-rendered operational design system for ketjs-view.",
   "type": "module",
   "license": "MIT AND ISC AND OFL-1.1",
@@ -29,6 +29,7 @@
     "prepack": "npm run build --prefix ../.."
   },
   "bin": {
+    "faifo-design-api": "./dist/api-cli.js",
     "faifo-design-atlas": "./dist/atlas-cli.js",
     "faifo-design-layout-audit": "./dist/layout-audit-cli.js"
   },
@@ -60,6 +61,15 @@
     "./runtime": {
       "types": "./dist/runtime/index.d.ts",
       "default": "./dist/runtime/index.js"
+    },
+    "./api.css": "./dist/api.css",
+    "./api/extract": {
+      "types": "./dist/api/extract.d.ts",
+      "default": "./dist/api/extract.js"
+    },
+    "./api/runtime": {
+      "types": "./dist/api/runtime.d.ts",
+      "default": "./dist/api/runtime.js"
     },
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/foundations/tokens.css",

@@ -8,6 +8,56 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## 0.3.0
+
+### RelationSelect single picker as a select-only combobox
+
+The trigger of a single `relationSelect` now has `role="combobox"` and takes its name from
+the field's `ariaLabel` through `aria-labelledby` instead of `aria-label`, so a screen reader
+announces the chosen record (or the `choose` label) together with the field name. Its
+`aria-controls` points at the option list. Keyboard behaviour, the create command and the
+multiple picker are unchanged. Tests that found the trigger with
+`getByRole('button', { name })` find it with `getByRole('combobox', { name })`.
+
+### RelationSelect manager without Edit
+
+`RelationManager.editable: false` keeps **Edit** off the rows of the **More** dialog
+while `saveFunction` still creates records, so a picker whose server refuses a rename
+no longer offers a command that always fails. **Create** and **Select** stay, and
+**Remove** stays behind the row menu when `removeFunction` is set. The option is
+omitted by default, which keeps **Edit** as before.
+
+### Dynamic CSS utilities
+
+Generate CSS for arbitrary values and variant combinations in the browser with
+`faifo-design/api/runtime`, or extract it during server rendering or builds with
+`faifo-design/api/extract` and the `faifo-design-api` CLI. Prebuilt and generated
+utilities share cascade layers. Matching state variants take precedence over
+plain responsive utilities and follow mobile-first breakpoint order.
+
+### Prebuilt CSS API stylesheet
+
+Import `faifo-design/api.css` with `faifo-design/styles.css` to use token-backed utilities
+without a utility compiler. Layout, spacing and sizing have responsive variants, and
+color utilities have hover, focus-visible and disabled variants.
+
+### Porto Faifo fonts v1.1.1
+
+Porto Faifo Sans has softer strokes at weights 700–900. The bundled Sans and Mono
+faces now report font version 1.101. Font fallback metrics are unchanged.
+
+### CSS API cascade layer
+
+The stylesheet declares `faifo.api` after `faifo.app` and before `faifo.user`. Normal
+utility declarations take precedence over component rules, and application rules in
+`faifo.user` take precedence over utilities.
+
+### Border width tokens
+
+The semantic tokens `--faifo-border-width-0`, `--faifo-border-width-1`, and
+`--faifo-border-width-2` provide zero, one-pixel, and two-pixel border widths.
+The CSS API uses them for `border-0`, `border-1`, and `border-2`.
+
 ## 0.2.1
 
 ### Application-managed record form validation

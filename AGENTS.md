@@ -27,7 +27,7 @@ repository and the package are public (MIT).
 The design system is **Faifo Design**; its package, CLI prefix, skill, token prefix and scope
 attribute all say `faifo`: `faifo-design`, `faifo-design-atlas`, `faifo-design-layout-audit`,
 `--faifo-*`, `data-faifo-design`, `FaifoGrid`, `FaifoTable`, `faifo:*` events and the
-`faifo.reset|theme|app|user` cascade layers. Do not reintroduce the former names.
+`faifo.reset|theme|app|api|user` cascade layers. Do not reintroduce the former names.
 
 A name another project defines keeps that project's spelling, and only such a name does. Before
 keeping a `ket` spelling, find where it is defined: the package `@ketvietlab/ketjs-view` and its

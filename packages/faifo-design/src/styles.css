@@ -1,4 +1,4 @@
-@layer faifo.reset, faifo.theme, faifo.app, faifo.user;
+@layer faifo.reset, faifo.theme, faifo.app, faifo.api, faifo.user;
 
 @import "./foundations/tokens.css";
 @import "./foundations/control-sizes.css";
