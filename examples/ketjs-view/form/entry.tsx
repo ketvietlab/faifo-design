@@ -27,11 +27,14 @@ const contract = defineFormContract<ProjectEdit>('project-edit', {
 })
 
 const formatIssue = (issue: ValidationIssue) => {
-  if (issue.code === 'duplicate') return 'A project with this name already exists.'
-  if (issue.field === 'name') return 'Enter a project name.'
+  if (issue.field === 'name') {
+    return issue.code === 'duplicate' ? 'A project with this name already exists.' : 'Enter a project name.'
+  }
   if (issue.field === 'dueDate') return 'Enter a valid due date.'
-  if (issue.code === 'required') return 'Enter a contact email.'
-  return 'Enter a valid email address.'
+  if (issue.field === 'email') {
+    return issue.code === 'required' ? 'Enter a contact email.' : 'Enter a valid email address.'
+  }
+  return 'Review the form and try again.'
 }
 
 const session = createFormSession(contract, {
@@ -65,6 +68,7 @@ const view = mount(domHost(document), root as unknown as IslandElement, () => (
       <RecordForm
         id="project-form"
         action="#"
+        noValidate
         submitLabel={session.status() === 'submitting' ? 'Saving project…' : 'Save project'}
         fields={[
           {
@@ -110,8 +114,7 @@ const view = mount(domHost(document), root as unknown as IslandElement, () => (
 ))
 
 const form = document.getElementById('project-form') as HTMLFormElement
-// Let the session handle validation so Field can show the same client and server issues.
-form.noValidate = true
+// The session handles validation so Field can show the same client and server issues.
 const detach = attachForm(form, session, {
   formatIssue,
   onOutcome: (outcome) => savedName.set(outcome.status === 'committed' ? outcome.value : null),

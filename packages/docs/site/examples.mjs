@@ -3,9 +3,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { extname, join, relative } from 'node:path'
 import { buildSync } from 'esbuild'
 import { repositoryRoot } from './api.mjs'
-import { escapeHtml, highlight } from './markdown.mjs'
+import { compileMarkdown, escapeHtml, highlight } from './markdown.mjs'
 
 const sourceRoot = join(repositoryRoot, 'examples')
+const contentRoot = join(repositoryRoot, 'packages/docs/content/examples')
 const entryNames = ['entry.tsx', 'entry.ts', 'entry.jsx', 'entry.js']
 const languages = new Map([
   ['.ts', 'typescript'],
@@ -90,12 +91,19 @@ export function readExample(platform, scenario, root = sourceRoot) {
   }
 }
 
+/** @param {string} platform @param {string} scenario */
+function readScenarioNotes(platform, scenario) {
+  const path = join(contentRoot, platform, `${scenario}.md`)
+  return existsSync(path) ? compileMarkdown(readFileSync(path, 'utf8'), { label: path }).html : null
+}
+
 export function loadExamples() {
   return examplePlatforms.map((platform) => ({
     ...platform,
     scenarios: platform.scenarios.map((scenario) => ({
       ...scenario,
       example: readExample(platform.id, scenario.id),
+      notesHtml: readScenarioNotes(platform.id, scenario.id),
     })),
   }))
 }

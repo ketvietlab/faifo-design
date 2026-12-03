@@ -447,43 +447,12 @@ export function examplePages(site: Site, platforms: ExamplePlatforms): PageDefin
       ),
     })
 
-  const ketjsViewTopics: Record<string, string[]> = {
-    form: [
-      'defineFormContract and validateForm share required and email rules between the client and a local server simulation.',
-      'createFormSession tracks the pending save, field issues and the committed result.',
-      'attachForm connects the native form to the session. The duplicate name “Support portal” demonstrates a server issue rendered by the same Field as client errors.',
-    ],
-    list: [
-      'defineStore holds the query, status filters, rows and row selection.',
-      'The store’s computed values derive matching rows and the result count. mount renders both as the filters change.',
-      'Store actions batch filter and selection updates, including when Clear filters removes the status filter.',
-    ],
-    islands: [
-      'mount composes the Lightbox and RelationSelect views. Their island lifecycles attach browser behavior.',
-      'A signal shares the selected owner with the gallery, and a second signal gives each create attempt a fresh toast.',
-    ],
-  }
-
   const scenarioPage = (platform: ExamplePlatform, scenario: ExampleScenario) =>
     page(
       { ...scenario, title: `${scenario.title} in ${platform.title}` },
       scenario.example ? (
         <>
-          {platform.id === 'ketjs-view' && ketjsViewTopics[scenario.id] && (
-            <section class="prose" aria-labelledby="example-idioms">
-              <Heading level={2} id="example-idioms">
-                What this shows
-              </Heading>
-              <ul>
-                {ketjsViewTopics[scenario.id].map((topic) => (
-                  <li>{topic}</li>
-                ))}
-              </ul>
-              <p>
-                <a href="/develop/ketjs-view/">Use Faifo Design with ketjs-view</a>
-              </p>
-            </section>
-          )}
+          {scenario.notesHtml && <div class="prose">{trustedMarkup(scenario.notesHtml)}</div>}
           <section class="demo" aria-labelledby="example-preview">
             <header class="demo-head">
               <Heading level={2} id="example-preview">

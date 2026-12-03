@@ -44,6 +44,7 @@ const booleanAttributes = new Set([
   'formnovalidate',
   'hidden',
   'multiple',
+  'novalidate',
   'open',
   'readonly',
   'required',
