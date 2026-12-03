@@ -39,7 +39,7 @@ function staticStylesheet() {
 
 /**
  * @param {string | URL} output
- * @param {Iterable<string>} classes
+ * @param {Iterable<string>} [classes]
  */
 export function buildDesignSystemCssApi(output, classes) {
   const layerOrder = readFileSync(styles, 'utf8').match(/^@layer [^;]+;/)?.[0]
