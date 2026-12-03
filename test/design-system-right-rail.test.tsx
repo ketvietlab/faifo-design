@@ -18,7 +18,8 @@ test('AppShell labels the context region and associates it with its disclosure',
   assert.match(html, /aria-expanded="false" aria-controls="project-facts"/)
   assert.match(html, /data-close-label="Hide details"/)
   assert.match(html, /Show details/)
-  assert.match(html, /<aside[^>]+id="project-facts"[^>]+aria-label="Project details"/)
+  assert.match(html, /<section[^>]+id="project-facts"[^>]+aria-label="Project details"/)
+  assert.match(html, /Show details[\s\S]*Work surface[\s\S]*Project facts/)
 })
 
 test('AppShell uses the available main width to remove the open rail from the content grid', () => {

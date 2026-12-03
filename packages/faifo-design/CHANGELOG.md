@@ -17,6 +17,11 @@ region has less than 58rem available, the panel opens over the work surface. The
 supports translated labels and Escape closes the panel and restores focus. The flow and canvas
 WorkspacePage specimens now demonstrate this behavior.
 
+**Breaking markup change.** The `app-right-rail` hook moves from a direct child of `app-shell`
+to a named section inside `app-main-layout`, after `app-main-content`. Select the panel with
+`[data-ui="app-main-layout"] > [data-ui="app-right-rail"]`. For the shell's layout, target
+`app-main-layout` in place of the former outer grid selected by `data-has-right-rail`.
+
 ### Working screen help example and built-in Mermaid themes
 
 The documentation example opens screen help in place and loads Mermaid on demand.
@@ -144,7 +149,6 @@ and the `data-ui` interaction runtime apply to the React output.
 Use `faifo-design/html` to render static components to HTML strings. Compose
 component output with `htmlFragment` and enable browser behavior with the
 existing stylesheet and `data-ui` runtime.
-
 
 ### Collection shell specimen without the context rail
 

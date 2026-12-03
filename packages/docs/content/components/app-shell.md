@@ -41,3 +41,6 @@ from the toggle and returns focus to the toggle. Without the runtime the panel i
 Use `rightRailLabels` to translate the panel name and toggle labels. Set a document-unique
 `rightRailId` to associate the toggle with its panel in the server-rendered markup. The runtime
 assigns a unique ID if the host omits it.
+
+The panel is a named region after the work surface in the reading order. If your integration
+selects the panel, use `[data-ui="app-main-layout"] > [data-ui="app-right-rail"]` inside `app-main`.

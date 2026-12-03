@@ -225,13 +225,13 @@ export const AppShell = (props: {
         <div data-ui="app-right-rail-tools" data-close-label={labels.close}>
           <Button label={labels.open} size="compact" expanded={false} controls={props.rightRailId} />
         </div>
-        <aside data-ui="app-right-rail" id={props.rightRailId} aria-label={labels.panel} tabIndex={-1}>
-          {props.rightRail}
-        </aside>
         <div data-ui="app-main-content">
           {location}
           {props.main}
         </div>
+        <section data-ui="app-right-rail" id={props.rightRailId} aria-label={labels.panel} tabIndex={-1}>
+          {props.rightRail}
+        </section>
       </div>
     )
   return (

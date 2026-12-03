@@ -409,7 +409,7 @@ export const attachDesignSystemInteractions = (root = document) => {
       const targets = shell
         ? [
             ...shell.querySelectorAll(
-              ':scope > [data-ui="app-main"], :scope > [data-ui="main"], :scope > [data-ui="app-right-rail"], :scope > [data-ui="app-shell-topbar"]',
+              ':scope > [data-ui="app-main"], :scope > [data-ui="main"], :scope > [data-ui="app-shell-topbar"]',
             ),
           ]
         : []
