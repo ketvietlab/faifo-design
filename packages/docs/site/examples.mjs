@@ -22,7 +22,7 @@ export const examplesIndex = {
   route: '/examples/',
   title: 'Examples',
   description:
-    'Try the same three scenarios on ketjs-view, Vanilla and React. Choose the platform that matches your project, then open a scenario to run it and read its source.',
+    'Try interactive scenarios on ketjs-view, Vanilla and React. Choose the platform that matches your project, then open a scenario to run it and read its source.',
 }
 
 const scenarios = [
@@ -87,6 +87,27 @@ const scenarios = [
         { name: 'Section', slug: 'surface' },
         { name: 'Stack', slug: 'layout' },
         { name: 'ToastRegion', slug: 'toast' },
+      ],
+    },
+  },
+  {
+    id: 'todo',
+    title: 'Todo list',
+    description: 'Use this list to add tasks, track their completion and remove them.',
+    guide: {
+      whatYouWillSee:
+        'Three tasks, one already completed, appear with a count of active tasks. The list resets when you reload the preview.',
+      tryIt: [
+        'Select Add task with a blank title to see the field error, then enter a title and add the task.',
+        'Check off a task and switch between All, Active and Completed to see how the list and count respond.',
+        'Delete a task or select Clear completed to remove all finished tasks.',
+      ],
+      components: [
+        { name: 'Field', slug: 'field' },
+        { name: 'Checkbox', slug: 'field' },
+        { name: 'Button', slug: 'button' },
+        { name: 'ActionGroup', slug: 'button' },
+        { name: 'EmptyState', slug: 'empty-state' },
       ],
     },
   },
@@ -185,6 +206,7 @@ export function buildExample(example, platform, title, publicDirectory) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title)}</title>
+  <link rel="icon" href="/_generated/brand/faifo-design-mark-96.png" type="image/png">
   <script src="/theme-init.js"></script>
   <link rel="stylesheet" href="${example.frame.replace(/\.html$/u, '.css')}">
   <style>body { padding: var(--faifo-space-4); background: var(--faifo-page-bg); color: var(--faifo-text-main); }</style>

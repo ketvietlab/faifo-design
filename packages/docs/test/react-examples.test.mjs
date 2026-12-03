@@ -178,3 +178,76 @@ test('React islands create a demo owner and show that nothing was saved', async 
     assert.equal(toast.textContent.trim(), 'This is a demo: nothing was saved.')
   }
 })
+
+test('React todo validates titles and manages tasks through the filtered list', async (t) => {
+  const window = await preview(t, 'todo', '#todo-title')
+  const { document } = window
+  const title = get(document, '#todo-title', window.HTMLInputElement)
+  const count = get(document, 'output', window.HTMLElement)
+  const tasks = () =>
+    Array.from(document.querySelectorAll('[role="listitem"] label'), (label) => label.textContent.trim())
+  /** @param {string} label */
+  const button = (label) => {
+    const match = Array.from(document.querySelectorAll('button')).find(
+      (candidate) => candidate.textContent.trim() === label,
+    )
+    assert.ok(match, label)
+    return match
+  }
+  const review = 'Review open pull requests'
+  const release = 'Write the release notes'
+  const plan = 'Plan the next sprint'
+  const clear = button('Clear completed')
+  const releaseCheckbox = get(document, '#t2', window.HTMLInputElement)
+  assert.deepEqual(tasks(), [review, release, plan])
+  assert.equal(releaseCheckbox.checked, true)
+  assert.equal(count.textContent, '2 items left')
+  assert.equal(clear.disabled, false)
+
+  for (const blank of ['', '   ']) {
+    title.value = blank
+    title.dispatchEvent(new window.Event('input', { bubbles: true }))
+    await until(window, () => title.getAttribute('aria-invalid') !== 'true')
+    button('Add task').click()
+    await until(window, () => title.getAttribute('aria-invalid') === 'true')
+    const errorId = title.getAttribute('aria-describedby')
+    assert.equal(document.getElementById(errorId ?? '')?.textContent, 'Enter a task title.')
+    assert.deepEqual(tasks(), [review, release, plan])
+  }
+
+  title.value = '  Ship the demo  '
+  button('Add task').click()
+  await until(window, () => count.textContent === '3 items left')
+  assert.deepEqual(tasks(), [review, release, plan, 'Ship the demo'])
+  assert.equal(title.value, '')
+  assert.notEqual(title.getAttribute('aria-invalid'), 'true')
+
+  const reviewCheckbox = get(document, '#t1', window.HTMLInputElement)
+  reviewCheckbox.click()
+  await until(window, () => count.textContent === '2 items left')
+  assert.equal(reviewCheckbox.checked, true)
+  button('Active').click()
+  await until(window, () => button('Active').getAttribute('aria-pressed') === 'true')
+  assert.deepEqual(tasks(), [plan, 'Ship the demo'])
+
+  button('Completed').click()
+  await until(window, () => button('Completed').getAttribute('aria-pressed') === 'true')
+  assert.deepEqual(tasks(), [review, release])
+  get(document, '#t1', window.HTMLInputElement).click()
+  await until(window, () => count.textContent === '3 items left')
+  assert.deepEqual(tasks(), [release])
+
+  clear.click()
+  await until(window, () => document.querySelector('[data-ui="empty"]'))
+  assert.match(document.body.textContent, /No tasks to show/u)
+  assert.equal(clear.disabled, true)
+  assert.equal(count.textContent, '3 items left')
+  button('All').click()
+  await until(window, () => button('All').getAttribute('aria-pressed') === 'true')
+  assert.deepEqual(tasks(), [review, plan, 'Ship the demo'])
+  assert.equal(get(document, '#t1', window.HTMLInputElement).checked, false)
+
+  get(document, 'form[aria-label="Delete Plan the next sprint"] button', window.HTMLButtonElement).click()
+  await until(window, () => count.textContent === '2 items left')
+  assert.deepEqual(tasks(), [review, 'Ship the demo'])
+})
