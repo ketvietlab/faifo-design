@@ -2091,6 +2091,8 @@ includes a live trigger, a rendered diagram and its source.
 
 `RelationSelectConfig` optionally accepts `triggerId`, `invalid` and `describedBy`. Compose these with a public Field: use its ID as `triggerId`, set `invalid` when the server returns a field error, and associate `describedBy` with the Field error ID. The visible trigger owns `aria-invalid` and keyboard error focus; the off-tab native select retains submission and required validation. Existing configurations may omit all three properties.
 
+A refused submit follows the browser's rule of one focus: only the first invalid control of the form, in form order, takes the focus. A required picker that is that control focuses its trigger (the input of the `tags` presentation); a picker after another invalid control, a plain input or another picker, leaves the focus there. A picker that is first also keeps the browser from moving the focus on to an invalid control after it. The picker does not open its list for an error, the way a native `select` does not: the person opens it when they are ready to choose.
+
 ### Server field errors after a fetch submit
 
 A form that posts with `fetch` learns about a field error only after the page has rendered,
