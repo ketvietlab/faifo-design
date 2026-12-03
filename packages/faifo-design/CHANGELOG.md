@@ -16,6 +16,12 @@ The stylesheet declares `faifo.api` after `faifo.app` and before `faifo.user`. N
 utility declarations take precedence over component rules, and application rules in
 `faifo.user` take precedence over utilities.
 
+### Border width tokens
+
+The semantic tokens `--faifo-border-width-0`, `--faifo-border-width-1`, and
+`--faifo-border-width-2` provide zero, one-pixel, and two-pixel border widths.
+The CSS API uses them for `border-0`, `border-1`, and `border-2`.
+
 ### Application-managed record form validation
 
 Pass `noValidate` to `RecordForm` to let a form session or another application validator

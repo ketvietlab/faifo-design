@@ -65,18 +65,19 @@ function fromScale(utility: Utility, key: string): string | undefined {
 
 function resolveArbitrary(rows: readonly Utility[], key: string) {
   const candidates = rows.filter((row) => row.arbitrary !== false)
-  const variable = /^\((--[\w-]+)\)$/.exec(key)
+  const variable = /^\((?:(color|length|image):)?(--[\w-]+)\)$/.exec(key)
   const bracket = /^\[(.+)\]$/.exec(key)
   if (!variable && !bracket) return null
 
-  const hint = /^(color|length|image):/.exec(bracket?.[1] ?? '')
+  const bracketHint = /^(color|length|image):/.exec(bracket?.[1] ?? '')
+  const hint = variable?.[1] ?? bracketHint?.[1]
   const value = variable
-    ? `var(${variable[1]})`
-    : decodeValue(bracket?.[1].slice(hint?.[0].length ?? 0) ?? '')
+    ? `var(${variable[2]})`
+    : decodeValue(bracket?.[1].slice(bracketHint?.[0].length ?? 0) ?? '')
   if (!value) return null
 
   const utility = hint
-    ? candidates.find((row) => row.arbitraryHint === hint[1])
+    ? candidates.find((row) => row.arbitraryHint === hint)
     : (candidates.find((row) => row.arbitraryMatch?.test(value)) ?? candidates[0])
   return utility ? { utility, value } : null
 }
@@ -87,7 +88,9 @@ function resolveUtility(name: string): { utility: Utility; value: string; keywor
   const rows = utilities[prefix]
   if (name === prefix) {
     const utility = rows.find((row) => row.key !== undefined)
-    return utility?.key === undefined ? null : { utility, value: utility.key }
+    if (utility?.key === undefined) return null
+    const value = utility.scales ? fromScale(utility, utility.key) : utility.key
+    return value === undefined ? null : { utility, value }
   }
 
   const key = name.slice(prefix.length + 1)
@@ -135,8 +138,11 @@ export function generate(className: string): GeneratedUtility | null {
   if (!resolved || (negative && (!resolved.utility.negative || resolved.keyword))) return null
   const { utility, value } = resolved
   const signed = negative ? `calc(${value} * -1)` : value
+  // An explicit :scope matches the theme root itself and keeps ancestor
+  // selectors, such as .group:hover, free to match outside the theme.
+  const theme = seen.has('dark') ? ':where(:scope, :scope *)' : ''
   return {
-    selector: `${grouped ? ':where(.group:hover) ' : ''}.${escapeClass(className)}${pseudo}`,
+    selector: `${grouped ? ':where(.group:hover) ' : ''}.${escapeClass(className)}${theme}${pseudo}`,
     declarations: { [utility.property]: important ? `${signed} !important` : signed },
     layer: 'faifo.api',
     variants,

@@ -333,6 +333,15 @@ Faifo Design uses unprefixed utility classes. Named scale values such as `p-4`,
 use bracket values, such as `p-[13px]`, or custom properties, such as
 `p-(--my-gap)`. An underscore represents a space. Escape a literal underscore
 with a backslash. Underscores inside URLs and CSS variable names stay literal.
+For a class that can set more than one property, use a type hint such as
+`text-(length:--size)` or `border-(length:--width)` to select the property.
+
+`border`, `rounded` and `shadow` use Faifo's default width, radius and shadow
+tokens. Pair `border` with `border-solid` when the element has no border style.
+`w-screen` and `h-screen` use the viewport width and height. Numeric flex
+values, grid counts, spans and fractions use explicit bracket values in this
+release, for example `flex-[1]`, `grid-cols-[repeat(3,minmax(0,1fr))]`,
+`col-[span_2]` and `w-[50%]`.
 
 Use `-m-4` for negative margin and `!p-4` for an important declaration. Stack
 variants with colons, for example `md:hover:bg-accent`. State variants include

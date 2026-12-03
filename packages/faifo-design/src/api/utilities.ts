@@ -41,7 +41,7 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
   grow: [{ property: 'flex-grow', key: '1', keywords: ['0'] }],
   shrink: [{ property: 'flex-shrink', key: '1', keywords: ['0'] }],
   basis: [{ property: 'flex-basis', scales: spacing, keywords: ['auto', 'full'] }],
-  order: [{ property: 'order', key: '0', negative: true }],
+  order: [{ property: 'order', key: '0' }],
   items: [{ property: 'align-items', keywords: ['start', 'end', 'center', 'baseline', 'stretch'] }],
   self: [{ property: 'align-self', keywords: ['auto', 'start', 'end', 'center', 'baseline', 'stretch'] }],
   justify: [
@@ -87,12 +87,10 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
   mr: [{ property: 'margin-right', scales: spacing, negative: true, keywords: ['auto'] }],
   mb: [{ property: 'margin-bottom', scales: spacing, negative: true, keywords: ['auto'] }],
   ml: [{ property: 'margin-left', scales: spacing, negative: true, keywords: ['auto'] }],
-  w: [
-    { property: 'width', scales: spacing, keywords: ['auto', 'full', 'screen-width', 'min', 'max', 'fit'] },
-  ],
-  h: [
-    { property: 'height', scales: spacing, keywords: ['auto', 'full', 'screen-height', 'min', 'max', 'fit'] },
-  ],
+  w: [{ property: 'width', scales: spacing, keywords: ['auto', 'full', 'min', 'max', 'fit'] }],
+  h: [{ property: 'height', scales: spacing, keywords: ['auto', 'full', 'min', 'max', 'fit'] }],
+  'w-screen': [{ property: 'width', key: '100vw', arbitrary: false }],
+  'h-screen': [{ property: 'height', key: '100vh', arbitrary: false }],
   'min-w': [{ property: 'min-width', scales: spacing, keywords: ['auto', 'full', 'min', 'max', 'fit'] }],
   'max-w': [{ property: 'max-width', scales: spacing, keywords: ['none', 'full', 'min', 'max', 'fit'] }],
   'min-h': [{ property: 'min-height', scales: spacing, keywords: ['auto', 'full', 'min', 'max', 'fit'] }],
@@ -145,23 +143,27 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
       keywords: ['transparent', 'current'],
       arbitraryHint: 'color',
     },
-    { property: 'border-width', scales: ['border'], arbitraryHint: 'length', arbitraryMatch: length },
+    {
+      property: 'border-width',
+      scales: ['border'],
+      key: '1',
+      arbitraryHint: 'length',
+      arbitraryMatch: length,
+    },
     {
       property: 'border-style',
       keywords: ['solid', 'dashed', 'dotted', 'double', 'hidden', 'none'],
       arbitrary: false,
     },
   ],
-  rounded: [{ property: 'border-radius', scales: ['radius'] }],
-  shadow: [{ property: 'box-shadow', scales: ['shadow'], keywords: ['none'] }],
+  rounded: [{ property: 'border-radius', scales: ['radius'], key: 'md' }],
+  shadow: [{ property: 'box-shadow', scales: ['shadow'], key: 'sm', keywords: ['none'] }],
   opacity: [{ property: 'opacity', scales: ['opacity'] }],
   z: [{ property: 'z-index', scales: ['layer'], negative: true, keywords: ['auto'] }],
 }
 
 export const keywordValues: Readonly<Record<string, string>> = {
   full: '100%',
-  'screen-width': '100vw',
-  'screen-height': '100vh',
   min: 'min-content',
   max: 'max-content',
   fit: 'fit-content',
