@@ -10,6 +10,12 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Prebuilt CSS API stylesheet
+
+Import `faifo-design/api.css` with `faifo-design/styles.css` to use token-backed utilities
+without a utility compiler. Layout, spacing and sizing have responsive variants, and
+color utilities have hover, focus-visible and disabled variants.
+
 ### Porto Faifo fonts v1.1.1
 
 Porto Faifo Sans has softer strokes at weights 700–900. The bundled Sans and Mono

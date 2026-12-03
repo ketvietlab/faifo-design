@@ -101,12 +101,11 @@ export function collectDesignSystemInventory() {
   const policy = JSON.parse(read(policyPath))
   const packageExports = JSON.parse(read(join(designRoot, 'package.json'))).exports
   for (const [name, entryPoint] of Object.entries(policy.entryPoints)) {
-    if (
-      !entryPoint.owner ||
-      !entryPoint.decision ||
-      !packageExports[name]?.types ||
-      !packageExports[name]?.default
-    )
+    const target = packageExports[name]
+    const validTarget = name.endsWith('.css')
+      ? typeof target === 'string' && target.endsWith('.css')
+      : target?.types && target?.default
+    if (!entryPoint.owner || !entryPoint.decision || !validTarget)
       throw new Error(`Missing inventory policy or package export targets for ${name}.`)
   }
   const catalogueFiles = walk(join(designRoot, 'src/catalogue'), ['.ts', '.tsx']).filter(
