@@ -10,6 +10,11 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Porto Faifo fonts v1.1.1
+
+Porto Faifo Sans has softer strokes at weights 700–900. The bundled Sans and Mono
+faces now report font version 1.101. Font fallback metrics are unchanged.
+
 ### Application-managed record form validation
 
 Pass `noValidate` to `RecordForm` to let a form session or another application validator
