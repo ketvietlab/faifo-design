@@ -37,6 +37,16 @@ When touching shell, navigation, app switching or screen help, read the
   and callbacks, and let the island keep its local state.
 - Vue and Svelte are currently unsupported.
 
+## Use the CSS API on application markup
+
+The [CSS API guide](../../packages/docs/content/develop/css-api.md) lists utilities,
+variants and cascade order. Load `faifo-design/api.css` for named utilities and use
+`faifo-design/api/extract` or `faifo-design/api/runtime` for arbitrary values and
+variants beyond the prebuilt set. Prefer named tokens on application-owned layout
+elements. Faifo Design components use their own styles. The Faifo and Két teams
+use public component options and fix missing component behavior in the design
+system itself.
+
 ## Choose the owner before writing markup
 
 1. Identify the installed package version and public exports. Reuse the highest-level

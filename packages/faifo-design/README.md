@@ -39,9 +39,20 @@ import {
 
 Load `faifo-design/styles.css` and put `data-faifo-design` on the
 application root. Components own their markup and `data-ui` hooks; applications
-provide business data and translated labels. For token-backed utility classes on
-application markup, also import `faifo-design/api.css`. See the
-[styles guide](../docs/content/develop/styles.md#prebuilt-css-api) for available variants.
+provide business data and translated labels.
+
+### CSS API
+
+Load `faifo-design/api.css` alongside `faifo-design/styles.css` for named
+utility classes such as `gap-4` and `md:p-6`. For arbitrary values and
+variants beyond the prebuilt set, generate CSS with `faifo-design/api/extract`
+on the server or during the build, or observe client markup with
+`faifo-design/api/runtime`. See the [CSS API guide](../docs/content/develop/css-api.md)
+for setup, syntax, cascade order and live examples.
+
+Utilities style application-owned markup. Faifo Design components use their own
+styles. The Faifo and Két teams make component changes through the design system
+and use the public component API when composing screens.
 
 ### HTML strings
 
