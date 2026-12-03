@@ -55,7 +55,7 @@ test('the standalone shell uses its own desktop tracks and reserves no drawer in
   )
   assert.match(
     css,
-    /data-has-topbar="true"\]\s*> :is\(\[data-ui="app-sidebar"\], \[data-ui="app-right-rail"\]\) \{\s*top: var\(--faifo-app-topbar-height\);\s*height: calc\(100dvh - var\(--faifo-app-topbar-height\)\)/,
+    /data-has-topbar="true"\]\s*> \[data-ui="app-sidebar"\] \{\s*top: var\(--faifo-app-topbar-height\);\s*height: calc\(100dvh - var\(--faifo-app-topbar-height\)\)/,
   )
   assert.match(css, /app-shell"\]:not\(\[data-has-applications="false"\]\)\s*\[data-ui="navigation-drawer"\]/)
 })

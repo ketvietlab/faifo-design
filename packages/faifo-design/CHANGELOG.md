@@ -10,6 +10,18 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Responsive AppShell context panel
+
+The `AppShell` right context panel is 18rem wide, down from 21.25rem. When the shell's main
+region has less than 58rem available, the panel opens over the work surface. The toggle
+supports translated labels and Escape closes the panel and restores focus. The flow and canvas
+WorkspacePage specimens now demonstrate this behavior.
+
+**Breaking markup change.** The `app-right-rail` hook moves from a direct child of `app-shell`
+to a named section inside `app-main-layout`, after `app-main-content`. Select the panel with
+`[data-ui="app-main-layout"] > [data-ui="app-right-rail"]`. For the shell's layout, target
+`app-main-layout` in place of the former outer grid selected by `data-has-right-rail`.
+
 ### RelationSelect single picker names its option list
 
 The listbox a single `relationSelect` opens now takes its name from the field's `ariaLabel`
