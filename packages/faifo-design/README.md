@@ -2019,7 +2019,8 @@ clips it. A narrow drawer reads a top-down flow (`flowchart TD`) without scrolli
 
 The shared runtime uses Mermaid's built-in `redux-color` theme in light mode and
 `redux-dark-color` in dark mode, with Mermaid's colors, typography and diagram
-spacing. `createMermaidTheme` and `readMermaidPalette` are exported from
+spacing. Opaque edge-label backgrounds cover the connector lines behind their text.
+`createMermaidTheme` and `readMermaidPalette` are exported from
 `faifo-design/runtime`. Faifo styles apply to nodes explicitly marked
 `faifo-accent`, `faifo-positive`, `faifo-warning`, `faifo-danger` or
 `faifo-decision`. Those classes resolve Faifo tokens to match the host theme.

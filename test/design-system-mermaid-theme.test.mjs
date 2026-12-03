@@ -47,6 +47,7 @@ test('shared Mermaid gives process and outcome roles the same meaning on both th
       assert.ok(theme.themeCSS.includes(`fill: ${p[`${role}Soft`]}`))
     }
     assert.match(theme.themeCSS, /faifo-decision[^}]+stroke-dasharray:/)
+    assert.match(theme.themeCSS, /\.edgeLabel rect\s*\{\s*opacity:\s*1\s*;/u)
   }
 })
 

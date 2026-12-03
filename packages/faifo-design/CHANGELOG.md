@@ -14,12 +14,13 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 The shared Mermaid runtime uses `redux-color` in light mode and
 `redux-dark-color` in dark mode. These are the Mermaid Live Editor flowchart
-defaults. The screen help specimen demonstrates the KetJS framework architecture.
+defaults. Opaque edge labels keep connector lines behind the label backgrounds.
+The screen help specimen demonstrates the KetJS framework architecture.
 
 ### Working screen help example and built-in Mermaid themes
 
 The documentation example opens screen help in place and loads Mermaid on demand.
-Diagrams use the built-in `default` (light) and `redux-dark-color` (dark) themes.
+Diagrams use the built-in `redux-color` (light) and `redux-dark-color` (dark) themes.
 Existing `faifo-*` semantic flowchart classes continue to use Faifo colors.
 
 ## 0.3.0
