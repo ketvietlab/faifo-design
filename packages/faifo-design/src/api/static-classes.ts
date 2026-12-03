@@ -6,18 +6,11 @@ const layoutProperty =
 const stateVariants = ['hover', 'focus-visible', 'disabled']
 const breakpoints = Object.keys(responsiveQueries)
 const colorProperties = new Set(['color', 'background-color', 'border-color', 'border-inline-color'])
-const commonFractions = ['1/2', '1/3', '2/3', '1/4', '2/4', '3/4']
 
 function baseClasses(): ReadonlySet<string> {
   const names = new Set<string>()
   for (const [prefix, rows] of Object.entries(utilities)) {
     for (const row of rows) {
-      if (row.fractions) {
-        for (const fraction of commonFractions) {
-          names.add(`${prefix}-${fraction}`)
-          if (row.negative) names.add(`-${prefix}-${fraction}`)
-        }
-      }
       if (row.key !== undefined) {
         names.add(prefix)
         if (row.negative) names.add(`-${prefix}`)

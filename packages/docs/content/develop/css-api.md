@@ -27,8 +27,8 @@ position, overflow, spacing and sizing, and `hover:`, `focus-visible:` and
 `disabled:` for color. Named colors follow the active theme through their tokens.
 
 The prebuilt stylesheet includes base classes and the single variants listed above.
-It also includes common sizing and position fractions. Run the extractor or runtime
-for other fractions, slash modifiers, custom values, container queries and variant stacks. Normal utility declarations
+Run the extractor or runtime for fractions, slash modifiers, custom values,
+container queries and variant stacks. Normal utility declarations
 take precedence over component styles, and declarations in `faifo.user` can override them.
 
 ## Class syntax

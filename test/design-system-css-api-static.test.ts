@@ -85,6 +85,7 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
     )
   }
   for (const name of [
+    'w-1/2',
     'p-[13px]',
     'p-(--gap)',
     '!p-4',

@@ -173,7 +173,8 @@ test('new syntax shares its ordered stylesheet across runtime, extraction and pr
     const combined = readFileSync(output, 'utf8')
     assert.match(combined, /\.w-1\\\/2\{width:calc\(1 \/ 2 \* 100%\);\}/)
     assert.match(combined, /@layer faifo\.api\.bp-2xl\{@media \(min-width: 96rem\)/)
-    assert.doesNotMatch(extracted, /width:calc\(1 \/ 2 \* 100%\)|min-width: 96rem/)
+    assert.match(extracted, /width:calc\(1 \/ 2 \* 100%\)/)
+    assert.doesNotMatch(extracted, /min-width: 96rem/)
 
     const paddingOrder = Array.from(extracted.matchAll(/padding:(\d+)px;/g), ([, size]) => Number(size))
     assert.deepEqual(paddingOrder, [1, 2, 3, 4, 5, 6, 7, 8])
