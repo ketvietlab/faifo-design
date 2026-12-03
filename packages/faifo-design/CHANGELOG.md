@@ -10,6 +10,15 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### RelationSelect leaves a refused submit's focus on the first invalid control
+
+When a submit is refused, a required `relationSelect` now takes the focus only when it is the
+first invalid control of its form, in form order. Before, every empty required picker opened its
+list and focused itself, so the last one won: with two empty pickers the second one's list showed,
+and a picker after an empty input took the focus from it. The picker no longer opens its list on
+an error; it focuses its trigger, or the input of the `tags` presentation, which had no focus
+before. This holds for the ketjs-view island, `mountRelationSelect` and `RelationSelectIsland`.
+
 ### RelationSelect single picker names its option list
 
 The listbox a single `relationSelect` opens now takes its name from the field's `ariaLabel`
