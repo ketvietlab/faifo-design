@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs'
+import { apiLayerOrder, layerRule, utilityLayer } from '../packages/faifo-design/src/api/cascade.ts'
 import { generate } from '../packages/faifo-design/src/api/index.ts'
 import { staticClasses } from '../packages/faifo-design/src/api/static-classes.ts'
 
@@ -15,20 +16,24 @@ export function buildDesignSystemCssApi(output) {
   const layerOrder = readFileSync(styles, 'utf8').match(/^@layer [^;]+;/)?.[0]
   if (!layerOrder) throw new Error('Missing cascade layer order in styles.css')
 
-  const base = []
-  /** @type {Map<string, string[]>} */
-  const media = new Map()
+  /** @type {Map<number, Map<string, string[]>>} */
+  const groups = new Map()
   for (const name of staticClasses) {
     const rule = generate(name)
     if (!rule) throw new Error(`Invalid static CSS API class: ${name}`)
-    const wrapper = rule.variants[0]?.atRulePaths[0]?.[0]
-    if (wrapper) {
-      if (!media.has(wrapper)) media.set(wrapper, [])
-      media.get(wrapper)?.push(serialize(rule))
-    } else {
-      base.push(serialize(rule))
-    }
+    const priority = utilityLayer(rule)
+    const wrapper = rule.variants[0]?.atRulePaths[0]?.[0] ?? ''
+    const group = groups.get(priority) ?? new Map()
+    const rules = group.get(wrapper) ?? []
+    rules.push(serialize(rule))
+    group.set(wrapper, rules)
+    groups.set(priority, group)
   }
-  const groups = [...media].map(([wrapper, rules]) => `${wrapper}{\n${rules.join('\n')}\n}`)
-  writeFileSync(output, `${layerOrder}\n@layer faifo.api{\n${[...base, ...groups].join('\n')}\n}\n`)
+  const css = [...groups].map(([priority, group]) => {
+    const rules = [...group].map(([wrapper, entries]) =>
+      wrapper ? `${wrapper}{\n${entries.join('\n')}\n}` : entries.join('\n'),
+    )
+    return layerRule(priority, `\n${rules.join('\n')}\n`)
+  })
+  writeFileSync(output, `${layerOrder}\n${apiLayerOrder}\n${css.join('\n')}\n`)
 }

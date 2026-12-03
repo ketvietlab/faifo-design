@@ -23,26 +23,33 @@ function compiledStylesheet() {
 test('prebuilt rules agree with generate() for a seeded sample and representative variants', () => {
   const stylesheet = parse(compiledStylesheet())
   assert.equal(stylesheet.type, 'StyleSheet')
-  const [order, layer, extra] = stylesheet.children.toArray()
+  const [order, variants, ...layers] = stylesheet.children.toArray()
   assert.equal(printCss(order), '@layer faifo.reset,faifo.theme,faifo.app,faifo.api,faifo.user;')
-  assert.equal(extra, undefined)
-  assert.ok(layer.type === 'Atrule' && layer.name === 'layer' && layer.block && layer.prelude)
-  assert.equal(printCss(layer.prelude), 'faifo.api')
-  const rules = new Map<string, { declarations: string; wrapper?: string }>()
-  for (const node of layer.block.children) {
-    if (node.type === 'Rule') {
-      rules.set(printCss(node.prelude), { declarations: printCss(node.block) })
-    } else {
-      assert.ok(node.type === 'Atrule' && node.name === 'media' && node.prelude && node.block)
-      for (const rule of node.block.children) {
-        assert.equal(rule.type, 'Rule')
-        rules.set(printCss(rule.prelude), {
-          declarations: printCss(rule.block),
-          wrapper: printCss(node.prelude),
-        })
+  assert.match(
+    printCss(variants),
+    /faifo\.api\.base,faifo\.api\.sm,faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl,faifo\.api\.state,/,
+  )
+  const rules = new Map<string, { declarations: string; layer: string; wrapper?: string }>()
+  for (const layer of layers) {
+    assert.ok(layer.type === 'Atrule' && layer.name === 'layer' && layer.block && layer.prelude)
+    const name = printCss(layer.prelude)
+    for (const node of layer.block.children) {
+      if (node.type === 'Rule') {
+        rules.set(printCss(node.prelude), { declarations: printCss(node.block), layer: name })
+      } else {
+        assert.ok(node.type === 'Atrule' && node.name === 'media' && node.prelude && node.block)
+        for (const rule of node.block.children) {
+          assert.equal(rule.type, 'Rule')
+          rules.set(printCss(rule.prelude), {
+            declarations: printCss(rule.block),
+            layer: name,
+            wrapper: printCss(node.prelude),
+          })
+        }
       }
     }
   }
+  assert.equal(rules.get('.md\\:p-4')?.layer, 'faifo.api.md')
 
   assert.equal(rules.size, staticClasses.size)
   const names = [...staticClasses]

@@ -373,3 +373,88 @@ preference where no explicit theme applies.
 
 The responsive variants reuse Faifo layout thresholds. `sm` applies above
 42rem, `md` from 48rem, `lg` from 64rem, and `xl` above 75rem.
+
+## Generate utilities on demand
+
+Load `faifo-design/styles.css` and `faifo-design/api.css` for the base layer and
+prebuilt utilities. Add the CSS API runtime when markup needs arbitrary values
+such as `p-[13px]` or variant combinations outside the prebuilt set.
+
+Base, state and responsive utilities share the same cascade order across
+`api.css`, server-extracted CSS and browser-generated CSS. At the `md`
+breakpoint, `md:p-4` takes precedence over `p-[13px]`. A matching state
+variant takes precedence over plain responsive utilities. For example,
+`hover:p-[15px]` takes precedence over `md:p-4` while the element is hovered.
+Among matching state variants, a larger breakpoint takes precedence over a
+smaller one, so `md:hover:` takes precedence over plain `hover:` at `md`.
+
+### Vanilla
+
+The runtime observes one root at a time. Starting it again replaces the active
+observer and removes its generated stylesheet. It scans the existing
+markup and watches added elements and class changes. Pass an element or shadow
+root as `root` to scope the scan, and pass `nonce` if your CSP requires one for
+inline styles. Call `stop()` to remove the observer and its generated stylesheet.
+
+```js
+import { start, stop } from 'faifo-design/api/runtime'
+
+start()
+// At application teardown:
+stop()
+```
+
+### ketjs-view and other server renderers
+
+Generate CSS from the rendered HTML so the first response includes the utilities.
+Add the result to a stylesheet served with the page, or to a style element in the
+head with the response nonce when applicable. Start the browser runtime on pages
+whose class lists can change after rendering.
+
+```js
+import { extractCss } from 'faifo-design/api/extract'
+
+const css = extractCss(renderedHtml)
+```
+
+### React
+
+Start the runtime in a client effect after React mounts the root element.
+
+```jsx
+import { useEffect, useRef } from 'react'
+import { start, stop } from 'faifo-design/api/runtime'
+
+export function App() {
+  const root = useRef(null)
+
+  useEffect(() => {
+    start({ root: root.current })
+    return stop
+  }, [])
+
+  return <main ref={root} className="p-[13px] md:p-4">Overview</main>
+}
+```
+
+For server-rendered React, include the extracted CSS after the Faifo stylesheets
+in the initial response. The client effect observes classes added after hydration.
+
+```jsx
+import { renderToString } from 'react-dom/server'
+import { extractCss } from 'faifo-design/api/extract'
+import { App } from './App.js'
+
+const html = renderToString(<App />)
+const css = extractCss(html)
+// Send html in the document body and css in a stylesheet linked from the head.
+```
+
+During a build, the CLI accepts files and quoted globs across platforms. Source
+extraction finds complete utility tokens in literals and does not evaluate
+expressions. Extract from rendered HTML or use the browser runtime for classes
+assembled dynamically.
+
+```sh
+npx faifo-design-api 'src/**/*.{html,tsx}' --output public/utilities.css
+```
