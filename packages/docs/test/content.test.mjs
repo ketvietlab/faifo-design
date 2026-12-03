@@ -148,9 +148,13 @@ test('the application island can start every island the site registers for examp
   assert.deepEqual(names(read('../site/islands.ts')), registered)
 })
 
-test('a wide example is one of the specimens its page shows', () => {
-  const wide = site.components.flatMap((page) => page.demos.filter((demo) => demo.stage === 'wide'))
-  assert.ok(wide.some((demo) => demo.key === 'application-structure/app-shell'))
-  for (const page of site.components)
-    for (const demo of page.demos) assert.match(demo.stage, /^(?:default|wide)$/u)
+test('every full-page specimen uses a wide stage wherever it is shown', () => {
+  const pageLayout =
+    /<(?:AppShell|DemoShell|Page|ListPage|RecordPage|WorkspacePage|FormPage|DashboardPage|BoardPage|EmbeddedPage|PeekLayout)\b/u
+  const missingWide = site.components.flatMap((page) =>
+    page.demos
+      .filter((demo) => pageLayout.test(demo.code) && demo.stage !== 'wide')
+      .map((demo) => `${page.slug}: add ${demo.key} to wide`),
+  )
+  assert.deepEqual(missingWide, [])
 })

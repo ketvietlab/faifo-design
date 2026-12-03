@@ -8,6 +8,9 @@ sources:
 specimens:
   - application-structure/app-navigation
   - patterns/sidebar-wrapped-navigation
+wide:
+  - application-structure/app-navigation
+  - patterns/sidebar-wrapped-navigation
 readme:
   - Sidebar island slot height
 ---

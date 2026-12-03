@@ -9,6 +9,10 @@ specimens:
   - application-structure/workspace-flow
   - application-structure/workspace-canvas
   - record-workspace/workspace-master-detail
+wide:
+  - application-structure/workspace-flow
+  - application-structure/workspace-canvas
+  - record-workspace/workspace-master-detail
 ---
 `WorkspacePage` is one operational canvas. In flow mode metrics, process state and exception lists
 sit on one grey canvas; in canvas mode the main content scrolls horizontally without changing the
