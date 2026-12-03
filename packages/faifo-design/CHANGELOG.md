@@ -16,6 +16,12 @@ The CSS API accepts arbitrary properties and variants, slash fractions, color op
 font size with line height, and trailing important modifiers. Added the `2xl`
 viewport breakpoint, viewport ranges and named container queries.
 
+### FormGrid takes four columns for short values
+
+`FormGrid` accepts `columns={4}`. The group measures its own width: four columns from 64rem,
+three from 52rem, two below that, one under 28rem and on a phone. Labels stay above their
+controls. `columns` 2 and 3 are unchanged.
+
 ## 0.4.0
 
 ### RelationSelect leaves a refused submit's focus on the first invalid control

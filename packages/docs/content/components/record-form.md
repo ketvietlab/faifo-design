@@ -8,6 +8,7 @@ sources:
 specimens:
   - patterns/record-form
   - patterns/form-grid
+  - patterns/form-grid-four-columns
   - patterns/record-form-groups
   - patterns/record-form-three-columns
   - patterns/record-form-submit-blocked

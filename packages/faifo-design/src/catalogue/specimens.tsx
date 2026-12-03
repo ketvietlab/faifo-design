@@ -2524,6 +2524,34 @@ export const componentGroups: readonly ComponentGroup[] = [
         ),
       },
       {
+        id: 'form-grid-four-columns',
+        name: 'Form grid, four columns',
+        description:
+          'A run of short values (codes, prices, measures) takes four columns once the group is 64rem wide, three from 52rem, two below that and one under 28rem. Labels stay above their controls.',
+        render: () => (
+          <form action="#form-grid-four-columns" method="post">
+            <Section
+              id="form-grid-variant"
+              title="Variant"
+              body={
+                <FormGrid
+                  columns={4}
+                  items={[
+                    <Field id="variant-sku" name="sku" label="Code" width="sm" required />,
+                    <Field id="variant-barcode" name="barcode" label="Barcode" help="Digits only" />,
+                    <Field id="variant-hs" name="hs" label="HS code" />,
+                    <Field id="variant-price" name="price" label="Price" type="number" />,
+                    <Field id="variant-weight" name="weight" label="Weight (kg)" type="number" />,
+                    <Field id="variant-volume" name="volume" label="Volume (l)" type="number" />,
+                    <Field id="variant-note" name="note" label="Note" type="textarea" span="full" />,
+                  ]}
+                />
+              }
+            />
+          </form>
+        ),
+      },
+      {
         id: 'csr-search-link',
         name: 'CSR search workspace',
         description:
