@@ -1,4 +1,3 @@
-import { apiLayerOrder } from './cascade.ts'
 import { classTokens, compareRules, type DynamicRule, dynamicRule, stylesheet } from './stylesheet.ts'
 
 export type RuntimeOptions = {
@@ -60,12 +59,11 @@ export function start(options: RuntimeOptions = {}): void {
     }
     if (!pending.length) return
     const sheet = style.sheet
-    if (!sheet) {
+    if (!sheet || !rules.length) {
       rules.push(...pending)
       rules.sort(compareRules)
       style.textContent = stylesheet(rules)
     } else {
-      if (!rules.length) sheet.insertRule(apiLayerOrder, 0)
       for (const rule of pending) {
         let left = 0
         let right = rules.length

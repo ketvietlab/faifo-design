@@ -16,6 +16,9 @@ The utility stylesheet and generator now support physical and logical borders
 and radii, outlines, composable rings and shadows, gradient stops, filters,
 backdrop filters and blend modes. Named values use Faifo theme tokens. Open-ended
 numbers and arbitrary values are available through the runtime and extractor.
+Existing `shadow` sizes keep their semantic token values and now emit a
+composed `box-shadow` so they can render alongside rings and inset shadows.
+Border styles also emit a local value that directional borders can reuse.
 
 ## 0.4.0
 

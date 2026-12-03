@@ -1,4 +1,5 @@
 import { apiLayerOrder, layerRule, utilityLayer } from './cascade.ts'
+import { effectProperties } from './effects.ts'
 import { generate, type GeneratedUtility } from './index.ts'
 import { staticClasses } from './static-classes.ts'
 
@@ -38,5 +39,5 @@ export function compareRules(a: DynamicRule, b: DynamicRule): number {
 
 export function stylesheet(rules: readonly DynamicRule[]): string {
   if (!rules.length) return ''
-  return `${apiLayerOrder}\n${rules.map(({ css }) => css).join('\n')}\n`
+  return `${apiLayerOrder}\n${rules.map(({ css }) => css).join('\n')}\n${effectProperties}\n`
 }

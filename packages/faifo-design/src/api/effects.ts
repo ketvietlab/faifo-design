@@ -1,5 +1,6 @@
 import { shadowRecipes } from './tokens.generated.ts'
 import type { Utility } from './utilities.ts'
+import { hasTopLevelComma } from './value.ts'
 
 const length = /^[-+]?(?:\d|\.\d)|^(?:calc|min|max|clamp)\(/i
 const borderStyles = ['solid', 'dashed', 'dotted', 'double', 'hidden', 'none']
@@ -285,7 +286,9 @@ function gradient(kind: 'linear' | 'radial' | 'conic', key?: string): Utility {
     numeric: kind === 'radial' ? undefined : 'deg',
     negative: kind !== 'radial',
     declarations: (value) => ({
-      'background-image': `${kind}-gradient(${direction(value)} in oklab, ${stops})`,
+      'background-image': hasTopLevelComma(value)
+        ? `${kind}-gradient(${value})`
+        : `${kind}-gradient(${direction(value)} in oklab, ${stops})`,
     }),
   }
 }

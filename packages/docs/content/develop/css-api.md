@@ -188,7 +188,8 @@ Select **Review steps** to open the native disclosure.
 Borders on a side or axis default to a solid style. Use `border-b-dashed` to change
 just that side. A ring defaults to the Faifo focus-ring color. Combine ring, inset
 ring and shadow sizes on the same element. A shadow color utility re-colors a
-named shadow size, for example `shadow-md shadow-accent`. Use
+named shadow size, for example `shadow-md shadow-accent`. When writing an
+arbitrary shadow or drop shadow, include its color in the arbitrary value. Use
 `outline-hidden` to hide an outline while keeping it available in forced colors.
 
 Use named colors for gradient stops. Add a position utility such as `from-10%`

@@ -59,3 +59,20 @@ export function decodeValue(input: string): string | null {
   if (quote || stack.length) return null
   return value.trim() || null
 }
+
+// A comma inside a CSS function or string is part of the argument.
+export function hasTopLevelComma(value: string): boolean {
+  let depth = 0
+  let quote = ''
+  for (let index = 0; index < value.length; index += 1) {
+    const char = value[index]
+    if (char === '\\') index += 1
+    else if (quote) {
+      if (char === quote) quote = ''
+    } else if (char === '"' || char === "'") quote = char
+    else if (char === '(' || char === '[') depth += 1
+    else if (char === ')' || char === ']') depth -= 1
+    else if (char === ',' && depth === 0) return true
+  }
+  return false
+}
