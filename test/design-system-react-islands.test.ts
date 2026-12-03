@@ -141,6 +141,42 @@ function installGlobals(window: JSDOM['window']) {
   }
 }
 
+test('RelationSelectIsland exposes a single choice as a select-only combobox named by its field', async () => {
+  const { window } = new JSDOM('<div id="root"></div>', { pretendToBeVisual: true })
+  const restore = installGlobals(window)
+  const container = get(window.document.body, '#root')
+  const root = createRoot(container)
+  const name = (element: Element) =>
+    (element.getAttribute('aria-labelledby') ?? '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((id) => window.document.getElementById(id)?.textContent?.trim() ?? '')
+      .join(' ')
+  const render = (config: RelationSelectMountProps['config']) =>
+    act(() => root.render(createElement(RelationSelectIsland, { id: 'partners', config })))
+  try {
+    await render(relationConfig)
+    const trigger = get(container, '[data-ui="relation-trigger"]')
+    assert.equal(trigger.getAttribute('role'), 'combobox')
+    assert.equal(trigger.getAttribute('aria-haspopup'), 'listbox')
+    assert.equal(trigger.hasAttribute('aria-label'), false)
+    assert.equal(name(trigger), 'Partner')
+    assert.equal(trigger.textContent?.trim(), 'An Việt')
+    await act(() => trigger.click())
+    assert.equal(trigger.getAttribute('aria-expanded'), 'true')
+    assert.equal(get(container, `#${trigger.getAttribute('aria-controls')}`).getAttribute('role'), 'listbox')
+
+    await render({ ...relationConfig, value: null })
+    const empty = get(container, '[data-ui="relation-trigger"]')
+    assert.equal(empty.textContent?.trim(), 'Choose a partner')
+    assert.equal(name(empty), 'Partner')
+  } finally {
+    await act(() => root.unmount())
+    restore()
+    window.close()
+  }
+})
+
 test('RelationSelectIsland updates the create callback without replacing the open picker', async () => {
   const { window } = new JSDOM('<div id="root"></div>', { pretendToBeVisual: true })
   const restore = installGlobals(window)
