@@ -65,11 +65,11 @@ function fromScale(utility: Utility, key: string): string | undefined {
 
 function resolveArbitrary(rows: readonly Utility[], key: string) {
   const candidates = rows.filter((row) => row.arbitrary !== false)
-  const variable = /^\((?:(color|length|image):)?(--[\w-]+)\)$/.exec(key)
+  const variable = /^\((?:(color|length|image|position|size|shadow):)?(--[\w-]+)\)$/.exec(key)
   const bracket = /^\[(.+)\]$/.exec(key)
   if (!variable && !bracket) return null
 
-  const bracketHint = /^(color|length|image):/.exec(bracket?.[1] ?? '')
+  const bracketHint = /^(color|length|image|position|size|shadow):/.exec(bracket?.[1] ?? '')
   const hint = variable?.[1] ?? bracketHint?.[1]
   const value = variable
     ? `var(${variable[2]})`
@@ -98,6 +98,12 @@ function resolveUtility(name: string): { utility: Utility; value: string; keywor
   for (const utility of rows) {
     const value = fromScale(utility, key)
     if (value) return { utility, value }
+    const fixed = utility.values && own(utility.values, key)
+    if (fixed !== undefined) return { utility, value: fixed, ...(/^\d+$/.test(key) ? {} : { keyword: true }) }
+    if (utility.numeric === 'percent-suffix' && /^\d+(?:\.\d+)?%$/.test(key)) return { utility, value: key }
+    if (utility.numeric && utility.numeric !== 'percent-suffix' && /^\d+$/.test(key)) {
+      return { utility, value: `${key}${utility.numeric}` }
+    }
     if (utility.keywords?.includes(key)) {
       return { utility, value: own(keywordValues, key) ?? key, keyword: true }
     }
@@ -141,9 +147,14 @@ export function generate(className: string): GeneratedUtility | null {
   // An explicit :scope matches the theme root itself and keeps ancestor
   // selectors, such as .group:hover, free to match outside the theme.
   const theme = seen.has('dark') ? ':where(:scope, :scope *)' : ''
+  const declarations = utility.declarations?.(signed) ?? { [utility.property]: signed }
   return {
     selector: `${grouped ? ':where(.group:hover) ' : ''}.${escapeClass(className)}${theme}${pseudo}`,
-    declarations: { [utility.property]: important ? `${signed} !important` : signed },
+    declarations: important
+      ? Object.fromEntries(
+          Object.entries(declarations).map(([property, value]) => [property, `${value} !important`]),
+        )
+      : declarations,
     layer: 'faifo.api',
     variants,
   }

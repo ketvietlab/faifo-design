@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { apiLayerOrder, layerRule, utilityLayer } from '../packages/faifo-design/src/api/cascade.ts'
+import { effectProperties } from '../packages/faifo-design/src/api/effects.ts'
 import { generate } from '../packages/faifo-design/src/api/index.ts'
 import { staticClasses } from '../packages/faifo-design/src/api/static-classes.ts'
 
@@ -35,5 +36,5 @@ export function buildDesignSystemCssApi(output) {
     )
     return layerRule(priority, `\n${rules.join('\n')}\n`)
   })
-  writeFileSync(output, `${layerOrder}\n${apiLayerOrder}\n${css.join('\n')}\n`)
+  writeFileSync(output, `${layerOrder}\n${apiLayerOrder}\n${css.join('\n')}\n${effectProperties}\n`)
 }

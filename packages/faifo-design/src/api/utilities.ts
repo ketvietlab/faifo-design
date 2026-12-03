@@ -1,3 +1,4 @@
+import { backgroundRows, effectUtilities, shadowRows } from './effects.ts'
 import { tokenScales } from './tokens.generated.ts'
 
 export type Utility = {
@@ -9,6 +10,9 @@ export type Utility = {
   readonly arbitraryHint?: string
   readonly arbitraryMatch?: RegExp
   readonly key?: string
+  readonly values?: Readonly<Record<string, string>>
+  readonly numeric?: 'px' | '%' | 'deg' | 'percent-suffix'
+  readonly declarations?: (value: string) => Readonly<Record<string, string>>
 }
 
 const spacing = ['space'] as const
@@ -135,6 +139,7 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
       arbitraryMatch:
         /^(?:url|image|image-set|cross-fade|(?:repeating-)?(?:linear|radial|conic)-gradient)\(/i,
     },
+    ...backgroundRows,
   ],
   border: [
     {
@@ -154,10 +159,12 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
       property: 'border-style',
       keywords: ['solid', 'dashed', 'dotted', 'double', 'hidden', 'none'],
       arbitrary: false,
+      declarations: (style) => ({ 'border-style': style, '--faifo-api-border-style': style }),
     },
   ],
   rounded: [{ property: 'border-radius', scales: ['radius'], key: 'md' }],
-  shadow: [{ property: 'box-shadow', scales: ['shadow'], key: 'sm', keywords: ['none'] }],
+  shadow: shadowRows,
+  ...effectUtilities,
   opacity: [{ property: 'opacity', scales: ['opacity'] }],
   z: [{ property: 'z-index', scales: ['layer'], negative: true, keywords: ['auto'] }],
 }

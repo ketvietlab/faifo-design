@@ -31,6 +31,7 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
   )
   const rules = new Map<string, { declarations: string; layer: string; wrapper?: string }>()
   for (const layer of layers) {
+    if (layer.type === 'Atrule' && layer.name === 'property') continue
     assert.ok(layer.type === 'Atrule' && layer.name === 'layer' && layer.block && layer.prelude)
     const name = printCss(layer.prelude)
     for (const node of layer.block.children) {
@@ -96,5 +97,5 @@ test('api.css package export ships the standalone layer within the gzip budget',
     readFileSync(new URL('../packages/faifo-design/package.json', import.meta.url), 'utf8'),
   )
   assert.equal(manifest.exports['./api.css'], './dist/api.css')
-  assert.ok(gzipSync(compiledStylesheet()).length <= 40_000)
+  assert.ok(gzipSync(compiledStylesheet()).length <= 64_000)
 })

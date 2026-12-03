@@ -8,6 +8,15 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## Unreleased
+
+### CSS API supports directional borders, backgrounds and effects
+
+The utility stylesheet and generator now support physical and logical borders
+and radii, outlines, composable rings and shadows, gradient stops, filters,
+backdrop filters and blend modes. Named values use Faifo theme tokens. Open-ended
+numbers and arbitrary values are available through the runtime and extractor.
+
 ## 0.4.0
 
 ### RelationSelect leaves a refused submit's focus on the first invalid control

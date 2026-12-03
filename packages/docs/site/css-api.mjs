@@ -6,9 +6,11 @@ const code = (value) => `\`${value}\``
 
 export function cssApiReference() {
   const utilityRows = Object.entries(utilities).flatMap(([prefix, rows]) =>
-    rows.map(({ property, key, scales, keywords, negative, arbitrary, arbitraryHint }) => {
+    rows.map(({ property, key, scales, keywords, values, numeric, negative, arbitrary, arbitraryHint }) => {
       const named = [
         ...(key === undefined ? [] : [code(prefix)]),
+        ...Object.keys(values ?? {}).map((value) => code(`${prefix}-${value}`)),
+        ...(numeric ? [code(`${prefix}-<number>${numeric === 'percent-suffix' ? '%' : ''}`)] : []),
         ...(keywords ?? []).map((keyword) => code(`${prefix}-${keyword}`)),
         ...(scales ?? []).map((scale) => code(`${prefix}-<${scale}>`)),
       ]

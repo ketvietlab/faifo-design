@@ -2,12 +2,15 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
   <title>Faifo CSS API cascade test</title>
   <link rel="stylesheet" href="../packages/faifo-design/dist/api.css">
   <link rel="stylesheet" href="../packages/faifo-design/dist/styles.css">
   <style>
     @layer faifo.user {
       #user { padding: 3px; }
+      [data-effects] * { transition-property: none; }
     }
   </style>
 </head>
@@ -18,7 +21,31 @@
   <div data-faifo-design data-theme="light"><div id="light" class="bg-surface">Light surface</div></div>
   <div data-faifo-design data-theme="dark"><div id="dark" class="bg-surface">Dark surface</div></div>
   <p id="result">Waiting</p>
+  <main class="grid gap-4 p-4">
+    <section data-faifo-design data-theme="light" aria-label="Light theme" class="bg-surface text-ink p-4">
+      <h2 class="border-b border-b-line rounded-t-lg p-2">Light theme</h2>
+      <div class="grid gap-4 p-4">
+        <div data-effects class="rounded-t-lg ring-2 ring-offset-2 shadow-md shadow-accent bg-linear-to-r from-accent-soft via-surface via-40% to-surface-subtle p-4">
+          <div class="p-2 backdrop-blur bg-surface-subtle">Gradient, ring, shadow and backdrop</div>
+          <div class="p-2"><span class="inline-block blur brightness-75">Blur sample</span></div>
+        </div>
+      </div>
+      <p data-effects-result>Waiting for light effects</p>
+    </section>
+    <section data-faifo-design data-theme="dark" aria-label="Dark theme" class="bg-surface text-ink p-4">
+      <h2 class="border-b border-b-line rounded-t-lg p-2">Dark theme</h2>
+      <div class="grid gap-4 p-4">
+        <div data-effects class="rounded-t-lg ring-2 ring-offset-2 shadow-md shadow-accent bg-linear-to-r from-accent-soft via-surface via-40% to-surface-subtle p-4">
+          <div class="p-2 backdrop-blur bg-surface-subtle">Gradient, ring, shadow and backdrop</div>
+          <div class="p-2"><span class="inline-block blur brightness-75">Blur sample</span></div>
+        </div>
+      </div>
+      <p data-effects-result>Waiting for dark effects</p>
+    </section>
+  </main>
   <script type="module">
+    import { start } from '../packages/faifo-design/dist/api/runtime.js'
+    start()
     const get = (id) => document.getElementById(id)
     const style = (id) => getComputedStyle(get(id))
     const component = style('component').paddingTop
@@ -29,6 +56,37 @@
     const pass = component !== utility && utility === '16px' && user === '3px' &&
       light !== dark && light !== 'rgba(0, 0, 0, 0)' && dark !== 'rgba(0, 0, 0, 0)'
     get('result').textContent = `${pass ? 'PASS' : 'FAIL'} | component ${component} | utility ${utility} | user ${user} | light ${light} | dark ${dark}`
+    function checkEffects() {
+      const gradients = new Set()
+      const outcomes = []
+      for (const panel of document.querySelectorAll('main section')) {
+        const title = getComputedStyle(panel.querySelector('h2'))
+        const effects = panel.querySelector('[data-effects]')
+        const card = getComputedStyle(effects)
+        const backdrop = getComputedStyle(effects.querySelector('.backdrop-blur'))
+        const blurred = getComputedStyle(effects.querySelector('.blur'))
+        gradients.add(card.backgroundImage)
+        outcomes.push({
+          panel,
+          checks: [
+            ['border', title.borderBottomWidth === '1px' && title.borderBottomStyle === 'solid' && title.borderTopWidth === '0px'],
+            ['radius', card.borderTopLeftRadius === '9px' && card.borderBottomLeftRadius === '0px'],
+            ['ring and shadow', card.boxShadow.includes('4px') && card.boxShadow.includes('20px')],
+            ['gradient', card.backgroundImage.startsWith('linear-gradient') && card.backgroundImage.includes('40%')],
+            [`blur (${blurred.filter})`, /^blur\(4px\) brightness\((?:0\.75|75%)\)$/.test(blurred.filter)],
+            ['backdrop', backdrop.backdropFilter === 'blur(4px)' && backdrop.boxShadow === 'none'],
+          ],
+        })
+      }
+      for (const { panel, checks } of outcomes) {
+        const failed = checks.filter(([, ok]) => !ok).map(([name]) => name)
+        if (gradients.size !== 2) failed.push('theme gradient colors')
+        panel.querySelector('[data-effects-result]').textContent = failed.length
+          ? `FAIL ${panel.dataset.theme}: ${failed.join(', ')}`
+          : `PASS ${panel.dataset.theme}: border, radius, ring, shadow, gradient, blur and backdrop`
+      }
+    }
+    window.addEventListener('load', () => requestAnimationFrame(checkEffects), { once: true })
   </script>
 </body>
 </html>
