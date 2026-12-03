@@ -10,6 +10,14 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### RelationSelect single picker names its option list
+
+The listbox a single `relationSelect` opens now takes its name from the field's `ariaLabel`
+through `aria-labelledby`, the same label that names the combobox, so it is no longer an
+unnamed listbox. This holds for the ketjs-view island, `mountRelationSelect` and
+`RelationSelectIsland`. Keyboard behaviour, the multiple `list` picker and the `tags`
+presentation are unchanged.
+
 ### Working screen help example and built-in Mermaid themes
 
 The documentation example opens screen help in place and loads Mermaid on demand.

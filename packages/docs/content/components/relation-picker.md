@@ -46,6 +46,8 @@ In React, use `RelationSelectIsland` to [mount the standalone island](/develop/r
   `aria-haspopup="listbox"` and `aria-controls` pointing at the option list. Its accessible name is
   the field's `ariaLabel`, referenced with `aria-labelledby`, and its text is the chosen record, or
   the `choose` label when nothing is chosen, so a screen reader announces both the field and its value.
-  Tests find it with `getByRole('combobox', { name: ariaLabel })`.
+  Tests find it with `getByRole('combobox', { name: ariaLabel })`. The option list it opens is
+  named by the same label through `aria-labelledby`, so `getByRole('listbox', { name: ariaLabel })`
+  finds it.
 - A multiple picker in the `list` presentation keeps its **add** button named by `ariaLabel`; the
   `tags` presentation is a combobox around its text input.
