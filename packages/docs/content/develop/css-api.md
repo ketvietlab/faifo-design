@@ -21,16 +21,17 @@ Load the optional utility stylesheet alongside the main stylesheet:
 ```
 
 Use utilities on application markup, for example `class="grid gap-4 md:gap-6 bg-surface"`.
-The stylesheet includes named base classes, including supported negative
-values. It also includes `sm:`, `md:`, `lg:` and `xl:` for the display, flexbox,
-grid, gap, margin, padding and sizing classes shipped in 0.4.0. Examples include
-`md:grid`, `lg:-mx-4` and `xl:w-screen`. Named colors follow the active theme
-through their tokens.
+The stylesheet preserves every static class shipped in 0.4.0. This includes
+named base classes, `sm:` through `xl:` layout variants such as `md:grid`,
+`md:relative` and `lg:overflow-hidden`, and the `hover:`, `focus-visible:` and
+`disabled:` color variants such as `hover:bg-accent`. Named colors follow the
+active theme through their tokens.
 
-Generate CSS for responsive variants of newer classes such as `md:col-span-2`,
-for responsive positioning and overflow, and for all `2xl:` and state variants.
-Arbitrary values, custom property syntax, important modifiers and stacked
-variants also require generated rules. Normal utility declarations take
+New classes ship in documented static groups or are generated on demand. New
+named layout base classes such as `col-span-2` are prebuilt. Generate additional
+variants such as `md:col-span-2` and all `2xl:` variants through the extractor or
+runtime. Arbitrary values, custom property syntax, important modifiers and
+stacked variants also require generated rules. Normal utility declarations take
 precedence over component styles, and declarations in `faifo.user` can override
 them.
 

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { gzipSync } from 'node:zlib'
-import { generate as printCss, parse } from 'css-tree'
+import { generate as printCss, ident, parse, walk } from 'css-tree'
 import { extractCss } from '../packages/faifo-design/src/api/extract.ts'
 import { generate } from '../packages/faifo-design/src/api/index.ts'
 import { staticClasses } from '../packages/faifo-design/src/api/static-classes.ts'
@@ -105,8 +105,39 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
   }
 })
 
-test('only existing layout classes ship responsive variants in api.css', () => {
-  for (const name of ['sm:grid', 'md:grid-cols-subgrid', 'lg:-mx-4', 'xl:gap-4', 'sm:w-screen']) {
+test('the prebuilt stylesheet preserves every static class from v0.4.0', () => {
+  const released = readFileSync(new URL('./fixtures/css-api-static-v0.4.0.txt', import.meta.url), 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => line && !line.startsWith('#'))
+  assert.equal(released.length, 4564)
+
+  const shipped = new Set<string>()
+  walk(parse(compiledStylesheet()), {
+    visit: 'ClassSelector',
+    enter: ({ name }) => {
+      shipped.add(ident.decode(name))
+    },
+  })
+
+  for (const name of released) {
+    assert.ok(staticClasses.has(name), `Missing from staticClasses: ${name}`)
+    assert.ok(shipped.has(name), `Missing from api.css: ${name}`)
+  }
+})
+
+test('released variants ship in api.css and additional variants generate on demand', () => {
+  for (const name of [
+    'sm:grid',
+    'md:grid-cols-subgrid',
+    'lg:-mx-4',
+    'xl:gap-4',
+    'sm:w-screen',
+    'md:relative',
+    'lg:overflow-hidden',
+    'hover:bg-surface',
+    'focus-visible:text-accent',
+    'disabled:border-transparent',
+  ]) {
     assert.equal(staticClasses.has(name), true, name)
     assert.equal(extractCss(`<div class="${name}"></div>`), '', name)
   }
@@ -119,11 +150,6 @@ test('only existing layout classes ship responsive variants in api.css', () => {
     'xl:size-8',
     'md:w-dvh',
     'sm:max-w-xs',
-    'md:relative',
-    'lg:overflow-hidden',
-    'hover:bg-surface',
-    'focus-visible:text-accent',
-    'disabled:border-transparent',
     '2xl:p-4',
   ]) {
     const rule = generate(name)
