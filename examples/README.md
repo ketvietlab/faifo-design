@@ -24,6 +24,8 @@ docs build uses esbuild to bundle entries for browsers and compiles JSX with the
 platform's JSX runtime. React and React DOM are dev dependencies of the docs workspace.
 A scenario page reads its highlighted source from its own directory at build time.
 A scenario without an entry remains linked and shows “Coming soon”.
+Keep each scenario's shared description, walkthrough and component links in
+`packages/docs/site/examples.mjs`. The same content appears across platforms.
 
 Run `npm run docs:preview` after building to try the pages. Run `npm run docs:test` to
 check that editing the entry and companion files updates the displayed source.
