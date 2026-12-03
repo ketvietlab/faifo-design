@@ -8,12 +8,14 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
-## 0.2.1
+## Unreleased
 
 ### Porto Faifo fonts v1.1.1
 
 Porto Faifo Sans has softer strokes at weights 700–900. The bundled Sans and Mono
 faces now report font version 1.101. Font fallback metrics are unchanged.
+
+## 0.2.1
 
 ### Application-managed record form validation
 
