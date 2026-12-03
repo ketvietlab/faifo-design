@@ -1,13 +1,13 @@
 # Platform examples
 
-The Examples section of the documentation site compares the same three
-scenarios across ketjs-view, vanilla and React.
+The Examples section of the documentation site compares scenarios across ketjs-view, vanilla and React.
 
 | Folder | Scenario |
 | --- | --- |
 | `form` | Edit a record, validate its fields and submit it. |
 | `list` | Search with SearchFilter and display results in FaifoTable. |
 | `islands` | Open a Lightbox and choose a record with RelationSelect. |
+| `todo` | Add, complete, filter and remove tasks in a list. |
 
 Place each example in `examples/<platform>/<scenario>/`. Platform folders are
 `ketjs-view`, `vanilla` and `react`. Use one browser entry named `entry.tsx`, `entry.ts`,
