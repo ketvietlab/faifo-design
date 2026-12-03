@@ -51,7 +51,7 @@ shorter one it contains, to source, stylesheets, tests and stored KetAtlas bundl
 5. Events and the drag type.
 6. Cascade layers: `@layer ket.` to `@layer faifo.` in the rules that override the design system.
    A host with layers of its own keeps them, and states where they stand:
-   `@layer faifo.reset, faifo.theme, faifo.app, app.screens, faifo.user;`.
+   `@layer faifo.reset, faifo.theme, faifo.app, faifo.api, app.screens, faifo.user;`.
 
 Then re-materialize KetAtlas bundles (`faifo-design-atlas materialize`), rebuild, and run your
 tests: a selector or a token that was missed fails loudly rather than silently.

@@ -31,12 +31,12 @@ declared on `:root`, so they are available everywhere, also outside that element
 </body>
 ```
 
-## The four layers
+## The five layers
 
 The stylesheet is written in cascade layers, declared in this order on its first line:
 
 ```css
-@layer faifo.reset, faifo.theme, faifo.app, faifo.user;
+@layer faifo.reset, faifo.theme, faifo.app, faifo.api, faifo.user;
 ```
 
 | Layer | Holds | You write in it |
@@ -44,15 +44,15 @@ The stylesheet is written in cascade layers, declared in this order on its first
 | `faifo.reset` | The reset | No |
 | `faifo.theme` | Tokens: every `--faifo-*` custom property | No |
 | `faifo.app` | Component rules | No |
+| `faifo.api` | CSS API utilities | No |
 | `faifo.user` | Nothing from the design system | Yes |
 
 The `@ketvietlab/ketjs` host declares its own `ket.*` layers and determines their
 order relative to the `faifo.*` layers.
 
-A later layer wins over an earlier one whatever the specificity of the selectors, and CSS
-outside any layer wins over every layer. So a rule of yours never needs `!important` or a
-longer selector to beat the design system: it needs to be in `faifo.user`, in a layer you
-declared after `faifo.app`, or in no layer at all.
+For normal declarations, a later layer wins regardless of selector specificity. Unlayered
+rules win over all layers. Use `faifo.user` or a layer you declare after `faifo.api`
+for application overrides. For important declarations, the layer order reverses.
 
 ```css
 @import "faifo-design/styles.css";
@@ -68,7 +68,7 @@ An application with layers of its own fixes where they stand by naming every lay
 statement **before** the import. The first statement that names a layer decides its place:
 
 ```css
-@layer faifo.reset, faifo.theme, faifo.app, app.screens, faifo.user;
+@layer faifo.reset, faifo.theme, faifo.app, faifo.api, app.screens, faifo.user;
 @import "faifo-design/styles.css";
 
 @layer app.screens {
@@ -325,3 +325,31 @@ and renders its own components:
 - Run `npx faifo-design-layout-audit` over the stylesheets you touched.
 - Search your CSS for `!important`, hex colours and numeric `z-index`: each is a sign that a
   token or a component was skipped.
+
+## CSS API grammar
+
+Faifo Design uses unprefixed utility classes. Named scale values such as `p-4`,
+`text-sm` and `bg-surface` follow the active Faifo theme. Class names can also
+use bracket values, such as `p-[13px]`, or custom properties, such as
+`p-(--my-gap)`. An underscore represents a space. Escape a literal underscore
+with a backslash. Underscores inside URLs and CSS variable names stay literal.
+For a class that can set more than one property, use a type hint such as
+`text-(length:--size)` or `border-(length:--width)` to select the property.
+
+`border`, `rounded` and `shadow` use Faifo's default width, radius and shadow
+tokens. Pair `border` with `border-solid` when the element has no border style.
+`w-screen` and `h-screen` use the viewport width and height. Numeric flex
+values, grid counts, spans and fractions use explicit bracket values in this
+release, for example `flex-[1]`, `grid-cols-[repeat(3,minmax(0,1fr))]`,
+`col-[span_2]` and `w-[50%]`.
+
+Use `-m-4` for negative margin and `!p-4` for an important declaration. Stack
+variants with colons, for example `md:hover:bg-accent`. State variants include
+`hover`, `focus`, `focus-visible`, `active` and `disabled`. Boolean ARIA
+variants such as `aria-expanded` match the attribute value `true`.
+`group-hover` matches a descendant of a hovered element with class `group`.
+`dark` follows Faifo's root and scoped theme settings and uses the system
+preference where no explicit theme applies.
+
+The responsive variants reuse Faifo layout thresholds. `sm` applies above
+42rem, `md` from 48rem, `lg` from 64rem, and `xl` above 75rem.
