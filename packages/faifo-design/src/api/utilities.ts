@@ -13,10 +13,23 @@ export type Utility = {
   readonly values?: Readonly<Record<string, string>>
   readonly numeric?: 'px' | '%' | 'deg' | 'percent-suffix'
   readonly declarations?: (value: string) => Readonly<Record<string, string>>
+  readonly named?: (key: string) => string | undefined
+  readonly scaleValue?: (value: string) => string
+  readonly extra?: Readonly<Record<string, string>>
 }
 
 const spacing = ['space'] as const
 const length = /^[-+]?(?:\d|\.\d)|^(?:calc|min|max|clamp)\(/i
+
+const decimal = /^(?:0|[1-9]\d*)(?:\.\d+)?$/
+const integer = /^(?:0|[1-9]\d*)$/
+const fixed = (property: string, key: string, extra?: Utility['extra']): readonly Utility[] => [
+  { property, key, extra, arbitrary: false },
+]
+const numericSlots = ['ordinal', 'slashed-zero', 'figure', 'spacing', 'fraction']
+const numericValue = numericSlots.map((slot) => `var(--faifo-api-num-${slot},)`).join(' ')
+const numeric = (slot: string, feature: string) =>
+  fixed('font-variant-numeric', numericValue, { [`--faifo-api-num-${slot}`]: feature })
 
 // A class resolves by its longest matching prefix. For shared prefixes, row order
 // decides which scales and arbitrary value types take priority.
@@ -123,8 +136,158 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
       arbitrary: false,
     },
   ],
-  font: [{ property: 'font-weight', scales: ['weight'] }],
+  font: [
+    {
+      property: 'font-weight',
+      scales: ['weight'],
+      arbitraryHint: 'number',
+      arbitraryMatch: /^(?:\d|[+-]\d|(?:calc|min|max|clamp)\()/i,
+    },
+    {
+      property: 'font-family',
+      scales: ['font'],
+      arbitraryHint: 'family-name',
+      arbitraryMatch:
+        /^(?!(?:var\(|inherit$|initial$|unset$|revert(?:-layer)?$|normal$|bold(?:er)?$|lighter$))(?:["']|[a-z])/i,
+    },
+  ],
   leading: [{ property: 'line-height', scales: ['leading', 'line'] }],
+  italic: fixed('font-style', 'italic'),
+  'not-italic': fixed('font-style', 'normal'),
+  'font-stretch': [
+    {
+      property: 'font-stretch',
+      named: (key) => (key.endsWith('%') && decimal.test(key.slice(0, -1)) ? key : undefined),
+    },
+  ],
+  'font-stretch-ultra-condensed': fixed('font-stretch', '50%'),
+  'font-stretch-extra-condensed': fixed('font-stretch', '62.5%'),
+  'font-stretch-condensed': fixed('font-stretch', '75%'),
+  'font-stretch-semi-condensed': fixed('font-stretch', '87.5%'),
+  'font-stretch-normal': fixed('font-stretch', '100%'),
+  'font-stretch-semi-expanded': fixed('font-stretch', '112.5%'),
+  'font-stretch-expanded': fixed('font-stretch', '125%'),
+  'font-stretch-extra-expanded': fixed('font-stretch', '150%'),
+  'font-stretch-ultra-expanded': fixed('font-stretch', '200%'),
+  ordinal: numeric('ordinal', 'ordinal'),
+  'slashed-zero': numeric('slashed-zero', 'slashed-zero'),
+  'lining-nums': numeric('figure', 'lining-nums'),
+  'oldstyle-nums': numeric('figure', 'oldstyle-nums'),
+  'proportional-nums': numeric('spacing', 'proportional-nums'),
+  'tabular-nums': numeric('spacing', 'tabular-nums'),
+  'diagonal-fractions': numeric('fraction', 'diagonal-fractions'),
+  'stacked-fractions': numeric('fraction', 'stacked-fractions'),
+  'normal-nums': fixed('font-variant-numeric', 'normal'),
+  antialiased: fixed('-webkit-font-smoothing', 'antialiased', { '-moz-osx-font-smoothing': 'grayscale' }),
+  'subpixel-antialiased': fixed('-webkit-font-smoothing', 'auto', { '-moz-osx-font-smoothing': 'auto' }),
+  tracking: [{ property: 'letter-spacing', scales: ['tracking'], negative: true }],
+  indent: [
+    {
+      property: 'text-indent',
+      scales: spacing,
+      negative: true,
+      named: (key) => (decimal.test(key) ? `calc(var(--faifo-space-1) * ${key})` : undefined),
+    },
+  ],
+  'indent-px': [{ property: 'text-indent', key: '1px', negative: true, arbitrary: false }],
+  align: [
+    {
+      property: 'vertical-align',
+      keywords: ['baseline', 'top', 'middle', 'bottom', 'text-top', 'text-bottom', 'sub', 'super'],
+    },
+  ],
+  uppercase: fixed('text-transform', 'uppercase'),
+  lowercase: fixed('text-transform', 'lowercase'),
+  capitalize: fixed('text-transform', 'capitalize'),
+  'normal-case': fixed('text-transform', 'none'),
+  truncate: fixed('overflow', 'hidden', { 'text-overflow': 'ellipsis', 'white-space': 'nowrap' }),
+  'text-ellipsis': fixed('text-overflow', 'ellipsis'),
+  'text-clip': fixed('text-overflow', 'clip'),
+  'line-clamp': [
+    {
+      property: '-webkit-line-clamp',
+      named: (key) => (/^[1-9]\d*$/.test(key) ? key : undefined),
+      keywords: ['1', '2', '3', '4', '5', '6'],
+      extra: { overflow: 'hidden', display: '-webkit-box', '-webkit-box-orient': 'vertical' },
+    },
+  ],
+  'line-clamp-none': fixed('-webkit-line-clamp', 'unset', {
+    overflow: 'visible',
+    display: 'block',
+    '-webkit-box-orient': 'horizontal',
+  }),
+  whitespace: [
+    {
+      property: 'white-space',
+      keywords: ['normal', 'nowrap', 'pre', 'pre-line', 'pre-wrap', 'break-spaces'],
+      arbitrary: false,
+    },
+  ],
+  'break-normal': fixed('word-break', 'normal'),
+  'break-words': fixed('overflow-wrap', 'break-word'),
+  'break-all': fixed('word-break', 'break-all'),
+  'break-keep': fixed('word-break', 'keep-all'),
+  wrap: [{ property: 'overflow-wrap', keywords: ['normal', 'break-word', 'anywhere'], arbitrary: false }],
+  'text-wrap': fixed('text-wrap', 'wrap'),
+  'text-nowrap': fixed('text-wrap', 'nowrap'),
+  'text-balance': fixed('text-wrap', 'balance'),
+  'text-pretty': fixed('text-wrap', 'pretty'),
+  hyphens: [{ property: 'hyphens', keywords: ['none', 'manual', 'auto'], arbitrary: false }],
+  underline: fixed('text-decoration-line', 'underline'),
+  overline: fixed('text-decoration-line', 'overline'),
+  'line-through': fixed('text-decoration-line', 'line-through'),
+  'no-underline': fixed('text-decoration-line', 'none'),
+  decoration: [
+    {
+      property: 'text-decoration-color',
+      scales: ['color'],
+      arbitraryHint: 'color',
+      keywords: ['transparent', 'current', 'inherit'],
+    },
+    {
+      property: 'text-decoration-thickness',
+      scales: ['decoration'],
+      arbitraryHint: 'length',
+      arbitraryMatch: length,
+      keywords: ['auto', 'from-font'],
+      named: (key) => (integer.test(key) ? `${key}px` : undefined),
+    },
+    {
+      property: 'text-decoration-style',
+      keywords: ['solid', 'double', 'dotted', 'dashed', 'wavy'],
+      arbitrary: false,
+    },
+  ],
+  'underline-offset': [
+    {
+      property: 'text-underline-offset',
+      scales: ['underlineOffset'],
+      negative: true,
+      keywords: ['auto'],
+      named: (key) => (integer.test(key) ? `${key}px` : undefined),
+    },
+  ],
+  list: [{ property: 'list-style-type', keywords: ['none', 'disc', 'decimal'] }],
+  'list-inside': fixed('list-style-position', 'inside'),
+  'list-outside': fixed('list-style-position', 'outside'),
+  'list-image': [{ property: 'list-style-image', keywords: ['none'], arbitraryHint: 'image' }],
+  'text-shadow': [
+    {
+      property: 'text-shadow',
+      scales: ['textShadow'],
+      keywords: ['none'],
+      scaleValue: (value) =>
+        `${value} var(--faifo-api-text-shadow-color, var(--faifo-text-shadow-color-default))`,
+    },
+    {
+      property: '--faifo-api-text-shadow-color',
+      scales: ['color'],
+      keywords: ['transparent', 'current', 'inherit'],
+      arbitraryHint: 'color',
+      arbitraryMatch:
+        /^(?!none$|inherit$|initial$|unset$|revert(?:-layer)?$)(?:#|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)\(|[a-z]+$)/i,
+    },
+  ],
   bg: [
     {
       property: 'background-color',

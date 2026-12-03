@@ -1138,6 +1138,11 @@ fields or a generic `Grid`:
   least 52rem on desktop, which a default-size dialog's body reaches; narrower
   containers keep the two-column grid and a phone stacks them. A `default`
   dialog is wide enough: do not enlarge the dialog to get three columns.
+- `columns={4}` is for a run of short values (codes, barcodes, prices, weights).
+  It takes four columns once the group is at least 64rem wide on desktop, three
+  from 52rem, two below that, and one column under 28rem or on a phone. Labels
+  stay above their controls and help and errors keep their cell. `columns` 2 and
+  3 behave as before.
 - The grid owns the 16px row and 24px column gaps (`--faifo-gap-form-row`,
   `--faifo-gap-form-column`); each field keeps its label, help and error. A
   `span="full"` field such as a note keeps one cell's label width, so its label

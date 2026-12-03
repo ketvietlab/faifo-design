@@ -20,6 +20,26 @@ Existing `shadow` sizes keep their semantic token values and now emit a
 composed `box-shadow` so they can render alongside rings and inset shadows.
 Border styles also emit a local value that directional borders can reuse.
 
+### CSS API watch and check modes
+
+Run `faifo-design-api --watch --output <file>` beside a dev server to regenerate
+CSS when matching inputs change. Use `--check --output <file>` to fail a CI check
+when the generated stylesheet is missing or stale.
+
+### FormGrid takes four columns for short values
+
+`FormGrid` accepts `columns={4}`. The group measures its own width: four columns from 64rem,
+three from 52rem, two below that, one under 28rem and on a phone. Labels stay above their
+controls. `columns` 2 and 3 are unchanged.
+
+### CSS API typography utilities
+
+Use Tailwind-style class names for font families, numeric features, tracking,
+text wrapping and clamping, decorations, list markers and text shadows.
+Named scales use Faifo semantic tokens. The stylesheet ships common named
+classes, with arbitrary values and additional numeric forms available through
+the runtime and extraction tools.
+
 ## 0.4.0
 
 ### RelationSelect leaves a refused submit's focus on the first invalid control

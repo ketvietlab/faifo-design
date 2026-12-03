@@ -58,18 +58,26 @@ function escapeClass(value: string): string {
 function fromScale(utility: Utility, key: string): string | undefined {
   for (const scale of utility.scales ?? []) {
     const token = own<string>(tokenScales[scale], key)
-    if (token) return `var(${token})`
+    if (token) {
+      const value = `var(${token})`
+      return utility.scaleValue?.(value) ?? value
+    }
   }
   return undefined
 }
 
 function resolveArbitrary(rows: readonly Utility[], key: string) {
   const candidates = rows.filter((row) => row.arbitrary !== false)
-  const variable = /^\((?:(color|length|image|position|size|shadow):)?(--[\w-]+)\)$/.exec(key)
+  const variable =
+    /^\((?:(color|length|image|position|size|shadow|number|family-name|generic-name):)?(--[\w-]+)\)$/.exec(
+      key,
+    )
   const bracket = /^\[(.+)\]$/.exec(key)
   if (!variable && !bracket) return null
 
-  const bracketHint = /^(color|length|image|position|size|shadow):/.exec(bracket?.[1] ?? '')
+  const bracketHint = /^(color|length|image|position|size|shadow|number|family-name|generic-name):/.exec(
+    bracket?.[1] ?? '',
+  )
   const hint = variable?.[1] ?? bracketHint?.[1]
   const value = variable
     ? `var(${variable[2]})`
@@ -77,7 +85,7 @@ function resolveArbitrary(rows: readonly Utility[], key: string) {
   if (!value) return null
 
   const utility = hint
-    ? candidates.find((row) => row.arbitraryHint === hint)
+    ? candidates.find((row) => row.arbitraryHint === (hint === 'generic-name' ? 'family-name' : hint))
     : (candidates.find((row) => row.arbitraryMatch?.test(value)) ?? candidates[0])
   return utility ? { utility, value } : null
 }
@@ -107,6 +115,8 @@ function resolveUtility(name: string): { utility: Utility; value: string; keywor
     if (utility.keywords?.includes(key)) {
       return { utility, value: own(keywordValues, key) ?? key, keyword: true }
     }
+    const named = utility.named?.(key)
+    if (named !== undefined) return { utility, value: named }
   }
   return null
 }
@@ -146,15 +156,17 @@ export function generate(className: string): GeneratedUtility | null {
   const signed = negative ? `calc(${value} * -1)` : value
   // An explicit :scope matches the theme root itself and keeps ancestor
   // selectors, such as .group:hover, free to match outside the theme.
+  const declarations = {
+    ...(utility.declarations?.(signed) ?? { [utility.property]: signed }),
+    ...utility.extra,
+  }
+  if (important) {
+    for (const property of Object.keys(declarations)) declarations[property] += ' !important'
+  }
   const theme = seen.has('dark') ? ':where(:scope, :scope *)' : ''
-  const declarations = utility.declarations?.(signed) ?? { [utility.property]: signed }
   return {
     selector: `${grouped ? ':where(.group:hover) ' : ''}.${escapeClass(className)}${theme}${pseudo}`,
-    declarations: important
-      ? Object.fromEntries(
-          Object.entries(declarations).map(([property, value]) => [property, `${value} !important`]),
-        )
-      : declarations,
+    declarations,
     layer: 'faifo.api',
     variants,
   }

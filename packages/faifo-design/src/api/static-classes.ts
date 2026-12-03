@@ -11,7 +11,10 @@ function baseClasses(): ReadonlySet<string> {
   const names = new Set<string>()
   for (const [prefix, rows] of Object.entries(utilities)) {
     for (const row of rows) {
-      if (row.key !== undefined) names.add(prefix)
+      if (row.key !== undefined) {
+        names.add(prefix)
+        if (row.negative) names.add(`-${prefix}`)
+      }
       for (const key of Object.keys(row.values ?? {})) {
         names.add(`${prefix}-${key}`)
         if (row.negative && /^\d+$/.test(key)) names.add(`-${prefix}-${key}`)
