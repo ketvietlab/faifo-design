@@ -24,6 +24,8 @@ labels, and the components own markup, spacing and behaviour.
 | [Vanilla HTML](/develop/vanilla/) | Registered static components as HTML strings, such as `Button`, `DataTable` and the server-rendered `FaifoTable` | Standalone mounts for Lightbox, RelationSelect, SearchFilter, FaifoTable and FaifoGrid | Some catalogue exports are excluded. KetJS manager features and navigation stay with the KetJS host. |
 | [React](/develop/react/) | The same markup components as the HTML entry, rendered as React elements | React wrappers for the same five islands | The same standalone limitations apply. React and React DOM `^19.2.0` are optional peer dependencies. |
 
+For the App Router and Pages Router setup, see [Using Next.js](/develop/nextjs/).
+
 Standalone mounts and React island wrappers are uncontrolled. They take initial
 configuration, keep their own local state and report changes through callbacks.
 Vue and Svelte are currently unsupported.
