@@ -1297,7 +1297,7 @@ export function createRelationSelectView(
               <Icon name="chevron-down" size="small" />
             </span>
           </button>
-          {/* A select-only combobox is named by its field, and its text is the value a screen reader announces. */}
+          {/* A select-only combobox and its listbox are named by the field; the combobox text is the value a screen reader announces. */}
           {multiple ? null : (
             <span id={`${islandId}-relation-label`} hidden>
               {config.ariaLabel}
@@ -1359,6 +1359,7 @@ export function createRelationSelectView(
                 data-ui="relation-options"
                 id={`${islandId}-relation-options`}
                 role="listbox"
+                aria-labelledby={multiple ? undefined : `${islandId}-relation-label`}
                 aria-busy={loading() ? 'true' : undefined}
               >
                 {manager?.searchInDropdown && loading() ? (
