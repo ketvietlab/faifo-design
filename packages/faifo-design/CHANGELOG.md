@@ -20,6 +20,25 @@ the picker took the focus back from it. The picker no longer opens its list on a
 focuses its trigger, or the input of the `tags` presentation, which had no focus before. This
 holds for the ketjs-view island, `mountRelationSelect` and `RelationSelectIsland`.
 
+### Mermaid Live Editor flowchart colors
+
+The shared Mermaid runtime uses `redux-color` in light mode and
+`redux-dark-color` in dark mode. These are the Mermaid Live Editor flowchart
+defaults. Opaque edge labels keep connector lines behind the label backgrounds.
+The screen help specimen demonstrates the KetJS framework architecture.
+
+### Responsive AppShell context panel
+
+The `AppShell` right context panel is 18rem wide, down from 21.25rem. When the shell's main
+region has less than 58rem available, the panel opens over the work surface. The toggle
+supports translated labels and Escape closes the panel and restores focus. The flow and canvas
+WorkspacePage specimens now demonstrate this behavior.
+
+**Breaking markup change.** The `app-right-rail` hook moves from a direct child of `app-shell`
+to a named section inside `app-main-layout`, after `app-main-content`. Select the panel with
+`[data-ui="app-main-layout"] > [data-ui="app-right-rail"]`. For the shell's layout, target
+`app-main-layout` in place of the former outer grid selected by `data-has-right-rail`.
+
 ### RelationSelect single picker names its option list
 
 The listbox a single `relationSelect` opens now takes its name from the field's `ariaLabel`
@@ -31,7 +50,7 @@ presentation are unchanged.
 ### Working screen help example and built-in Mermaid themes
 
 The documentation example opens screen help in place and loads Mermaid on demand.
-Diagrams use the built-in `default` (light) and `redux-dark-color` (dark) themes.
+Diagrams use the built-in `redux-color` (light) and `redux-dark-color` (dark) themes.
 Existing `faifo-*` semantic flowchart classes continue to use Faifo colors.
 
 ## 0.3.0

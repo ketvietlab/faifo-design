@@ -7,6 +7,8 @@ sources:
   - patterns/help-drawer
 specimens:
   - application-structure/help-drawer
+wide:
+  - application-structure/help-drawer
 readme:
   - Screen help and ecosystem Mermaid
 ---
@@ -14,8 +16,8 @@ readme:
 desktop, a full-screen page on a phone. The shell's help trigger and the shared runtime open it and
 manage focus. Use the question-mark button in the example to try it.
 
-Mermaid diagrams in screen help use the built-in `default` theme in light mode and
-`redux-dark-color` in dark mode, matching the dark theme selected by Mermaid Live Editor.
+Mermaid diagrams in screen help use the built-in `redux-color` theme in light mode and
+`redux-dark-color` in dark mode, matching the flowchart themes selected by Mermaid Live Editor.
 Faifo semantic classes can still highlight decisions and outcomes.
 
 ## When to use

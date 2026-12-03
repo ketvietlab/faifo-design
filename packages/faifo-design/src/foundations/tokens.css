@@ -394,6 +394,7 @@
     --faifo-app-switcher-selected: var(--faifo-ref-surface-2);
     --faifo-sidebar-width: 14.25rem;
     --faifo-right-rail-width: 21.25rem;
+    --faifo-app-right-rail-width: 18rem;
     /* Widest inline size of document-style content (API references, help pages), centred in
        the main column. Operational screens use the full column and do not apply it. */
     --faifo-reading-width: 75rem;

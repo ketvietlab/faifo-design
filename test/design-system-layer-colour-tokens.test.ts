@@ -106,7 +106,7 @@ test('design system: every converted stacking site keeps its former computed lay
     'interactions/menu/styles.css': [1, 40],
     'interactions/tooltip/styles.css': [50, -1],
     'layouts/layout/styles.css': [1, 1],
-    'layouts/shell/styles.css': [10, 40, 50, 100],
+    'layouts/shell/styles.css': [2, 10, 40, 50, 100],
     'patterns/data-table/styles.css': [1, 1],
     'patterns/modal-sheet/styles.css': [100, 0, 1],
     'patterns/peek/styles.css': [50],

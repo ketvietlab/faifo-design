@@ -38,7 +38,7 @@ test('shared Mermaid gives process and outcome roles the same meaning on both th
     },
   ]) {
     const theme = createMermaidTheme(p)
-    assert.equal(theme.theme, p.dark ? 'redux-dark-color' : 'default')
+    assert.equal(theme.theme, p.dark ? 'redux-dark-color' : 'redux-color')
     for (const key of ['themeVariables', 'fontFamily', 'flowchart', 'sequence'])
       assert.equal(Object.hasOwn(theme, key), false)
     for (const role of /** @type {const} */ (['accent', 'positive', 'warning', 'danger'])) {
@@ -47,6 +47,7 @@ test('shared Mermaid gives process and outcome roles the same meaning on both th
       assert.ok(theme.themeCSS.includes(`fill: ${p[`${role}Soft`]}`))
     }
     assert.match(theme.themeCSS, /faifo-decision[^}]+stroke-dasharray:/)
+    assert.match(theme.themeCSS, /\.edgeLabel rect\s*\{\s*opacity:\s*1\s*;/u)
   }
 })
 

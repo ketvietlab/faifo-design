@@ -1,4 +1,5 @@
 import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
+import { Button } from '../../primitives/actions/index.tsx'
 import { Icon, type IconName } from '../../primitives/icon/index.tsx'
 import { Menu, type MenuEntry } from '../../interactions/menu/index.tsx'
 import type { NavigationToolsProps } from '../app-navigation/index.tsx'
@@ -34,6 +35,9 @@ export const HOOKS = [
   'global-search-submit',
   'app-sidebar',
   'app-main',
+  'app-main-layout',
+  'app-main-content',
+  'app-right-rail-tools',
   'app-right-rail',
   'page',
   'page-context',
@@ -199,12 +203,37 @@ export const AppShell = (props: {
   sidebar: JSXChild
   main: JSXChild
   rightRail?: JSXChild
+  /** A document-unique ID for the context panel and its overlay toggle. */
+  rightRailId?: string
+  /** Translated names for the context panel and its toggle. */
+  rightRailLabels?: { panel: string; open: string; close: string }
   mode?: 'viewport' | 'embedded'
 }): TemplateResult => {
   const standalone = props.applications === undefined
   const useLocationAsTopbar = standalone && props.topbar === undefined
   const topbar = useLocationAsTopbar ? props.location : props.topbar
   const location = useLocationAsTopbar ? undefined : props.location
+  const labels = props.rightRailLabels ?? { panel: 'Context', open: 'Open context', close: 'Close context' }
+  const content =
+    props.rightRail === undefined ? (
+      <>
+        {location}
+        {props.main}
+      </>
+    ) : (
+      <div data-ui="app-main-layout">
+        <div data-ui="app-right-rail-tools" data-close-label={labels.close}>
+          <Button label={labels.open} size="compact" expanded={false} controls={props.rightRailId} />
+        </div>
+        <div data-ui="app-main-content">
+          {location}
+          {props.main}
+        </div>
+        <section data-ui="app-right-rail" id={props.rightRailId} aria-label={labels.panel} tabIndex={-1}>
+          {props.rightRail}
+        </section>
+      </div>
+    )
   return (
     <div
       data-ui="app-shell"
@@ -218,17 +247,10 @@ export const AppShell = (props: {
       {topbar !== undefined && <div data-ui="app-shell-topbar">{topbar}</div>}
       <aside data-ui="app-sidebar">{props.sidebar}</aside>
       {props.mode === 'embedded' ? (
-        <div data-ui="app-main">
-          {location}
-          {props.main}
-        </div>
+        <div data-ui="app-main">{content}</div>
       ) : (
-        <main data-ui="app-main">
-          {location}
-          {props.main}
-        </main>
+        <main data-ui="app-main">{content}</main>
       )}
-      {props.rightRail !== undefined && <aside data-ui="app-right-rail">{props.rightRail}</aside>}
     </div>
   )
 }

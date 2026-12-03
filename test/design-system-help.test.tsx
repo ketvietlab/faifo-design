@@ -118,7 +118,7 @@ test('canonical Mermaid theme maps the same palette across diagram families and 
     dark: false,
   }
   const config = createMermaidTheme(palette)
-  assert.equal(config.theme, 'default')
+  assert.equal(config.theme, 'redux-color')
   assert.equal(config.securityLevel, 'strict')
   assert.equal(config.htmlLabels, false)
   assert.ok(config.secure.includes('themeVariables'))
