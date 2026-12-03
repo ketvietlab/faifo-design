@@ -28,6 +28,9 @@ In React, use `RelationSelectIsland` to [mount the standalone island](/develop/r
 - When a reader may add the record they are looking for (a new unit, say), give the manager a
   `saveFunction` and `fields`. Typing a name offers **Create “name”** after the matches, and the
   arrow keys and Enter reach it without leaving the search.
+- When the save function may create a record but not rename one, set `editable: false` on the
+  manager. The **More** dialog keeps **Create** and **Select** and shows no **Edit** on its rows;
+  a row with nothing else to offer (no `removeFunction`) shows no row menu at all.
 - With local options, pass `onCreate(query)` to `createRelationSelectView`, `mountRelationSelect`,
   or `RelationSelectIsland` and set `labels.createNamed` to a label such as `Create “{query}”`.
   A single picker offers the command for a nonempty name with no exact match. Return the new option to
