@@ -101,7 +101,7 @@ Mermaid dùng loader do host bundle và theme chung của DS:
 Không CDN hoặc theme riêng cho từng app; giữ nguồn đọc được nếu chưa có JavaScript
 hoặc diagram lỗi. Xem [Screen help and ecosystem Mermaid](../../../packages/faifo-design/README.md#screen-help-and-ecosystem-mermaid)
 để dùng đúng các nhãn, lớp ngữ nghĩa và cơ chế sáng/tối.
-Theme chung dùng box 12px, connector bo góc, phông giao diện 13px (`--faifo-font-sans`) và khoảng cách sơ đồ gọn.
+The shared theme uses Mermaid’s built-in `default` in light mode and `redux-dark-color` in dark mode.
 Điểm quyết định gọn dùng `Q("Câu hỏi?"):::faifo-decision` (vàng, nét đứt);
 nhánh phải có nhãn, kết quả dùng `faifo-positive`/`faifo-warning`/`faifo-danger`.
 Không đoán màu theo câu chữ ở runtime. Chuỗi ngang dài chuyển sang luồng dọc hoặc

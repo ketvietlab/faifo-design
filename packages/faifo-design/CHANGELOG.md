@@ -10,6 +10,12 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Working screen help example and built-in Mermaid themes
+
+The documentation example opens screen help in place and loads Mermaid on demand.
+Diagrams use the built-in `default` (light) and `redux-dark-color` (dark) themes.
+Existing `faifo-*` semantic flowchart classes continue to use Faifo colors.
+
 ### Collection shell specimen without the context rail
 
 The `app-shell` specimen ("Collection shell") no longer fills the right rail with a "Context"

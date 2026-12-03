@@ -11,7 +11,7 @@ import {
   type IslandFactory,
 } from '@ketvietlab/ketjs-view'
 import { Badge, Icon, IconButton, Text } from 'faifo-design'
-import { attachDesignSystemInteractions } from 'faifo-design/runtime'
+import { attachDesignSystemInteractions, configureMermaidLoader } from 'faifo-design/runtime'
 import { DEFERRED_ISLAND_TAG, exampleIslands } from './islands.ts'
 import { startNavigation } from './navigation.ts'
 import { searchItems, type SearchItem } from './search.ts'
@@ -145,6 +145,7 @@ const app: IslandFactory<AppProps> = (props) => ({
       const body = document.querySelector<HTMLElement>('.site-body')
       if (body) examples.dispose(hostElement(body))
     }
+    configureMermaidLoader(async () => (await import('mermaid')).default)
     const enterPage = () => {
       page = new AbortController()
       const body = document.querySelector<HTMLElement>('.site-body')

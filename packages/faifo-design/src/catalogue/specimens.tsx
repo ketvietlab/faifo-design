@@ -1168,13 +1168,11 @@ export const componentGroups: readonly ComponentGroup[] = [
         id: 'help-drawer',
         name: 'Screen help',
         description:
-          'Right-side modeless desktop guidance, fullscreen mobile help, SSR Markdown and the shared Mermaid theme. Hosts supply content and a lazy renderer. Open the connected demo to try the drawer; diagram source remains readable without JavaScript.',
+          'Open Screen help with the question-mark button. On desktop the guide opens at the side, and on mobile it fills the screen.',
         render: () => (
           <Stack
             items={[
-              <LinkButton href="/demo2" label="Open screen help demo" />,
-              <AppSwitcherHelp label="Screen help in standalone navigation" />,
-              <LinkButton href="/help-theme" label="Inspect Mermaid theme" />,
+              <AppSwitcherHelp label="Open screen help" />,
               <MermaidDiagram
                 source={'flowchart TD\n  A[Draft] --> B[Complete]\n  class B faifo-positive'}
                 labels={{
@@ -1189,7 +1187,7 @@ export const componentGroups: readonly ComponentGroup[] = [
                 label="Screen help"
                 title="Example screen"
                 closeLabel="Close help"
-                body="Screen-owned Markdown content"
+                body="Review the draft order, then mark it complete once its details are confirmed."
               />,
             ]}
           />
@@ -1200,7 +1198,7 @@ export const componentGroups: readonly ComponentGroup[] = [
         name: 'Embedded page',
         description:
           'A page served by another site shown as the whole screen, edge to edge below the top bar, such as a product introduction for an app the company has not bought. Sandboxed, with a visually hidden heading; the host chooses the URL.',
-        render: () => <EmbeddedPage src="/help-theme" title="Product introduction" />,
+        render: () => <EmbeddedPage src="https://example.com/" title="Example website" />,
       },
       {
         id: 'app-shell',
