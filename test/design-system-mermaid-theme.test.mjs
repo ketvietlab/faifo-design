@@ -38,29 +38,23 @@ test('shared Mermaid gives process and outcome roles the same meaning on both th
     },
   ]) {
     const theme = createMermaidTheme(p)
-    assert.equal(theme.themeVariables.darkMode, p.dark)
-    assert.equal(theme.themeVariables.nodeBkg, p.accentSoft)
-    assert.equal(theme.themeVariables.nodeTextColor, p.text)
-    assert.equal(theme.themeVariables.actorBkg, p.accentSoft)
-    assert.equal(theme.themeVariables.noteBkgColor, p.warningSoft)
+    assert.equal(theme.theme, p.dark ? 'redux-dark-color' : 'redux-color')
+    for (const key of ['themeVariables', 'fontFamily', 'flowchart', 'sequence'])
+      assert.equal(Object.hasOwn(theme, key), false)
     for (const role of /** @type {const} */ (['accent', 'positive', 'warning', 'danger'])) {
       // Stadiums and newer Mermaid shapes render paths, not just rectangles.
       assert.ok(theme.themeCSS.includes(`.node.faifo-${role} path`))
       assert.ok(theme.themeCSS.includes(`fill: ${p[`${role}Soft`]}`))
     }
     assert.match(theme.themeCSS, /faifo-decision[^}]+stroke-dasharray:/)
-    assert.match(theme.themeCSS, /edgeLabel rect[^}]+rx:/)
+    assert.match(theme.themeCSS, /\.edgeLabel rect\s*\{\s*opacity:\s*1\s*;/u)
   }
 })
 
-test('shared Mermaid keeps compact geometry and rounded connectors without HTML or content overrides', () => {
+test('shared Mermaid renders without HTML labels or content overrides', () => {
   const theme = createMermaidTheme(palette)
-  assert.equal(theme.flowchart.curve, 'rounded')
-  assert.ok(theme.flowchart.nodeSpacing >= 20 && theme.flowchart.nodeSpacing <= 28)
-  assert.ok(theme.flowchart.rankSpacing >= 28 && theme.flowchart.rankSpacing <= 36)
   assert.equal(theme.securityLevel, 'strict')
   assert.equal(theme.htmlLabels, false)
-  assert.equal(theme.flowchart.htmlLabels, false)
   for (const key of ['secure', 'theme', 'themeCSS', 'flowchart', 'layout'])
     assert.ok(theme.secure.includes(key))
   assert.equal(

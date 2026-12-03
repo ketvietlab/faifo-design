@@ -7,6 +7,8 @@ sources:
   - patterns/embedded-page
 specimens:
   - application-structure/embedded-page
+wide:
+  - application-structure/embedded-page
 readme:
   - Embedded page
 ---

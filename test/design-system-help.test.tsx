@@ -118,13 +118,9 @@ test('canonical Mermaid theme maps the same palette across diagram families and 
     dark: false,
   }
   const config = createMermaidTheme(palette)
-  assert.equal(config.theme, 'base')
+  assert.equal(config.theme, 'redux-color')
   assert.equal(config.securityLevel, 'strict')
   assert.equal(config.htmlLabels, false)
-  assert.equal(config.themeVariables.nodeTextColor, palette.text)
-  assert.equal(config.themeVariables.actorBkg, palette.accentSoft)
-  assert.equal(config.themeVariables.noteTextColor, palette.text)
-  assert.equal(config.themeVariables.pieSectionTextColor, palette.text)
   assert.ok(config.secure.includes('themeVariables'))
   assert.match(config.themeCSS, /faifo-positive/)
   for (const source of [

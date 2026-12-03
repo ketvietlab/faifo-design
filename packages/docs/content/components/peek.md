@@ -8,6 +8,9 @@ sources:
 specimens:
   - patterns/peek
   - patterns/peek-client-close
+wide:
+  - patterns/peek
+  - patterns/peek-client-close
 readme:
   - Peek beside a spatial view
 ---

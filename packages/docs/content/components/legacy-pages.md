@@ -11,6 +11,10 @@ specimens:
   - patterns/form-page
   - patterns/dashboard-page
   - patterns/board-page
+wide:
+  - patterns/form-page
+  - patterns/dashboard-page
+  - patterns/board-page
 ---
 These three patterns are deprecated. They remain for existing screens and are not starting points
 for new ones.

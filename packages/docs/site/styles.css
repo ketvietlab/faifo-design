@@ -1028,6 +1028,12 @@ body {
   overflow: auto;
 }
 
+/* Screen help is positioned against the viewport even in an example. */
+.demo-stage:has([data-ui="help-drawer"][open]) {
+  contain: none;
+  isolation: auto;
+}
+
 .example-frame {
   display: block;
   box-sizing: border-box;

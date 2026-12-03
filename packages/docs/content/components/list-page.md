@@ -10,6 +10,8 @@ specimens:
   - patterns/list-page
   - patterns/list-chrome
   - patterns/csr-search-link
+wide:
+  - patterns/list-page
 ---
 `ListPage` fixes the order and rhythm of a collection screen: identity with the primary action, URL-
 driven controls, tool actions, then the records. `ListChrome` is the row of search, filters and view
