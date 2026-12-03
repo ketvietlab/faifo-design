@@ -10,6 +10,12 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### CSS API watch and check modes
+
+Run `faifo-design-api --watch --output <file>` beside a dev server to regenerate
+CSS when matching inputs change. Use `--check --output <file>` to fail a CI check
+when the generated stylesheet is missing or stale.
+
 ### FormGrid takes four columns for short values
 
 `FormGrid` accepts `columns={4}`. The group measures its own width: four columns from 64rem,
