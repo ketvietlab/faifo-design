@@ -71,6 +71,26 @@ const submit = (form: HTMLFormElement): void => {
   ;(unhandled?.target as HTMLElement | undefined)?.focus()
 }
 
+// A submit a person starts has no script below it, so the browser runs a microtask checkpoint
+// after each `invalid` listener returns. This submits the way that click does: it reports each
+// invalid control in form order, lets queued microtasks run between them, then focuses the first
+// report nobody cancelled.
+const clickSubmit = async (form: HTMLFormElement): Promise<void> => {
+  const invalid = Array.from(form.elements).filter(
+    (element): element is HTMLInputElement =>
+      (element as HTMLInputElement).willValidate && !(element as HTMLInputElement).validity.valid,
+  )
+  const reported: Event[] = []
+  for (const control of invalid) {
+    const event = new Event('invalid', { cancelable: true })
+    control.dispatchEvent(event)
+    reported.push(event)
+    for (let turn = 0; turn < 3; turn++) await Promise.resolve()
+  }
+  const unhandled = reported.find((event) => !event.defaultPrevented)
+  ;(unhandled?.target as HTMLElement | undefined)?.focus()
+}
+
 type Picker = (
   slot: HTMLElement,
   id: string,
@@ -198,6 +218,20 @@ for (const [path, picker] of Object.entries(paths)) {
     }
   })
 }
+
+test('a submit a person starts keeps the focus on a first picker over a later input', async () => {
+  const page = await form(paths['HTML mount'] as Picker, [
+    { relation: 'unitId', label: 'Unit' },
+    { input: 'title' },
+  ])
+  try {
+    const trigger = triggerOf(page.form, 'unitId')
+    await clickSubmit(page.form)
+    assert.equal(page.document.activeElement, trigger, 'microtasks between reports do not end the validation')
+  } finally {
+    await page.close()
+  }
+})
 
 test('tags presentation: the first invalid picker focuses its input', async () => {
   const page = await form(paths['HTML mount'] as Picker, [])
