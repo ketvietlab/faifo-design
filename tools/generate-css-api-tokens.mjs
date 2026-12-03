@@ -10,6 +10,11 @@ const groups = {
   color: 'color',
   text: 'text',
   weight: 'weight',
+  font: 'font',
+  tracking: 'tracking',
+  decoration: 'decoration-thickness',
+  underlineOffset: 'underline-offset',
+  textShadow: 'text-shadow',
   leading: 'leading',
   line: 'line',
   radius: 'radius',
@@ -25,6 +30,8 @@ const scales = Object.entries(groups).map(([scale, family]) => {
   const entries = Array.from(names)
     .filter((name) => name.startsWith(prefix))
     .filter((name) => family !== 'text' || /^(?:\d*(?:xs|xl)|sm|md|lg|base)$/.test(name.slice(prefix.length)))
+    .filter((name) => family !== 'font' || /^--faifo-font-(sans|serif|mono)$/.test(name))
+    .filter((name) => family !== 'text-shadow' || !name.startsWith('--faifo-text-shadow-color-'))
     .map((name) => {
       const key = name.slice(prefix.length).replace(/^(\d+)-(\d+)$/, '$1.$2')
       const property = /^[a-z_$][\w$]*$/.test(key) ? key : `'${key}'`

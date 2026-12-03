@@ -59,18 +59,21 @@ function escapeClass(value: string): string {
 function fromScale(utility: Utility, key: string): string | undefined {
   for (const scale of utility.scales ?? []) {
     const token = own<string>(tokenScales[scale], key)
-    if (token) return `var(${token})`
+    if (token) {
+      const value = `var(${token})`
+      return utility.scaleValue?.(value) ?? value
+    }
   }
   return undefined
 }
 
 function resolveArbitrary(rows: readonly Utility[], key: string) {
   const candidates = rows.filter((row) => row.arbitrary !== false)
-  const variable = /^\((?:(color|length|image):)?(--[\w-]+)\)$/.exec(key)
+  const variable = /^\((?:(color|length|image|number|family-name|generic-name):)?(--[\w-]+)\)$/.exec(key)
   const bracket = /^\[(.+)\]$/.exec(key)
   if (!variable && !bracket) return null
 
-  const bracketHint = /^(color|length|image):/.exec(bracket?.[1] ?? '')
+  const bracketHint = /^(color|length|image|number|family-name|generic-name):/.exec(bracket?.[1] ?? '')
   const hint = variable?.[1] ?? bracketHint?.[1]
   const value = variable
     ? `var(${variable[2]})`
@@ -78,7 +81,7 @@ function resolveArbitrary(rows: readonly Utility[], key: string) {
   if (!value) return null
 
   const utility = hint
-    ? candidates.find((row) => row.arbitraryHint === hint)
+    ? candidates.find((row) => row.arbitraryHint === (hint === 'generic-name' ? 'family-name' : hint))
     : (candidates.find((row) => row.arbitraryMatch?.test(value)) ?? candidates[0])
   return utility ? { utility, value } : null
 }
@@ -93,7 +96,7 @@ function resolveUtility(
     const utility = rows.find((row) => row.key !== undefined)
     if (utility?.key === undefined) return null
     const value = utility.scales ? fromScale(utility, utility.key) : utility.key
-    return value === undefined ? null : { utility, value, keyword: true }
+    return value === undefined ? null : { utility, value }
   }
 
   const key = name.slice(prefix.length + 1)
@@ -113,6 +116,8 @@ function resolveUtility(
     if (utility.keywords?.includes(key)) {
       return { utility, value: own(keywordValues, key) ?? key, keyword: true }
     }
+    const resolvedName = utility.named?.(key)
+    if (resolvedName !== undefined) return { utility, value: resolvedName }
   }
   return null
 }
@@ -155,7 +160,7 @@ export function generate(className: string): GeneratedUtility | null {
     !resolved.keyword && (resolved.integer || utility.transformArbitrary)
       ? (utility.transform?.(signed) ?? signed)
       : signed
-  const declarations = utility.declarations?.(cssValue) ?? { [utility.property]: cssValue }
+  const declarations = utility.declarations?.(cssValue) ?? { [utility.property]: cssValue, ...utility.extra }
   // An explicit :scope matches the theme root itself and keeps ancestor
   // selectors, such as .group:hover, free to match outside the theme.
   const theme = seen.has('dark') ? ':where(:scope, :scope *)' : ''

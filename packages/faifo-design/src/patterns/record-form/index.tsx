@@ -38,8 +38,12 @@ export type RecordFormProps = {
 export type FormGridProps = {
   /** Fields of one group of a larger form; the `<form>` around the groups belongs to the caller. */
   items: readonly JSXChild[]
-  /** Three peer fields per row once the group itself is 52rem wide, as a default-size dialog is. */
-  columns?: 2 | 3
+  /**
+   * Three peer fields per row once the group itself is 52rem wide, as a default-size dialog is. Four
+   * peer fields per row once the group is 64rem wide (three from 52rem, two below, one under 28rem),
+   * for a run of short values such as codes, prices and measures.
+   */
+  columns?: 2 | 3 | 4
 }
 
 /**
@@ -49,7 +53,10 @@ export type FormGridProps = {
  */
 export const FormGrid = (props: FormGridProps): TemplateResult => (
   <div data-ui="form-fields">
-    <div data-ui="form-grid" data-columns={props.columns === 3 ? '3' : undefined}>
+    <div
+      data-ui="form-grid"
+      data-columns={props.columns === 3 || props.columns === 4 ? String(props.columns) : undefined}
+    >
       {each(
         props.items.filter((item) => item !== null && item !== undefined && item !== false && item !== ''),
         (_, index) => index,
