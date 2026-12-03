@@ -27,7 +27,7 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
   assert.equal(printCss(order), '@layer faifo.reset,faifo.theme,faifo.app,faifo.api,faifo.user;')
   assert.match(
     printCss(variants),
-    /faifo\.api\.base,faifo\.api\.state,faifo\.api\.sm,faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl;/,
+    /faifo\.api\.base,faifo\.api\.sm,faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl,faifo\.api\.state,/,
   )
   const rules = new Map<string, { declarations: string; layer: string; wrapper?: string }>()
   for (const layer of layers) {

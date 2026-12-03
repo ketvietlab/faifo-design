@@ -382,7 +382,11 @@ such as `p-[13px]` or variant combinations outside the prebuilt set.
 
 Base, state and responsive utilities share the same cascade order across
 `api.css`, server-extracted CSS and browser-generated CSS. At the `md`
-breakpoint, `md:p-4` takes precedence over `p-[13px]`.
+breakpoint, `md:p-4` takes precedence over `p-[13px]`. A matching state
+variant takes precedence over plain responsive utilities. For example,
+`hover:p-[15px]` takes precedence over `md:p-4` while the element is hovered.
+Among matching state variants, a larger breakpoint takes precedence over a
+smaller one, so `md:hover:` takes precedence over plain `hover:` at `md`.
 
 ### Vanilla
 

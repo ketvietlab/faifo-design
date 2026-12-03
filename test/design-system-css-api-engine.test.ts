@@ -82,18 +82,37 @@ test('extractCss reads encoded HTML class values and static source literals', ()
 })
 
 test('responsive utilities cascade from the base through increasing breakpoints', () => {
-  const css = extractCss('<div class="lg:p-[24px] p-[13px] md:p-[20px] sm:p-[16px] hover:p-[15px]"></div>')
+  const css = extractCss('<div class="lg:p-[24px] p-[13px] md:p-[20px] sm:p-[16px]"></div>')
   assert.deepEqual(
     css
       .trim()
       .split('\n')
       .slice(1)
       .map((line) => /padding:(\d+)px/.exec(line)?.[1]),
-    ['13', '15', '16', '20', '24'],
+    ['13', '16', '20', '24'],
   )
   assert.match(
     css,
-    /faifo\.api\.base,faifo\.api\.state,faifo\.api\.sm,faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl;/,
+    /faifo\.api\.base,faifo\.api\.sm,faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl,faifo\.api\.state,/,
+  )
+})
+
+test('matching states override plain responsive utilities and retain their own breakpoint order', () => {
+  const css = extractCss(
+    '<div class="md:p-[20px] hover:p-[15px] md:hover:p-[25px] lg:hover:p-[35px] sm:focus-visible:p-[18px]"></div>',
+  )
+  const [order, ...rules] = css.trim().split('\n')
+  assert.match(order, /faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl,faifo\.api\.state,/)
+  assert.match(order, /faifo\.api\.state,faifo\.api\.state-sm,faifo\.api\.state-md,faifo\.api\.state-lg/)
+  assert.deepEqual(
+    rules.map((rule) => /^@layer faifo\.api\.([\w-]+).*padding:(\d+)px/.exec(rule)?.slice(1)),
+    [
+      ['md', '20'],
+      ['state', '15'],
+      ['state-sm', '18'],
+      ['state-md', '25'],
+      ['state-lg', '35'],
+    ],
   )
 })
 
