@@ -1,10 +1,10 @@
 import { generate } from './index.ts'
-import { responsiveQueries, tokenScales, utilities } from './utilities.ts'
+import { tokenScales, utilities } from './utilities.ts'
 
 const layoutProperty =
   /^(?:display$|flex(?:-|$)|grid(?:-|$)|align-|justify-|place-|order$|(?:row-|column-)?gap$|padding|margin|(?:min-|max-)?(?:width|height)$|position$|inset|top$|right$|bottom$|left$|overflow)/
 const stateVariants = ['hover', 'focus-visible', 'disabled']
-const breakpoints = Object.keys(responsiveQueries)
+const breakpoints = ['sm', 'md', 'lg', 'xl']
 const colorProperties = new Set(['color', 'background-color', 'border-color', 'border-inline-color'])
 
 function baseClasses(): ReadonlySet<string> {

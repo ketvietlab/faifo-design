@@ -22,12 +22,12 @@ Load the optional utility stylesheet alongside the main stylesheet:
 
 Use utilities on application markup, for example `class="grid gap-4 md:gap-6 bg-surface"`.
 The stylesheet includes the named scale and keyword utilities, including supported
-negative values. It includes `sm:`, `md:`, `lg:`, `xl:` and `2xl:` for display, flex, grid,
+negative values. It includes `sm:`, `md:`, `lg:` and `xl:` for display, flex, grid,
 position, overflow, spacing and sizing, and `hover:`, `focus-visible:` and
 `disabled:` for color. Named colors follow the active theme through their tokens.
 
 The prebuilt stylesheet includes base classes and the single variants listed above.
-Run the extractor or runtime for fractions, slash modifiers, custom values,
+Run the extractor or runtime for `2xl:`, fractions, slash modifiers, custom values,
 container queries and variant stacks. Normal utility declarations
 take precedence over component styles, and declarations in `faifo.user` can override them.
 
