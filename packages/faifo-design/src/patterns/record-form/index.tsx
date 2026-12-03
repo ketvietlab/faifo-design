@@ -11,6 +11,8 @@ export type RecordFormProps = {
   id?: string | null
   action: string
   method?: 'get' | 'post'
+  /** Let an application validator handle submission instead of native constraint validation. */
+  noValidate?: boolean
   fields: readonly FieldProps[]
   /** Peer groups in the same native form and save, inside its containing working Surface. */
   groups?: readonly { id: string; title: string; description?: string; fields: readonly FieldProps[] }[]
@@ -96,6 +98,7 @@ export const RecordForm = (props: RecordFormProps): TemplateResult => (
     id={props.id ?? undefined}
     action={props.action}
     method={props.method ?? 'post'}
+    novalidate={props.noValidate === true ? true : undefined}
     data-apply={props.applyOnInput ? 'input' : undefined}
   >
     {Object.entries(props.hidden ?? {}).flatMap(([name, value]) =>

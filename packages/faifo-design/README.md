@@ -1225,6 +1225,10 @@ what blocks the record (unpaid balance, missing guarantee, unassigned room) in t
   still draws it in the rail column. The default `after` keeps the rail below the
   record; use `before` only for a rail of things to act on, not for reference
   facts.
+- A stacked rail has the page's width, so the cards of the `Stack` it holds sit side
+  by side in as many 16rem columns as fit rather than in one narrow column beside an
+  empty row; a phone keeps one column. Nothing to set: give the rail one `Stack` of
+  cards (`Surface`s). A rail that is a single card is unchanged.
 - A record whose body holds a `FaifoGrid` (a document's lines, such as a sales order's)
   keeps the wide measure instead of narrowing to 40rem beside the rail: the rail
   stacks once the page is narrower than 91.5rem (the 68.75rem measure, the record's

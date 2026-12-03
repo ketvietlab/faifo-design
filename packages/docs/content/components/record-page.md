@@ -9,6 +9,7 @@ sources:
 specimens:
   - application-structure/record-page
   - application-structure/record-page-leading-rail
+  - application-structure/record-page-stacked-rail
   - record-workspace/record-composition
 readme:
   - Facts and the rail on a record page
@@ -23,3 +24,5 @@ aside of facts beside the record.
 - The rail sits beside a wide record column and stacks by the page's own width, so a navigation
   sidebar beside it counts.
 - Pass sections to the rail directly; do not wrap them in another stack or card.
+- A rail of several cards is one `Stack` of `Surface`s: once the rail stacks, the cards sit side by
+  side in 16rem columns, and a phone keeps one column.

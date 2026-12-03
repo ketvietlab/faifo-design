@@ -5,6 +5,7 @@ import { JSDOM, VirtualConsole } from 'jsdom'
 import { startExample as startForm } from '../examples/vanilla/form/example.js'
 import { startExample as startIslands } from '../examples/vanilla/islands/example.js'
 import { startExample as startList } from '../examples/vanilla/list/example.js'
+import { startExample as startTodo } from '../examples/vanilla/todo/example.js'
 
 function browser(t: TestContext) {
   const errors: Error[] = []
@@ -71,6 +72,87 @@ function browser(t: TestContext) {
     },
   }
 }
+
+test('vanilla todo validates, adds, toggles, filters and removes tasks', (t) => {
+  const dom = browser(t)
+  dom.mount(startTodo)
+  const title = () => dom.element<HTMLInputElement>('#todo-title')
+  const submit = () => dom.element('button[type="submit"]').click()
+  const clear = () => dom.element<HTMLButtonElement>('#clear-completed')
+  const count = () => dom.element('#todo-count').textContent
+  const select = (filter: string) => {
+    dom.element(`#todo-filter-${filter}-tab`).click()
+    assert.equal(dom.element(`#todo-filter-${filter}-tab`).getAttribute('aria-current'), 'page')
+  }
+  const rows = () =>
+    [...dom.element('#todo-list').querySelectorAll<HTMLInputElement>('input[name="task"]')].map((input) => [
+      input.id,
+      input.labels?.[0]?.textContent?.trim(),
+      input.checked,
+    ])
+
+  assert.deepEqual(rows(), [
+    ['t1', 'Review open pull requests', false],
+    ['t2', 'Write the release notes', true],
+    ['t3', 'Plan the next sprint', false],
+  ])
+  assert.equal(count(), '2 items left')
+  submit()
+  assert.match(dom.element('#todo-form').textContent ?? '', /Enter a task title/u)
+  assert.equal(title().getAttribute('aria-invalid'), 'true')
+  title().value = '   '
+  submit()
+  assert.equal(rows().length, 3)
+  assert.equal(title().getAttribute('aria-invalid'), 'true')
+
+  title().value = '  Check the preview  '
+  submit()
+  assert.deepEqual(rows().at(-1), ['t4', 'Check the preview', false])
+  assert.equal(count(), '3 items left')
+  assert.equal(title().value, '')
+  assert.notEqual(title().getAttribute('aria-invalid'), 'true')
+
+  select('active')
+  assert.deepEqual(
+    rows().map(([id]) => id),
+    ['t1', 't3', 't4'],
+  )
+  dom.element('#t1').click()
+  assert.deepEqual(
+    rows().map(([id]) => id),
+    ['t3', 't4'],
+  )
+  assert.equal(count(), '2 items left')
+  select('completed')
+  assert.deepEqual(
+    rows().map(([id]) => id),
+    ['t1', 't2'],
+  )
+  dom.element('#t2').click()
+  assert.deepEqual(
+    rows().map(([id]) => id),
+    ['t1'],
+  )
+  assert.equal(count(), '3 items left')
+
+  assert.equal(clear().disabled, false)
+  clear().click()
+  assert.deepEqual(rows(), [])
+  assert.match(dom.element('#todo-list').textContent ?? '', /No tasks to show/u)
+  assert.equal(clear().disabled, true)
+  assert.equal(count(), '3 items left')
+  select('all')
+  assert.deepEqual(
+    rows().map(([id]) => id),
+    ['t2', 't3', 't4'],
+  )
+  dom.element('#delete-t4').click()
+  assert.deepEqual(
+    rows().map(([id]) => id),
+    ['t2', 't3'],
+  )
+  assert.equal(count(), '2 items left')
+})
 
 test('vanilla form validates fields and confirms a valid submission', (t) => {
   const dom = browser(t)
