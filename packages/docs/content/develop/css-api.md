@@ -186,8 +186,9 @@ Select **Review steps** to open the native disclosure.
 | Lists | `list-none`, `list-disc`, `list-decimal`, `list-inside`, `list-outside`, `list-image-none`, `list-image-[url(marker.svg)]` |
 | Text shadows | `text-shadow-2xs` through `text-shadow-lg`, `text-shadow-none`, `text-shadow-accent`, `text-shadow-[0_1px_2px_currentColor]` |
 
-The prebuilt stylesheet includes the named typography scales and keywords,
-including `line-clamp-1` through `line-clamp-6` and `line-clamp-none`. Generate
+Named font-stretch classes use percentage values, such as 75% for
+`font-stretch-condensed`. The prebuilt stylesheet includes the named typography
+scales and keywords, including `line-clamp-1` through `line-clamp-6` and `line-clamp-none`. Generate
 rules for higher clamp counts, numeric font stretch percentages, indent or
 decoration values outside the prebuilt scales, arbitrary values, and custom
 properties. For ambiguous custom properties, use a type hint such as
