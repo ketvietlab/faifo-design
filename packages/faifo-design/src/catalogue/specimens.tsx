@@ -1417,6 +1417,53 @@ export const componentGroups: readonly ComponentGroup[] = [
         ),
       },
       {
+        id: 'record-page-stacked-rail',
+        name: 'Record with a stacked rail of cards',
+        description:
+          'A rail of several cards that sit side by side in 16rem columns once the page stacks; a phone keeps one column.',
+        render: () => (
+          <DemoShell
+            id="record-page-stacked-rail"
+            active="record"
+            main={
+              <RecordPage
+                variant="operational"
+                title="Order SO-1043"
+                status={<Badge label="Confirmed" tone="positive" />}
+                actions={<Button label="Ship order" variant="primary" size="compact" />}
+                body={
+                  <Stack
+                    items={[
+                      <Surface
+                        title="Main information"
+                        body={<Text as="p">Customer, delivery and lines.</Text>}
+                      />,
+                      <Surface title="History" body={<Text as="p">Created, quoted, confirmed.</Text>} />,
+                    ]}
+                  />
+                }
+                aside={
+                  <Stack
+                    items={[
+                      <Surface
+                        title="Customer"
+                        body={<Metric label="Credit limit" value="80m ₫" detail="42m ₫ available" />}
+                      />,
+                      <Surface
+                        title="Delivery"
+                        body={<Progress label="Packed" value={60} tone="positive" />}
+                      />,
+                    ]}
+                  />
+                }
+                asideLabel="Order context"
+                asideBreakpoint="wide"
+              />
+            }
+          />
+        ),
+      },
+      {
         id: 'workspace-flow',
         name: 'Flow workspace',
         description:
