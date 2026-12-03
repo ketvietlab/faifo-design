@@ -7,8 +7,11 @@ This file is the canonical guide for coding agents and contributors. `AGENT.md` 
 This repository holds Faifo Design only:
 
 - `packages/faifo-design`: the public package `faifo-design` (components, tokens, `data-ui` contract,
-  runtime, catalogue). Its only runtime dependency is `@ketvietlab/ketjs-view`; the first release
-  line supports ketjs-view and no other renderer.
+  runtime, catalogue). Its only runtime dependency is `@ketvietlab/ketjs-view`. The root entry
+  is the standard entry for ketjs-view templates and islands. Use `faifo-design/html` for HTML
+  strings and five standalone island mounts. Use `faifo-design/react` for the same markup
+  components as React elements and five island wrappers. Standalone mounts and React wrappers
+  are uncontrolled. React and React DOM are optional peers. Vue and Svelte are currently unsupported.
 - `packages/docs`: the documentation site, a static ketjs-view site built with `ket-view build`.
 - `skills/faifo-design`: the agent skill for people building screens with the design system.
 - `test/`, `tools/`: the design-system tests and the build, inventory, governance and release tools.
@@ -24,7 +27,7 @@ repository and the package are public (MIT).
 The design system is **Faifo Design**; its package, CLI prefix, skill, token prefix and scope
 attribute all say `faifo`: `faifo-design`, `faifo-design-atlas`, `faifo-design-layout-audit`,
 `--faifo-*`, `data-faifo-design`, `FaifoGrid`, `FaifoTable`, `faifo:*` events and the
-`faifo.reset|theme|app|user` cascade layers. Do not reintroduce the former names.
+`faifo.reset|theme|app|api|user` cascade layers. Do not reintroduce the former names.
 
 A name another project defines keeps that project's spelling, and only such a name does. Before
 keeping a `ket` spelling, find where it is defined: the package `@ketvietlab/ketjs-view` and its
@@ -68,7 +71,10 @@ Three long-lived branches, in the order a change travels:
   (`faifo-design-<type>-<name>`), and remove it once its pull request is opened, reviewed or merged.
   Never use a bare `git stash`.
 - Publishing to npm and deploying the documentation site are the owner's decisions; an agent does
-  neither on its own.
+  neither on its own. The owner manually triggers the [npm publishing workflow](RELEASING.md)
+  from `main`. The site is deployed by Cloudflare Workers Builds from `main`
+  ([packages/docs/README.md](packages/docs/README.md#deployment)), so it follows a release merge;
+  the Worker's settings and its deploy hook are the owner's.
 
 ## Local verification
 
@@ -116,9 +122,10 @@ Read [the skill](skills/faifo-design/SKILL.md) before UI work. The contracts liv
 
 ## Documentation site
 
-`packages/docs` renders three sections the way component libraries usually do: **Design**
+`packages/docs` renders four sections the way component libraries usually do: **Design**
 (principles and foundations), **Develop** (installation, usage, theming, contributing) and
 **Components** (one page per component family: when to use it, live examples with their source,
-and an API reference). The API tables and example sources are generated from
+and an API reference), and **Examples** (platform scenarios with live previews and source).
+The site builds platform examples from `examples/`. The component API tables and specimen sources are generated from
 `packages/faifo-design/src` at build time, so they cannot drift from the code; the prose is the
 Markdown under `packages/docs/content`. See [packages/docs/README.md](packages/docs/README.md).

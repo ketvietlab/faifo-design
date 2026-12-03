@@ -11,7 +11,7 @@
   font-style: normal;
   font-weight: 300 900;
   font-display: swap;
-  src: url("./fonts/PortoFaifoSans[opsz,wght].woff2") format("woff2");
+  src: url("./fonts/PortoFaifoSans-Variable.woff2") format("woff2");
 }
 
 @font-face {
@@ -203,6 +203,9 @@
     --faifo-panel-border: light-dark(#e9e7e8, var(--faifo-ref-border-subtle));
     --faifo-panel-divider: var(--faifo-panel-border);
     --faifo-opacity-pending: 0.55;
+    --faifo-border-width-0: 0;
+    --faifo-border-width-1: 1px;
+    --faifo-border-width-2: 2px;
     --faifo-border-default: light-dark(#dddcde, var(--faifo-ref-border-default));
     --faifo-border-strong: light-dark(#cccccd, var(--faifo-ref-border-strong));
     --faifo-interactive-bg: light-dark(#ffffff, var(--faifo-ref-control));

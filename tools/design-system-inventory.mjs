@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 /** @typedef {{ name: string, imported: string, kind: 'runtime' | 'type', source: string }} ExportEntry */
 /** @typedef {{ owner: string, maturity?: string, decision: string, target?: string, wave?: number, gapTask: string }} ModulePolicy */
 /** @typedef {{ name: string, owner: string, wave: number, gapTask: string }} PlannedComponent */
-/** @typedef {{ publicModules: Record<string, ModulePolicy>, compatibilityModules: Record<string, ModulePolicy>, plannedComponents: PlannedComponent[] }} InventoryPolicy */
+/** @typedef {{ entryPoints: Record<string, {owner: string, decision: string}>, publicModules: Record<string, ModulePolicy>, compatibilityModules: Record<string, ModulePolicy>, plannedComponents: PlannedComponent[] }} InventoryPolicy */
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const designRoot = join(root, 'packages/faifo-design')
@@ -99,6 +99,15 @@ const parseExports = (source) => {
 export function collectDesignSystemInventory() {
   /** @type {InventoryPolicy} */
   const policy = JSON.parse(read(policyPath))
+  const packageExports = JSON.parse(read(join(designRoot, 'package.json'))).exports
+  for (const [name, entryPoint] of Object.entries(policy.entryPoints)) {
+    const target = packageExports[name]
+    const validTarget = name.endsWith('.css')
+      ? typeof target === 'string' && target.endsWith('.css')
+      : target?.types && target?.default
+    if (!entryPoint.owner || !entryPoint.decision || !validTarget)
+      throw new Error(`Missing inventory policy or package export targets for ${name}.`)
+  }
   const catalogueFiles = walk(join(designRoot, 'src/catalogue'), ['.ts', '.tsx']).filter(
     (path) => !path.endsWith('inventory.generated.ts'),
   )

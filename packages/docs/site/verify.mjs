@@ -3,6 +3,7 @@
 // a page that lost its content, or a page navigation could not replace in place.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { examplesIndex, loadExamples } from './examples.mjs'
 
 const dist = join(process.cwd(), 'dist')
 if (!existsSync(join(dist, 'index.html'))) {
@@ -98,9 +99,59 @@ for (const [route, page] of pages) {
 for (const required of ['/', '/design/', '/develop/', '/components/', '/changelog/', '/404/', '/demo/'])
   if (!pages.has(required)) problems.push(`the page ${required} was not built`)
 
+// What the static host relies on (wrangler.jsonc): the page it answers an unknown address
+// with, and asset names it serves as they are asked for.
+const notFound = join(dist, '404.html')
+if (!existsSync(notFound)) problems.push('404.html is missing: the host has no page for an unknown address')
+else if (readFileSync(notFound, 'utf8') !== pages.get('/404/')?.html)
+  problems.push('404.html is not the page built at /404/')
+// A browser asks for "[" and "," as written, and the host redirects that address to the
+// encoded one: a request more for every reader.
+for (const name of readdirSync(join(dist, 'assets')))
+  if (/[^A-Za-z0-9._-]/u.test(name))
+    problems.push(`/assets/${name} has a character a host answers with a redirect; rename the source file`)
+const examples = loadExamples()
+const exampleRoutes = [examplesIndex, ...examples.flatMap((platform) => [platform, ...platform.scenarios])]
+for (const { route } of exampleRoutes) {
+  const html = pages.get(route)?.html
+  if (!html) {
+    problems.push(`${route}: example page was not built`)
+    continue
+  }
+  const sidebar = html.match(/<aside class="site-sidebar"[\s\S]*?<\/aside>/u)?.[0] ?? ''
+  const mainNav = html.match(/<nav class="site-nav"[\s\S]*?<\/nav>/u)?.[0] ?? ''
+  if (!mainNav.includes('href="/examples/" aria-current="page"'))
+    problems.push(`${route}: Examples is not active in the main navigation`)
+  if (!sidebar.includes(`href="${route}" aria-current="page"`))
+    problems.push(`${route}: the page is missing from the Examples sidebar`)
+}
+const overview = pages.get(examplesIndex.route)?.html.split('<main ')[1] ?? ''
+for (const { route } of exampleRoutes.slice(1))
+  if (!overview.includes(`href="${route}"`)) problems.push(`${route}: missing link in the Examples overview`)
+
+for (const { scenarios } of examples) {
+  for (const { route, example } of scenarios) {
+    const html = pages.get(route)?.html ?? ''
+    if (!example) {
+      if (!html.includes('This example is coming soon.')) problems.push(`${route}: missing status`)
+      continue
+    }
+    if (!html.includes(`src="${example.frame}"`)) problems.push(`${route}: missing live preview`)
+    for (const file of example.files)
+      if (!html.includes(file.html)) problems.push(`${route}: missing current source for ${file.name}`)
+    if (existsSync(join(dist, example.frame))) {
+      const frame = readFileSync(join(dist, example.frame), 'utf8')
+      for (const [, path] of frame.matchAll(/ (?:href|src)="([^"]+)"/gu))
+        if (!path || !existsSync(join(dist, path))) problems.push(`${route}: missing preview asset ${path}`)
+    }
+  }
+}
+
 if (problems.length) {
   console.error(`The built site has ${problems.length} problem${problems.length === 1 ? '' : 's'}:`)
   for (const problem of problems.slice(0, 80)) console.error(`- ${problem}`)
   process.exit(1)
 }
-console.log(`Verified ${pages.size} pages: links, fragments, assets, landmarks and navigation regions.`)
+console.log(
+  `Verified ${pages.size} pages: links, fragments, assets, landmarks, navigation regions and host files.`,
+)

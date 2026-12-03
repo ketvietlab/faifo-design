@@ -1,9 +1,8 @@
+import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Spinner } from '../../interactions/spinner/index.tsx'
 import { Icon } from '../icon/index.tsx'
 import type { IconName } from '../icon/index.tsx'
 import { Text } from '../status/index.tsx'
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 
 export const HOOKS = [
   'action',

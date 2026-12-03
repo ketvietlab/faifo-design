@@ -10,9 +10,10 @@ specimens:
   - application-structure/help-drawer
 ---
 `MarkdownContent` renders Markdown on the server with HTML escaped and unsafe links made inert.
-`MermaidDiagram` shows a diagram's source until the host's lazy renderer draws it. The runtime uses Mermaid’s built-in `default` theme in light mode and
-`redux-dark-color` in dark mode. Faifo semantic classes such as `faifo-positive`
-apply to explicitly marked flowchart nodes.
+`MermaidDiagram` keeps the source visible until the host renders it. The runtime
+uses Mermaid’s built-in `default` in light mode and `redux-dark-color` in dark
+mode. Faifo semantic classes such as `faifo-positive` apply to explicitly marked
+flowchart nodes.
 
 ## When to use
 

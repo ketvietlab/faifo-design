@@ -1,6 +1,10 @@
+import {
+  each,
+  type RenderChild as JSXChild,
+  type RenderEvent,
+  type RenderResult as TemplateResult,
+} from '../../renderer.ts'
 import { DatePicker, DateTimePicker } from '../../forms/date-time/index.tsx'
-import { each } from '@ketvietlab/ketjs-view'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 import { Disclosure } from '../../layouts/index.tsx'
 import { FieldFrame, FieldMessages, describedBy } from './frame.tsx'
 import { ChoiceControls } from './choices.tsx'
@@ -38,10 +42,10 @@ export type FieldProps = {
   fields?: readonly FieldProps[]
   open?: boolean
 
-  /** Native input events, also emitted by progressively enhanced controls. */
-  onInput?: (event: Event) => void
-  onChange?: (event: Event) => void
-  onBlur?: (event: Event) => void
+  /** Input events from the host renderer, also emitted by progressively enhanced controls. */
+  onInput?: (event: RenderEvent) => void
+  onChange?: (event: RenderEvent) => void
+  onBlur?: (event: RenderEvent) => void
   id: string
   name: string
   label: string

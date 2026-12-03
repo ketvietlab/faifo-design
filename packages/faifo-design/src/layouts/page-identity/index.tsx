@@ -1,4 +1,4 @@
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 
 export type PageIdentityKind =
   | 'page'

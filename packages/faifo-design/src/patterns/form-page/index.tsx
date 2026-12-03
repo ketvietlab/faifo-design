@@ -1,4 +1,4 @@
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderResult as TemplateResult } from '../../renderer.ts'
 import { recordPage, type RecordPageProps, type RecordPageSlots } from '../record-page.tsx'
 
 export const HOOKS = [

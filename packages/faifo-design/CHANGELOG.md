@@ -8,7 +8,127 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
-## Unreleased
+## 0.3.0
+
+### RelationSelect single picker as a select-only combobox
+
+The trigger of a single `relationSelect` now has `role="combobox"` and takes its name from
+the field's `ariaLabel` through `aria-labelledby` instead of `aria-label`, so a screen reader
+announces the chosen record (or the `choose` label) together with the field name. Its
+`aria-controls` points at the option list. Keyboard behaviour, the create command and the
+multiple picker are unchanged. Tests that found the trigger with
+`getByRole('button', { name })` find it with `getByRole('combobox', { name })`.
+
+### RelationSelect manager without Edit
+
+`RelationManager.editable: false` keeps **Edit** off the rows of the **More** dialog
+while `saveFunction` still creates records, so a picker whose server refuses a rename
+no longer offers a command that always fails. **Create** and **Select** stay, and
+**Remove** stays behind the row menu when `removeFunction` is set. The option is
+omitted by default, which keeps **Edit** as before.
+
+### Dynamic CSS utilities
+
+Generate CSS for arbitrary values and variant combinations in the browser with
+`faifo-design/api/runtime`, or extract it during server rendering or builds with
+`faifo-design/api/extract` and the `faifo-design-api` CLI. Prebuilt and generated
+utilities share cascade layers. Matching state variants take precedence over
+plain responsive utilities and follow mobile-first breakpoint order.
+
+### Prebuilt CSS API stylesheet
+
+Import `faifo-design/api.css` with `faifo-design/styles.css` to use token-backed utilities
+without a utility compiler. Layout, spacing and sizing have responsive variants, and
+color utilities have hover, focus-visible and disabled variants.
+
+### Porto Faifo fonts v1.1.1
+
+Porto Faifo Sans has softer strokes at weights 700–900. The bundled Sans and Mono
+faces now report font version 1.101. Font fallback metrics are unchanged.
+
+### CSS API cascade layer
+
+The stylesheet declares `faifo.api` after `faifo.app` and before `faifo.user`. Normal
+utility declarations take precedence over component rules, and application rules in
+`faifo.user` take precedence over utilities.
+
+### Border width tokens
+
+The semantic tokens `--faifo-border-width-0`, `--faifo-border-width-1`, and
+`--faifo-border-width-2` provide zero, one-pixel, and two-pixel border widths.
+The CSS API uses them for `border-0`, `border-1`, and `border-2`.
+
+## 0.2.1
+
+### Application-managed record form validation
+
+Pass `noValidate` to `RecordForm` to let a form session or another application validator
+handle submission while preserving the fields’ required semantics.
+
+### Stacked record rail in columns
+
+Once a RecordPage rail stacks, the cards of the `Stack` it holds sit side by side in as many 16rem
+columns as fit instead of one narrow column; a phone keeps one column and a rail that is a single
+card is unchanged. This holds for the ordinary stacked rail and for a record that keeps the wide
+measure (`asideBreakpoint="wide"` or a FaifoGrid in its body).
+
+## 0.2.0
+
+### Mobile navigation drawer scrolling
+
+AppNavigation reveals the active link by scrolling within the drawer and returns focus without
+scrolling the page. The drawer accounts for device safe-area insets and makes surrounding content
+inert within the design-system scope when it opens outside AppShell.
+
+### Local RelationSelect creation
+
+Pass `onCreate` to the HTML mount or React island and update it while the picker
+retains its state. These entry points and `createRelationSelectView` add options
+returned directly or asynchronously. The picker selects the returned option if
+the search and selection are unchanged and the picker is still open. In a single
+picker with `labels.createNamed`, the named command replaces the generic create
+button and appears for a new typed name.
+
+### React island components
+
+Mount Lightbox, RelationSelect, SearchFilter, FaifoTable, and FaifoGrid in React
+with `faifo-design/react`. The wrappers render empty hosts on the server and
+start the uncontrolled islands after hydration.
+
+### Multipart forms in React SSR
+
+Shared markup with a multipart form renders through the React adapter without a DOM
+property warning. File inputs can keep their association with a separate form by ID.
+
+### Standalone island mounts
+
+Use `faifo-design/html` to mount Lightbox, RelationSelect, SearchFilter, FaifoTable,
+and FaifoGrid into caller-owned elements. Each mount returns `update` and `destroy`
+methods, with callbacks for application-visible changes.
+
+### Single RelationSelect creates what was typed
+
+A single (not `multiple`) `RelationSelect` whose `manager` has `saveFunction` and `fields`
+offers `labels.createNamed` in its dropdown footer when a name is typed, and opens the small
+create dialog with that name; the saved record becomes the choice. A name that already
+matches a loaded record's label offers no create command, and with `searchInDropdown` the
+command waits for the server search to answer for the typed text. Keys that confirm an
+input method composition are left to it. The dropdown search now
+moves the active option with Arrow Up and Down, takes it with Enter without submitting the
+form, and returns focus to the trigger after a choice. Tag pickers, `multiple` list pickers and
+pickers that create through `callbacks.onCreate` are unchanged.
+
+### React markup entry
+
+The `faifo-design/react` entry renders shared markup components in React 19.2 on the
+server and client. React and React DOM are optional peers. Existing CSS, tokens
+and the `data-ui` interaction runtime apply to the React output.
+
+### HTML string entry
+
+Use `faifo-design/html` to render static components to HTML strings. Compose
+component output with `htmlFragment` and enable browser behavior with the
+existing stylesheet and `data-ui` runtime.
 
 ### Working screen help example and built-in Mermaid themes
 
@@ -177,6 +297,23 @@ prop, export, `data-ui` hook or token changes.
 ### Terminal colours
 
 - Add `--faifo-terminal-ansi-0` … `--faifo-terminal-ansi-15`, the 16 ANSI colours for a terminal on `--faifo-page-bg`, in light and dark. Every colour except the background's own slot (black on dark, bright white on light) reads at 4.5:1 or more.
+
+## 0.1.45
+
+### Upload controls name their form
+
+`FileUpload` and both `DropZone` variants accept `form`, the ID of the form that
+owns the native input. Omitting it keeps the input associated with the enclosing form.
+
+### Read-only picture grids
+
+`DropZone variant="picture-grid"` accepts `readOnly` to show its pictures without the
+add tile, picker or drop target. Preview and actions supplied by the host remain available.
+
+### A read-only picture grid is named by its label
+
+With `readOnly`, the field label names the grid through `aria-labelledby`. An editable
+grid keeps its native label associated with the picker.
 
 ## 0.1.44 — Inter by default
 

@@ -1,9 +1,9 @@
 import { renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
+import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../renderer.ts'
 import { faifoGrid, FaifoGridPlaceholder } from '../interactions/faifo-grid/index.tsx'
 import { faifoGridDemoConfig, faifoGridStockDemoConfig } from '../interactions/faifo-grid/demo.ts'
 import { exampleApplications } from './application-switcher.ts'
 import { disabledPictureGridDemo, pictureGridDemo } from './picture-grid-demo.tsx'
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
 import { Icon } from '../primitives/icon/index.tsx'
 import { ReorderList } from '../interactions/reorder-list/index.tsx'
 import { ActionGroup, Button, IconButton, LinkButton, Link } from '../primitives/actions.tsx'
@@ -1142,7 +1142,7 @@ export const componentGroups: readonly ComponentGroup[] = [
         id: 'app-navigation',
         name: 'Responsive application navigation',
         description:
-          'One navigation model becomes a persistent desktop sidebar and an accessible mobile drawer.',
+          'On a narrow screen, open the drawer to reveal the active workspace link without moving the page.',
         render: () => (
           <DemoShell
             id="app-navigation"
@@ -1409,6 +1409,53 @@ export const componentGroups: readonly ComponentGroup[] = [
                 }
                 asideLabel="Needs attention"
                 asideWhenStacked="before"
+              />
+            }
+          />
+        ),
+      },
+      {
+        id: 'record-page-stacked-rail',
+        name: 'Record with a stacked rail of cards',
+        description:
+          'A rail of several cards that sit side by side in 16rem columns once the page stacks; a phone keeps one column.',
+        render: () => (
+          <DemoShell
+            id="record-page-stacked-rail"
+            active="record"
+            main={
+              <RecordPage
+                variant="operational"
+                title="Order SO-1043"
+                status={<Badge label="Confirmed" tone="positive" />}
+                actions={<Button label="Ship order" variant="primary" size="compact" />}
+                body={
+                  <Stack
+                    items={[
+                      <Surface
+                        title="Main information"
+                        body={<Text as="p">Customer, delivery and lines.</Text>}
+                      />,
+                      <Surface title="History" body={<Text as="p">Created, quoted, confirmed.</Text>} />,
+                    ]}
+                  />
+                }
+                aside={
+                  <Stack
+                    items={[
+                      <Surface
+                        title="Customer"
+                        body={<Metric label="Credit limit" value="80m ₫" detail="42m ₫ available" />}
+                      />,
+                      <Surface
+                        title="Delivery"
+                        body={<Progress label="Packed" value={60} tone="positive" />}
+                      />,
+                    ]}
+                  />
+                }
+                asideLabel="Order context"
+                asideBreakpoint="wide"
               />
             }
           />
@@ -2210,6 +2257,33 @@ export const componentGroups: readonly ComponentGroup[] = [
                 unsavedPrompt="Discard this draft?"
                 submitDisabled
                 errors={['Configure charge rules before issuing the invoice.']}
+              />
+            }
+          />
+        ),
+      },
+      {
+        id: 'record-form-application-validation',
+        name: 'Record form · application validation',
+        description: 'An application validator supplies field errors and handles submission.',
+        render: () => (
+          <Surface
+            title="Project"
+            body={
+              <RecordForm
+                action="#record-form-application-validation"
+                noValidate
+                fields={[
+                  {
+                    id: 'validation-email',
+                    name: 'email',
+                    label: 'Contact email',
+                    type: 'email',
+                    required: true,
+                    error: 'Enter a contact email.',
+                  },
+                ]}
+                submitLabel="Save project"
               />
             }
           />
@@ -3048,7 +3122,7 @@ export const componentGroups: readonly ComponentGroup[] = [
           }).view(),
       },
       {
-        id: 'faifo-table',
+        id: 'faifo-table-island',
         name: 'Faifo table',
         description:
           'Selectable table island with either manager RPCs or native URL navigation. Shown flat, grouped with preloaded rows, URL-driven with an active sort, and with the row the reader came back to marked current beside a selected row. The last specimen delegates paging to its surrounding toolbar. Demo links target this catalogue section; production routes supply real sort, group and page URLs.',
@@ -3056,6 +3130,42 @@ export const componentGroups: readonly ComponentGroup[] = [
           <Stack
             items={[
               createFaifoTableView({ id: 'demo-faifo-table', config: faifoTableDemoConfig }).view(),
+              <Surface
+                title="Table inside a working surface"
+                body={createFaifoTableView({
+                  id: 'demo-faifo-table-in-surface',
+                  config: faifoTableDemoConfig,
+                }).view()}
+              />,
+              createFaifoTableView({
+                id: 'demo-faifo-table-grouped',
+                config: faifoTableGroupedDemoConfig,
+              }).view(),
+              createFaifoTableView({
+                id: 'demo-faifo-table-navigation',
+                config: {
+                  ...faifoTableDemoConfig,
+                  manager: undefined,
+                  pager: false,
+                  sort: { field: 'name', direction: 'asc' },
+                  columns: faifoTableDemoConfig.columns.map((column) => ({
+                    ...column,
+                    sortable: false,
+                    sortHref: column.key === 'name' ? '#faifo-table' : undefined,
+                  })),
+                },
+              }).view(),
+            ]}
+          />
+        ),
+      },
+      {
+        id: 'faifo-table',
+        name: 'Faifo table markup',
+        description: 'Server-rendered rows, retained results, loading and grouped outlines.',
+        render: () => (
+          <Stack
+            items={[
               <FaifoTable
                 columns={[
                   { key: 'work', label: 'Initial collection read', cell: (row: { id: string }) => row.id },
@@ -3077,13 +3187,6 @@ export const componentGroups: readonly ComponentGroup[] = [
                 busy
                 labels={faifoTableDemoConfig.labels}
                 caption="Delayed refresh retains and dims the previous answer"
-              />,
-              <Surface
-                title="Table inside a working surface"
-                body={createFaifoTableView({
-                  id: 'demo-faifo-table-in-surface',
-                  config: faifoTableDemoConfig,
-                }).view()}
               />,
               <FaifoTable
                 columns={[
@@ -3161,24 +3264,6 @@ export const componentGroups: readonly ComponentGroup[] = [
                 Native record links carry the measured row position and table scroll in returnTo. Back and the
                 record header restore that position; unmeasured links centre the row.
               </Text>,
-              createFaifoTableView({
-                id: 'demo-faifo-table-grouped',
-                config: faifoTableGroupedDemoConfig,
-              }).view(),
-              createFaifoTableView({
-                id: 'demo-faifo-table-navigation',
-                config: {
-                  ...faifoTableDemoConfig,
-                  manager: undefined,
-                  pager: false,
-                  sort: { field: 'name', direction: 'asc' },
-                  columns: faifoTableDemoConfig.columns.map((column) => ({
-                    ...column,
-                    sortable: false,
-                    sortHref: column.key === 'name' ? '#faifo-table' : undefined,
-                  })),
-                },
-              }).view(),
             ]}
           />
         ),
@@ -3244,6 +3329,67 @@ export const componentGroups: readonly ComponentGroup[] = [
                     ariaLabel: 'Partner',
                   },
                 }).view(),
+              }),
+              // Single with create: a name with no match offers “Create “{query}””, reached by the arrows.
+              Field({
+                id: 'demo-relation-create',
+                name: 'unitId',
+                label: 'Managed unit',
+                control: createRelationSelectView({
+                  id: 'demo-relation-create-picker',
+                  config: {
+                    ...relationSelectDemoConfig,
+                    name: 'unitId',
+                    ariaLabel: 'Managed unit',
+                    triggerId: 'demo-relation-create',
+                    value: null,
+                    options: ['Box', 'Kilogram', 'Piece'].map((label) => ({
+                      value: label.toLowerCase(),
+                      label,
+                    })),
+                    manager: {
+                      listFunction: 'catalog.listUnits',
+                      saveFunction: 'catalog.saveUnit',
+                      fields: [{ name: 'name', label: 'Unit name', required: true }],
+                    },
+                    labels: {
+                      ...relationSelectDemoConfig.labels,
+                      choose: 'Choose a unit',
+                      search: 'Search or create a unit',
+                      createTitle: 'New unit',
+                      createNamed: 'Create “{query}”',
+                    },
+                  },
+                }).view(),
+              }),
+              // A typed name with no exact match can become a local option.
+              Field({
+                id: 'demo-relation-create-local',
+                name: 'localUnitId',
+                label: 'Local unit',
+                control: createRelationSelectView(
+                  {
+                    id: 'demo-relation-create-local-picker',
+                    config: {
+                      ...relationSelectDemoConfig,
+                      name: 'localUnitId',
+                      ariaLabel: 'Local unit',
+                      triggerId: 'demo-relation-create-local',
+                      value: null,
+                      options: ['Box', 'Kilogram', 'Piece'].map((label) => ({
+                        value: label.toLowerCase(),
+                        label,
+                      })),
+                      labels: {
+                        ...relationSelectDemoConfig.labels,
+                        choose: 'Choose a unit',
+                        search: 'Search or create a unit',
+                        createNamed: 'Create “{query}”',
+                      },
+                    },
+                  },
+                  { onCreate: (query) => ({ value: query.toLowerCase(), label: query }) },
+                ).view(),
               }),
               // Tags: chips inside the control, searched as typed; a row of a product's attributes.
               Field({
@@ -3468,7 +3614,14 @@ export const componentGroups: readonly ComponentGroup[] = [
                   />
                 }
               />,
-              <FileUpload id="invoice" name="invoice" label="Invoice" accept="application/pdf" />,
+              <form id="invoice-upload" method="post" enctype="multipart/form-data" hidden />,
+              <FileUpload
+                id="invoice"
+                name="invoice"
+                label="Invoice"
+                accept="application/pdf"
+                form="invoice-upload"
+              />,
               <DropZone
                 id="photos"
                 name="photos"
@@ -3478,6 +3631,17 @@ export const componentGroups: readonly ComponentGroup[] = [
                 preview={null}
                 status="Drop images here or click to choose · Up to 10 files"
               />,
+            ]}
+          />
+        ),
+      },
+      {
+        id: 'upload-picture-islands',
+        name: 'Interactive upload galleries',
+        description: 'An island updates pictures after the application handles transport and storage.',
+        render: () => (
+          <Stack
+            items={[
               trustedMarkup(
                 renderIsland('design-system.picture-grid-demo', pictureGridDemo, {
                   id: 'catalogue-gallery',
@@ -3487,6 +3651,12 @@ export const componentGroups: readonly ComponentGroup[] = [
                 renderIsland('design-system.picture-grid-demo', pictureGridDemo, {
                   id: 'catalogue-gallery-empty',
                   empty: true,
+                }),
+              ),
+              trustedMarkup(
+                renderIsland('design-system.picture-grid-demo', pictureGridDemo, {
+                  id: 'catalogue-gallery-read-only',
+                  readOnly: true,
                 }),
               ),
               disabledPictureGridDemo(),
@@ -3689,10 +3859,15 @@ export const componentGroups: readonly ComponentGroup[] = [
                   config: faifoGridStockDemoConfig,
                 }),
               ),
-              <FaifoGridPlaceholder label="Loading order lines" rows={3} />,
             ]}
           />
         ),
+      },
+      {
+        id: 'faifo-grid-placeholder',
+        name: 'Faifo grid placeholder',
+        description: 'Reserves space while order lines load.',
+        render: () => <FaifoGridPlaceholder label="Loading order lines" rows={3} />,
       },
       {
         id: 'timeframe-filter',

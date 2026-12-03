@@ -1,0 +1,68 @@
+import type { FaifoTableLabels, SearchFilterConfig } from 'faifo-design'
+
+export const projects = [
+  { id: '1', name: 'Website refresh', owner: 'Alex Chen', status: 'Active', dueDate: '2026-01-15' },
+  { id: '2', name: 'Mobile onboarding', owner: 'Priya Nair', status: 'Active', dueDate: '2026-02-01' },
+  { id: '3', name: 'Data warehouse migration', owner: 'Sam Okafor', status: 'Paused', dueDate: '2026-03-10' },
+  { id: '4', name: 'Support portal', owner: 'Alex Chen', status: 'Done', dueDate: '2025-11-20' },
+  { id: '5', name: 'Billing audit', owner: 'Priya Nair', status: 'Active', dueDate: '2026-01-30' },
+  { id: '6', name: 'Design system rollout', owner: 'Sam Okafor', status: 'Done', dueDate: '2025-10-05' },
+]
+
+export const searchConfig: SearchFilterConfig = {
+  name: 'q',
+  presentation: 'expanded',
+  applyOnInput: true,
+  capabilities: { customFilters: false, favorites: false, groupBy: false },
+  facets: [],
+  filters: ['Active', 'Paused', 'Done'].map((status) => ({
+    id: status.toLowerCase(),
+    label: status,
+    active: false,
+    group: 'status',
+    groupLabel: 'Status',
+  })),
+  groupBy: [],
+  favorites: [],
+  customFilterFields: [],
+  labels: {
+    searchLabel: 'Search projects',
+    searchPlaceholder: 'Search projects…',
+    toggleLabel: 'Toggle search panel',
+    filters: 'Filters',
+    groupBy: 'Group by',
+    favorites: 'Favorites',
+    searchGenericLabel: 'Search for',
+    searchFieldPrefix: 'Search',
+    searchFieldPreposition: 'for',
+    customFilterField: 'Field',
+    customFilterOperator: 'Condition',
+    customFilterValue: 'Value',
+    customFilterAdd: 'Add custom filter',
+    customGroupByPlaceholder: 'Add custom group',
+    saveSearch: 'Save current search',
+    favoriteName: 'Name',
+    favoriteDefault: 'Default',
+    favoriteSaveAction: 'Save',
+    favoriteRemove: 'Remove favorite',
+    favoriteSetDefault: 'Set as default',
+    noFavorites: 'No saved searches yet',
+    clear: 'Clear',
+    applyError: 'Could not apply the search',
+    retry: 'Retry',
+  },
+}
+
+export const tableLabels: FaifoTableLabels = {
+  selectAll: 'Select all projects',
+  selectRow: 'Select project',
+  sortedAscending: 'Sorted ascending',
+  sortedDescending: 'Sorted descending',
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
+  loading: 'Loading projects',
+  loadError: 'Could not load projects',
+  retry: 'Retry',
+  empty: 'No projects found',
+  emptyHint: 'Try a different search.',
+}

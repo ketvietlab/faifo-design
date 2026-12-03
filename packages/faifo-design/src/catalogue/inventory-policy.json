@@ -1,5 +1,41 @@
 {
   "schemaVersion": "faifo-design.inventory-policy.v1",
+  "entryPoints": {
+    "./api.css": {
+      "owner": "Foundations",
+      "decision": "Ship token-backed application utilities in an optional prebuilt stylesheet."
+    },
+    "./api/extract": {
+      "owner": "Foundations",
+      "decision": "Extract utility CSS in Node without a DOM."
+    },
+    "./api/runtime": {
+      "owner": "Foundations",
+      "decision": "Generate utility CSS in the browser for initial and newly added classes."
+    },
+    "./react": {
+      "owner": "Components",
+      "decision": "Render shared markup components as React elements and mount standalone islands in React hosts.",
+      "islandComponents": [
+        "FaifoGridIsland",
+        "FaifoTableIsland",
+        "LightboxIsland",
+        "RelationSelectIsland",
+        "SearchFilterIsland"
+      ]
+    },
+    "./html": {
+      "owner": "Components",
+      "decision": "Render registered static components to HTML strings and mount standalone islands.",
+      "islandMounts": [
+        "mountFaifoGrid",
+        "mountFaifoTable",
+        "mountLightbox",
+        "mountRelationSelect",
+        "mountSearchFilter"
+      ]
+    }
+  },
   "publicModules": {
     "./interactions/context-button/index.tsx": {
       "owner": "Navigation",

@@ -7,6 +7,7 @@ sources:
   - interactions/faifo-grid
 specimens:
   - data-operations/faifo-grid
+  - data-operations/faifo-grid-placeholder
 readme:
   - "Editable grids: FaifoGrid"
 ---
@@ -14,6 +15,8 @@ readme:
 Tab goes to the next editable cell, and a block can be pasted from a spreadsheet. The server renders
 only `FaifoGridPlaceholder`; the `faifoGrid` island draws the grid, and `createFaifoGrid` builds one
 in a container an application owns.
+
+In React, use `FaifoGridIsland` to [mount the standalone island](/develop/react/#mount-stateful-islands).
 
 ## When to use
 

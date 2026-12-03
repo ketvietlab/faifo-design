@@ -31,12 +31,12 @@ declared on `:root`, so they are available everywhere, also outside that element
 </body>
 ```
 
-## The four layers
+## The five layers
 
 The stylesheet is written in cascade layers, declared in this order on its first line:
 
 ```css
-@layer faifo.reset, faifo.theme, faifo.app, faifo.user;
+@layer faifo.reset, faifo.theme, faifo.app, faifo.api, faifo.user;
 ```
 
 | Layer | Holds | You write in it |
@@ -44,12 +44,15 @@ The stylesheet is written in cascade layers, declared in this order on its first
 | `faifo.reset` | The reset | No |
 | `faifo.theme` | Tokens: every `--faifo-*` custom property | No |
 | `faifo.app` | Component rules | No |
+| `faifo.api` | CSS API utilities | No |
 | `faifo.user` | Nothing from the design system | Yes |
 
-A later layer wins over an earlier one whatever the specificity of the selectors, and CSS
-outside any layer wins over every layer. So a rule of yours never needs `!important` or a
-longer selector to beat the design system: it needs to be in `faifo.user`, in a layer you
-declared after `faifo.app`, or in no layer at all.
+The `@ketvietlab/ketjs` host declares its own `ket.*` layers and determines their
+order relative to the `faifo.*` layers.
+
+For normal declarations, a later layer wins regardless of selector specificity. Unlayered
+rules win over all layers. Use `faifo.user` or a layer you declare after `faifo.api`
+for application overrides. For important declarations, the layer order reverses.
 
 ```css
 @import "faifo-design/styles.css";
@@ -65,7 +68,7 @@ An application with layers of its own fixes where they stand by naming every lay
 statement **before** the import. The first statement that names a layer decides its place:
 
 ```css
-@layer faifo.reset, faifo.theme, faifo.app, app.screens, faifo.user;
+@layer faifo.reset, faifo.theme, faifo.app, faifo.api, app.screens, faifo.user;
 @import "faifo-design/styles.css";
 
 @layer app.screens {
@@ -322,3 +325,18 @@ and renders its own components:
 - Run `npx faifo-design-layout-audit` over the stylesheets you touched.
 - Search your CSS for `!important`, hex colours and numeric `z-index`: each is a sign that a
   token or a component was skipped.
+
+## Prebuilt CSS API
+
+Use the [CSS API guide](/develop/css-api/) to load the utility stylesheet, look up
+classes, and generate rules for application markup.
+
+## CSS API grammar
+
+See [class syntax](/develop/css-api/#class-syntax) for arbitrary values, variants and
+the important modifier.
+
+## Generate utilities on demand
+
+See [runtime and extraction](/develop/css-api/#generate-utilities-on-demand) for
+browser, server and build-time setups.

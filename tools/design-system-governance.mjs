@@ -1,6 +1,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { ident, parse, walk as walkCss } from 'css-tree'
+import { generate } from '../packages/faifo-design/src/api/index.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const designRoot = join(root, 'packages/faifo-design/src')
@@ -109,6 +111,38 @@ for (const path of componentFiles) {
   }
 }
 
+const apiRoot = join(designRoot, 'api')
+/** @type {string[]} */
+const utilityUses = []
+for (const path of walk(designRoot)) {
+  if (path.startsWith(`${apiRoot}/`)) continue
+  /** @param {string} value */
+  const checkClasses = (value) => {
+    for (const name of value.split(/\s+/u)) {
+      if (generate(name)) utilityUses.push(`${relative(root, path)}: ${name}`)
+    }
+  }
+
+  if (path.endsWith('.css')) {
+    walkCss(parse(read(path)), {
+      visit: 'ClassSelector',
+      enter: (node) => checkClasses(ident.decode(node.name)),
+    })
+  } else if (/\.[cm]?[jt]sx?$/u.test(path)) {
+    const source = read(path)
+    // Check literal class assignments and DOM class operations. Restrict the
+    // scan to class contexts because unprefixed utility names are ordinary words.
+    for (const match of source.matchAll(/\b(?:class|className)["']?\s*[:=]\s*\{?\s*(['"`])([^'"`]*?)\1/gu))
+      checkClasses(match[2])
+    for (const match of source.matchAll(
+      /\b(?:classList\.(?:add|remove|toggle|replace|contains)\(\s*|setAttribute\(\s*['"]class['"]\s*,\s*)([^)\n]*)/gu,
+    )) {
+      for (const literal of match[1].matchAll(/(['"`])([^'"`]*?)\1/gu)) checkClasses(literal[2])
+    }
+  }
+}
+assert(!utilityUses.length, `Faifo Design source uses CSS API classes:\n${utilityUses.join('\n')}`)
+
 const componentCss = walk(designRoot).filter(
   (path) =>
     path.endsWith('.css') &&
@@ -144,11 +178,16 @@ const sourceFiles = walk(root).filter(
 // runtime exports attachDesignSystemInteractions for applications that render on the client;
 // date-picker and help/runtime are the narrow entries for Flow and hosts with their own runtime.
 const publicEntries = [
+  'api.css',
+  'api/extract',
+  'api/runtime',
   'catalogue',
   'contract',
   'date-picker',
   'date-picker/runtime',
   'help/runtime',
+  'html',
+  'react',
   'runtime',
   'styles.css',
   'tokens.css',

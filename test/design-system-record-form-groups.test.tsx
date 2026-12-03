@@ -41,3 +41,15 @@ test('public grouped RecordForm owns one save, peer dividers and field associati
   assert.match(html, /name="version"/)
   assert.match(html, /data-unsaved-prompt="Discard\?"/)
 })
+
+test('RecordForm can hand submission validation to an application validator', () => {
+  const props = {
+    action: '/save',
+    fields: [{ id: 'name', name: 'name', label: 'Name', required: true }],
+    submitLabel: 'Save',
+  }
+  const html = renderToString(<RecordForm {...props} noValidate />)
+  assert.match(html, /<form\b[^>]*\snovalidate(?:[\s=>]|$)/u)
+  assert.match(html, /<input\b[^>]*\srequired(?:[\s=>]|$)/u)
+  assert.doesNotMatch(renderToString(<RecordForm {...props} />), /\snovalidate\b/u)
+})

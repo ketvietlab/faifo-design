@@ -7,11 +7,12 @@ import {
   type TemplateResult,
 } from '@ketvietlab/ketjs-view'
 import { definePage, island, type PageDefinition } from '@ketvietlab/ketjs-view-tools'
-import { Badge, Icon, type IconName, LinkButton } from 'faifo-design'
+import { AppNavigation, Badge, Icon, type IconName, LinkButton, Text } from 'faifo-design'
 import { ApiReference, type TypeLinks } from './api-view.tsx'
 import { DEMO_START } from './demo-app.tsx'
 import { renderDemo } from './demos.tsx'
-import app, { mainLinks } from './app.tsx'
+import app, { mainLinks, SITE_NAVIGATION_ID } from './app.tsx'
+import { examplesIndex, type loadExamples } from './examples.mjs'
 import { highlight, slugify } from './markdown.mjs'
 import { categories, origin, repositoryUrl } from './site-data.mjs'
 import type { ArticlePage, ComponentPage, TocItem, loadSite } from './site-data.mjs'
@@ -19,6 +20,39 @@ import type { ArticlePage, ComponentPage, TocItem, loadSite } from './site-data.
 export type Site = ReturnType<typeof loadSite>
 
 type SidebarGroup = { title: string; links: readonly { title: string; route: string }[] }
+
+const MobileNavigation = (props: { route: string; groups: readonly SidebarGroup[] }) => (
+  <div class="site-mobile-navigation">
+    <AppNavigation
+      id={SITE_NAVIGATION_ID}
+      label="Documentation navigation"
+      identity={<Text variant="headingMd">Navigation</Text>}
+      externalTrigger
+      groups={mainLinks.map((section) => {
+        const id = section.href.slice(1, -1)
+        const sectionGroups = props.route.startsWith(section.href) ? props.groups : []
+        return {
+          id,
+          caret: true,
+          items: [
+            { id, label: section.label, href: section.href, active: section.href === props.route },
+            ...sectionGroups.flatMap((group, index) => {
+              const children = group.links
+                .filter((link) => link.route !== section.href)
+                .map((link) => ({
+                  id: link.route,
+                  label: link.title,
+                  href: link.route,
+                  active: link.route === props.route,
+                }))
+              return children.length ? [{ id: `${id}-${index}`, label: group.title, children }] : []
+            }),
+          ],
+        }
+      })}
+    />
+  </div>
+)
 
 const head = (title: string, description: string, route: string): PageDefinition['head'] => ({
   title:
@@ -59,13 +93,6 @@ const Heading = (props: { level: 2 | 3; id: string; children: string }) => {
 
 const Sidebar = (props: { label: string; groups: readonly SidebarGroup[]; active: string }) => (
   <aside class="site-sidebar" id="site-sidebar" aria-label={props.label}>
-    <nav class="site-sidebar-main" aria-label="Sections">
-      {mainLinks.map((link) => (
-        <a href={link.href} aria-current={props.active.startsWith(link.href) ? 'page' : null}>
-          {link.label}
-        </a>
-      ))}
-    </nav>
     <nav aria-label={props.label}>
       {props.groups.map((group) => (
         <section class="site-sidebar-group">
@@ -136,12 +163,12 @@ const Shell = (props: {
       { key: [] },
     )}
     <div class="site-body">
+      <MobileNavigation route={props.route} groups={props.sidebar?.groups ?? []} />
       {props.sidebar ? (
         <Sidebar label={props.sidebar.label} groups={props.sidebar.groups} active={props.route} />
       ) : (
         <Sidebar label="Sections" groups={[]} active={props.route} />
       )}
-      <div class="site-scrim" aria-hidden="true" />
       <main class="site-main" id="main" tabindex="-1" data-wide={props.wide ? 'true' : null}>
         {props.children}
       </main>
@@ -173,9 +200,9 @@ const componentGroups = (site: Site): SidebarGroup[] => [
     .filter((group) => group.links.length > 0),
 ]
 
-const PageHeader = (props: { kicker: string; title: string; description: string }) => (
+const PageHeader = (props: { kicker?: string; title: string; description: string }) => (
   <header class="doc-header">
-    <p class="doc-kicker">{props.kicker}</p>
+    {props.kicker && <p class="doc-kicker">{props.kicker}</p>}
     <h1>{props.title}</h1>
     <p class="doc-lead">{props.description}</p>
   </header>
@@ -377,6 +404,148 @@ export function componentsOverview(site: Site): PageDefinition {
   })
 }
 
+type ExamplePlatforms = ReturnType<typeof loadExamples>
+type ExamplePlatform = ExamplePlatforms[number]
+type ExampleScenario = ExamplePlatform['scenarios'][number]
+
+const ScenarioLinks = ({ scenarios }: { scenarios: ExamplePlatform['scenarios'] }) => (
+  <ul class="overview-grid">
+    {scenarios.map((scenario) => (
+      <li>
+        <a class="overview-card" href={scenario.route}>
+          <strong>{scenario.title}</strong>
+          <span>{scenario.description}</span>
+          {!scenario.example && <span>Coming soon</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+)
+
+const ScenarioGuide = ({ guide }: { guide: ExampleScenario['guide'] }) => (
+  <div class="prose">
+    <Heading level={2} id="example-guide-overview">
+      What you will see
+    </Heading>
+    <p>{guide.whatYouWillSee}</p>
+    {guide.explanation && <p>{guide.explanation}</p>}
+    <Heading level={2} id="example-guide-steps">
+      Try it
+    </Heading>
+    <ol>
+      {guide.tryIt.map((step) => (
+        <li>{step}</li>
+      ))}
+    </ol>
+    <Heading level={2} id="example-guide-components">
+      Faifo Design components
+    </Heading>
+    <ul>
+      {guide.components.map((component) => (
+        <li>
+          <a href={`/components/${component.slug}/`}>{component.name}</a>
+          {'platform' in component && ` (${component.platform} only)`}
+        </li>
+      ))}
+    </ul>
+  </div>
+)
+
+export function examplePages(site: Site, platforms: ExamplePlatforms): PageDefinition[] {
+  const sidebar = {
+    label: 'Examples',
+    groups: [
+      { title: 'Overview', links: [examplesIndex] },
+      ...platforms.map((platform) => ({ title: platform.title, links: [platform, ...platform.scenarios] })),
+    ],
+  }
+  const page = (
+    { title, description, route }: { title: string; description: string; route: string },
+    content: JSXChild,
+  ) =>
+    definePage({
+      path: route,
+      head: head(title, description, route),
+      view: () => (
+        <Shell site={site} route={route} sidebar={sidebar}>
+          <article class="doc">
+            <PageHeader title={title} description={description} />
+            {content}
+          </article>
+        </Shell>
+      ),
+    })
+
+  const scenarioPage = (platform: ExamplePlatform, scenario: ExampleScenario) =>
+    page(
+      { ...scenario, title: `${scenario.title} in ${platform.title}` },
+      <>
+        <ScenarioGuide guide={scenario.guide} />
+        {scenario.notesHtml && <div class="prose">{trustedMarkup(scenario.notesHtml)}</div>}
+        {scenario.example ? (
+          <>
+            <section class="demo" aria-labelledby="example-preview">
+              <header class="demo-head">
+                <Heading level={2} id="example-preview">
+                  Live preview
+                </Heading>
+                <a href={scenario.example.frame} target="_blank" rel="noopener">
+                  Open preview in a new tab
+                </a>
+              </header>
+              <iframe
+                class="example-frame"
+                title={`${scenario.title} in ${platform.title}`}
+                src={scenario.example.frame}
+              />
+            </section>
+            <section aria-labelledby="example-source">
+              <Heading level={2} id="example-source">
+                Source code
+              </Heading>
+              {scenario.example.files.map((file, index) => (
+                <section class="demo">
+                  <header class="demo-head">
+                    <h3>{file.name}</h3>
+                  </header>
+                  <div class="demo-code-body">
+                    <button type="button" class="copy-button" data-copy={`example-source-${index}`}>
+                      <span data-copy-label="">Copy</span>
+                    </button>
+                    <div id={`example-source-${index}`}>{trustedMarkup(file.html)}</div>
+                  </div>
+                </section>
+              ))}
+            </section>
+          </>
+        ) : (
+          <p>This example is coming soon.</p>
+        )}
+      </>,
+    )
+
+  return [
+    page(
+      examplesIndex,
+      platforms.map((platform) => (
+        <section class="overview-group" aria-labelledby={`platform-${platform.id}`}>
+          <h2 id={`platform-${platform.id}`}>
+            <a href={platform.route}>{platform.title}</a>
+          </h2>
+          <div class="prose">
+            <p>{platform.description}</p>
+          </div>
+          <ScenarioLinks scenarios={platform.scenarios} />
+        </section>
+      )),
+    ),
+    ...platforms.flatMap((platform) => [
+      page(platform, <ScenarioLinks scenarios={platform.scenarios} />),
+      ...platform.scenarios.map((scenario) => scenarioPage(platform, scenario)),
+    ]),
+  ]
+}
+
 export function changelogPage(site: Site): PageDefinition {
   const route = '/changelog/'
   const description = 'What changed in each release of faifo-design, and what is waiting for the next one.'
@@ -417,6 +586,12 @@ const homeSections = [
     href: '/components/',
     icon: 'layout-grid',
     text: 'Every component with when to use it, live examples and an API reference generated from the source.',
+  },
+  {
+    title: 'Examples',
+    href: '/examples/',
+    icon: 'bookmark',
+    text: 'Run the same scenarios in ketjs-view, vanilla and React and read their source.',
   },
 ] as const
 

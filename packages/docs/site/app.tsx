@@ -10,7 +10,7 @@ import {
   type IslandElement,
   type IslandFactory,
 } from '@ketvietlab/ketjs-view'
-import { Badge, Icon, IconButton, Text } from 'faifo-design'
+import { Badge, Icon, IconButton, NavigationToggle, Text } from 'faifo-design'
 import { attachDesignSystemInteractions, configureMermaidLoader } from 'faifo-design/runtime'
 import { DEFERRED_ISLAND_TAG, exampleIslands } from './islands.ts'
 import { startNavigation } from './navigation.ts'
@@ -22,8 +22,11 @@ export const mainLinks = [
   { label: 'Design', href: '/design/' },
   { label: 'Develop', href: '/develop/' },
   { label: 'Components', href: '/components/' },
+  { label: 'Examples', href: '/examples/' },
   { label: 'Changelog', href: '/changelog/' },
 ] as const
+
+export const SITE_NAVIGATION_ID = 'site-navigation'
 
 const THEME_KEY = 'faifo-design-docs.theme'
 
@@ -84,15 +87,7 @@ const app: IslandFactory<AppProps> = (props) => ({
                 </>
               }
             />
-            <span class="site-menu-toggle">
-              <IconButton
-                id="menu-toggle"
-                label="Open navigation"
-                icon={<Icon name="menu" />}
-                expanded={false}
-                controls="site-sidebar"
-              />
-            </span>
+            <NavigationToggle controls={`${SITE_NAVIGATION_ID}-drawer`} label="Open navigation" />
           </div>
         </div>
       </header>
@@ -145,7 +140,10 @@ const app: IslandFactory<AppProps> = (props) => ({
       const body = document.querySelector<HTMLElement>('.site-body')
       if (body) examples.dispose(hostElement(body))
     }
-    configureMermaidLoader(async () => (await import('mermaid')).default)
+    // ket-view bundles literal package imports into the application island.
+    // This URL loads the separately built renderer only when the runtime sees a diagram.
+    const mermaidUrl = new URL('/_generated/mermaid.js', location.href).href
+    configureMermaidLoader(async () => (await import(mermaidUrl)).default)
     const enterPage = () => {
       page = new AbortController()
       const body = document.querySelector<HTMLElement>('.site-body')
@@ -199,22 +197,13 @@ const app: IslandFactory<AppProps> = (props) => ({
       listen,
     )
 
-    // Phone navigation: the sidebar is rendered outside the island and opened as a drawer.
-    const menuButton = root.querySelector<HTMLButtonElement>('#menu-toggle')
-    const setMenu = (open: boolean) => {
-      html.toggleAttribute('data-navigation-open', open)
-      menuButton?.setAttribute('aria-expanded', String(open))
-      menuButton?.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation')
+    const closeDrawer = () => {
+      document
+        .querySelector<HTMLButtonElement>(
+          '.site-mobile-navigation > details[open] [data-ui="navigation-close"]',
+        )
+        ?.click()
     }
-    menuButton?.addEventListener('click', () => setMenu(!html.hasAttribute('data-navigation-open')), listen)
-    document.addEventListener(
-      'click',
-      (event) => {
-        if (!(event.target instanceof Element)) return
-        if (event.target.closest('.site-sidebar a, .site-scrim')) setMenu(false)
-      },
-      listen,
-    )
 
     // Search: the index is fetched the first time the dialog opens.
     const dialog = root.querySelector<HTMLDialogElement>('#site-search')
@@ -269,6 +258,7 @@ const app: IslandFactory<AppProps> = (props) => ({
     }
     const open = () => {
       if (!dialog || dialog.open) return
+      closeDrawer()
       dialog.showModal()
       input?.focus()
       input?.select()
@@ -326,9 +316,6 @@ const app: IslandFactory<AppProps> = (props) => ({
         ) {
           event.preventDefault()
           open()
-        } else if (event.key === 'Escape' && html.hasAttribute('data-navigation-open')) {
-          setMenu(false)
-          menuButton?.focus()
         }
       },
       listen,
@@ -363,10 +350,12 @@ const app: IslandFactory<AppProps> = (props) => ({
       lifetime,
       // A link inside an example belongs to the specimen's imaginary application.
       ignore: '.demo-stage',
-      leave: leavePage,
+      leave: () => {
+        closeDrawer()
+        leavePage()
+      },
       enter: () => {
         if (dialog?.open) dialog.close()
-        setMenu(false)
         enterPage()
         if (routeStatus) routeStatus.textContent = document.title
       },

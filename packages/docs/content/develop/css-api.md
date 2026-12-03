@@ -1,0 +1,184 @@
+---
+title: "CSS API"
+description: "Compose application layouts with Faifo utility classes and look up their syntax, tokens and variants."
+group: "Guides"
+order: 5
+---
+
+The CSS API gives you token-backed utility classes for markup you own in ketjs-view,
+Vanilla or React applications. Use them on your own layout elements alongside Faifo
+components. Faifo Design components use their own styles, and the Faifo and Két teams
+keep component changes in the design system and use public component options when composing screens.
+Keep utility classes off Faifo component markup and private descendants.
+
+## Load the utility stylesheet
+
+Load the optional utility stylesheet alongside the main stylesheet:
+
+```css
+@import "faifo-design/styles.css";
+@import "faifo-design/api.css";
+```
+
+Use utilities on application markup, for example `class="grid gap-4 md:gap-6 bg-surface"`.
+The stylesheet includes the named scale and keyword utilities, including supported
+negative values. It includes `sm:`, `md:`, `lg:` and `xl:` for display, flex, grid,
+position, overflow, spacing and sizing, and `hover:`, `focus-visible:` and
+`disabled:` for color. Named colors follow the active theme through their tokens.
+
+The prebuilt stylesheet includes base classes and the single variants listed above.
+Arbitrary values, custom property syntax, important modifiers and stacked variants
+are part of the grammar below and require generated rules. Normal utility declarations
+take precedence over component styles, and declarations in `faifo.user` can override them.
+
+## Class syntax
+
+Faifo Design uses unprefixed utility classes. Named scale values such as `p-4`,
+`text-sm` and `bg-surface` follow the active Faifo theme. Class names can also
+use bracket values, such as `p-[13px]`, or custom properties, such as
+`p-(--my-gap)`. An underscore represents a space. Escape a literal underscore
+with a backslash. Underscores inside URLs and CSS variable names stay literal.
+For a class that can set more than one property, use a type hint such as
+`text-(length:--size)` or `border-(length:--width)` to select the property.
+
+`border`, `rounded` and `shadow` use Faifo's default width, radius and shadow
+tokens. Pair `border` with `border-solid` when the element has no border style.
+`w-screen` and `h-screen` use the viewport width and height. Numeric flex
+values, grid counts, spans and fractions use explicit bracket values in this
+release, for example `flex-[1]`, `grid-cols-[repeat(3,minmax(0,1fr))]`,
+`col-[span_2]` and `w-[50%]`.
+
+Use `-m-4` for negative margin and `!p-4` for an important declaration. Stack
+variants with colons, for example `md:hover:bg-accent`. State variants include
+`hover`, `focus`, `focus-visible`, `active` and `disabled`. Boolean ARIA
+variants such as `aria-expanded` match the attribute value `true`.
+`group-hover` matches a descendant of a hovered element with class `group`.
+`dark` follows Faifo's root and scoped theme settings and uses the system
+preference where no explicit theme applies.
+
+The responsive variants reuse [Faifo layout thresholds](#responsive-variants).
+
+## Generate utilities on demand
+
+Load `faifo-design/styles.css` and `faifo-design/api.css` for the base layer and
+prebuilt utilities. Add the CSS API runtime when markup needs arbitrary values
+such as `p-[13px]` or variant combinations outside the prebuilt set.
+
+### Browser runtime
+
+The runtime observes one root at a time. Starting it again replaces the active
+observer and removes its generated stylesheet. It scans the existing
+markup and watches added elements and class changes. Pass an element or shadow
+root as `root` to scope the scan, and pass `nonce` if your CSP requires one for
+inline styles. Call `stop()` to remove the observer and its generated stylesheet.
+
+```js
+import { start, stop } from 'faifo-design/api/runtime'
+
+start()
+// At application teardown:
+stop()
+```
+
+### ketjs-view and other server renderers
+
+Generate CSS from the rendered HTML so the first response includes the utilities.
+Add the result to a stylesheet served with the page, or to a style element in the
+head with the response nonce when applicable. Start the browser runtime on pages
+whose class lists can change after rendering.
+
+```js
+import { extractCss } from 'faifo-design/api/extract'
+
+const css = extractCss(renderedHtml)
+```
+
+### React
+
+Start the runtime in a client effect after React mounts the root element.
+
+```jsx
+import { useEffect, useRef } from 'react'
+import { start, stop } from 'faifo-design/api/runtime'
+
+export function App() {
+  const root = useRef(null)
+
+  useEffect(() => {
+    start({ root: root.current })
+    return stop
+  }, [])
+
+  return <main ref={root} className="p-[13px] md:p-4">Overview</main>
+}
+```
+
+For server-rendered React, include the extracted CSS after the Faifo stylesheets
+in the initial response. The client effect observes classes added after hydration.
+
+```jsx
+import { renderToString } from 'react-dom/server'
+import { extractCss } from 'faifo-design/api/extract'
+import { App } from './App.js'
+
+const html = renderToString(<App />)
+const css = extractCss(html)
+// Send html in the document body and css in a stylesheet linked from the head.
+```
+
+During a build, the CLI accepts files and quoted globs across platforms. Source
+extraction finds complete utility tokens in literals and does not evaluate
+expressions. Extract from rendered HTML or use the browser runtime for classes
+assembled dynamically.
+
+```sh
+npx faifo-design-api 'src/**/*.{html,tsx}' --output public/utilities.css
+```
+
+## Cascade order
+
+For normal declarations, precedence increases from left to right.
+
+```css
+@layer faifo.reset, faifo.theme, faifo.app, faifo.api, faifo.user;
+```
+
+Within `faifo.api`, a matching state variant outranks a plain responsive variant,
+which outranks a base utility. Plain responsive variants increase in precedence
+from `sm` to `xl`. State variants follow the same breakpoint order, starting
+with states that have no breakpoint. The order of classes in the markup does
+not change this priority.
+
+The layer order reverses for important declarations. Faifo places important
+utilities in separate sublayers so they still follow base, responsive, then
+state precedence within the utility API. Put `!` after the variant prefixes,
+as in `md:hover:!p-6`.
+
+## Build a card
+
+Each card uses `gap-2` and `bg-surface` from the prebuilt scale and
+`p-[13px]` from the runtime. Open a preview on its own to use the full window
+width. At 48rem, `md:p-6` takes precedence over the arbitrary padding.
+Select **Review steps** to open the native disclosure.
+
+### ketjs-view
+
+{{css-api-preview:ketjs-view}}
+
+### Vanilla
+
+{{css-api-preview:vanilla}}
+
+### React example
+
+{{css-api-preview:react}}
+
+## Class reference
+
+The tables use the same utility definitions and token scales as the CSS API
+engine. The named classes ship in `api.css`. For an arbitrary form, replace
+the word inside brackets with a CSS value. When a prefix is shared, use an
+explicit hint if needed, for example `text-[length:13px]`. A negative form is
+available for the indicated scales and arbitrary values.
+
+{{css-api-reference}}

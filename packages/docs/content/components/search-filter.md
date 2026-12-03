@@ -17,6 +17,8 @@ readme:
 grouping and favourites, shown as chips that can be removed one by one. `createSearchFilterView`
 renders the same control on the server.
 
+In React, use `SearchFilterIsland` to [mount the standalone island](/develop/react/#mount-stateful-islands).
+
 ## When to use
 
 - Use it as the query slot of a `ListChrome` for collections with many facets.

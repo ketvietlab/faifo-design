@@ -1,4 +1,4 @@
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import type { RenderResult as TemplateResult } from '../../renderer.ts'
 import { Field } from '../../primitives/field/index.tsx'
 import type { FieldOption, FieldProps } from '../../primitives/field/index.tsx'
 import { issueFor } from '../shared.tsx'

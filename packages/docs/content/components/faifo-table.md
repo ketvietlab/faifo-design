@@ -7,6 +7,7 @@ sources:
   - interactions/faifo-table
 specimens:
   - interactions/faifo-table
+  - interactions/faifo-table-island
 readme:
   - Collections are client islands
   - Opening a record from a collection
@@ -16,6 +17,8 @@ readme:
 rows with their own pagers, and a bounded height with a sticky header. `faifoTable` is its ketjs-
 view island and `createFaifoTableView` renders the first page on the server. Rows come from manager
 functions or from native URL navigation.
+
+In React, use `FaifoTableIsland` to [mount the standalone island](/develop/react/#mount-stateful-islands).
 
 ## When to use
 

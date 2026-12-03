@@ -26,6 +26,27 @@ and [Flow compatibility](references/flow.md) only when touching Flow.
 When touching shell, navigation, app switching or screen help, read the
 [shell integration guide for agents](references/shell.md).
 
+## Match the host renderer
+
+- Use the standard `faifo-design` entry for ketjs-view templates and native islands.
+- Use `faifo-design/html` in vanilla apps for static HTML strings and standalone island mounts.
+- Use `faifo-design/react` for the same markup components as React elements and wrappers for
+  Lightbox, RelationSelect, SearchFilter, FaifoTable and FaifoGrid. React and React DOM are
+  optional peer dependencies.
+- Treat standalone mounts and React wrappers as uncontrolled. Supply initial configuration
+  and callbacks, and let the island keep its local state.
+- Vue and Svelte are currently unsupported.
+
+## Use the CSS API on application markup
+
+The [CSS API guide](../../packages/docs/content/develop/css-api.md) lists utilities,
+variants and cascade order. Load `faifo-design/api.css` for named utilities and use
+`faifo-design/api/extract` or `faifo-design/api/runtime` for arbitrary values and
+variants beyond the prebuilt set. Prefer named tokens on application-owned layout
+elements. Faifo Design components use their own styles. The Faifo and Két teams
+use public component options and fix missing component behavior in the design
+system itself.
+
 ## Choose the owner before writing markup
 
 1. Identify the installed package version and public exports. Reuse the highest-level

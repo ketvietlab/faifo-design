@@ -1,5 +1,4 @@
-import { each } from '@ketvietlab/ketjs-view'
-import type { TemplateResult } from '@ketvietlab/ketjs-view'
+import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { axisCeiling, CHART_SERIES } from '../bar-chart/index.tsx'
 import type { BarChartKey, BarChartSegment } from '../bar-chart/index.tsx'
 
