@@ -176,6 +176,27 @@ for (const [path, picker] of Object.entries(paths)) {
       await page.close()
     }
   })
+
+  test(`${path}: an empty picker before an empty input keeps the focus`, async () => {
+    const page = await form(picker, [{ relation: 'unitId', label: 'Unit' }, { input: 'title' }])
+    try {
+      const trigger = triggerOf(page.form, 'unitId')
+      await act(async () => submit(page.form))
+      await act(() => setImmediate())
+      assert.equal(page.document.activeElement, trigger, 'the input after the picker does not take the focus')
+      assert.equal(trigger.getAttribute('aria-expanded'), 'false', 'an error does not open the list')
+      // A later submit is a new validation, in a later task: the input reports again once the
+      // picker is no longer invalid.
+      await act(() => new Promise((resolve) => setTimeout(resolve)))
+      const select = page.form.querySelector<HTMLSelectElement>('select[name="unitId"]')
+      assert.ok(select)
+      select.required = false
+      await act(async () => submit(page.form))
+      assert.equal(page.document.activeElement, page.form.querySelector('input[name="title"]'))
+    } finally {
+      await page.close()
+    }
+  })
 }
 
 test('tags presentation: the first invalid picker focuses its input', async () => {

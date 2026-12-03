@@ -994,15 +994,25 @@ export function createRelationSelectView(
   }
 
   // A refused submit fires `invalid` on every invalid control of the form, in form order, and the
-  // browser reports the first one. The hidden native select cancels its own report, so the picker
-  // focuses its visible control only when it is that first invalid control; otherwise it leaves
-  // the focus to the control before it. Like a native select, it does not open its list for an
-  // error: the person opens it when they are ready to choose.
+  // browser then focuses the first one whose event was not cancelled. The hidden native select
+  // cancels its own report, so the picker focuses its visible control only when it is the first
+  // invalid control; otherwise it leaves the focus to the control before it. When it is first, it
+  // also cancels the reports of the controls after it in the same validation, which all run in
+  // one task, so the browser does not move the focus on to one of them. Like a native select, it
+  // does not open its list for an error: the person opens it when they are ready to choose.
   const handleInvalid = (event: Event): void => {
     event.preventDefault()
     const control = event.currentTarget
     if (!(control instanceof HTMLSelectElement)) return
     if (firstInvalidControl(control) !== control) return
+    const form = control.form
+    if (form) {
+      const keepFocus = (later: Event): void => {
+        if (later.target !== control) later.preventDefault()
+      }
+      form.addEventListener('invalid', keepFocus, true)
+      setTimeout(() => form.removeEventListener('invalid', keepFocus, true))
+    }
     control.parentElement
       ?.querySelector<HTMLElement>('[data-ui="relation-trigger"], [data-ui="relation-input"]')
       ?.focus()
