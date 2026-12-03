@@ -422,6 +422,35 @@ const ScenarioLinks = ({ scenarios }: { scenarios: ExamplePlatform['scenarios'] 
   </ul>
 )
 
+const ScenarioGuide = ({ guide }: { guide: ExampleScenario['guide'] }) => (
+  <div class="prose">
+    <Heading level={2} id="example-guide-overview">
+      What you will see
+    </Heading>
+    <p>{guide.whatYouWillSee}</p>
+    {guide.explanation && <p>{guide.explanation}</p>}
+    <Heading level={2} id="example-guide-steps">
+      Try it
+    </Heading>
+    <ol>
+      {guide.tryIt.map((step) => (
+        <li>{step}</li>
+      ))}
+    </ol>
+    <Heading level={2} id="example-guide-components">
+      Faifo Design components
+    </Heading>
+    <ul>
+      {guide.components.map((component) => (
+        <li>
+          <a href={`/components/${component.slug}/`}>{component.name}</a>
+          {'platform' in component && ` (${component.platform} only)`}
+        </li>
+      ))}
+    </ul>
+  </div>
+)
+
 export function examplePages(site: Site, platforms: ExamplePlatforms): PageDefinition[] {
   const sidebar = {
     label: 'Examples',
@@ -450,45 +479,48 @@ export function examplePages(site: Site, platforms: ExamplePlatforms): PageDefin
   const scenarioPage = (platform: ExamplePlatform, scenario: ExampleScenario) =>
     page(
       { ...scenario, title: `${scenario.title} in ${platform.title}` },
-      scenario.example ? (
-        <>
-          <section class="demo" aria-labelledby="example-preview">
-            <header class="demo-head">
-              <Heading level={2} id="example-preview">
-                Live preview
+      <>
+        <ScenarioGuide guide={scenario.guide} />
+        {scenario.example ? (
+          <>
+            <section class="demo" aria-labelledby="example-preview">
+              <header class="demo-head">
+                <Heading level={2} id="example-preview">
+                  Live preview
+                </Heading>
+                <a href={scenario.example.frame} target="_blank" rel="noopener">
+                  Open preview in a new tab
+                </a>
+              </header>
+              <iframe
+                class="example-frame"
+                title={`${scenario.title} in ${platform.title}`}
+                src={scenario.example.frame}
+              />
+            </section>
+            <section aria-labelledby="example-source">
+              <Heading level={2} id="example-source">
+                Source code
               </Heading>
-              <a href={scenario.example.frame} target="_blank" rel="noopener">
-                Open preview in a new tab
-              </a>
-            </header>
-            <iframe
-              class="example-frame"
-              title={`${scenario.title} in ${platform.title}`}
-              src={scenario.example.frame}
-            />
-          </section>
-          <section aria-labelledby="example-source">
-            <Heading level={2} id="example-source">
-              Source code
-            </Heading>
-            {scenario.example.files.map((file, index) => (
-              <section class="demo">
-                <header class="demo-head">
-                  <h3>{file.name}</h3>
-                </header>
-                <div class="demo-code-body">
-                  <button type="button" class="copy-button" data-copy={`example-source-${index}`}>
-                    <span data-copy-label="">Copy</span>
-                  </button>
-                  <div id={`example-source-${index}`}>{trustedMarkup(file.html)}</div>
-                </div>
-              </section>
-            ))}
-          </section>
-        </>
-      ) : (
-        <p>This example is coming soon.</p>
-      ),
+              {scenario.example.files.map((file, index) => (
+                <section class="demo">
+                  <header class="demo-head">
+                    <h3>{file.name}</h3>
+                  </header>
+                  <div class="demo-code-body">
+                    <button type="button" class="copy-button" data-copy={`example-source-${index}`}>
+                      <span data-copy-label="">Copy</span>
+                    </button>
+                    <div id={`example-source-${index}`}>{trustedMarkup(file.html)}</div>
+                  </div>
+                </section>
+              ))}
+            </section>
+          </>
+        ) : (
+          <p>This example is coming soon.</p>
+        )}
+      </>,
     )
 
   return [
@@ -499,6 +531,9 @@ export function examplePages(site: Site, platforms: ExamplePlatforms): PageDefin
           <h2 id={`platform-${platform.id}`}>
             <a href={platform.route}>{platform.title}</a>
           </h2>
+          <div class="prose">
+            <p>{platform.description}</p>
+          </div>
           <ScenarioLinks scenarios={platform.scenarios} />
         </section>
       )),
