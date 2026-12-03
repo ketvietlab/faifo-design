@@ -10,6 +10,14 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### RelationSelect manager without Edit
+
+`RelationManager.editable: false` keeps **Edit** off the rows of the **More** dialog
+while `saveFunction` still creates records, so a picker whose server refuses a rename
+no longer offers a command that always fails. **Create** and **Select** stay, and
+**Remove** stays behind the row menu when `removeFunction` is set. The option is
+omitted by default, which keeps **Edit** as before.
+
 ### Dynamic CSS utilities
 
 Generate CSS for arbitrary values and variant combinations in the browser with
