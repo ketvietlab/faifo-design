@@ -76,6 +76,11 @@ export type RelationManager = {
   labelField?: string
   descriptionField?: string
   saveFunction?: string
+  /**
+   * `false` keeps the **Edit** command off every row of the **More** dialog while
+   * `saveFunction` still creates records. Defaults to `true`.
+   */
+  editable?: boolean
   saveDefaults?: Record<string, unknown>
   removeFunction?: string
   removeDefaults?: Record<string, unknown>
@@ -640,10 +645,9 @@ export function createRelationSelectView(
 
   // Editing and removing sit behind one "more" button per row, so a row is its name, the
   // choice and that button. The button is named by the commands it holds.
-  const rowMenuLabel = [
-    manager?.saveFunction ? labels.edit : '',
-    manager?.removeFunction ? labels.remove : '',
-  ]
+  // A manager that only creates (`editable: false`) keeps Edit off its rows.
+  const canEdit = Boolean(manager?.saveFunction) && manager?.editable !== false
+  const rowMenuLabel = [canEdit ? labels.edit : '', manager?.removeFunction ? labels.remove : '']
     .filter(Boolean)
     .join(' / ')
   const closeRowMenu = (refocus = false): void => {
@@ -716,7 +720,7 @@ export function createRelationSelectView(
         </button>
         {shown ? (
           <div data-ui="menu-panel" role="menu" aria-label={rowMenuLabel} onKeyDown={rowMenuKeys}>
-            {manager?.saveFunction ? (
+            {canEdit ? (
               <button
                 data-ui="menu-item"
                 role="menuitem"

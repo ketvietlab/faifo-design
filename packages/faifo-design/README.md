@@ -1318,6 +1318,12 @@ instead of acting at once, and a refused save or removal is reported in a notice
 with the server's reason, while a failed load offers **Retry**. Escape steps back one
 layer at a time: the row menu, then a pending removal, then the dialog.
 
+A manager whose save function only creates (the server refuses a rename) sets
+`editable: false`. Its rows then offer no **Edit**, while **Create** in the dialog,
+the typed-name create command and **Select** stay; with no `removeFunction` either,
+a row shows no "more" button. Leaving `editable` out keeps **Edit** for every
+manager with a `saveFunction`, as before.
+
 #### Single picker search and create
 
 The search in a single picker's dropdown drives the list from the keyboard. Arrow
