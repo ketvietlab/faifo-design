@@ -3,9 +3,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { extname, join, relative } from 'node:path'
 import { buildSync } from 'esbuild'
 import { repositoryRoot } from './api.mjs'
-import { escapeHtml, highlight } from './markdown.mjs'
+import { compileMarkdown, escapeHtml, highlight } from './markdown.mjs'
 
 const sourceRoot = join(repositoryRoot, 'examples')
+const contentRoot = join(repositoryRoot, 'packages/docs/content/examples')
 const entryNames = ['entry.tsx', 'entry.ts', 'entry.jsx', 'entry.js']
 const languages = new Map([
   ['.ts', 'typescript'],
@@ -118,7 +119,7 @@ export const examplePlatforms = [
     id: 'ketjs-view',
     title: 'ketjs-view',
     description:
-      'Use ketjs-view when you render HTML on the server and want parts of the page to update as people interact with them.',
+      'Use ketjs-view when you render HTML on the server and want parts of the page to update as people interact with them. These examples use signals, stores and form sessions. The same scenarios use HTML strings and standalone mounts in Vanilla, and React state and component wrappers in React.',
   },
   {
     id: 'vanilla',
@@ -165,12 +166,19 @@ export function readExample(platform, scenario, root = sourceRoot) {
   }
 }
 
+/** @param {string} platform @param {string} scenario */
+function readScenarioNotes(platform, scenario) {
+  const path = join(contentRoot, platform, `${scenario}.md`)
+  return existsSync(path) ? compileMarkdown(readFileSync(path, 'utf8'), { label: path }).html : null
+}
+
 export function loadExamples() {
   return examplePlatforms.map((platform) => ({
     ...platform,
     scenarios: platform.scenarios.map((scenario) => ({
       ...scenario,
       example: readExample(platform.id, scenario.id),
+      notesHtml: readScenarioNotes(platform.id, scenario.id),
     })),
   }))
 }
@@ -208,6 +216,7 @@ export function buildExample(example, platform, title, publicDirectory) {
   <title>${escapeHtml(title)}</title>
   <link rel="icon" href="/_generated/brand/faifo-design-mark-96.png" type="image/png">
   <script src="/theme-init.js"></script>
+  <link rel="icon" href="/_generated/brand/faifo-design-mark-96.png" type="image/png">
   <link rel="stylesheet" href="${example.frame.replace(/\.html$/u, '.css')}">
   <style>body { padding: var(--faifo-space-4); background: var(--faifo-page-bg); color: var(--faifo-text-main); }</style>
   <script type="module" src="${example.frame.replace(/\.html$/u, '.js')}"></script>

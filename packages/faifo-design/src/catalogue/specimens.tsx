@@ -2218,6 +2218,33 @@ export const componentGroups: readonly ComponentGroup[] = [
         ),
       },
       {
+        id: 'record-form-application-validation',
+        name: 'Record form · application validation',
+        description: 'An application validator supplies field errors and handles submission.',
+        render: () => (
+          <Surface
+            title="Project"
+            body={
+              <RecordForm
+                action="#record-form-application-validation"
+                noValidate
+                fields={[
+                  {
+                    id: 'validation-email',
+                    name: 'email',
+                    label: 'Contact email',
+                    type: 'email',
+                    required: true,
+                    error: 'Enter a contact email.',
+                  },
+                ]}
+                submitLabel="Save project"
+              />
+            }
+          />
+        ),
+      },
+      {
         id: 'record-form-three-columns',
         name: 'Record form · three peer fields',
         description:

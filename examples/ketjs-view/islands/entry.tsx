@@ -1,3 +1,5 @@
+// Faifo island controllers compose in one mounted view. Signals share the
+// picker selection with the gallery and publish a fresh toast for each create.
 import { domHost, type IslandElement, mount, signal } from '@ketvietlab/ketjs-view'
 import { createLightboxView, createRelationSelectView, Section, Stack, ToastRegion } from 'faifo-design'
 import 'faifo-design/styles.css'
@@ -6,7 +8,7 @@ import { gallery, owners } from './fixtures.ts'
 const root = document.querySelector<HTMLElement>('#example-root')!
 const islandRoot = root as unknown as IslandElement
 const selection = signal('')
-const showToast = signal(false)
+const demoToastCount = signal(0)
 
 const lightbox = createLightboxView({ id: 'project-gallery', config: gallery })
 // Local options and callbacks keep this picker independent of a KetJS host.
@@ -15,7 +17,7 @@ const relation = createRelationSelectView(
   {
     onChange: ([id]) => selection.set(owners.options.find(({ value }) => value === id)?.label ?? ''),
     onCreate: () => {
-      showToast.set(true)
+      demoToastCount.set((count) => count + 1)
     },
   },
 )
@@ -23,16 +25,20 @@ const relation = createRelationSelectView(
 const view = mount(domHost(document), islandRoot, () => (
   <Stack
     items={[
-      <Section title="Project gallery" body={lightbox.view()} />,
       <Section
-        title="Project owner"
+        title="Project gallery"
         body={
-          <Stack items={[relation.view(), <output>{selection() && `Selected: ${selection()}.`}</output>]} />
+          <Stack items={[lightbox.view(), <output>{selection() && `Selected: ${selection()}.`}</output>]} />
         }
       />,
+      <Section title="Project owner" body={relation.view()} />,
       <ToastRegion
         label="Owner notifications"
-        toasts={showToast() ? [{ id: 'demo', title: 'This is a demo: nothing was saved.' }] : []}
+        toasts={
+          demoToastCount()
+            ? [{ id: `demo-${demoToastCount()}`, title: 'This is a demo: nothing was saved.' }]
+            : []
+        }
       />,
     ]}
   />

@@ -481,6 +481,7 @@ export function examplePages(site: Site, platforms: ExamplePlatforms): PageDefin
       { ...scenario, title: `${scenario.title} in ${platform.title}` },
       <>
         <ScenarioGuide guide={scenario.guide} />
+        {scenario.notesHtml && <div class="prose">{trustedMarkup(scenario.notesHtml)}</div>}
         {scenario.example ? (
           <>
             <section class="demo" aria-labelledby="example-preview">
