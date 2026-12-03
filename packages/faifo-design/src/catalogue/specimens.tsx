@@ -212,13 +212,13 @@ const DemoSidebar = (props: {
               },
               {
                 id: `${props.active}-report-settings`,
-                label: 'Cấu hình',
+                label: 'Configuration',
                 expanded: true,
                 children: [
-                  { id: `${props.active}-terms`, label: 'Điều khoản thanh toán', href: '#navigation-terms' },
+                  { id: `${props.active}-terms`, label: 'Payment terms', href: '#navigation-terms' },
                   {
                     id: `${props.active}-long-label`,
-                    label: 'Phương thức thanh toán dành cho nhà cung cấp quốc tế',
+                    label: 'Payment methods for international suppliers',
                     href: '#navigation-long',
                   },
                 ],
@@ -228,7 +228,7 @@ const DemoSidebar = (props: {
         ],
       },
     ]}
-    footer="Signed in · Duy Kieu"
+    footer="Signed in · Avery Morgan"
   />
 )
 
@@ -289,6 +289,7 @@ const DemoShell = (props: {
     }
     sidebar={<DemoSidebar id={props.id} active={props.active} />}
     main={props.main}
+    rightRailId={`demo-context-${props.id}`}
     rightRail={
       props.railTitle !== undefined ? (
         <DemoRail
@@ -1255,6 +1256,8 @@ export const componentGroups: readonly ComponentGroup[] = [
             }
             sidebar={<DemoSidebar id="standalone-app-shell" active="collection" externalTrigger />}
             main={<Page title="Projects" body={<OrdersTable title="Project activity" />} />}
+            rightRailId="standalone-app-shell-context"
+            rightRail={<DemoRail title="Project targets" detail="Three milestones are due this week." />}
           />
         ),
       },
@@ -1497,6 +1500,7 @@ export const componentGroups: readonly ComponentGroup[] = [
                     items={[
                       <Grid
                         columns={4}
+                        minimum="compact"
                         items={[
                           <Metric label="Quotations" value={24} detail="5 new today" />,
                           <Metric label="Sent" value={9} detail="Awaiting reply" tone="info" />,

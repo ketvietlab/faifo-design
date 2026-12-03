@@ -7,6 +7,7 @@ import { attachHelpDrawers } from './help.js'
 import { attachMermaidDiagrams } from './mermaid.js'
 import { attachNavigationTools } from './navigation-tools.js'
 import { attachNumberEntry } from './number-entry.js'
+import { attachRightRails } from './right-rail.js'
 export { configureMermaidLoader } from './mermaid.js'
 export { createMermaidTheme, readMermaidPalette } from './mermaid-theme.js'
 
@@ -849,11 +850,13 @@ export const attachDesignSystemInteractions = (root = document) => {
   }
   document.addEventListener('keydown', onKeydown)
   document.addEventListener('click', onDocumentClick)
+  const cleanupRightRails = attachRightRails(root)
   const cleanupHelp = attachHelpDrawers(root)
   const cleanupDiagrams = attachMermaidDiagrams(root)
 
   return () => {
     cleanupHelp()
+    cleanupRightRails()
     cleanupNavigationTools()
     cleanupDiagrams()
     restoreAppRails()

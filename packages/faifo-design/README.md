@@ -1511,8 +1511,12 @@ Single-application hosts can omit `applications`. The `topbar` slot then spans t
 shell, with the primary sidebar and main below it. In viewport mode the desktop
 sidebar sticks below the header and uses the remaining viewport height. A standalone
 shell with only `location` uses it as the full-width header. With both slots, `location`
-renders inside main. `rightRail` keeps the desktop column and stacks after
-main at narrower widths. On mobile, the default `AppNavigation` trigger sits
+renders inside main. `rightRail` reserves an 18rem column when the main region has at
+least 58rem of inline space. Below 58rem, the Faifo runtime enables a toggle that opens the
+panel over the work surface. Escape closes it and returns focus to the toggle. Without
+the runtime the panel stacks below the work surface. Localize the panel and toggle with
+`rightRailLabels` and pass a document-unique `rightRailId` for an explicit association on
+the server. The runtime assigns an ID if omitted. On mobile, the default `AppNavigation` trigger sits
 between the header and main. For an external trigger, connect `NavigationToggle`
 to the drawer ID and set `externalTrigger` on `AppNavigation`.
 The drawer uses its full width for navigation, and the sidebar's desktop Collapse

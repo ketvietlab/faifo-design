@@ -10,6 +10,13 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Responsive AppShell context panel
+
+The `AppShell` right context panel is 18rem wide, down from 21.25rem. When the shell's main
+region has less than 58rem available, the panel opens over the work surface. The toggle
+supports translated labels and Escape closes the panel and restores focus. The flow and canvas
+WorkspacePage specimens now demonstrate this behavior.
+
 ### Working screen help example and built-in Mermaid themes
 
 The documentation example opens screen help in place and loads Mermaid on demand.
@@ -137,6 +144,7 @@ and the `data-ui` interaction runtime apply to the React output.
 Use `faifo-design/html` to render static components to HTML strings. Compose
 component output with `htmlFragment` and enable browser behavior with the
 existing stylesheet and `data-ui` runtime.
+
 
 ### Collection shell specimen without the context rail
 
