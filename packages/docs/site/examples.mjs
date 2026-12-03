@@ -39,7 +39,12 @@ const scenarios = [
 ]
 
 export const examplePlatforms = [
-  { id: 'ketjs-view', title: 'ketjs-view', description: 'Compose Faifo Design components in ketjs-view.' },
+  {
+    id: 'ketjs-view',
+    title: 'ketjs-view',
+    description:
+      'Mount Faifo Design with ketjs-view signals, stores and form sessions. The same scenarios use HTML strings and standalone mounts in Vanilla, and React state and component wrappers in React.',
+  },
   {
     id: 'vanilla',
     title: 'Vanilla',
@@ -127,6 +132,7 @@ export function buildExample(example, platform, title, publicDirectory) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title)}</title>
   <script src="/theme-init.js"></script>
+  <link rel="icon" href="/_generated/brand/faifo-design-mark-96.png" type="image/png">
   <link rel="stylesheet" href="${example.frame.replace(/\.html$/u, '.css')}">
   <style>body { padding: var(--faifo-space-4); background: var(--faifo-page-bg); color: var(--faifo-text-main); }</style>
   <script type="module" src="${example.frame.replace(/\.html$/u, '.js')}"></script>
