@@ -2880,7 +2880,7 @@ test('design system: density, layer, focus, motion and container tokens are cont
   const tokens = readFileSync('packages/faifo-design/src/foundations/tokens.css', 'utf8')
   const reset = readFileSync('packages/faifo-design/src/foundations/reset.css', 'utf8')
   const entry = readFileSync('packages/faifo-design/src/styles.css', 'utf8')
-  assert.match(entry, /@layer faifo\.reset, faifo\.theme, faifo\.app, faifo\.user;/)
+  assert.match(entry, /@layer faifo\.reset, faifo\.theme, faifo\.app, faifo\.api, faifo\.user;/)
   for (const token of [
     '--faifo-density-control-height',
     '--faifo-density-row-height',
