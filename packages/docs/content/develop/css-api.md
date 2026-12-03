@@ -22,13 +22,13 @@ Load the optional utility stylesheet alongside the main stylesheet:
 
 Use utilities on application markup, for example `class="grid gap-4 md:gap-6 bg-surface"`.
 The stylesheet includes the named scale and keyword utilities, including supported
-negative values. It includes `sm:`, `md:`, `lg:` and `xl:` for display, flex, grid,
+negative values. It includes `sm:`, `md:`, `lg:`, `xl:` and `2xl:` for display, flex, grid,
 position, overflow, spacing and sizing, and `hover:`, `focus-visible:` and
 `disabled:` for color. Named colors follow the active theme through their tokens.
 
 The prebuilt stylesheet includes base classes and the single variants listed above.
-Arbitrary values, custom property syntax, important modifiers and stacked variants
-are part of the grammar below and require generated rules. Normal utility declarations
+It also includes common sizing and position fractions. Run the extractor or runtime
+for other fractions, slash modifiers, custom values, container queries and variant stacks. Normal utility declarations
 take precedence over component styles, and declarations in `faifo.user` can override them.
 
 ## Class syntax
@@ -44,11 +44,23 @@ For a class that can set more than one property, use a type hint such as
 `border`, `rounded` and `shadow` use Faifo's default width, radius and shadow
 tokens. Pair `border` with `border-solid` when the element has no border style.
 `w-screen` and `h-screen` use the viewport width and height. Numeric flex
-values, grid counts, spans and fractions use explicit bracket values in this
-release, for example `flex-[1]`, `grid-cols-[repeat(3,minmax(0,1fr))]`,
+values, grid counts and spans use explicit bracket values, for example `flex-[1]`, `grid-cols-[repeat(3,minmax(0,1fr))]`,
 `col-[span_2]` and `w-[50%]`.
 
-Use `-m-4` for negative margin and `!p-4` for an important declaration. Stack
+Sizing, basis and inset utilities accept fractions such as `w-1/2`, `basis-2/3`
+and `-inset-1/4`. Color utilities accept an opacity modifier after `/`
+such as `bg-surface/50`, `text-primary/[0.3]` or `border-x/(--o)`.
+The color comes from the active theme and the custom opacity property uses a
+percentage. Use `text-sm/6` for a spacing-token line height or
+`text-sm/[1.2]` for a unitless line height.
+
+Set a CSS property with `[mask-type:luminance]` or `[--my-var:10px]`.
+Arbitrary selector variants use `&` for the utility's element, as in
+`[&>*]:p-2` or `[&:nth-child(3)]:p-2`. Use `_` for spaces and stack
+variants left to right, for example `md:[&>*]:hover:p-2`. Arbitrary
+conditional variants can wrap the rule, as in `[@media(min-width:900px)]:p-2`.
+
+Use `-m-4` for negative margin and `p-4!` or `!p-4` for an important declaration. Stack
 variants with colons, for example `md:hover:bg-accent`. State variants include
 `hover`, `focus`, `focus-visible`, `active` and `disabled`. Boolean ARIA
 variants such as `aria-expanded` match the attribute value `true`.
@@ -56,7 +68,16 @@ variants such as `aria-expanded` match the attribute value `true`.
 `dark` follows Faifo's root and scoped theme settings and uses the system
 preference where no explicit theme applies.
 
-The responsive variants reuse [Faifo layout thresholds](#responsive-variants).
+Viewport variants use the [Faifo layout thresholds](#responsive-variants).
+`2xl:` starts at 96rem. Use `max-lg:` below 64rem and `md:max-lg:` for
+the range from 48rem to below 64rem. Use `min-[900px]:` and `max-[600px]:`
+for one-off widths.
+
+Give a parent `@container` and use `@md:flex` on a descendant. To query a
+specific ancestor, give it `@container/card` and use `@sm/card:p-2` on a
+descendant. `@sm`, `@md`, `@lg`, `@xl` and `@2xl` start at 24rem,
+28rem, 32rem, 36rem and 42rem respectively. Use `@sm:@max-lg:` for a
+bounded range, and `@min-[475px]:` or `@max-[960px]/card:` for custom widths.
 
 ## Generate utilities on demand
 
@@ -145,14 +166,16 @@ For normal declarations, precedence increases from left to right.
 
 Within `faifo.api`, a matching state variant outranks a plain responsive variant,
 which outranks a base utility. Plain responsive variants increase in precedence
-from `sm` to `xl`. State variants follow the same breakpoint order, starting
-with states that have no breakpoint. The order of classes in the markup does
-not change this priority.
+in this order: viewport upper bounds, named viewport minimums from `sm`
+through `2xl`, arbitrary viewport minimums, container upper bounds, container
+minimums, and arbitrary conditional variants. Within a layer and unit,
+minimums increase and upper bounds decrease in width. A range takes the
+highest layer of its bounds. State variants follow the same order, starting
+with states that have no query. Class order in the markup has no effect on this priority.
 
 The layer order reverses for important declarations. Faifo places important
 utilities in separate sublayers so they still follow base, responsive, then
-state precedence within the utility API. Put `!` after the variant prefixes,
-as in `md:hover:!p-6`.
+state precedence within the utility API. Write `md:hover:p-6!` or `md:hover:!p-6`.
 
 ## Build a card
 

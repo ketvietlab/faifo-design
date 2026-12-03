@@ -5,6 +5,9 @@ export type Utility = {
   readonly scales?: readonly (keyof typeof tokenScales)[]
   readonly keywords?: readonly string[]
   readonly negative?: boolean
+  readonly fractions?: boolean
+  readonly modifierKey?: string
+  readonly modifier?: 'opacity' | 'line-height' | 'container-name'
   readonly arbitrary?: boolean
   readonly arbitraryHint?: string
   readonly arbitraryMatch?: RegExp
@@ -17,6 +20,9 @@ const length = /^[-+]?(?:\d|\.\d)|^(?:calc|min|max|clamp)\(/i
 // A class resolves by its longest matching prefix. For shared prefixes, row order
 // decides which scales and arbitrary value types take priority.
 export const utilities: Readonly<Record<string, readonly Utility[]>> = {
+  '@container': [
+    { property: 'container-type', key: 'inline-size', arbitrary: false, modifier: 'container-name' },
+  ],
   flex: [
     { property: 'display', key: 'flex', arbitrary: false },
     { property: 'flex', keywords: ['auto', 'initial', 'none'] },
@@ -40,7 +46,7 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
   'flex-nowrap': [{ property: 'flex-wrap', key: 'nowrap' }],
   grow: [{ property: 'flex-grow', key: '1', keywords: ['0'] }],
   shrink: [{ property: 'flex-shrink', key: '1', keywords: ['0'] }],
-  basis: [{ property: 'flex-basis', scales: spacing, keywords: ['auto', 'full'] }],
+  basis: [{ property: 'flex-basis', scales: spacing, fractions: true, keywords: ['auto', 'full'] }],
   order: [{ property: 'order', key: '0' }],
   items: [{ property: 'align-items', keywords: ['start', 'end', 'center', 'baseline', 'stretch'] }],
   self: [{ property: 'align-self', keywords: ['auto', 'start', 'end', 'center', 'baseline', 'stretch'] }],
@@ -87,32 +93,86 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
   mr: [{ property: 'margin-right', scales: spacing, negative: true, keywords: ['auto'] }],
   mb: [{ property: 'margin-bottom', scales: spacing, negative: true, keywords: ['auto'] }],
   ml: [{ property: 'margin-left', scales: spacing, negative: true, keywords: ['auto'] }],
-  w: [{ property: 'width', scales: spacing, keywords: ['auto', 'full', 'min', 'max', 'fit'] }],
-  h: [{ property: 'height', scales: spacing, keywords: ['auto', 'full', 'min', 'max', 'fit'] }],
+  w: [
+    { property: 'width', scales: spacing, fractions: true, keywords: ['auto', 'full', 'min', 'max', 'fit'] },
+  ],
+  h: [
+    { property: 'height', scales: spacing, fractions: true, keywords: ['auto', 'full', 'min', 'max', 'fit'] },
+  ],
   'w-screen': [{ property: 'width', key: '100vw', arbitrary: false }],
   'h-screen': [{ property: 'height', key: '100vh', arbitrary: false }],
-  'min-w': [{ property: 'min-width', scales: spacing, keywords: ['auto', 'full', 'min', 'max', 'fit'] }],
-  'max-w': [{ property: 'max-width', scales: spacing, keywords: ['none', 'full', 'min', 'max', 'fit'] }],
-  'min-h': [{ property: 'min-height', scales: spacing, keywords: ['auto', 'full', 'min', 'max', 'fit'] }],
-  'max-h': [{ property: 'max-height', scales: spacing, keywords: ['none', 'full', 'min', 'max', 'fit'] }],
+  'min-w': [
+    {
+      property: 'min-width',
+      scales: spacing,
+      fractions: true,
+      keywords: ['auto', 'full', 'min', 'max', 'fit'],
+    },
+  ],
+  'max-w': [
+    {
+      property: 'max-width',
+      scales: spacing,
+      fractions: true,
+      keywords: ['none', 'full', 'min', 'max', 'fit'],
+    },
+  ],
+  'min-h': [
+    {
+      property: 'min-height',
+      scales: spacing,
+      fractions: true,
+      keywords: ['auto', 'full', 'min', 'max', 'fit'],
+    },
+  ],
+  'max-h': [
+    {
+      property: 'max-height',
+      scales: spacing,
+      fractions: true,
+      keywords: ['none', 'full', 'min', 'max', 'fit'],
+    },
+  ],
   static: [{ property: 'position', key: 'static' }],
   relative: [{ property: 'position', key: 'relative' }],
   absolute: [{ property: 'position', key: 'absolute' }],
   fixed: [{ property: 'position', key: 'fixed' }],
   sticky: [{ property: 'position', key: 'sticky' }],
-  inset: [{ property: 'inset', scales: spacing, negative: true, keywords: ['auto', 'full'] }],
-  'inset-x': [{ property: 'inset-inline', scales: spacing, negative: true, keywords: ['auto', 'full'] }],
-  'inset-y': [{ property: 'inset-block', scales: spacing, negative: true, keywords: ['auto', 'full'] }],
-  top: [{ property: 'top', scales: spacing, negative: true, keywords: ['auto', 'full'] }],
-  right: [{ property: 'right', scales: spacing, negative: true, keywords: ['auto', 'full'] }],
-  bottom: [{ property: 'bottom', scales: spacing, negative: true, keywords: ['auto', 'full'] }],
-  left: [{ property: 'left', scales: spacing, negative: true, keywords: ['auto', 'full'] }],
+  inset: [
+    { property: 'inset', scales: spacing, fractions: true, negative: true, keywords: ['auto', 'full'] },
+  ],
+  'inset-x': [
+    {
+      property: 'inset-inline',
+      scales: spacing,
+      fractions: true,
+      negative: true,
+      keywords: ['auto', 'full'],
+    },
+  ],
+  'inset-y': [
+    { property: 'inset-block', scales: spacing, fractions: true, negative: true, keywords: ['auto', 'full'] },
+  ],
+  top: [{ property: 'top', scales: spacing, fractions: true, negative: true, keywords: ['auto', 'full'] }],
+  right: [
+    { property: 'right', scales: spacing, fractions: true, negative: true, keywords: ['auto', 'full'] },
+  ],
+  bottom: [
+    { property: 'bottom', scales: spacing, fractions: true, negative: true, keywords: ['auto', 'full'] },
+  ],
+  left: [{ property: 'left', scales: spacing, fractions: true, negative: true, keywords: ['auto', 'full'] }],
   overflow: [{ property: 'overflow', keywords: ['auto', 'hidden', 'clip', 'visible', 'scroll'] }],
   'overflow-x': [{ property: 'overflow-x', keywords: ['auto', 'hidden', 'clip', 'visible', 'scroll'] }],
   'overflow-y': [{ property: 'overflow-y', keywords: ['auto', 'hidden', 'clip', 'visible', 'scroll'] }],
   text: [
-    { property: 'color', scales: ['color'], arbitraryHint: 'color' },
-    { property: 'font-size', scales: ['text'], arbitraryHint: 'length', arbitraryMatch: length },
+    { property: 'color', scales: ['color'], modifier: 'opacity', arbitraryHint: 'color' },
+    {
+      property: 'font-size',
+      scales: ['text'],
+      modifier: 'line-height',
+      arbitraryHint: 'length',
+      arbitraryMatch: length,
+    },
     {
       property: 'text-align',
       keywords: ['left', 'center', 'right', 'justify', 'start', 'end'],
@@ -125,6 +185,7 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
     {
       property: 'background-color',
       scales: ['color'],
+      modifier: 'opacity',
       keywords: ['transparent', 'current'],
       arbitraryHint: 'color',
     },
@@ -140,6 +201,7 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
     {
       property: 'border-color',
       scales: ['color'],
+      modifier: 'opacity',
       keywords: ['transparent', 'current'],
       arbitraryHint: 'color',
     },
@@ -154,6 +216,15 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
       property: 'border-style',
       keywords: ['solid', 'dashed', 'dotted', 'double', 'hidden', 'none'],
       arbitrary: false,
+    },
+  ],
+  'border-x': [
+    {
+      property: 'border-inline-color',
+      scales: ['color'],
+      modifierKey: 'line',
+      modifier: 'opacity',
+      arbitraryHint: 'color',
     },
   ],
   rounded: [{ property: 'border-radius', scales: ['radius'], key: 'md' }],
@@ -178,11 +249,13 @@ export const keywordValues: Readonly<Record<string, string>> = {
 
 // These thresholds come from page-shell (42rem), shell (48rem and >75rem)
 // and Peek (the first width after its 63.9375rem compact range).
-export const responsiveQueries: Readonly<Record<string, string>> = {
-  sm: '(width > 42rem)',
-  md: '(min-width: 48rem)',
-  lg: '(min-width: 64rem)',
-  xl: '(width > 75rem)',
-}
+export const viewportWidths = { sm: '42rem', md: '48rem', lg: '64rem', xl: '75rem', '2xl': '96rem' }
+
+export const responsiveQueries: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(viewportWidths).map(([name, width]) => [
+    name,
+    name === 'sm' || name === 'xl' ? `(width > ${width})` : `(min-width: ${width})`,
+  ]),
+)
 
 export { tokenScales }

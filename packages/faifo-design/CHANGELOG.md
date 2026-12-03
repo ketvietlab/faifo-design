@@ -8,6 +8,14 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## Unreleased
+
+### CSS API syntax for responsive layouts and custom styles
+
+The CSS API accepts arbitrary properties and variants, slash fractions, color opacity,
+font size with line height, and trailing important modifiers. Added the `2xl`
+viewport breakpoint, viewport ranges and named container queries.
+
 ## 0.4.0
 
 ### RelationSelect leaves a refused submit's focus on the first invalid control
