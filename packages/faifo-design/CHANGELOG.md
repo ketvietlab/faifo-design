@@ -10,6 +10,15 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### RelationSelect single picker as a select-only combobox
+
+The trigger of a single `relationSelect` now has `role="combobox"` and takes its name from
+the field's `ariaLabel` through `aria-labelledby` instead of `aria-label`, so a screen reader
+announces the chosen record (or the `choose` label) together with the field name. Its
+`aria-controls` points at the option list. Keyboard behaviour, the create command and the
+multiple picker are unchanged. Tests that found the trigger with
+`getByRole('button', { name })` find it with `getByRole('combobox', { name })`.
+
 ### RelationSelect manager without Edit
 
 `RelationManager.editable: false` keeps **Edit** off the rows of the **More** dialog

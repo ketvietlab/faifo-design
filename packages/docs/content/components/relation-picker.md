@@ -39,3 +39,13 @@ In React, use `RelationSelectIsland` to [mount the standalone island](/develop/r
   still joins the available options and the current selection is preserved.
 - If creation fails, the open picker shows the error. Changing the search, selecting an option,
   or closing the picker clears that feedback.
+
+## Accessibility
+
+- A single picker is a select-only combobox: its trigger has `role="combobox"`, `aria-expanded`,
+  `aria-haspopup="listbox"` and `aria-controls` pointing at the option list. Its accessible name is
+  the field's `ariaLabel`, referenced with `aria-labelledby`, and its text is the chosen record, or
+  the `choose` label when nothing is chosen, so a screen reader announces both the field and its value.
+  Tests find it with `getByRole('combobox', { name: ariaLabel })`.
+- A multiple picker in the `list` presentation keeps its **add** button named by `ariaLabel`; the
+  `tags` presentation is a combobox around its text input.

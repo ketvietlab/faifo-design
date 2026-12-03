@@ -1275,10 +1275,12 @@ export function createRelationSelectView(
             aria-describedby={config.describedBy || undefined}
             data-empty={String(!chosen().length)}
             type="button"
+            role={multiple ? undefined : 'combobox'}
             aria-haspopup="listbox"
-            aria-label={config.ariaLabel}
+            aria-label={multiple ? config.ariaLabel : undefined}
+            aria-labelledby={multiple ? undefined : `${islandId}-relation-label`}
             aria-expanded={String(open())}
-            aria-controls={`${islandId}-relation-menu`}
+            aria-controls={multiple ? `${islandId}-relation-menu` : `${islandId}-relation-options`}
             disabled={disabled()}
             onClick={(event) => {
               if (open()) closePicker()
@@ -1295,6 +1297,12 @@ export function createRelationSelectView(
               <Icon name="chevron-down" size="small" />
             </span>
           </button>
+          {/* A select-only combobox is named by its field, and its text is the value a screen reader announces. */}
+          {multiple ? null : (
+            <span id={`${islandId}-relation-label`} hidden>
+              {config.ariaLabel}
+            </span>
+          )}
           {multiple && chosen().length ? (
             <ul data-ui="relation-chips" aria-label={labels.chosen}>
               {each(
