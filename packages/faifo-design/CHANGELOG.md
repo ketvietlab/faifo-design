@@ -16,6 +16,14 @@ with today's identifiers, so a name below can be searched for in the current sou
 three from 52rem, two below that, one under 28rem and on a phone. Labels stay above their
 controls. `columns` 2 and 3 are unchanged.
 
+### CSS API typography utilities
+
+Use Tailwind-style class names for font families, numeric features, tracking,
+text wrapping and clamping, decorations, list markers and text shadows.
+Named scales use Faifo semantic tokens. The stylesheet ships common named
+classes, with arbitrary values and additional numeric forms available through
+the runtime and extraction tools.
+
 ## 0.4.0
 
 ### RelationSelect leaves a refused submit's focus on the first invalid control
