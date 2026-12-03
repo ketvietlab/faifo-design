@@ -164,7 +164,10 @@ test('RelationSelectIsland exposes a single choice as a select-only combobox nam
     assert.equal(trigger.textContent?.trim(), 'An Việt')
     await act(() => trigger.click())
     assert.equal(trigger.getAttribute('aria-expanded'), 'true')
-    assert.equal(get(container, `#${trigger.getAttribute('aria-controls')}`).getAttribute('role'), 'listbox')
+    const listbox = get(container, `#${trigger.getAttribute('aria-controls')}`)
+    assert.equal(listbox.getAttribute('role'), 'listbox')
+    assert.equal(listbox.hasAttribute('aria-label'), false)
+    assert.equal(name(listbox), 'Partner')
 
     await render({ ...relationConfig, value: null })
     const empty = get(container, '[data-ui="relation-trigger"]')

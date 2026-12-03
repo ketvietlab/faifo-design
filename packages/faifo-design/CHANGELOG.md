@@ -22,6 +22,14 @@ to a named section inside `app-main-layout`, after `app-main-content`. Select th
 `[data-ui="app-main-layout"] > [data-ui="app-right-rail"]`. For the shell's layout, target
 `app-main-layout` in place of the former outer grid selected by `data-has-right-rail`.
 
+### RelationSelect single picker names its option list
+
+The listbox a single `relationSelect` opens now takes its name from the field's `ariaLabel`
+through `aria-labelledby`, the same label that names the combobox, so it is no longer an
+unnamed listbox. This holds for the ketjs-view island, `mountRelationSelect` and
+`RelationSelectIsland`. Keyboard behaviour, the multiple `list` picker and the `tags`
+presentation are unchanged.
+
 ### Working screen help example and built-in Mermaid themes
 
 The documentation example opens screen help in place and loads Mermaid on demand.
