@@ -51,7 +51,7 @@ const scenarios = [
       'Use this searchable project list when people need to find records by name, owner or status.',
     guide: {
       whatYouWillSee:
-        'A search box and status filters sit above a table with each project’s name, owner, status and due date.',
+        'A search box and status filters sit above a table with each project’s name, owner, status and due date. In ketjs-view, Export projects shows a demo notification below the table.',
       tryIt: [
         'Type Alex in Search projects to see projects owned by Alex Chen.',
         'Open the search options and turn on Done to narrow the results to Support portal.',
@@ -61,6 +61,8 @@ const scenarios = [
         { name: 'SearchFilter', slug: 'search-filter' },
         { name: 'FaifoTable', slug: 'faifo-table' },
         { name: 'Stack', slug: 'layout' },
+        { name: 'Button', slug: 'button', platform: 'ketjs-view' },
+        { name: 'ToastRegion', slug: 'toast', platform: 'ketjs-view' },
       ],
     },
   },

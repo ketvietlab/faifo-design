@@ -441,9 +441,10 @@ const ScenarioGuide = ({ guide }: { guide: ExampleScenario['guide'] }) => (
       Faifo Design components
     </Heading>
     <ul>
-      {guide.components.map(({ name, slug }) => (
+      {guide.components.map((component) => (
         <li>
-          <a href={`/components/${slug}/`}>{name}</a>
+          <a href={`/components/${component.slug}/`}>{component.name}</a>
+          {'platform' in component && ` (${component.platform} only)`}
         </li>
       ))}
     </ul>
