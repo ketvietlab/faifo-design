@@ -3,7 +3,7 @@
 
 /** The built-in Mermaid themes with Faifo semantic node styles. Callers supply resolved token colors as hex. @param {MermaidPalette} p */
 export const createMermaidTheme = (p) => ({
-  theme: p.dark ? /** @type {const} */ ('redux-dark-color') : /** @type {const} */ ('default'),
+  theme: p.dark ? /** @type {const} */ ('redux-dark-color') : /** @type {const} */ ('redux-color'),
   startOnLoad: false,
   securityLevel: /** @type {const} */ ('strict'),
   suppressErrorRendering: true,

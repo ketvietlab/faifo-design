@@ -2017,7 +2017,7 @@ Mermaid renders off-screen; once a diagram is shown the runtime fits its view bo
 to the drawing in place (8px inset), so a box measured off-screen never shifts or
 clips it. A narrow drawer reads a top-down flow (`flowchart TD`) without scrolling.
 
-The shared runtime uses Mermaid's built-in `default` theme in light mode and
+The shared runtime uses Mermaid's built-in `redux-color` theme in light mode and
 `redux-dark-color` in dark mode, with Mermaid's colors, typography and diagram
 spacing. `createMermaidTheme` and `readMermaidPalette` are exported from
 `faifo-design/runtime`. Faifo styles apply to nodes explicitly marked

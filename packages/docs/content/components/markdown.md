@@ -8,10 +8,12 @@ sources:
   - runtime/mermaid
 specimens:
   - application-structure/help-drawer
+wide:
+  - application-structure/help-drawer
 ---
 `MarkdownContent` renders Markdown on the server with HTML escaped and unsafe links made inert.
 `MermaidDiagram` keeps the source visible until the host renders it. The runtime
-uses Mermaid’s built-in `default` in light mode and `redux-dark-color` in dark
+uses Mermaid’s built-in `redux-color` in light mode and `redux-dark-color` in dark
 mode. Faifo semantic classes such as `faifo-positive` apply to explicitly marked
 flowchart nodes.
 

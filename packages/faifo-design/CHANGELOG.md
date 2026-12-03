@@ -10,6 +10,12 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Mermaid Live Editor flowchart colors
+
+The shared Mermaid runtime uses `redux-color` in light mode and
+`redux-dark-color` in dark mode. These are the Mermaid Live Editor flowchart
+defaults. The screen help specimen demonstrates the KetJS framework architecture.
+
 ### Working screen help example and built-in Mermaid themes
 
 The documentation example opens screen help in place and loads Mermaid on demand.
