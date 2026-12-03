@@ -1,0 +1,144 @@
+import { keywordValues, responsiveQueries, tokenScales, type Utility, utilities } from './utilities.ts'
+import { decodeValue } from './value.ts'
+
+export type Variant = {
+  readonly name: string
+  /** Alternative wrapper chains, ordered outermost first. Empty means no wrapper. */
+  readonly atRulePaths: readonly (readonly string[])[]
+}
+
+export type GeneratedUtility = {
+  readonly selector: string
+  readonly declarations: Readonly<Record<string, string>>
+  readonly layer: 'faifo.api'
+  readonly variants: readonly Variant[]
+}
+
+const pseudoClasses = new Set(['hover', 'focus', 'focus-visible', 'active', 'disabled'])
+const booleanAria = new Set([
+  'busy',
+  'checked',
+  'disabled',
+  'expanded',
+  'hidden',
+  'modal',
+  'multiline',
+  'multiselectable',
+  'pressed',
+  'readonly',
+  'required',
+  'selected',
+])
+const lightBoundary = '[data-faifo-design][data-theme="light"]'
+const darkPaths = [
+  ['@scope (:root[data-theme="dark"], [data-faifo-design][data-theme="dark"]) to (' + lightBoundary + ')'],
+  [
+    '@media (prefers-color-scheme: dark)',
+    '@scope (:root:not([data-theme="light"])) to (' + lightBoundary + ')',
+  ],
+] as const
+
+const prefixes = Object.keys(utilities).sort((a, b) => b.length - a.length)
+
+function own<T>(record: Readonly<Record<string, T>>, key: string): T | undefined {
+  return Object.hasOwn(record, key) ? record[key] : undefined
+}
+
+// Classes exclude whitespace and controls. A digit in either CSSOM position
+// where it would start a number needs a hex escape followed by a space.
+function escapeClass(value: string): string {
+  return Array.from(value, (char, index) => {
+    if ((index === 0 || (index === 1 && value[0] === '-')) && /\d/.test(char)) {
+      return `\\${char.charCodeAt(0).toString(16)} `
+    }
+    return /[\w\u0080-\u{10ffff}-]/u.test(char) ? char : `\\${char}`
+  }).join('')
+}
+
+function fromScale(utility: Utility, key: string): string | undefined {
+  for (const scale of utility.scales ?? []) {
+    const token = own<string>(tokenScales[scale], key)
+    if (token) return `var(${token})`
+  }
+  return undefined
+}
+
+function resolveArbitrary(rows: readonly Utility[], key: string) {
+  const candidates = rows.filter((row) => row.arbitrary !== false)
+  const variable = /^\((--[\w-]+)\)$/.exec(key)
+  const bracket = /^\[(.+)\]$/.exec(key)
+  if (!variable && !bracket) return null
+
+  const hint = /^(color|length|image):/.exec(bracket?.[1] ?? '')
+  const value = variable
+    ? `var(${variable[1]})`
+    : decodeValue(bracket?.[1].slice(hint?.[0].length ?? 0) ?? '')
+  if (!value) return null
+
+  const utility = hint
+    ? candidates.find((row) => row.arbitraryHint === hint[1])
+    : (candidates.find((row) => row.arbitraryMatch?.test(value)) ?? candidates[0])
+  return utility ? { utility, value } : null
+}
+
+function resolveUtility(name: string) {
+  const prefix = prefixes.find((item) => name === item || name.startsWith(`${item}-`))
+  if (!prefix) return null
+  const rows = utilities[prefix]
+  if (name === prefix) {
+    const utility = rows.find((row) => row.key !== undefined)
+    return utility?.key === undefined ? null : { utility, value: utility.key }
+  }
+
+  const key = name.slice(prefix.length + 1)
+  if (/^[[(]/.test(key)) return resolveArbitrary(rows, key)
+  for (const utility of rows) {
+    const value = fromScale(utility, key)
+    if (value) return { utility, value }
+    if (utility.keywords?.includes(key)) {
+      return { utility, value: own(keywordValues, key) ?? key, keyword: true }
+    }
+  }
+  return null
+}
+
+export function generate(className: string): GeneratedUtility | null {
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: Control characters are invalid class input.
+  if (!className || /[\s\u0000-\u001f\u007f]/.test(className)) return null
+  let name = className
+  let pseudo = ''
+  let grouped = false
+  const variants: Variant[] = []
+  const seen = new Set<string>()
+  for (let prefix = /^([a-z][a-z0-9-]*):/.exec(name); prefix; prefix = /^([a-z][a-z0-9-]*):/.exec(name)) {
+    const variant = prefix[1]
+    if (seen.has(variant)) return null
+    seen.add(variant)
+    name = name.slice(prefix[0].length)
+    const media = own(responsiveQueries, variant)
+    let atRulePaths: Variant['atRulePaths'] = []
+    if (media) atRulePaths = [[`@media ${media}`]]
+    else if (variant === 'dark') atRulePaths = darkPaths
+    else if (variant === 'group-hover') grouped = true
+    else if (pseudoClasses.has(variant)) pseudo += `:${variant}`
+    else if (variant.startsWith('aria-') && booleanAria.has(variant.slice(5))) {
+      pseudo += `[${variant}="true"]`
+    } else return null
+    variants.push({ name: variant, atRulePaths })
+  }
+
+  const important = name.startsWith('!')
+  if (important) name = name.slice(1)
+  const negative = name.startsWith('-')
+  if (negative) name = name.slice(1)
+  const resolved = resolveUtility(name)
+  if (!resolved || (negative && (!resolved.utility.negative || resolved.keyword))) return null
+  const { utility, value } = resolved
+  const signed = negative ? `calc(${value} * -1)` : value
+  return {
+    selector: `${grouped ? ':where(.group:hover) ' : ''}.${escapeClass(className)}${pseudo}`,
+    declarations: { [utility.property]: important ? `${signed} !important` : signed },
+    layer: 'faifo.api',
+    variants,
+  }
+}

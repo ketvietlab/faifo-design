@@ -10,6 +10,12 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### CSS API cascade layer
+
+The stylesheet declares `faifo.api` after `faifo.app` and before `faifo.user`. Normal
+utility declarations take precedence over component rules, and application rules in
+`faifo.user` take precedence over utilities.
+
 ### Application-managed record form validation
 
 Pass `noValidate` to `RecordForm` to let a form session or another application validator
