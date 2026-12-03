@@ -4,6 +4,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { packageRoot } from './api.mjs'
+import { cssApiExamples } from './css-api.mjs'
 import { buildExample, examplesIndex } from './examples.mjs'
 import { docsRoot, origin } from './site-data.mjs'
 
@@ -44,6 +45,11 @@ export function prepareAssets(site, examples) {
       ))
         writeChanged(file.path, file.contents)
     }
+  }
+
+  for (const { id, title, example } of cssApiExamples()) {
+    for (const file of buildExample(example, id, `CSS API card in ${title}`, join(docsRoot, 'public')))
+      writeChanged(file.path, file.contents)
   }
 
   const pages = [

@@ -179,6 +179,8 @@ const sourceFiles = walk(root).filter(
 // date-picker and help/runtime are the narrow entries for Flow and hosts with their own runtime.
 const publicEntries = [
   'api.css',
+  'api/extract',
+  'api/runtime',
   'catalogue',
   'contract',
   'date-picker',
