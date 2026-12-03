@@ -10,6 +10,11 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Porto Faifo fonts v1.1.1
+
+Porto Faifo Sans has softer strokes at weights 700–900. The bundled Sans and Mono
+faces now report font version 1.101. Font fallback metrics are unchanged.
+
 ### CSS API cascade layer
 
 The stylesheet declares `faifo.api` after `faifo.app` and before `faifo.user`. Normal
@@ -21,6 +26,8 @@ utility declarations take precedence over component rules, and application rules
 The semantic tokens `--faifo-border-width-0`, `--faifo-border-width-1`, and
 `--faifo-border-width-2` provide zero, one-pixel, and two-pixel border widths.
 The CSS API uses them for `border-0`, `border-1`, and `border-2`.
+
+## 0.2.1
 
 ### Application-managed record form validation
 
