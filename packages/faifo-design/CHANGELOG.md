@@ -10,6 +10,12 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### FormGrid takes four columns for short values
+
+`FormGrid` accepts `columns={4}`. The group measures its own width: four columns from 64rem,
+three from 52rem, two below that, one under 28rem and on a phone. Labels stay above their
+controls. `columns` 2 and 3 are unchanged.
+
 ### CSS API typography utilities
 
 Use Tailwind-style class names for font families, numeric features, tracking,
