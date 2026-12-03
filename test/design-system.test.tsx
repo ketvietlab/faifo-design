@@ -3547,6 +3547,46 @@ test('design system: a section of a larger form lays three fields per row on its
   )
 })
 
+test('design system: a section of a larger form takes four columns only from a 64rem group', () => {
+  const items = [
+    <Field id="code-a" name="a" label="Code" width="xs" />,
+    <Field id="code-b" name="b" label="Barcode" width="xs" help="Digits only" />,
+    <Field id="code-c" name="c" label="Price" width="xs" />,
+  ]
+  const body = renderToString(<FormGrid columns={4} items={items} />).replace(/<!--k\[?-->/gu, '')
+  assert.match(body, /^<div data-ui="form-fields"><div data-ui="form-grid" data-columns="4">/u)
+  assert.equal(body.match(/data-ui="field"/gu)?.length, 3)
+  // The 2 and 3 column markup is unchanged.
+  assert.doesNotMatch(renderToString(<FormGrid columns={2} items={items} />), /data-columns/u)
+  assert.match(renderToString(<FormGrid columns={3} items={items} />), /data-columns="3"/u)
+  const css = readFileSync('packages/faifo-design/src/patterns/record-form/styles.css', 'utf8').replace(
+    /\s+/gu,
+    ' ',
+  )
+  const four = '\\[data-ui="form-fields"\\] > \\[data-ui="form-grid"\\]\\[data-columns="4"\\]'
+  // Thresholds: 52rem -> three columns, 64rem -> four; both only on desktop.
+  assert.match(
+    css,
+    new RegExp(
+      `@media \\(min-width: 48rem\\) \\{ @container form-fields \\(min-width: 52rem\\) \\{ :where\\(\\[data-faifo-design\\]\\) ${four} \\{ grid-template-columns: repeat\\(3, minmax\\(0, 1fr\\)\\);`,
+      'u',
+    ),
+  )
+  assert.match(
+    css,
+    new RegExp(
+      `@container form-fields \\(min-width: 64rem\\) \\{ :where\\(\\[data-faifo-design\\]\\) ${four} \\{ grid-template-columns: repeat\\(4, minmax\\(0, 1fr\\)\\);`,
+      'u',
+    ),
+  )
+  // The three-column rule stays scoped to data-columns="3", and a 4-column group narrower than 28rem
+  // stacks through the shared two-column rule (it is not the three-column exception).
+  assert.equal((css.match(/repeat\(4, /gu) ?? []).length, 1)
+  assert.match(css, /\[data-columns="3"\] \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/u)
+  const field = readFileSync('packages/faifo-design/src/primitives/field/styles.css', 'utf8')
+  assert.match(field, /\[data-ui="form-grid"\]:not\(\[data-columns="3"\]\)/u)
+})
+
 test('design system: a section with an id is named by its title', () => {
   const named = renderToString(<Section id="guest-2" title="Second guest" body="Fields" />).replace(
     /<!--k\[?-->/gu,
