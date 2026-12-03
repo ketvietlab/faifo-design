@@ -3575,7 +3575,7 @@ test('design system: a section of a larger form takes four columns only from a 6
   assert.match(
     css,
     new RegExp(
-      `@container form-fields \\(min-width: 64rem\\) \\{ :where\\(\\[data-faifo-design\\]\\) ${four} \\{ grid-template-columns: repeat\\(4, minmax\\(0, 1fr\\)\\);`,
+      `@media \\(min-width: 48rem\\) \\{ @container form-fields \\(min-width: 52rem\\) \\{[^@]*\\} \\} @container form-fields \\(min-width: 64rem\\) \\{ :where\\(\\[data-faifo-design\\]\\) ${four} \\{ grid-template-columns: repeat\\(4, minmax\\(0, 1fr\\)\\);`,
       'u',
     ),
   )
@@ -3584,7 +3584,11 @@ test('design system: a section of a larger form takes four columns only from a 6
   assert.equal((css.match(/repeat\(4, /gu) ?? []).length, 1)
   assert.match(css, /\[data-columns="3"\] \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/u)
   const field = readFileSync('packages/faifo-design/src/primitives/field/styles.css', 'utf8')
-  assert.match(field, /\[data-ui="form-grid"\]:not\(\[data-columns="3"\]\)/u)
+  // The narrow rule excludes only data-columns="3": a 4-column group is not an exception.
+  assert.match(
+    field.replace(/\s+/gu, ' '),
+    /@container \(max-width: 28rem\) \{[^@]*\[data-ui="form-grid"\]:not\(\[data-columns="3"\]\) \) > \* \{ grid-column: 1 \/ -1; \}/u,
+  )
 })
 
 test('design system: a section with an id is named by its title', () => {

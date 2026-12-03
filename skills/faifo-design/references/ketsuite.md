@@ -204,8 +204,10 @@ Full contract: `packages/faifo-design/README.md` "Peek beside a spatial view".
 - A form split into named `Section`s lays each section's fields with
   `FormGrid({ columns: 3, items })`. It measures its own width and takes three
   columns from 52rem on desktop, which a `default` dialog's body reaches; do
-  not enlarge the dialog for three columns. `columns: 4` is for runs of short values: four columns from 64rem, three from 52rem, two below, one under 28rem. Below that it keeps two columns,
-  and a phone stacks them. Keep labels, options and field messages short enough
+  not enlarge the dialog for three columns. Below that it keeps two columns,
+  and a phone stacks them. `columns: 4` is for runs of short values: four
+  columns from a 64rem group, three from 52rem, two below, and one column
+  under 28rem. Keep labels, options and field messages short enough
   for a third of the dialog; put explanations once in muted section text or
   the form notice. Give repeated sections an `id` so `Section` names its
   region by its title (`aria-labelledby`). Source: design-system README
