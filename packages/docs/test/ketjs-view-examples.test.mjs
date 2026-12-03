@@ -188,3 +188,72 @@ test('ketjs-view gallery and project-owner islands open, navigate, select and pr
   assert.equal(secondToast.textContent, 'This is a demo: nothing was saved.')
   assert.equal(get(document, 'output').textContent, 'Selected: Alex Chen.')
 })
+
+test('ketjs-view todo validates titles and derives the filtered tasks and completion state', async (t) => {
+  const { document, window } = preview(t, 'todo')
+  const title = /** @type {HTMLInputElement} */ (get(document, '#todo-title'))
+  const count = () => get(document, 'output').textContent
+  const tasks = () =>
+    Array.from(document.querySelectorAll('[role="listitem"] label'), (label) => label.textContent?.trim())
+  const clearDisabled = () =>
+    [...document.querySelectorAll('button')].find(
+      (button) => button.textContent?.trim() === 'Clear completed',
+    )?.disabled
+  const review = 'Review open pull requests'
+  const release = 'Write the release notes'
+  const plan = 'Plan the next sprint'
+  const toggleReview = () => /** @type {HTMLInputElement} */ (get(document, '#t1')).click()
+
+  assert.deepEqual(tasks(), [review, release, plan])
+  assert.equal(count(), '2 items left')
+  assert.equal(clearDisabled(), false)
+  for (const blank of ['', '   ']) {
+    title.value = blank
+    title.dispatchEvent(new window.Event('input', { bubbles: true }))
+    await setImmediate()
+    assert.notEqual(title.getAttribute('aria-invalid'), 'true')
+    click(document, 'Add task')
+    await setImmediate()
+    assert.equal(title.getAttribute('aria-invalid'), 'true')
+    assert.equal(
+      document.getElementById(title.getAttribute('aria-describedby') ?? '')?.textContent,
+      'Enter a task title.',
+    )
+    assert.deepEqual(tasks(), [review, release, plan])
+  }
+
+  title.value = '  Ship the demo  '
+  click(document, 'Add task')
+  await setImmediate()
+  assert.equal(title.value, '')
+  assert.notEqual(title.getAttribute('aria-invalid'), 'true')
+  assert.deepEqual(tasks(), [review, release, plan, 'Ship the demo'])
+  assert.equal(count(), '3 items left')
+  toggleReview()
+  await setImmediate()
+  assert.equal(count(), '2 items left')
+  click(document, 'Active')
+  await setImmediate()
+  assert.deepEqual(tasks(), [plan, 'Ship the demo'])
+  click(document, 'Completed')
+  await setImmediate()
+  assert.deepEqual(tasks(), [review, release])
+  toggleReview()
+  await setImmediate()
+  assert.deepEqual(tasks(), [release])
+  assert.equal(count(), '3 items left')
+  click(document, 'Clear completed')
+  await setImmediate()
+  assert.deepEqual(tasks(), [])
+  assert.match(document.body.textContent ?? '', /No tasks to show/u)
+  assert.equal(clearDisabled(), true)
+  assert.equal(count(), '3 items left')
+
+  click(document, 'All')
+  await setImmediate()
+  assert.deepEqual(tasks(), [review, plan, 'Ship the demo'])
+  click(get(document, 'form[aria-label="Delete Plan the next sprint"]'), 'Delete')
+  await setImmediate()
+  assert.deepEqual(tasks(), [review, 'Ship the demo'])
+  assert.equal(count(), '2 items left')
+})
