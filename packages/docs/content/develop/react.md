@@ -5,12 +5,14 @@ group: "Start"
 order: 4
 ---
 
-Install Faifo Design alongside React and React DOM. The React entry supports
-React and React DOM `^19.2.0`.
+In an existing React project, install Faifo Design:
 
 ```sh
-npm install faifo-design react@^19.2.0 react-dom@^19.2.0
+npm install faifo-design
 ```
+
+The React entry uses the app's existing React and React DOM installations.
+Faifo Design declares both as optional peer dependencies at `^19.2.0`.
 
 Import markup components from `faifo-design/react`. Load the stylesheet once
 and set `data-faifo-design` on the application root.

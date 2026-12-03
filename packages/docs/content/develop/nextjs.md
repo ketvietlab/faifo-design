@@ -7,13 +7,15 @@ order: 4.5
 
 ## Install
 
-In an existing Next.js project, install Faifo Design alongside compatible
-versions of React and React DOM. Faifo Design declares both as optional peer
-dependencies. The React entry supports `^19.2.0` for both packages.
+In an existing Next.js project, install Faifo Design:
 
 ```sh
-npm install faifo-design react@^19.2.0 react-dom@^19.2.0
+npm install faifo-design
 ```
+
+`faifo-design/react` uses the React and React DOM versions already installed in
+your app. Faifo Design declares both as optional peer dependencies and supports
+version 19.2 or later in the React 19 line (`^19.2.0`).
 
 The npm package works with the default App Router build. The setup below uses
 no `next.config` customization or `transpilePackages` entry.
@@ -58,9 +60,15 @@ export function FaifoInteractions() {
 
 ## Render markup on the server
 
-Import markup components such as `Button`, `Field` and `Stack` directly from
-`faifo-design/react` in a Server Component. This `app/page.tsx` also renders the
-client gallery defined below.
+`app/page.tsx` is a Server Component. Keep it free of the `'use client'` directive
+and import markup components such as `Button`, `Field` and `Stack` directly from
+`faifo-design/react`. A Server Component can render a Client Component such as
+`ProductGallery`. The import of `./product-gallery` crosses the server/client
+boundary because that module declares `'use client'`.
+
+The `<aside data-faifo-design data-theme="dark">` creates a nested Faifo scope.
+The gallery uses the dark theme inside that scope. The rest of the page follows
+the application theme.
 
 ```tsx
 import { Button, Field, Stack } from 'faifo-design/react'
