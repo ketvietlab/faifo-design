@@ -81,7 +81,7 @@ function resolveArbitrary(rows: readonly Utility[], key: string) {
   return utility ? { utility, value } : null
 }
 
-function resolveUtility(name: string) {
+function resolveUtility(name: string): { utility: Utility; value: string; keyword?: true } | null {
   const prefix = prefixes.find((item) => name === item || name.startsWith(`${item}-`))
   if (!prefix) return null
   const rows = utilities[prefix]
