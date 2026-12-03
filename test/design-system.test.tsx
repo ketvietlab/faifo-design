@@ -3165,6 +3165,29 @@ test('design system: a record holding a FaifoGrid keeps the wide measure and sta
   )
 })
 
+test('design system: a stacked record rail lays the cards of its Stack in 16rem columns', () => {
+  const css = readFileSync('packages/faifo-design/src/patterns/record-page/styles.css', 'utf8').replace(
+    /\s+/gu,
+    ' ',
+  )
+  // One column on a phone (min(100%, 16rem)); as many 16rem columns as fit on a wider stacked page.
+  const columns =
+    '\\{ grid-template-columns: repeat\\(auto-fit, minmax\\(min\\(100%, 16rem\\), 1fr\\)\\); align-items: start; column-gap: var\\(--faifo-space-8\\); \\}'
+  const stack = '\\[data-ui="record-page-aside"\\] > \\[data-ui="stack"\\]\\[data-pattern="stack"\\]'
+  const body = (width: string) =>
+    css.match(new RegExp(`@container record-page \\(max-width: ${width}\\) \\{(?<body>.*?\\}) \\}`, 'u'))
+      ?.groups?.body ?? ''
+  // The ordinary stacked rail.
+  assert.match(body('61\\.25rem'), new RegExp(`:where\\(\\[data-faifo-design\\]\\) ${stack} ${columns}`, 'u'))
+  // A record that keeps the wide measure stacks its rail earlier, with the same columns.
+  const page =
+    '\\[data-ui="record-page"\\]\\[data-has-aside="true"\\]:is\\( ?\\[data-aside-breakpoint="wide"\\], :has\\( ?\\[data-ui="record-page-body"\\] \\[data-ui="faifo-grid-island"\\] ?\\) ?\\)'
+  assert.match(body('91\\.5rem'), new RegExp(`${page} ${stack} ${columns}`, 'u'))
+  // A rail beside the record keeps its single column: the rule lives only in the stacked queries.
+  const outside = css.replace(/@container record-page \(max-width: [\d.]+rem\) \{.*?\} \}/gu, '')
+  assert.doesNotMatch(outside, /\[data-ui="record-page-aside"\] > \[data-ui="stack"\]/u)
+})
+
 test('design system: record commands follow the record identity on the page width, not the viewport', () => {
   const css = readFileSync('packages/faifo-design/src/patterns/record-page/styles.css', 'utf8').replace(
     /\s+/gu,
@@ -3316,7 +3339,15 @@ test('design system: grouped page bodies preserve explicit Stack spacing', () =>
   assert.doesNotMatch(grouped, /\[data-ui="(?:stack|grid)"\]/)
   for (const kind of ['record', 'form', 'dashboard', 'board']) {
     const styles = readFileSync(`packages/faifo-design/src/patterns/${kind}-page/styles.css`, 'utf8')
-    assert.doesNotMatch(styles, /> \[data-ui="stack"\]/)
+    const rules = [
+      ...styles.replace(/\s+/gu, ' ').matchAll(/([^{}]*> \[data-ui="stack"\][^{}]*)\{([^}]*)\}/gu),
+    ]
+    // Only a stacked record rail lays its Stack in columns; no page changes the Stack's own gap.
+    for (const [, selector = '', body = ''] of rules) {
+      assert.equal(kind, 'record', selector)
+      assert.match(selector, /\[data-ui="record-page-aside"\] > \[data-ui="stack"\]/u)
+      assert.doesNotMatch(body, /(?:^|[ ;])(?:row-)?gap:/u)
+    }
   }
 })
 

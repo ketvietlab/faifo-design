@@ -15,6 +15,13 @@ with today's identifiers, so a name below can be searched for in the current sou
 Pass `noValidate` to `RecordForm` to let a form session or another application validator
 handle submission while preserving the fields’ required semantics.
 
+### Stacked record rail in columns
+
+Once a RecordPage rail stacks, the cards of the `Stack` it holds sit side by side in as many 16rem
+columns as fit instead of one narrow column; a phone keeps one column and a rail that is a single
+card is unchanged. This holds for the ordinary stacked rail and for a record that keeps the wide
+measure (`asideBreakpoint="wide"` or a FaifoGrid in its body).
+
 ## 0.2.0
 
 ### Mobile navigation drawer scrolling
