@@ -373,3 +373,53 @@ preference where no explicit theme applies.
 
 The responsive variants reuse Faifo layout thresholds. `sm` applies above
 42rem, `md` from 48rem, `lg` from 64rem, and `xl` above 75rem.
+
+## Generate utilities on demand
+
+Load `faifo-design/styles.css` and `faifo-design/api.css` for the base layer and
+prebuilt utilities. Add the CSS API runtime when markup needs arbitrary values
+such as `p-[13px]` or variant combinations outside the prebuilt set.
+
+### Vanilla
+
+Start the runtime once from the application entry module. It scans the existing
+markup and watches added elements and class changes. Pass an element or shadow
+root as `root` to scope the scan, and pass `nonce` if your CSP requires one for
+inline styles. Call `stop()` to remove the observer and its generated stylesheet.
+
+```js
+import { start, stop } from 'faifo-design/api/runtime'
+
+start()
+// At application teardown:
+stop()
+```
+
+### ketjs-view and other server renderers
+
+Generate CSS from the rendered HTML so the first response includes the utilities.
+Add the result to a stylesheet served with the page, or to a style element in the
+head with the response nonce when applicable. Start the browser runtime on pages
+whose class lists can change after rendering.
+
+```js
+import { extractCss } from 'faifo-design/api/extract'
+
+const css = extractCss(renderedHtml)
+```
+
+### React
+
+Start once in a client entry module after the root exists, or in an application
+effect that returns `stop` for cleanup. Pass the root element to scope the scan.
+For SSR, run `extractCss` on the rendered markup and include the result in the
+initial page before hydration.
+
+During a build, the CLI accepts files and quoted globs across platforms. Source
+extraction finds complete utility tokens in literals and does not evaluate
+expressions. Extract from rendered HTML or use the browser runtime for classes
+assembled dynamically.
+
+```sh
+npx faifo-design-api 'src/**/*.{html,tsx}' --output public/utilities.css
+```

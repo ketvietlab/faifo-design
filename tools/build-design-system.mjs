@@ -41,7 +41,7 @@ try {
   copyAssets(join(root, 'packages/faifo-design/src'), stage)
   await buildDesignSystemStyles(join(stage, 'styles.css'))
   buildDesignSystemCssApi(join(stage, 'api.css'))
-  for (const cli of ['atlas-cli.js', 'layout-audit-cli.js']) chmodSync(join(stage, cli), 0o755)
+  for (const cli of ['api-cli.js', 'atlas-cli.js', 'layout-audit-cli.js']) chmodSync(join(stage, cli), 0o755)
   const dist = join(root, 'packages/faifo-design/dist')
   rmSync(dist, { recursive: true, force: true })
   cpSync(stage, dist, { recursive: true })

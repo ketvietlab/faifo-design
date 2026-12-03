@@ -29,6 +29,7 @@
     "prepack": "npm run build --prefix ../.."
   },
   "bin": {
+    "faifo-design-api": "./dist/api-cli.js",
     "faifo-design-atlas": "./dist/atlas-cli.js",
     "faifo-design-layout-audit": "./dist/layout-audit-cli.js"
   },
@@ -62,6 +63,14 @@
       "default": "./dist/runtime/index.js"
     },
     "./api.css": "./dist/api.css",
+    "./api/extract": {
+      "types": "./dist/api/extract.d.ts",
+      "default": "./dist/api/extract.js"
+    },
+    "./api/runtime": {
+      "types": "./dist/api/runtime.d.ts",
+      "default": "./dist/api/runtime.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/foundations/tokens.css",
     "./catalogue/styles.css": "./dist/catalogue/styles.css",

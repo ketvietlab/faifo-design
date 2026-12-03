@@ -10,6 +10,12 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Dynamic CSS utilities
+
+Generate CSS for arbitrary values and variant combinations in the browser with
+`faifo-design/api/runtime`, or extract it during server rendering or builds with
+`faifo-design/api/extract` and the `faifo-design-api` CLI.
+
 ### Prebuilt CSS API stylesheet
 
 Import `faifo-design/api.css` with `faifo-design/styles.css` to use token-backed utilities
