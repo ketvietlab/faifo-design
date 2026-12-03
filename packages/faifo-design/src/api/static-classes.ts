@@ -18,7 +18,10 @@ function baseClasses(): ReadonlySet<string> {
           if (row.negative) names.add(`-${prefix}-${fraction}`)
         }
       }
-      if (row.key !== undefined) names.add(prefix)
+      if (row.key !== undefined) {
+        names.add(prefix)
+        if (row.negative) names.add(`-${prefix}`)
+      }
       for (const key of row.keywords ?? []) names.add(`${prefix}-${key}`)
       for (const scale of row.scales ?? []) {
         for (const key of Object.keys(tokenScales[scale])) {

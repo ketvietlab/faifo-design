@@ -16,11 +16,25 @@ The CSS API accepts arbitrary properties and variants, slash fractions, color op
 font size with line height, and trailing important modifiers. Added the `2xl`
 viewport breakpoint, viewport ranges and named container queries.
 
+### CSS API watch and check modes
+
+Run `faifo-design-api --watch --output <file>` beside a dev server to regenerate
+CSS when matching inputs change. Use `--check --output <file>` to fail a CI check
+when the generated stylesheet is missing or stale.
+
 ### FormGrid takes four columns for short values
 
 `FormGrid` accepts `columns={4}`. The group measures its own width: four columns from 64rem,
 three from 52rem, two below that, one under 28rem and on a phone. Labels stay above their
 controls. `columns` 2 and 3 are unchanged.
+
+### CSS API typography utilities
+
+Use Tailwind-style class names for font families, numeric features, tracking,
+text wrapping and clamping, decorations, list markers and text shadows.
+Named scales use Faifo semantic tokens. The stylesheet ships common named
+classes, with arbitrary values and additional numeric forms available through
+the runtime and extraction tools.
 
 ## 0.4.0
 

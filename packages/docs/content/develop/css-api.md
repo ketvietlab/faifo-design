@@ -156,6 +156,51 @@ assembled dynamically.
 npx faifo-design-api 'src/**/*.{html,tsx}' --output public/utilities.css
 ```
 
+## Using while developing
+
+Keep the extractor running beside your dev server. Watch mode builds immediately
+and regenerates the stylesheet when a matching file changes, appears, or is
+removed. Quote globs so the CLI can find new files as you work. The CLI writes
+the stylesheet only when its contents change.
+
+For ketjs-view, put the generated file in your site's public directory and link
+to it from the document head, for example with
+`<link rel="stylesheet" href="/faifo-utilities.css">`. Run the following npm
+scripts in separate terminals with `npm run css:watch` and `npm run dev`.
+
+```json
+{
+  "scripts": {
+    "dev": "ket-view dev",
+    "css:watch": "faifo-design-api --watch -o public/faifo-utilities.css \"pages/**/*.{html,tsx}\""
+  }
+}
+```
+
+For a Vite or Next.js project, combine the dev server and the watcher with a
+project-local dev dependency such as `concurrently`. In this Vite example,
+import `./faifo-utilities.css` from your entry module after the Faifo stylesheet.
+
+```json
+{
+  "scripts": {
+    "dev": "concurrently --kill-others npm:css:watch npm:dev:server",
+    "dev:server": "vite",
+    "css:watch": "faifo-design-api -w -o src/faifo-utilities.css \"src/**/*.{html,js,jsx,ts,tsx}\""
+  }
+}
+```
+
+For Next.js, set `dev:server` to `next dev`, point the glob and output at your
+source tree, and import the generated stylesheet from the root layout (App
+Router) or custom App (Pages Router). Run the extraction command once without
+`--watch` before starting either dev server so it can resolve the initial CSS
+import. Run the same one-shot command before production builds, or add
+`--check` to verify that an existing stylesheet is current in CI.
+
+If your classes are assembled at runtime, use `faifo-design/api/runtime`
+to generate CSS for the classes present in the browser.
+
 ## Cascade order
 
 For normal declarations, precedence increases from left to right.
@@ -195,6 +240,27 @@ Select **Review steps** to open the native disclosure.
 ### React example
 
 {{css-api-preview:react}}
+
+## Typography utilities
+
+| Group | Classes and syntax |
+| --- | --- |
+| Font family and style | `font-sans`, `font-serif`, `font-mono`, `italic`, `not-italic`, `font-stretch-condensed`, `font-stretch-75%`, `antialiased`, `subpixel-antialiased` |
+| Numeric features | `normal-nums`, `ordinal`, `slashed-zero`, `lining-nums`, `oldstyle-nums`, `proportional-nums`, `tabular-nums`, `diagonal-fractions`, `stacked-fractions` |
+| Spacing and alignment | `tracking-tighter` through `tracking-widest`, `indent-4`, `-indent-px`, `align-middle`, `align-[0.2em]` |
+| Case and overflow | `uppercase`, `lowercase`, `capitalize`, `normal-case`, `truncate`, `text-ellipsis`, `text-clip`, `line-clamp-2`, `line-clamp-none` |
+| Wrapping and hyphenation | `text-wrap`, `text-nowrap`, `text-balance`, `text-pretty`, `whitespace-pre-wrap`, `break-all`, `wrap-break-word`, `wrap-anywhere`, `hyphens-auto` |
+| Decoration | `underline`, `overline`, `line-through`, `no-underline`, `decoration-accent`, `decoration-dotted`, `decoration-2`, `decoration-auto`, `decoration-from-font`, `underline-offset-4` |
+| Lists | `list-none`, `list-disc`, `list-decimal`, `list-inside`, `list-outside`, `list-image-none`, `list-image-[url(marker.svg)]` |
+| Text shadows | `text-shadow-2xs` through `text-shadow-lg`, `text-shadow-none`, `text-shadow-accent`, `text-shadow-[0_1px_2px_currentColor]` |
+
+Named font-stretch classes use percentage values, such as 75% for
+`font-stretch-condensed`. The prebuilt stylesheet includes the named typography
+scales and keywords, including `line-clamp-1` through `line-clamp-6` and `line-clamp-none`. Generate
+rules for higher clamp counts, numeric font stretch percentages, indent or
+decoration values outside the prebuilt scales, arbitrary values, and custom
+properties. For ambiguous custom properties, use a type hint such as
+`decoration-(length:--rule-width)` or `font-(family-name:--display-family)`.
 
 ## Class reference
 

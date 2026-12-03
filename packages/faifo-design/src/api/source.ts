@@ -68,7 +68,7 @@ function* candidates(input: string): Iterable<string> {
   }
 }
 
-export function extractSources(sources: Iterable<string>): string {
+export function extractSourceRules(sources: Iterable<string>): DynamicRule[] {
   const rules = new Map<string, DynamicRule>()
   for (const source of sources) {
     for (const name of candidates(source)) {
@@ -77,5 +77,9 @@ export function extractSources(sources: Iterable<string>): string {
       if (rule) rules.set(name, rule)
     }
   }
-  return stylesheet([...rules.values()].sort(compareRules))
+  return [...rules.values()].sort(compareRules)
+}
+
+export function extractSources(sources: Iterable<string>): string {
+  return stylesheet(extractSourceRules(sources))
 }

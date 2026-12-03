@@ -27,6 +27,14 @@
     </div>
   </section>
   <p id="syntax-result">Waiting</p>
+  <section class="p-4 text-sm">
+    <h1 class="uppercase tracking-wide" id="typography-case">Typography utilities</h1>
+    <p class="w-16 truncate" id="typography-truncate">Quarterly operations review</p>
+    <p class="w-16 line-clamp-2" id="typography-clamp">Compare shipment dates, plan warehouse capacity, and confirm dispatch schedules with the operations team.</p>
+    <p class="underline decoration-dotted" id="typography-decoration">Status pending</p>
+    <ul class="list-disc list-inside" id="typography-list"><li>Review shipment dates</li></ul>
+    <p class="ordinal tabular-nums" id="typography-numeric">3rd quarter</p>
+  </section>
   <p id="result">Waiting</p>
   <script type="module">
     import { start } from '../packages/faifo-design/dist/api/runtime.js'
@@ -42,7 +50,20 @@
     const user = style('user').paddingTop
     const light = style('light').backgroundColor
     const dark = style('dark').backgroundColor
-    const pass = component !== utility && utility === '16px' && user === '3px' &&
+    const clamp = style('typography-clamp')
+    const truncate = style('typography-truncate')
+    const heading = style('typography-case')
+    const decoration = style('typography-decoration')
+    const numeric = style('typography-numeric').fontVariantNumeric
+    const typographyPass = truncate.textOverflow === 'ellipsis' &&
+      get('typography-truncate').scrollWidth > get('typography-truncate').clientWidth &&
+      clamp.webkitLineClamp === '2' && clamp.webkitBoxOrient === 'vertical' &&
+      get('typography-clamp').scrollHeight > get('typography-clamp').clientHeight &&
+      heading.textTransform === 'uppercase' && parseFloat(heading.letterSpacing) > 0 &&
+      decoration.textDecorationLine === 'underline' && decoration.textDecorationStyle === 'dotted' &&
+      style('typography-list').listStyleType === 'disc' &&
+      numeric.includes('ordinal') && numeric.includes('tabular-nums')
+    const pass = typographyPass && component !== utility && utility === '16px' && user === '3px' &&
       light !== dark && light !== 'rgba(0, 0, 0, 0)' && dark !== 'rgba(0, 0, 0, 0)'
     const width = get('syntax-demo').getBoundingClientRect().width
     const parent = get('query-demo').getBoundingClientRect().width
@@ -54,7 +75,7 @@
     const syntaxPass = Math.abs(width - (wide ? parent : parent / 2)) < 1 &&
       display === (frame >= 448 ? 'flex' : 'block') && background.includes('/ 0.5') && padding === '8px'
     get('syntax-result').textContent = `${syntaxPass ? 'PASS' : 'FAIL'} | viewport ${innerWidth} | width ${width}/${parent} | container ${display} | background ${background} | child padding ${padding} | 2xl ${wide}`
-    get('result').textContent = `${pass ? 'PASS' : 'FAIL'} | component ${component} | utility ${utility} | user ${user} | light ${light} | dark ${dark}`
+    get('result').textContent = `${pass ? 'PASS' : 'FAIL'} | typography ${typographyPass ? 'PASS' : 'FAIL'} | component ${component} | utility ${utility} | user ${user} | light ${light} | dark ${dark}`
   </script>
 </body>
 </html>
