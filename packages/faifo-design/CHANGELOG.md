@@ -10,6 +10,16 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### RelationSelect leaves a refused submit's focus on the first invalid control
+
+When a submit is refused, a required `relationSelect` now takes the focus only when it is the
+first invalid control of its form, in form order, and then keeps it. Before, every empty required
+picker opened its list and focused itself, so the last one won: with two empty pickers the second
+one's list showed, a picker after an empty input took the focus from it, and an empty input after
+the picker took the focus back from it. The picker no longer opens its list on an error; it
+focuses its trigger, or the input of the `tags` presentation, which had no focus before. This
+holds for the ketjs-view island, `mountRelationSelect` and `RelationSelectIsland`.
+
 ### Mermaid Live Editor flowchart colors
 
 The shared Mermaid runtime uses `redux-color` in light mode and

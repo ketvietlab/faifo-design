@@ -13,3 +13,15 @@ export const restoreRelationSelectionFocus = <Active extends ActiveTarget>(
   trigger.focus({ preventScroll: true })
   return true
 }
+
+type ValidatedControl = { willValidate?: boolean; validity?: { valid: boolean } }
+// The control a refused submit reports: the first invalid one of the form, in form order, the way
+// the browser picks it. A control outside a form is its own.
+export const firstInvalidControl = (control: { form: { elements: ArrayLike<unknown> } | null }): unknown => {
+  if (!control.form) return control
+  for (const element of Array.from(control.form.elements)) {
+    const candidate = element as ValidatedControl
+    if (candidate.willValidate && candidate.validity && !candidate.validity.valid) return element
+  }
+  return control
+}
