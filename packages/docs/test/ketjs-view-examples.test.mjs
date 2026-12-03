@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { setImmediate } from 'node:timers/promises'
+import { setImmediate, setTimeout } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { JSDOM } from 'jsdom'
 import { buildExample, readExample } from '../site/examples.mjs'
@@ -24,6 +24,8 @@ function preview(t, scenario) {
   })
   t.after(() => dom.window.close())
   const { document } = dom.window
+  // This session clones JSON values. Keep their prototypes inside the browser realm.
+  dom.window.eval('globalThis.structuredClone = (value) => JSON.parse(JSON.stringify(value))')
   dom.window.eval(Buffer.from(script.contents).toString())
   return { document, window: dom.window }
 }
@@ -49,10 +51,10 @@ function click(root, label) {
   button.click()
 }
 
-test('ketjs-view project form validates required fields and saves a valid edit', (t) => {
-  const { document } = preview(t, 'form')
+test('ketjs-view project form displays contract and server issues and commits a valid edit', async (t) => {
+  const { document, window } = preview(t, 'form')
   const form = /** @type {HTMLFormElement} */ (get(document, '#project-form'))
-  const status = get(document, '#save-status')
+  const status = () => get(document, '#save-status').textContent
   const name = /** @type {HTMLInputElement} */ (get(form, 'input[name="name"]'))
   const email = /** @type {HTMLInputElement} */ (get(form, 'input[name="email"]'))
   const owner = /** @type {HTMLSelectElement} */ (get(form, 'select[name="owner"]'))
@@ -64,26 +66,49 @@ test('ketjs-view project form validates required fields and saves a valid edit',
   )
   assert.equal(dueDate.type, 'date')
   assert.equal(dueDate.required, false)
+  /** @param {string} id */
+  const error = (id) => get(form, `#${id}-error`).textContent?.trim()
   click(form, 'Save project')
-  assert.equal(form.checkValidity(), false)
-  assert.equal(status.textContent, '')
+  await setImmediate()
+  assert.equal(error('project-name'), 'Enter a project name.')
+  assert.equal(error('project-email'), 'Enter a contact email.')
+  assert.equal(name.getAttribute('aria-invalid'), 'true')
+  assert.match(name.getAttribute('aria-describedby') ?? '', /project-name-error/u)
+  assert.equal(status(), '')
 
-  name.value = 'Website refresh'
+  name.value = 'Support portal'
   email.value = 'invalid'
+  email.dispatchEvent(new window.Event('input', { bubbles: true }))
   click(form, 'Save project')
-  assert.equal(email.validity.typeMismatch, true)
-  assert.equal(status.textContent, '')
+  await setImmediate()
+  assert.equal(error('project-email'), 'Enter a valid email address.')
+  assert.equal(status(), '')
 
   email.value = 'project@example.test'
+  email.dispatchEvent(new window.Event('input', { bubbles: true }))
   click(form, 'Save project')
-  assert.equal(status.textContent, 'Saved project: Website refresh.')
+  assert.equal(form.getAttribute('aria-busy'), 'true')
+  assert.equal(get(form, 'button[type="submit"]').textContent?.trim(), 'Saving project…')
+  await setTimeout(400)
+  assert.equal(error('project-name'), 'A project with this name already exists.')
+  assert.equal(document.activeElement, name)
+  assert.equal(status(), '')
+
+  name.value = 'Website refresh'
+  name.dispatchEvent(new window.Event('input', { bubbles: true }))
+  assert.equal(form.querySelector('#project-name-error'), null)
+  click(form, 'Save project')
+  await setTimeout(400)
+  assert.equal(status(), 'Saved project: Website refresh.')
+  assert.equal(form.getAttribute('aria-busy'), 'false')
 })
 
 test('ketjs-view project list combines text and status filters and explains the demo export', async (t) => {
   const { document, window } = preview(t, 'list')
   const table = get(document, 'table')
+  const results = get(document, 'output[aria-label="List results"]')
   const names = () =>
-    [...table.querySelectorAll('tbody tr td:first-child')].map((cell) => cell.textContent?.trim())
+    [...table.querySelectorAll('tbody tr td:nth-child(2)')].map((cell) => cell.textContent?.trim())
   assert.deepEqual(names(), [
     'Website refresh',
     'Mobile onboarding',
@@ -92,6 +117,7 @@ test('ketjs-view project list combines text and status filters and explains the 
     'Billing audit',
     'Design system rollout',
   ])
+  assert.equal(results.textContent?.trim(), '6 of 6 projects · 0 selected')
   const search = /** @type {HTMLInputElement} */ (get(document, 'input[aria-label="Search projects"]'))
   search.value = 'Alex Chen'
   search.dispatchEvent(new window.Event('input', { bubbles: true }))
@@ -105,6 +131,17 @@ test('ketjs-view project list combines text and status filters and explains the 
   click(document, 'Done')
   await setImmediate()
   assert.deepEqual(names(), ['Support portal'])
+  assert.equal(results.textContent?.trim(), '1 of 6 projects · 0 selected')
+  const project = /** @type {HTMLInputElement} */ (
+    get(document, 'input[aria-label="Select project: Support portal"]')
+  )
+  project.click()
+  assert.equal(results.textContent?.trim(), '1 of 6 projects · 1 selected')
+  click(document, 'Clear filters')
+  await setImmediate()
+  assert.deepEqual(names(), ['Website refresh', 'Support portal'])
+  assert.equal(results.textContent?.trim(), '2 of 6 projects · 0 selected')
+
   click(document, 'Export projects')
   assert.equal(get(document, '[data-ui="toast-title"]').textContent, 'this is a demo')
 })
@@ -123,7 +160,9 @@ test('ketjs-view gallery and project-owner islands open, navigate, select and pr
   click(document, 'Project owner')
   click(document, 'Priya Nair')
   await setImmediate()
-  assert.equal(get(document, 'output').textContent, 'Selected: Priya Nair.')
+  const gallery = get(document, '#project-gallery').closest('[data-ui="section"]')
+  assert.ok(gallery)
+  assert.equal(get(gallery, 'output').textContent, 'Selected: Priya Nair.')
 
   click(document, 'Project owner')
   click(document, 'Alex Chen')
@@ -136,6 +175,85 @@ test('ketjs-view gallery and project-owner islands open, navigate, select and pr
   owner.dispatchEvent(new window.Event('input', { bubbles: true }))
   click(document, 'Create “Casey Morgan”')
   await setImmediate()
-  assert.equal(get(document, '[data-ui="toast-title"]').textContent, 'This is a demo: nothing was saved.')
+  const firstToast = get(document, '[data-ui="toast-title"]')
+  assert.equal(firstToast.textContent, 'This is a demo: nothing was saved.')
+  click(document, 'Project owner')
+  const nextOwner = /** @type {HTMLInputElement} */ (get(document, 'input[aria-label="Search owners"]'))
+  nextOwner.value = 'Casey Morgan'
+  nextOwner.dispatchEvent(new window.Event('input', { bubbles: true }))
+  click(document, 'Create “Casey Morgan”')
+  await setImmediate()
+  const secondToast = get(document, '[data-ui="toast-title"]')
+  assert.notEqual(secondToast, firstToast)
+  assert.equal(secondToast.textContent, 'This is a demo: nothing was saved.')
   assert.equal(get(document, 'output').textContent, 'Selected: Alex Chen.')
+})
+
+test('ketjs-view todo validates titles and derives the filtered tasks and completion state', async (t) => {
+  const { document, window } = preview(t, 'todo')
+  const title = /** @type {HTMLInputElement} */ (get(document, '#todo-title'))
+  const count = () => get(document, 'output').textContent
+  const tasks = () =>
+    Array.from(document.querySelectorAll('[role="listitem"] label'), (label) => label.textContent?.trim())
+  const clearDisabled = () =>
+    [...document.querySelectorAll('button')].find(
+      (button) => button.textContent?.trim() === 'Clear completed',
+    )?.disabled
+  const review = 'Review open pull requests'
+  const release = 'Write the release notes'
+  const plan = 'Plan the next sprint'
+  const toggleReview = () => /** @type {HTMLInputElement} */ (get(document, '#t1')).click()
+
+  assert.deepEqual(tasks(), [review, release, plan])
+  assert.equal(count(), '2 items left')
+  assert.equal(clearDisabled(), false)
+  for (const blank of ['', '   ']) {
+    title.value = blank
+    title.dispatchEvent(new window.Event('input', { bubbles: true }))
+    await setImmediate()
+    assert.notEqual(title.getAttribute('aria-invalid'), 'true')
+    click(document, 'Add task')
+    await setImmediate()
+    assert.equal(title.getAttribute('aria-invalid'), 'true')
+    assert.equal(
+      document.getElementById(title.getAttribute('aria-describedby') ?? '')?.textContent,
+      'Enter a task title.',
+    )
+    assert.deepEqual(tasks(), [review, release, plan])
+  }
+
+  title.value = '  Ship the demo  '
+  click(document, 'Add task')
+  await setImmediate()
+  assert.equal(title.value, '')
+  assert.notEqual(title.getAttribute('aria-invalid'), 'true')
+  assert.deepEqual(tasks(), [review, release, plan, 'Ship the demo'])
+  assert.equal(count(), '3 items left')
+  toggleReview()
+  await setImmediate()
+  assert.equal(count(), '2 items left')
+  click(document, 'Active')
+  await setImmediate()
+  assert.deepEqual(tasks(), [plan, 'Ship the demo'])
+  click(document, 'Completed')
+  await setImmediate()
+  assert.deepEqual(tasks(), [review, release])
+  toggleReview()
+  await setImmediate()
+  assert.deepEqual(tasks(), [release])
+  assert.equal(count(), '3 items left')
+  click(document, 'Clear completed')
+  await setImmediate()
+  assert.deepEqual(tasks(), [])
+  assert.match(document.body.textContent ?? '', /No tasks to show/u)
+  assert.equal(clearDisabled(), true)
+  assert.equal(count(), '3 items left')
+
+  click(document, 'All')
+  await setImmediate()
+  assert.deepEqual(tasks(), [review, plan, 'Ship the demo'])
+  click(get(document, 'form[aria-label="Delete Plan the next sprint"]'), 'Delete')
+  await setImmediate()
+  assert.deepEqual(tasks(), [review, 'Ship the demo'])
+  assert.equal(count(), '2 items left')
 })
