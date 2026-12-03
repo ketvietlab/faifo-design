@@ -51,7 +51,8 @@ Sizing, basis and inset utilities accept fractions such as `w-1/2`, `basis-2/3`
 and `-inset-1/4`. Color utilities accept an opacity modifier after `/`
 such as `bg-surface/50`, `text-primary/[0.3]` or `border-x/(--o)`.
 The color comes from the active theme and the custom opacity property uses a
-percentage. Use `text-sm/6` for a spacing-token line height or
+percentage. Faifo treats `border-x/(--o)` as an opacity modifier on the default
+inline border color. Use `border-x-primary/(--o)` to name a color explicitly. Use `text-sm/6` for a spacing-token line height or
 `text-sm/[1.2]` for a unitless line height.
 
 Set a CSS property with `[mask-type:luminance]` or `[--my-var:10px]`.
@@ -70,7 +71,9 @@ preference where no explicit theme applies.
 
 Viewport variants use the [Faifo layout thresholds](#responsive-variants).
 `2xl:` starts at 96rem. Use `max-lg:` below 64rem and `md:max-lg:` for
-the range from 48rem to below 64rem. Use `min-[900px]:` and `max-[600px]:`
+the range from 48rem to below 64rem. The legacy `sm:` and `xl:` breakpoints
+start above 42rem and 75rem. Their `max-*` counterparts include the threshold.
+Use `min-[900px]:` and `max-[600px]:`
 for one-off widths.
 
 Give a parent `@container` and use `@md:flex` on a descendant. To query a

@@ -179,19 +179,88 @@ function declarationsFor(input: string, important: boolean): Record<string, stri
 
 const selectorAnchor = /\\.|"[^"\\]*(?:\\.[^"\\]*)*"|'[^'\\]*(?:\\.[^'\\]*)*'|&/g
 
+// A bare type selector followed by one colon is also the shape of a declaration.
+const bareTypeAndPseudo = /^[a-z_-][\w-]*:([\w-]+)$/i
+const simplePseudos = new Set([
+  'active',
+  'after',
+  'any-link',
+  'autofill',
+  'before',
+  'blank',
+  'checked',
+  'current',
+  'default',
+  'defined',
+  'disabled',
+  'empty',
+  'enabled',
+  'first-child',
+  'first-letter',
+  'first-line',
+  'first-of-type',
+  'focus',
+  'focus-visible',
+  'focus-within',
+  'fullscreen',
+  'future',
+  'heading',
+  'host',
+  'hover',
+  'indeterminate',
+  'in-range',
+  'interest-source',
+  'interest-target',
+  'invalid',
+  'last-child',
+  'last-of-type',
+  'link',
+  'local-link',
+  'modal',
+  'only-child',
+  'only-of-type',
+  'open',
+  'optional',
+  'out-of-range',
+  'past',
+  'paused',
+  'picture-in-picture',
+  'placeholder-shown',
+  'playing',
+  'popover-open',
+  'read-only',
+  'read-write',
+  'required',
+  'root',
+  'scope',
+  'seeking',
+  'stalled',
+  'target',
+  'target-within',
+  'user-invalid',
+  'user-valid',
+  'valid',
+  'visited',
+  'volume-locked',
+])
+
 function arbitrarySelector(value: string, selector: string): string | null {
   const branches = splitOutside(value, ',')
-  if (!branches || branches.some((branch) => !branch.trim() || /^[>+~]|[>+~]$/.test(branch.trim())))
-    return null
-  const selectors = branches.map((branch) => {
+  if (!branches) return null
+  const selectors = []
+  for (const branch of branches) {
+    const input = branch.trim()
+    if (!input || /^[>+~]|[>+~]$/.test(input)) return null
+    const pseudo = bareTypeAndPseudo.exec(input)?.[1].toLowerCase()
+    if (pseudo && !simplePseudos.has(pseudo) && !pseudo.startsWith('-')) return null
     let anchored = false
-    const replaced = branch.trim().replace(selectorAnchor, (token) => {
+    const replaced = input.replace(selectorAnchor, (token) => {
       if (token !== '&') return token
       anchored = true
       return selector
     })
-    return anchored ? replaced : `${selector}:is(${replaced})`
-  })
+    selectors.push(anchored ? replaced : `${selector}:is(${replaced})`)
+  }
   return selectors.length === 1 ? selectors[0] : `:is(${selectors.join(',')})`
 }
 

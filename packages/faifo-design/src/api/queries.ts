@@ -46,13 +46,14 @@ export function resolveQuery(variant: string): Query | null {
   const widths: Readonly<Record<string, string>> = container ? containerWidths : viewportWidths
   const named = Object.hasOwn(widths, size) ? widths[size] : undefined
   const width = named ?? (bound || container ? bracketValue(size) : null)
-  if (!width || (!container && bound === 'min' && named)) return null
+  if (!width) return null
   const match = dimension.exec(width)
   const math = /^(?:calc|min|max|clamp)\(.+\)$/i.test(width)
   if (match ? !Number.isFinite(Number(match[1])) || (!match[2] && Number(match[1]) !== 0) : !math) return null
 
   const max = bound === 'max'
-  const comparison = max ? '<' : '>='
+  const exclusiveMin = !container && named && responsiveQueries[size]?.startsWith('(width > ')
+  const comparison = max ? (exclusiveMin ? '<=' : '<') : '>='
   const condition = !container && named && !max ? responsiveQueries[size] : `(width ${comparison} ${width})`
   const viewportLayer = named ? breakpointLayer(size) : 'viewport-min'
   const layer = container ? `container-${max ? 'max' : 'min'}` : max ? 'viewport-max' : viewportLayer
