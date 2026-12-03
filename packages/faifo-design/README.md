@@ -39,7 +39,9 @@ import {
 
 Load `faifo-design/styles.css` and put `data-faifo-design` on the
 application root. Components own their markup and `data-ui` hooks; applications
-provide business data and translated labels.
+provide business data and translated labels. For token-backed utility classes on
+application markup, also import `faifo-design/api.css`. See the
+[styles guide](../docs/content/develop/styles.md#prebuilt-css-api) for available variants.
 
 ### HTML strings
 

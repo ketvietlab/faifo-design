@@ -1,6 +1,10 @@
 {
   "schemaVersion": "faifo-design.inventory-policy.v1",
   "entryPoints": {
+    "./api.css": {
+      "owner": "Foundations",
+      "decision": "Ship token-backed application utilities in an optional prebuilt stylesheet."
+    },
     "./react": {
       "owner": "Components",
       "decision": "Render shared markup components as React elements and mount standalone islands in React hosts.",

@@ -326,6 +326,26 @@ and renders its own components:
 - Search your CSS for `!important`, hex colours and numeric `z-index`: each is a sign that a
   token or a component was skipped.
 
+## Prebuilt CSS API
+
+Load the optional utility stylesheet alongside the main stylesheet:
+
+```css
+@import "faifo-design/styles.css";
+@import "faifo-design/api.css";
+```
+
+Use utilities on application markup, for example `class="grid gap-4 md:gap-6 bg-surface"`.
+The stylesheet includes the named scale and keyword utilities, including supported
+negative values. It includes `sm:`, `md:`, `lg:` and `xl:` for display, flex, grid,
+position, overflow, spacing and sizing, and `hover:`, `focus-visible:` and
+`disabled:` for color. Named colors follow the active theme through their tokens.
+
+The prebuilt stylesheet includes base classes and the single variants listed above.
+Arbitrary values, custom property syntax, important modifiers and stacked variants
+are part of the grammar below and require generated rules. Normal utility declarations
+take precedence over component styles, and declarations in `faifo.user` can override them.
+
 ## CSS API grammar
 
 Faifo Design uses unprefixed utility classes. Named scale values such as `p-4`,
