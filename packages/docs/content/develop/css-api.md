@@ -173,6 +173,26 @@ Select **Review steps** to open the native disclosure.
 
 {{css-api-preview:react}}
 
+## Typography utilities
+
+| Group | Classes and syntax |
+| --- | --- |
+| Font family and style | `font-sans`, `font-serif`, `font-mono`, `italic`, `not-italic`, `font-stretch-condensed`, `font-stretch-75%`, `antialiased`, `subpixel-antialiased` |
+| Numeric features | `normal-nums`, `ordinal`, `slashed-zero`, `lining-nums`, `oldstyle-nums`, `proportional-nums`, `tabular-nums`, `diagonal-fractions`, `stacked-fractions` |
+| Spacing and alignment | `tracking-tighter` through `tracking-widest`, `indent-4`, `-indent-px`, `align-middle`, `align-[0.2em]` |
+| Case and overflow | `uppercase`, `lowercase`, `capitalize`, `normal-case`, `truncate`, `text-ellipsis`, `text-clip`, `line-clamp-2`, `line-clamp-none` |
+| Wrapping and hyphenation | `text-wrap`, `text-nowrap`, `text-balance`, `text-pretty`, `whitespace-pre-wrap`, `break-all`, `wrap-break-word`, `wrap-anywhere`, `hyphens-auto` |
+| Decoration | `underline`, `overline`, `line-through`, `no-underline`, `decoration-accent`, `decoration-dotted`, `decoration-2`, `decoration-auto`, `decoration-from-font`, `underline-offset-4` |
+| Lists | `list-none`, `list-disc`, `list-decimal`, `list-inside`, `list-outside`, `list-image-none`, `list-image-[url(marker.svg)]` |
+| Text shadows | `text-shadow-2xs` through `text-shadow-lg`, `text-shadow-none`, `text-shadow-accent`, `text-shadow-[0_1px_2px_currentColor]` |
+
+The prebuilt stylesheet includes the named typography scales and keywords,
+including `line-clamp-1` through `line-clamp-6` and `line-clamp-none`. Generate
+rules for higher clamp counts, numeric font stretch percentages, indent or
+decoration values outside the prebuilt scales, arbitrary values, and custom
+properties. For ambiguous custom properties, use a type hint such as
+`decoration-(length:--rule-width)` or `font-(family-name:--display-family)`.
+
 ## Class reference
 
 The tables use the same utility definitions and token scales as the CSS API

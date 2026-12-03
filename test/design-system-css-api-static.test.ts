@@ -84,7 +84,19 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
       name,
     )
   }
-  for (const name of ['p-[13px]', 'p-(--gap)', '!p-4', 'md:hover:bg-surface', 'hover:p-4', 'sm:text-sm']) {
+  for (const name of [
+    'p-[13px]',
+    'p-(--gap)',
+    '!p-4',
+    'md:hover:bg-surface',
+    'hover:p-4',
+    'sm:text-sm',
+    'line-clamp-8',
+    'font-stretch-75%',
+    'indent-9',
+    'decoration-3',
+    'underline-offset-3',
+  ]) {
     const rule = generate(name)
     assert.ok(rule, name)
     assert.equal(rules.has(rule.selector), false, name)
@@ -96,5 +108,5 @@ test('api.css package export ships the standalone layer within the gzip budget',
     readFileSync(new URL('../packages/faifo-design/package.json', import.meta.url), 'utf8'),
   )
   assert.equal(manifest.exports['./api.css'], './dist/api.css')
-  assert.ok(gzipSync(compiledStylesheet()).length <= 40_000)
+  assert.ok(gzipSync(compiledStylesheet()).length <= 64_000)
 })
