@@ -380,9 +380,14 @@ Load `faifo-design/styles.css` and `faifo-design/api.css` for the base layer and
 prebuilt utilities. Add the CSS API runtime when markup needs arbitrary values
 such as `p-[13px]` or variant combinations outside the prebuilt set.
 
+Base, state and responsive utilities share the same cascade order across
+`api.css`, server-extracted CSS and browser-generated CSS. At the `md`
+breakpoint, `md:p-4` takes precedence over `p-[13px]`.
+
 ### Vanilla
 
-Start the runtime once from the application entry module. It scans the existing
+The runtime observes one root at a time. Starting it again replaces the active
+observer and removes its generated stylesheet. It scans the existing
 markup and watches added elements and class changes. Pass an element or shadow
 root as `root` to scope the scan, and pass `nonce` if your CSP requires one for
 inline styles. Call `stop()` to remove the observer and its generated stylesheet.
@@ -410,10 +415,36 @@ const css = extractCss(renderedHtml)
 
 ### React
 
-Start once in a client entry module after the root exists, or in an application
-effect that returns `stop` for cleanup. Pass the root element to scope the scan.
-For SSR, run `extractCss` on the rendered markup and include the result in the
-initial page before hydration.
+Start the runtime in a client effect after React mounts the root element.
+
+```jsx
+import { useEffect, useRef } from 'react'
+import { start, stop } from 'faifo-design/api/runtime'
+
+export function App() {
+  const root = useRef(null)
+
+  useEffect(() => {
+    start({ root: root.current })
+    return stop
+  }, [])
+
+  return <main ref={root} className="p-[13px] md:p-4">Overview</main>
+}
+```
+
+For server-rendered React, include the extracted CSS after the Faifo stylesheets
+in the initial response. The client effect observes classes added after hydration.
+
+```jsx
+import { renderToString } from 'react-dom/server'
+import { extractCss } from 'faifo-design/api/extract'
+import { App } from './App.js'
+
+const html = renderToString(<App />)
+const css = extractCss(html)
+// Send html in the document body and css in a stylesheet linked from the head.
+```
 
 During a build, the CLI accepts files and quoted globs across platforms. Source
 extraction finds complete utility tokens in literals and does not evaluate

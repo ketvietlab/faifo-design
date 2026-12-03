@@ -1,6 +1,10 @@
-import { classTokens, dynamicRules, stylesheet } from './stylesheet.ts'
+import { classTokens, compareRules, type DynamicRule, dynamicRule, stylesheet } from './stylesheet.ts'
 
 const classAttribute = /\s(?:class|className)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\x60{}]+))/g
+const markupStart = /^\s*<(?:!--|!doctype\b|[a-z][\w:-]*(?=[\s/>]))/i
+const markupToken = /<!--[\s\S]*?(?:-->|$)|<([a-z][\w:-]*)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^"'<>])*)>/gi
+const htmlAttribute = /([^\s"'=<>`/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g
+const rawTextTags = new Set(['iframe', 'noembed', 'noframes', 'script', 'style', 'textarea', 'title', 'xmp'])
 const literal = /(["'`])((?:\\[\s\S]|(?!\1)[^\\])*?)\1/g
 const entities: Readonly<Record<string, string>> = {
   amp: '&',
@@ -22,7 +26,32 @@ function decodeAttribute(value: string): string {
   })
 }
 
+function* htmlCandidates(input: string): Iterable<string> {
+  const tokens = new RegExp(markupToken)
+  for (let match = tokens.exec(input); match; match = tokens.exec(input)) {
+    if (!match[1]) continue
+    const tag = match[1].toLowerCase()
+    const attributes = new Set<string>()
+    for (const [, name, doubleQuoted, singleQuoted, unquoted] of match[2].matchAll(htmlAttribute)) {
+      const lower = name.toLowerCase()
+      if (attributes.has(lower)) continue
+      attributes.add(lower)
+      if (lower === 'class')
+        yield* classTokens(decodeAttribute(doubleQuoted ?? singleQuoted ?? unquoted ?? ''))
+    }
+    if (rawTextTags.has(tag)) {
+      const end = new RegExp(`</${tag}(?=[\\s/>])[^>]*>`, 'gi')
+      end.lastIndex = tokens.lastIndex
+      tokens.lastIndex = end.exec(input) ? end.lastIndex : input.length
+    }
+  }
+}
+
 function* candidates(input: string): Iterable<string> {
+  if (markupStart.test(input)) {
+    yield* htmlCandidates(input)
+    return
+  }
   // Mask markup attributes before scanning string literals so encoded HTML isn't
   // interpreted a second time as JavaScript source.
   const source = input.replace(classAttribute, (attribute) => ' '.repeat(attribute.length))
@@ -40,13 +69,13 @@ function* candidates(input: string): Iterable<string> {
 }
 
 export function extractSources(sources: Iterable<string>): string {
-  const rules = new Map<string, string[]>()
+  const rules = new Map<string, DynamicRule>()
   for (const source of sources) {
     for (const name of candidates(source)) {
       if (rules.has(name)) continue
-      const generated = dynamicRules(name)
-      if (generated.length) rules.set(name, generated)
+      const rule = dynamicRule(name)
+      if (rule) rules.set(name, rule)
     }
   }
-  return stylesheet(rules)
+  return stylesheet([...rules.values()].sort(compareRules))
 }

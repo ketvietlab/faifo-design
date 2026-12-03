@@ -5,12 +5,16 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { generate as printCss, parse } from 'css-tree'
 import { JSDOM, VirtualConsole } from 'jsdom'
 import { extractCss } from '../packages/faifo-design/src/api/extract.ts'
 import { start, stop } from '../packages/faifo-design/src/api/runtime.ts'
 
 const markup =
   '<main><div class="grid md:p-4 p-[13px] hover:bg-[#0a0] md:grid-cols-[1fr_2fr] p-[13px]"></div></main>'
+const normalize = (css: string) => printCss(parse(css))
+const cssom = (style: HTMLStyleElement) =>
+  normalize(Array.from(style.sheet?.cssRules ?? [], (rule) => rule.cssText).join('\n'))
 const flush = () => new Promise<void>((resolve) => queueMicrotask(resolve))
 
 test('the browser and Node generate the same CSS and track new, unique utilities', async () => {
@@ -42,14 +46,19 @@ test('the browser and Node generate the same CSS and track new, unique utilities
     root.append(removed)
     removed.remove()
     await flush()
-    assert.equal(style.textContent, extractCss(root.outerHTML))
-    assert.match(style.textContent, /padding:var\(--x\);/)
-    assert.doesNotMatch(style.textContent, /98px|99px/)
+    assert.equal(style.textContent, extractCss(markup))
+    const serverStyle = document.createElement('style')
+    serverStyle.textContent = extractCss(root.outerHTML)
+    document.head.append(serverStyle)
+    assert.equal(cssom(style), cssom(serverStyle))
+    serverStyle.remove()
+    assert.match(cssom(style), /padding:var\(--x\)/)
+    assert.doesNotMatch(cssom(style), /98px|99px/)
     assert.equal(document.head.querySelectorAll('style').length, 1)
 
     root.querySelector('section')?.remove()
     await flush()
-    assert.match(style.textContent, /background-color:#0a0;/)
+    assert.match(cssom(style), /background-color:rgb\(0,170,0\)/)
     start({ root })
     assert.equal(document.head.querySelectorAll('style').length, 1)
     assert.ok(!style.isConnected)
@@ -70,6 +79,31 @@ test('extractCss reads encoded HTML class values and static source literals', ()
   assert.match(extractCss(html), /padding:13px;/)
   assert.match(extractCss(html), /background-color:#0a0;/)
   assert.equal(extractCss(`const nothing = \`p-[\${size}px]\``), '')
+})
+
+test('responsive utilities cascade from the base through increasing breakpoints', () => {
+  const css = extractCss('<div class="lg:p-[24px] p-[13px] md:p-[20px] sm:p-[16px] hover:p-[15px]"></div>')
+  assert.deepEqual(
+    css
+      .trim()
+      .split('\n')
+      .slice(1)
+      .map((line) => /padding:(\d+)px/.exec(line)?.[1]),
+    ['13', '15', '16', '20', '24'],
+  )
+  assert.match(
+    css,
+    /faifo\.api\.base,faifo\.api\.state,faifo\.api\.sm,faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl;/,
+  )
+})
+
+test('rendered HTML extracts class attributes and ignores text, other attributes, and raw content', () => {
+  const html = `<!doctype html>
+    <!-- <span class="p-[1px]"> -->
+    <p title=' class="p-[2px]"' CLASS="p-[13px]">Use "p-[7px]".</p>
+    <script>let example = '<div class="p-[8px]">';</script>
+    <textarea><div class="p-[9px]"></textarea>`
+  assert.equal(extractCss(html), extractCss('<p class="p-[13px]"></p>'))
 })
 
 test('the CLI expands globs, deduplicates input, and writes CSS or help', () => {

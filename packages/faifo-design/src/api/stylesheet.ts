@@ -1,3 +1,4 @@
+import { apiLayerOrder, layerRule, utilityLayer } from './cascade.ts'
 import { generate, type GeneratedUtility } from './index.ts'
 import { staticClasses } from './static-classes.ts'
 
@@ -21,14 +22,21 @@ function serialize({ selector, declarations, variants }: GeneratedUtility): stri
   return rules
 }
 
-export function dynamicRules(className: string): string[] {
-  if (staticClasses.has(className)) return []
-  const utility = generate(className)
-  return utility ? serialize(utility) : []
+export type DynamicRule = { readonly name: string; readonly priority: number; readonly css: string }
+
+export function dynamicRule(name: string): DynamicRule | undefined {
+  if (staticClasses.has(name)) return
+  const utility = generate(name)
+  if (!utility) return
+  const priority = utilityLayer(utility)
+  return { name, priority, css: layerRule(priority, serialize(utility).join('')) }
 }
 
-export function stylesheet(rules: ReadonlyMap<string, string[]>): string {
-  if (!rules.size) return ''
-  const css = [...rules.keys()].sort().flatMap((name) => rules.get(name) ?? [])
-  return `@layer faifo.api{\n${css.join('\n')}\n}\n`
+export function compareRules(a: DynamicRule, b: DynamicRule): number {
+  return a.priority - b.priority || (a.name < b.name ? -1 : Number(a.name > b.name))
+}
+
+export function stylesheet(rules: readonly DynamicRule[]): string {
+  if (!rules.length) return ''
+  return `${apiLayerOrder}\n${rules.map(({ css }) => css).join('\n')}\n`
 }

@@ -14,7 +14,8 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 Generate CSS for arbitrary values and variant combinations in the browser with
 `faifo-design/api/runtime`, or extract it during server rendering or builds with
-`faifo-design/api/extract` and the `faifo-design-api` CLI.
+`faifo-design/api/extract` and the `faifo-design-api` CLI. Prebuilt and generated
+utilities share cascade layers for base, state and responsive variants.
 
 ### Prebuilt CSS API stylesheet
 
