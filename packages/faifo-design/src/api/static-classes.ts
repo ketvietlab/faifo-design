@@ -1,11 +1,53 @@
-import { generate } from './index.ts'
-import { responsiveQueries, tokenScales, utilities } from './utilities.ts'
+import { tokenScales, utilities } from './utilities.ts'
 
-const layoutProperty =
-  /^(?:display$|flex(?:-|$)|grid(?:-|$)|align-|justify-|place-|order$|(?:row-|column-)?gap$|padding|margin|(?:min-|max-)?(?:width|height)$|position$|inset|top$|right$|bottom$|left$|overflow)/
-const stateVariants = ['hover', 'focus-visible', 'disabled']
-const breakpoints = Object.keys(responsiveQueries)
-const colorProperties = new Set(['color', 'background-color', 'border-color'])
+// Keep the responsive subset limited to layout classes available in 0.4.0.
+const staticBreakpoints = ['sm', 'md', 'lg', 'xl']
+const staticResponsiveClasses = new Set(
+  `flex inline-flex grid inline-grid block inline inline-block contents flow-root table hidden
+  flex-auto flex-initial flex-none flex-row flex-row-reverse flex-col flex-col-reverse
+  flex-wrap flex-wrap-reverse flex-nowrap grow grow-0 shrink shrink-0 order
+  items-start items-end items-center items-baseline items-stretch
+  self-auto self-start self-end self-center self-baseline self-stretch
+  justify-start justify-end justify-center justify-between justify-around justify-evenly justify-stretch
+  content-start content-end content-center content-between content-around content-evenly content-stretch
+  place-items-start place-items-end place-items-center place-items-stretch
+  justify-items-start justify-items-end justify-items-center justify-items-stretch
+  justify-self-auto justify-self-start justify-self-end justify-self-center justify-self-stretch
+  grid-cols-none grid-cols-subgrid grid-rows-none grid-rows-subgrid
+  grid-flow-row grid-flow-col grid-flow-dense grid-flow-row-dense grid-flow-col-dense
+  auto-cols-auto auto-cols-min auto-cols-max auto-rows-auto auto-rows-min auto-rows-max
+  col-auto col-start-auto col-end-auto row-auto row-start-auto row-end-auto
+  basis-auto basis-full w-screen h-screen`.split(/\s+/),
+)
+const marginPrefixes = ['m', 'mx', 'my', 'mt', 'mr', 'mb', 'ml']
+const dimensionPrefixes = ['w', 'h', 'min-w', 'max-w', 'min-h', 'max-h']
+
+for (const prefix of [
+  'gap',
+  'gap-x',
+  'gap-y',
+  'p',
+  'px',
+  'py',
+  'pt',
+  'pr',
+  'pb',
+  'pl',
+  'basis',
+  ...marginPrefixes,
+  ...dimensionPrefixes,
+]) {
+  for (const key of Object.keys(tokenScales.space)) staticResponsiveClasses.add(`${prefix}-${key}`)
+}
+for (const prefix of marginPrefixes) {
+  staticResponsiveClasses.add(`${prefix}-auto`)
+  for (const key of Object.keys(tokenScales.space)) staticResponsiveClasses.add(`-${prefix}-${key}`)
+}
+for (const prefix of dimensionPrefixes) {
+  for (const key of ['full', 'min', 'max', 'fit', prefix.startsWith('max-') ? 'none' : 'auto']) {
+    staticResponsiveClasses.add(`${prefix}-${key}`)
+  }
+}
 
 function baseClasses(): ReadonlySet<string> {
   const names = new Set<string>()
@@ -31,25 +73,12 @@ function baseClasses(): ReadonlySet<string> {
 }
 
 function collectStaticClasses(): ReadonlySet<string> {
-  const base = baseClasses()
-  const variants = new Map([...stateVariants, ...breakpoints].map((variant) => [variant, [] as string[]]))
-  for (const name of base) {
-    const rule = generate(name)
-    if (!rule) throw new Error(`Invalid static CSS API class: ${name}`)
-    // Border dividers set a style as well as widths. Use any declaration to recognize layout.
-    const properties = Object.keys(rule.declarations)
-    const names = properties.some((property) => colorProperties.has(property))
-      ? stateVariants
-      : properties.some(
-            (property) =>
-              layoutProperty.test(property) ||
-              /^(?:aspect-ratio|border-(?:inline-|top|bottom)|--faifo-api-(?:space|divide))/.test(property),
-          )
-        ? breakpoints
-        : []
-    for (const variant of names) variants.get(variant)?.push(`${variant}:${name}`)
-  }
-  return new Set([...base, ...[...variants.values()].flat()])
+  const base = [...baseClasses()]
+  const responsive = base.filter((name) => staticResponsiveClasses.has(name))
+  return new Set([
+    ...base,
+    ...staticBreakpoints.flatMap((variant) => responsive.map((name) => `${variant}:${name}`)),
+  ])
 }
 
 /** Exact class names shipped in api.css, in stylesheet order. */

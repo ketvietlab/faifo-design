@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { gzipSync } from 'node:zlib'
 import { generate as printCss, parse } from 'css-tree'
+import { extractCss } from '../packages/faifo-design/src/api/extract.ts'
 import { generate } from '../packages/faifo-design/src/api/index.ts'
 import { staticClasses } from '../packages/faifo-design/src/api/static-classes.ts'
 import { buildDesignSystemCssApi } from '../tools/build-design-system-css-api.mjs'
@@ -67,15 +68,7 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
     return names[seed % names.length]
   })
-  sample.push(
-    'sm:grid',
-    'md:-mx-4',
-    'lg:w-screen',
-    'xl:gap-4',
-    'hover:bg-surface',
-    'focus-visible:text-accent',
-    'disabled:border-transparent',
-  )
+  sample.push('sm:grid', 'md:-mx-4', 'lg:w-screen', 'xl:gap-4', 'grid-cols-3', 'space-x-4', 'divide-y-2')
   for (const name of sample) {
     const rule = generate(name)
     assert.ok(rule, name)
@@ -97,6 +90,34 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
     const rule = generate(name)
     assert.ok(rule, name)
     assert.equal(rules.has(rule.selector), false, name)
+  }
+})
+
+test('only existing layout classes ship responsive variants in api.css', () => {
+  for (const name of ['sm:grid', 'md:grid-cols-subgrid', 'lg:-mx-4', 'xl:gap-4', 'sm:w-screen']) {
+    assert.equal(staticClasses.has(name), true, name)
+    assert.equal(extractCss(`<div class="${name}"></div>`), '', name)
+  }
+
+  for (const name of [
+    'md:grid-cols-3',
+    'lg:col-span-2',
+    'md:space-x-4',
+    'sm:divide-y-2',
+    'xl:size-8',
+    'md:w-dvh',
+    'sm:max-w-xs',
+    'md:relative',
+    'lg:overflow-hidden',
+    'hover:bg-surface',
+    'focus-visible:text-accent',
+    'disabled:border-transparent',
+    '2xl:p-4',
+  ]) {
+    const rule = generate(name)
+    assert.ok(rule, name)
+    assert.equal(staticClasses.has(name), false, name)
+    assert.ok(extractCss(`<div class="${name}"></div>`).includes(rule.selector), name)
   }
 })
 

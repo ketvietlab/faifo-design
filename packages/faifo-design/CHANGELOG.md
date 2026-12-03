@@ -15,6 +15,9 @@ with today's identifiers, so a name below can be searched for in the current sou
 Added grid tracks and placement, logical spacing and insets, child spacing and
 dividers, sizing and aspect ratios, layout and alignment utilities, screen-reader
 visibility, and a responsive container. The `2xl:` variant starts at 96rem.
+The prebuilt stylesheet includes base utility classes and `sm:` through `xl:`
+for the display, flexbox, grid, gap, margin, padding and sizing classes from
+0.4.0. Generate other variants through the runtime or extractor.
 
 ## 0.4.0
 

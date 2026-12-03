@@ -21,15 +21,18 @@ Load the optional utility stylesheet alongside the main stylesheet:
 ```
 
 Use utilities on application markup, for example `class="grid gap-4 md:gap-6 bg-surface"`.
-The stylesheet includes the named scale and keyword utilities, including supported
-negative values. It includes `sm:`, `md:`, `lg:` and `xl:` for display, flex, grid,
-position, overflow, spacing and sizing, and `hover:`, `focus-visible:` and
-`disabled:` for color. Named colors follow the active theme through their tokens.
+The stylesheet includes named base classes, including supported negative
+values. It also includes `sm:`, `md:`, `lg:` and `xl:` for the display, flexbox,
+grid, gap, margin, padding and sizing classes shipped in 0.4.0. Examples include
+`md:grid`, `lg:-mx-4` and `xl:w-screen`. Named colors follow the active theme
+through their tokens.
 
-The prebuilt stylesheet includes base classes and the single variants listed above.
-Arbitrary values, custom property syntax, important modifiers and stacked variants
-are part of the grammar below and require generated rules. Normal utility declarations
-take precedence over component styles, and declarations in `faifo.user` can override them.
+Generate CSS for responsive variants of newer classes such as `md:col-span-2`,
+for responsive positioning and overflow, and for all `2xl:` and state variants.
+Arbitrary values, custom property syntax, important modifiers and stacked
+variants also require generated rules. Normal utility declarations take
+precedence over component styles, and declarations in `faifo.user` can override
+them.
 
 ## Class syntax
 
@@ -43,10 +46,9 @@ For a class that can set more than one property, use a type hint such as
 
 `border`, `rounded` and `shadow` use Faifo's default width, radius and shadow
 tokens. Pair `border` with `border-solid` when the element has no border style.
-`w-screen` and `h-screen` use the viewport width and height. Numeric flex
-values, grid counts, spans and fractions use explicit bracket values in this
-release, for example `flex-[1]`, `grid-cols-[repeat(3,minmax(0,1fr))]`,
-`col-[span_2]` and `w-[50%]`.
+`w-screen` and `h-screen` use the viewport width and height. Numeric flex values,
+grid counts and spans accept names such as `flex-1`, `grid-cols-3` and
+`col-span-2`. Use a bracket value such as `w-[50%]` for a fractional width.
 
 Use `-m-4` for negative margin and `!p-4` for an important declaration. Stack
 variants with colons, for example `md:hover:bg-accent`. State variants include
