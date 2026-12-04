@@ -1,8 +1,19 @@
+import { generate } from '../../faifo-design/src/api/index.ts'
 import { responsiveQueries, tokenScales, utilities } from '../../faifo-design/src/api/utilities.ts'
+import { cssApiCorpus } from './css-api-corpus.mjs'
 import { examplePlatforms, readExample } from './examples.mjs'
 
 /** @param {string} value */
 const code = (value) => `\`${value}\``
+
+export function cssApiCoverage() {
+  const rows = Object.entries(cssApiCorpus).map(([group, entries]) => {
+    const supported = entries.filter(({ className }) => generate(className) !== null).length
+    const coverage = supported === entries.length ? 'Supported' : supported ? 'Partial' : 'Unavailable'
+    return `| ${group} | ${coverage} | ${supported} of ${entries.length} |`
+  })
+  return ['| Group | Coverage | Classes generated |', '| --- | --- | ---: |', ...rows].join('\n')
+}
 
 export function cssApiReference() {
   const utilityRows = Object.entries(utilities).flatMap(([prefix, rows]) =>

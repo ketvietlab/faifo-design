@@ -17,9 +17,9 @@ function ReleaseCard() {
   return (
     <article
       ref={card}
-      className="grid gap-2 rounded border border-solid border-line bg-surface p-[13px] md:p-6"
+      className="grid gap-2 rounded border border-solid border-line bg-surface p-[13px] shadow-sm md:grid-cols-2 md:p-6"
     >
-      <h2 className="text-md font-semibold">Release checklist</h2>
+      <h2 className="text-balance text-md font-semibold">Release checklist</h2>
       <details>
         <summary className="hover:text-accent focus-visible:text-accent">Review steps</summary>
         <p className="mt-2 text-ink-secondary">Check the changelog and verify the package build.</p>
