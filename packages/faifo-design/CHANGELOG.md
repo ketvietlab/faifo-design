@@ -34,6 +34,16 @@ The prebuilt stylesheet preserves all static classes from 0.4.0 and adds the
 named base classes for the new layout utilities. New classes ship in documented
 static groups or are generated on demand through the runtime or extractor.
 
+### CSS API supports directional borders, backgrounds and effects
+
+The utility stylesheet and generator now support physical and logical borders
+and radii, outlines, composable rings and shadows, gradient stops, filters,
+backdrop filters and blend modes. Named values use Faifo theme tokens. Open-ended
+numbers and arbitrary values are available through the runtime and extractor.
+Existing `shadow` sizes keep their semantic token values and now emit a
+composed `box-shadow` so they can render alongside rings and inset shadows.
+Border styles also emit a local value that directional borders can reuse.
+
 ### CSS API watch and check modes
 
 Run `faifo-design-api --watch --output <file>` beside a dev server to regenerate

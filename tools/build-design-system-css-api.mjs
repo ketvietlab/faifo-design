@@ -4,11 +4,11 @@ import { generate } from '../packages/faifo-design/src/api/index.ts'
 import {
   compareRules,
   generatedRule,
+  propertyRules,
   serializeUtilityBody,
   stylesheet,
 } from '../packages/faifo-design/src/api/stylesheet.ts'
 import { staticClasses } from '../packages/faifo-design/src/api/static-classes.ts'
-import { apiPropertyRules } from '../packages/faifo-design/src/api/utilities.ts'
 
 const styles = new URL('../packages/faifo-design/src/styles.css', import.meta.url)
 
@@ -43,7 +43,7 @@ function staticStylesheet() {
     )
     return layerRule(priority, `\n${rules.join('\n')}\n`)
   })
-  return `${apiLayerOrder}\n${apiPropertyRules}\n${css.join('\n')}\n`
+  return `${apiLayerOrder}\n${propertyRules}\n${css.join('\n')}\n`
 }
 
 /**

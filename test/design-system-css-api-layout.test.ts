@@ -160,7 +160,7 @@ test('CSS API layout: spacing and dividers select direct non-hidden children wit
       'divide-y-4',
       '.divide-y-4',
       'border-bottom-width',
-      'calc(4px * (1 - var(--faifo-api-divide-y-reverse, 0)))',
+      'calc(var(--faifo-border-width-4) * (1 - var(--faifo-api-divide-y-reverse, 0)))',
     ],
     ['divide-y-reverse', '.divide-y-reverse', '--faifo-api-divide-y-reverse', '1'],
     ['divide-line', '.divide-line', 'border-color', 'var(--faifo-color-line)'],

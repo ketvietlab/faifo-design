@@ -135,6 +135,11 @@ export const tokenScales = {
     '4xl': '--faifo-line-4xl',
   },
   radius: {
+    none: '--faifo-radius-none',
+    '2xs': '--faifo-radius-2xs',
+    '2xl': '--faifo-radius-2xl',
+    '3xl': '--faifo-radius-3xl',
+    '4xl': '--faifo-radius-4xl',
     xs: '--faifo-radius-xs',
     sm: '--faifo-radius-sm',
     md: '--faifo-radius-md',
@@ -152,6 +157,32 @@ export const tokenScales = {
     dialog: '--faifo-shadow-dialog',
     control: '--faifo-shadow-control',
     'control-highlight': '--faifo-shadow-control-highlight',
+    '2xs': '--faifo-shadow-2xs',
+    lg: '--faifo-shadow-lg',
+    xl: '--faifo-shadow-xl',
+    '2xl': '--faifo-shadow-2xl',
+  },
+  blur: {
+    xs: '--faifo-blur-xs',
+    sm: '--faifo-blur-sm',
+    md: '--faifo-blur-md',
+    lg: '--faifo-blur-lg',
+    xl: '--faifo-blur-xl',
+    '2xl': '--faifo-blur-2xl',
+    '3xl': '--faifo-blur-3xl',
+  },
+  insetShadow: {
+    '2xs': '--faifo-inset-shadow-2xs',
+    xs: '--faifo-inset-shadow-xs',
+    sm: '--faifo-inset-shadow-sm',
+  },
+  dropShadow: {
+    xs: '--faifo-drop-shadow-xs',
+    sm: '--faifo-drop-shadow-sm',
+    md: '--faifo-drop-shadow-md',
+    lg: '--faifo-drop-shadow-lg',
+    xl: '--faifo-drop-shadow-xl',
+    '2xl': '--faifo-drop-shadow-2xl',
   },
   opacity: {
     pending: '--faifo-opacity-pending',
@@ -160,6 +191,8 @@ export const tokenScales = {
     '0': '--faifo-border-width-0',
     '1': '--faifo-border-width-1',
     '2': '--faifo-border-width-2',
+    '4': '--faifo-border-width-4',
+    '8': '--faifo-border-width-8',
   },
   layer: {
     base: '--faifo-layer-base',
@@ -175,3 +208,31 @@ export const tokenScales = {
     'local-edge': '--faifo-layer-local-edge',
   },
 } as const
+
+export const shadowRecipes: Readonly<Record<string, string>> = {
+  '--faifo-shadow-xs': '0 1px 2px light-dark(rgb(24 26 31 / 8%), rgb(0 0 0 / 32%))',
+  '--faifo-shadow-sm':
+    '0 1px 2px light-dark(rgb(24 26 31 / 7%), rgb(0 0 0 / 30%)), 0 2px 6px -1px light-dark(rgb(24 26 31 / 9%), rgb(0 0 0 / 34%))',
+  '--faifo-shadow-md':
+    '0 2px 4px -2px light-dark(rgb(24 26 31 / 8%), rgb(0 0 0 / 32%)), 0 8px 20px -4px light-dark(rgb(24 26 31 / 14%), rgb(0 0 0 / 42%))',
+  '--faifo-shadow-popover':
+    '0 2px 6px -2px light-dark(rgb(24 26 31 / 10%), rgb(0 0 0 / 38%)), 0 12px 32px -6px light-dark(rgb(24 26 31 / 20%), rgb(0 0 0 / 54%))',
+  '--faifo-shadow-float': 'var(--faifo-shadow-popover)',
+  '--faifo-shadow-dialog':
+    '0 4px 12px -4px light-dark(rgb(24 26 31 / 12%), rgb(0 0 0 / 42%)), 0 24px 56px -12px light-dark(rgb(24 26 31 / 30%), rgb(0 0 0 / 64%))',
+  '--faifo-shadow-control': '0 1px 1px light-dark(rgb(24 26 31 / 6%), rgb(0 0 0 / 26%))',
+  '--faifo-shadow-control-highlight': 'inset 0 1px 0 rgb(255 255 255 / 14%)',
+  '--faifo-inset-shadow-2xs': 'inset 0 1px 0 var(--faifo-color-line)',
+  '--faifo-inset-shadow-xs': 'inset 0 1px 1px var(--faifo-color-line)',
+  '--faifo-inset-shadow-sm': 'inset 0 2px 4px var(--faifo-color-line)',
+  '--faifo-drop-shadow-xs': '0 1px 1px var(--faifo-color-line)',
+  '--faifo-drop-shadow-sm': '0 1px 2px var(--faifo-color-line)',
+  '--faifo-drop-shadow-md': '0 2px 3px var(--faifo-color-line)',
+  '--faifo-drop-shadow-lg': '0 4px 4px var(--faifo-color-line)',
+  '--faifo-drop-shadow-xl': '0 6px 6px var(--faifo-color-line)',
+  '--faifo-drop-shadow-2xl': '0 12px 8px var(--faifo-color-line)',
+  '--faifo-shadow-2xs': 'var(--faifo-shadow-control)',
+  '--faifo-shadow-lg': 'var(--faifo-shadow-popover)',
+  '--faifo-shadow-xl': 'var(--faifo-shadow-float)',
+  '--faifo-shadow-2xl': 'var(--faifo-shadow-dialog)',
+}
