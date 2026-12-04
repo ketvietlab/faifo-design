@@ -16,6 +16,13 @@ Added transitions, animations and composable transforms, plus cursor, touch,
 scroll snap, table, SVG, generated content and containment utilities. Transitions
 and animations respect the user's reduced-motion preference.
 
+### CSS API syntax for responsive layouts and custom styles
+
+The CSS API accepts arbitrary properties and variants, slash fractions, color opacity,
+font size with line height, and trailing important modifiers. Added the `2xl`
+viewport breakpoint, viewport ranges and named container queries. Opacity
+modifiers also work on text decoration and text shadow colors.
+
 ### CSS API layout utilities
 
 Added grid tracks and placement, logical spacing and insets, child spacing and
@@ -24,6 +31,16 @@ visibility, and a responsive container. The `2xl:` variant starts at 96rem.
 The prebuilt stylesheet preserves all static classes from 0.4.0 and adds the
 named base classes for the new layout utilities. New classes ship in documented
 static groups or are generated on demand through the runtime or extractor.
+
+### CSS API supports directional borders, backgrounds and effects
+
+The utility stylesheet and generator now support physical and logical borders
+and radii, outlines, composable rings and shadows, gradient stops, filters,
+backdrop filters and blend modes. Named values use Faifo theme tokens. Open-ended
+numbers and arbitrary values are available through the runtime and extractor.
+Existing `shadow` sizes keep their semantic token values and now emit a
+composed `box-shadow` so they can render alongside rings and inset shadows.
+Border styles also emit a local value that directional borders can reuse.
 
 ### CSS API watch and check modes
 

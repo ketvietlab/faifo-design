@@ -160,7 +160,7 @@ test('CSS API layout: spacing and dividers select direct non-hidden children wit
       'divide-y-4',
       '.divide-y-4',
       'border-bottom-width',
-      'calc(4px * (1 - var(--faifo-api-divide-y-reverse, 0)))',
+      'calc(var(--faifo-border-width-4) * (1 - var(--faifo-api-divide-y-reverse, 0)))',
     ],
     ['divide-y-reverse', '.divide-y-reverse', '--faifo-api-divide-y-reverse', '1'],
     ['divide-line', '.divide-line', 'border-color', 'var(--faifo-color-line)'],
@@ -200,5 +200,11 @@ test('CSS API layout: rejects unsupported named values and validates the 2xl var
   }
   const rule = generate('2xl:grid-cols-4')
   assert.equal(rule?.selector, String.raw`.\32 xl\:grid-cols-4`)
-  assert.deepEqual(rule?.variants, [{ name: '2xl', atRulePaths: [['@media (min-width: 96rem)']] }])
+  assert.deepEqual(rule?.variants, [
+    {
+      name: '2xl',
+      atRulePaths: [['@media (min-width: 96rem)']],
+      query: { atRule: '@media (min-width: 96rem)', layer: 'bp-2xl', unit: 'rem', width: 96 },
+    },
+  ])
 })

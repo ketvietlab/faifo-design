@@ -30,8 +30,8 @@ active theme through their tokens.
 New classes ship in documented static groups or are generated on demand. New
 named layout base classes such as `col-span-2` are prebuilt. Generate additional
 variants such as `md:col-span-2` and all `2xl:` variants through the extractor or
-runtime. Arbitrary values, custom property syntax, important modifiers and
-stacked variants also require generated rules. Normal utility declarations take
+runtime. Fractions, slash modifiers, container queries, arbitrary syntax, important
+modifiers and stacked variants also require generated rules. Normal utility declarations take
 precedence over component styles, and declarations in `faifo.user` can override
 them.
 
@@ -49,9 +49,25 @@ For a class that can set more than one property, use a type hint such as
 tokens. Pair `border` with `border-solid` when the element has no border style.
 `w-screen` and `h-screen` use the viewport width and height. Numeric flex values,
 grid counts and spans accept names such as `flex-1`, `grid-cols-3` and
-`col-span-2`. Use a bracket value such as `w-[50%]` for a fractional width.
+`col-span-2`. Use a fraction such as `w-1/2` or `size-1/2` for half the available size.
 
-Use `-m-4` for negative margin and `!p-4` for an important declaration. Stack
+Sizing, basis and inset utilities accept fractions such as `w-1/2`, `basis-2/3`
+and `-inset-1/4`. Color utilities accept an opacity modifier after `/`
+such as `bg-surface/50`, `text-primary/[0.3]`, `decoration-accent/50`,
+`text-shadow-ink/50` or `border-x/(--o)`.
+The color comes from the active theme and the custom opacity property uses a
+percentage. Use CSS-wide keywords such as `inherit` without an opacity modifier.
+Faifo treats `border-x/(--o)` as an opacity modifier on the default
+inline border color. Use `border-x-primary/(--o)` to name a color explicitly. Use `text-sm/6` for a spacing-token line height or
+`text-sm/[1.2]` for a unitless line height.
+
+Set a CSS property with `[mask-type:luminance]` or `[--my-var:10px]`.
+Arbitrary selector variants use `&` for the utility's element, as in
+`[&>*]:p-2` or `[&:nth-child(3)]:p-2`. Use `_` for spaces and stack
+variants left to right, for example `md:[&>*]:hover:p-2`. Arbitrary
+conditional variants can wrap the rule, as in `[@media(min-width:900px)]:p-2`.
+
+Use `-m-4` for negative margin and `p-4!` or `!p-4` for an important declaration. Stack
 variants with colons, for example `md:hover:bg-accent`. State variants include
 `hover`, `focus`, `focus-visible`, `active` and `disabled`. Boolean ARIA
 variants such as `aria-expanded` match the attribute value `true`.
@@ -59,7 +75,18 @@ variants such as `aria-expanded` match the attribute value `true`.
 `dark` follows Faifo's root and scoped theme settings and uses the system
 preference where no explicit theme applies.
 
-The responsive variants reuse [Faifo layout thresholds](#responsive-variants).
+Viewport variants use the [Faifo layout thresholds](#responsive-variants).
+`2xl:` starts at 96rem. Use `max-lg:` below 64rem and `md:max-lg:` for
+the range from 48rem to below 64rem. The legacy `sm:` and `xl:` breakpoints
+start above 42rem and 75rem. Their `max-*` counterparts include the threshold.
+Use `min-[900px]:` and `max-[600px]:`
+for one-off widths.
+
+Give a parent `@container` and use `@md:flex` on a descendant. To query a
+specific ancestor, give it `@container/card` and use `@sm/card:p-2` on a
+descendant. `@sm`, `@md`, `@lg`, `@xl` and `@2xl` start at 24rem,
+28rem, 32rem, 36rem and 42rem respectively. Use `@sm:@max-lg:` for a
+bounded range, and `@min-[475px]:` or `@max-[960px]/card:` for custom widths.
 
 ## Generate utilities on demand
 
@@ -193,14 +220,16 @@ For normal declarations, precedence increases from left to right.
 
 Within `faifo.api`, a matching state variant outranks a plain responsive variant,
 which outranks a base utility. Plain responsive variants increase in precedence
-from `sm` to `2xl`. State variants follow the same breakpoint order, starting
-with states that have no breakpoint. The order of classes in the markup does
-not change this priority.
+in this order: viewport upper bounds, named viewport minimums from `sm`
+through `2xl`, arbitrary viewport minimums, container upper bounds, container
+minimums, and arbitrary conditional variants. Within a layer and unit,
+minimums increase and upper bounds decrease in width. A range takes the
+highest layer of its bounds. State variants follow the same order, starting
+with states that have no query. Class order in the markup has no effect on this priority.
 
 The layer order reverses for important declarations. Faifo places important
 utilities in separate sublayers so they still follow base, responsive, then
-state precedence within the utility API. Put `!` after the variant prefixes,
-as in `md:hover:!p-6`.
+state precedence within the utility API. Write `md:hover:p-6!` or `md:hover:!p-6`.
 
 ## Build a card
 
@@ -220,6 +249,36 @@ Select **Review steps** to open the native disclosure.
 ### React example
 
 {{css-api-preview:react}}
+
+## Borders, backgrounds and effects
+
+| Group | Examples |
+| --- | --- |
+| Side and axis borders | `border-b border-b-line`, `border-x-2`, `border-s-dashed` |
+| Edge and corner radii | `rounded-t-lg`, `rounded-ss-sm`, `rounded-br-[13px]`, `rounded-none` |
+| Outlines | `outline-2 outline-dashed outline-focus outline-offset-2`, `outline-hidden` |
+| Rings and shadows | `ring-2 ring-accent ring-offset-2 ring-offset-surface shadow-md`, `inset-ring-1`, `inset-shadow-sm`, `drop-shadow-sm` |
+| Backgrounds and blends | `bg-cover bg-top-right bg-no-repeat`, `bg-clip-padding`, `bg-origin-content`, `bg-blend-multiply`, `mix-blend-screen` |
+| Gradients | `bg-linear-to-r from-accent-soft via-surface via-40% to-surface-subtle`, `bg-linear-45`, `bg-radial`, `bg-conic` |
+| Filters | `blur-sm brightness-75`, `backdrop-blur-md backdrop-saturate-150`, `filter-none` |
+
+Borders on a side or axis default to a solid style. Use `border-b-dashed` to change
+just that side. A ring defaults to the Faifo focus-ring color. Combine ring, inset
+ring and shadow sizes on the same element. A shadow color utility re-colors a
+named shadow size, for example `shadow-md shadow-accent`. When writing an
+arbitrary shadow or drop shadow, include its color in the arbitrary value. Use
+`outline-hidden` to hide an outline while keeping it available in forced colors.
+
+Use named colors for gradient stops. Slash opacity works with gradient stops,
+shadows, rings and outlines, for example `from-accent/50` or `ring-accent/40`.
+Add a position utility such as `from-10%` to move a stop, or `via-none` to clear
+the middle stop. Filter and backdrop filter
+functions compose on the same element. Use `filter-none` or `backdrop-filter-none`
+to clear their respective filter.
+
+Named scales, colors and keywords ship in `api.css`. Open-ended numbers such
+as `brightness-75`, gradient angles and stop positions, arbitrary values and
+custom property forms are generated by the runtime or extractor.
 
 ## Typography utilities
 
@@ -268,7 +327,7 @@ attribute.
 | Utility group | Examples |
 | --- | --- |
 | Transition and animation | `transition-colors`, `duration-200`, `delay-150`, `ease-in-out`, `animate-spin`, `animate-[fade_1s]` |
-| Transforms | `hover:scale-105`, `scale-y-75`, `rotate-12`, `-translate-x-4`, `skew-y-6`, `origin-top-right`, `perspective-near`, `transform-gpu`, `backface-hidden`, `transform-3d` |
+| Transforms | `hover:scale-105`, `scale-y-75`, `rotate-12`, `-translate-x-4`, `translate-y-1/2`, `skew-y-6`, `origin-top-right`, `perspective-near`, `transform-gpu`, `backface-hidden`, `transform-3d` |
 | Input and text selection | `cursor-pointer`, `pointer-events-none`, `select-none`, `resize-y`, `appearance-none`, `accent-accent`, `caret-accent`, `field-sizing-content` |
 | Scroll and touch | `scroll-smooth`, `scroll-mt-4`, `scroll-px-4`, `snap-x`, `snap-mandatory`, `snap-start`, `touch-pan-x`, `touch-pinch-zoom` |
 | Display preferences | `scheme-light-dark`, `forced-color-adjust-none` |
@@ -285,7 +344,9 @@ utilities on the same element.
 The static sheet includes the named animation, transition and easing presets,
 common durations from 75 to 1000 ms, and `hover:scale-105`. Use the engine for
 delays, arbitrary values, scroll spacing, table border spacing, translations,
-semantic SVG, accent and caret colours, and unbundled transforms and variants.
+semantic SVG, accent and caret colors, and unbundled transforms and variants.
+Paint colors accept slash opacity, for example `fill-accent/50` and
+`caret-accent/75`.
 
 For an arbitrary form, replace
 the word inside brackets with a CSS value. When a prefix is shared, use an

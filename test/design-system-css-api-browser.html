@@ -10,6 +10,7 @@
   <style>
     @layer faifo.user {
       #user { padding: 3px; }
+      [data-effects] * { transition-property: none; }
     }
   </style>
 </head>
@@ -19,6 +20,15 @@
   <button type="button" data-ui="action" id="user" class="p-4">User override</button>
   <div data-faifo-design data-theme="light"><div id="light" class="bg-surface">Light surface</div></div>
   <div data-faifo-design data-theme="dark"><div id="dark" class="bg-surface">Dark surface</div></div>
+  <section id="frame" class="@container/demo">
+    <div id="query-demo" class="@md:flex @md/demo:flex">
+      <div id="syntax-demo" class="w-1/2 bg-surface/50 [&amp;>*]:p-2 2xl:w-full">
+        <span id="syntax-child">Responsive syntax</span>
+      </div>
+    </div>
+  </section>
+  <p id="syntax-result">Waiting</p>
+
   <main id="layout-demo" class="container mx-auto px-4">
     <h1>Layout utilities</h1>
     <div id="layout-grid" class="grid grid-cols-2 md:grid-cols-3">
@@ -56,18 +66,44 @@
     <button id="motion-button" type="button"
       class="transition-colors duration-200 hover:scale-105 cursor-pointer select-none">Preview motion</button>
     <div id="motion-spinner" class="inline-block animate-spin" role="img" aria-label="Loading">⟳</div>
-    <div id="motion-transform" class="scale-x-125 scale-y-75 rotate-12 translate-x-4 translate-y-2 skew-x-6">Composed transform</div>
+    <div id="motion-transform" class="scale-x-125 scale-y-75 rotate-12 translate-x-4 -translate-y-1/2 skew-x-6">Composed transform</div>
     <div id="motion-scroll" class="flex overflow-x-auto scroll-smooth snap-x snap-mandatory w-full">
       <div class="flex-none w-full snap-start">First page</div>
       <div class="flex-none w-full snap-start">Second page</div>
     </div>
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle id="motion-paint" class="fill-accent/50" cx="8" cy="8" r="8"></circle></svg>
     <p id="motion-result">Waiting</p>
   </section>
   <p id="result">Waiting</p>
+  <main class="grid gap-4 p-4">
+    <section data-faifo-design data-theme="light" aria-label="Light theme" class="bg-surface text-ink p-4">
+      <h2 class="border-b border-b-line rounded-t-lg p-2">Light theme</h2>
+      <div class="grid gap-4 p-4">
+        <div data-effects class="rounded-t-lg ring-2 ring-offset-2 shadow-md shadow-accent bg-linear-to-r from-accent-soft via-surface via-40% to-surface-subtle p-4">
+          <div class="p-2 backdrop-blur bg-surface-subtle">Gradient, ring, shadow and backdrop</div>
+          <div class="p-2"><span class="inline-block blur brightness-75">Blur sample</span></div>
+        </div>
+      </div>
+      <p data-effects-result>Waiting for light effects</p>
+    </section>
+    <section data-faifo-design data-theme="dark" aria-label="Dark theme" class="bg-surface text-ink p-4">
+      <h2 class="border-b border-b-line rounded-t-lg p-2">Dark theme</h2>
+      <div class="grid gap-4 p-4">
+        <div data-effects class="rounded-t-lg ring-2 ring-offset-2 shadow-md shadow-accent bg-linear-to-r from-accent-soft via-surface via-40% to-surface-subtle p-4">
+          <div class="p-2 backdrop-blur bg-surface-subtle">Gradient, ring, shadow and backdrop</div>
+          <div class="p-2"><span class="inline-block blur brightness-75">Blur sample</span></div>
+        </div>
+      </div>
+      <p data-effects-result>Waiting for dark effects</p>
+    </section>
+  </main>
   <script type="module">
     import { start } from '../packages/faifo-design/dist/api/runtime.js'
-
+    if (document.readyState !== 'complete') {
+      await new Promise((resolve) => window.addEventListener('load', resolve, { once: true }))
+    }
     start()
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     const get = (id) => document.getElementById(id)
     const style = (id) => getComputedStyle(get(id))
     const component = style('component').paddingTop
@@ -90,6 +126,17 @@
       numeric.includes('ordinal') && numeric.includes('tabular-nums')
     const pass = typographyPass && component !== utility && utility === '16px' && user === '3px' &&
       light !== dark && light !== 'rgba(0, 0, 0, 0)' && dark !== 'rgba(0, 0, 0, 0)'
+    const width = get('syntax-demo').getBoundingClientRect().width
+    const parent = get('query-demo').getBoundingClientRect().width
+    const display = style('query-demo').display
+    const background = style('syntax-demo').backgroundColor
+    const padding = style('syntax-child').paddingTop
+    const wide = matchMedia('(min-width: 96rem)').matches
+    const frame = get('frame').getBoundingClientRect().width
+    const syntaxPass = Math.abs(width - (wide ? parent : parent / 2)) < 1 &&
+      display === (frame >= 448 ? 'flex' : 'block') && background.includes('/ 0.5') && padding === '8px'
+    get('syntax-result').textContent = `${syntaxPass ? 'PASS' : 'FAIL'} | viewport ${innerWidth} | width ${width}/${parent} | container ${display} | background ${background} | child padding ${padding} | 2xl ${wide}`
+
     const span = style('span').gridColumn
     const spacing = style('spacing').marginInlineEnd
     const divider = style('division')
@@ -115,26 +162,57 @@
       `size ${square.width} × ${square.height}`, `video ${video.width} × ${video.height}`,
       `screen-reader ${screenReader.position} ${screenReader.clipPath}`, `container ${container}`
     ].join(' | ')
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     const motionButton = style('motion-button')
     const spinner = style('motion-spinner')
     const transform = style('motion-transform')
     const scroll = style('motion-scroll')
+    const paint = style('motion-paint').fill
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     const motionPass = (reduced ? parseFloat(motionButton.transitionDuration) < 0.001 : motionButton.transitionDuration === '0.2s') &&
       (reduced || motionButton.transitionProperty.includes('background-color')) &&
       spinner.animationName === (reduced ? 'none' : 'faifo-api-spin') &&
       motionButton.cursor === 'pointer' && motionButton.userSelect === 'none' &&
-      transform.scale === '1.25 0.75' && transform.rotate === '12deg' && transform.translate === '16px 8px' &&
+      transform.scale === '1.25 0.75' && transform.rotate === '12deg' && transform.translate === '16px -50%' && /\/ 0\.5\)$/.test(paint) &&
       transform.transform.startsWith('matrix(') &&
       scroll.scrollBehavior === (reduced ? 'auto' : 'smooth') && scroll.scrollSnapType === 'x mandatory'
     get('motion-result').textContent = [
       motionPass ? 'PASS' : 'FAIL', `transition ${motionButton.transitionDuration}`,
       `animation ${spinner.animationName}`, `cursor ${motionButton.cursor}`, `selection ${motionButton.userSelect}`,
       `transform ${transform.scale} / ${transform.rotate} / ${transform.translate} / ${transform.transform}`,
-      `scroll ${scroll.scrollBehavior} / ${scroll.scrollSnapType}`
+      `scroll ${scroll.scrollBehavior} / ${scroll.scrollSnapType}`, `paint ${paint}`
     ].join(' | ')
     get('result').textContent = `${pass ? 'PASS' : 'FAIL'} | typography ${typographyPass ? 'PASS' : 'FAIL'} | component ${component} | utility ${utility} | user ${user} | light ${light} | dark ${dark}`
+    function checkEffects() {
+      const gradients = new Set()
+      const outcomes = []
+      for (const panel of document.querySelectorAll('section:has(> [data-effects-result])')) {
+        const title = getComputedStyle(panel.querySelector('h2'))
+        const effects = panel.querySelector('[data-effects]')
+        const card = getComputedStyle(effects)
+        const backdrop = getComputedStyle(effects.querySelector('.backdrop-blur'))
+        const blurred = getComputedStyle(effects.querySelector('.blur'))
+        gradients.add(card.backgroundImage)
+        outcomes.push({
+          panel,
+          checks: [
+            ['border', title.borderBottomWidth === '1px' && title.borderBottomStyle === 'solid' && title.borderTopWidth === '0px'],
+            ['radius', card.borderTopLeftRadius === '9px' && card.borderBottomLeftRadius === '0px'],
+            ['ring and shadow', card.boxShadow.includes('4px') && card.boxShadow.includes('20px')],
+            ['gradient', card.backgroundImage.startsWith('linear-gradient') && card.backgroundImage.includes('40%')],
+            [`blur (${blurred.filter})`, /^blur\(4px\) brightness\((?:0\.75|75%)\)$/.test(blurred.filter)],
+            ['backdrop', backdrop.backdropFilter === 'blur(4px)' && backdrop.boxShadow === 'none'],
+          ],
+        })
+      }
+      for (const { panel, checks } of outcomes) {
+        const failed = checks.filter(([, ok]) => !ok).map(([name]) => name)
+        if (gradients.size !== 2) failed.push('theme gradient colors')
+        panel.querySelector('[data-effects-result]').textContent = failed.length
+          ? `FAIL ${panel.dataset.theme}: ${failed.join(', ')}`
+          : `PASS ${panel.dataset.theme}: border, radius, ring, shadow, gradient, blur and backdrop`
+      }
+    }
+    window.addEventListener('load', () => requestAnimationFrame(checkEffects), { once: true })
   </script>
 </body>
 </html>

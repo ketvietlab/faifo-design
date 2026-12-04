@@ -57,6 +57,7 @@ const angle: Partial<Utility> = { integer: 'nonnegative', integerUnit: 'deg', ne
 const translate: Partial<Utility> = {
   ...spacing,
   negative: true,
+  fractions: true,
   named: (key) => (key === 'full' ? '100%' : undefined),
   prebuilt: false,
 }
@@ -77,7 +78,12 @@ function pair(property: string, axis: 'x' | 'y', fallback: string, value: string
 }
 
 const compositeTransform = `${slot('gpu', ' ')} skewX(${slot('skew-x', '0deg')}) skewY(${slot('skew-y', '0deg')})`
-const color: Partial<Utility> = { scales: ['color'], arbitraryHint: 'color', prebuilt: false }
+const color: Partial<Utility> = {
+  scales: ['color'],
+  arbitraryHint: 'color',
+  modifier: 'opacity',
+  prebuilt: false,
+}
 
 const scrollEdges = {
   '': '',

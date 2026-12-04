@@ -2,17 +2,19 @@ import { apiKeyframes } from '../packages/faifo-design/src/api/motion-interactio
 import { readFileSync, writeFileSync } from 'node:fs'
 import { apiLayerOrder, layerRule, utilityLayer } from '../packages/faifo-design/src/api/cascade.ts'
 import { generate } from '../packages/faifo-design/src/api/index.ts'
-import { serializeUtilityBody } from '../packages/faifo-design/src/api/stylesheet.ts'
+import {
+  compareRules,
+  generatedRule,
+  propertyRules,
+  serializeUtilityBody,
+  stylesheet,
+} from '../packages/faifo-design/src/api/stylesheet.ts'
 import { staticClasses } from '../packages/faifo-design/src/api/static-classes.ts'
-import { apiPropertyRules } from '../packages/faifo-design/src/api/utilities.ts'
 
 const styles = new URL('../packages/faifo-design/src/styles.css', import.meta.url)
 
-/** @param {string | URL} output */
-export function buildDesignSystemCssApi(output) {
-  const layerOrder = readFileSync(styles, 'utf8').match(/^@layer [^;]+;/)?.[0]
-  if (!layerOrder) throw new Error('Missing cascade layer order in styles.css')
-
+// Group the shipped catalogue into shared media blocks to keep the stylesheet compact.
+function staticStylesheet() {
   /** @type {Map<number, Map<string, string[]>>} */
   const groups = new Map()
   for (const name of staticClasses) {
@@ -32,8 +34,25 @@ export function buildDesignSystemCssApi(output) {
     )
     return layerRule(priority, `\n${rules.join('\n')}\n`)
   })
-  writeFileSync(
-    output,
-    `${layerOrder}\n${apiLayerOrder}\n${apiKeyframes}\n${apiPropertyRules}\n${css.join('\n')}\n`,
-  )
+  return `${apiLayerOrder}\n${apiKeyframes}\n${propertyRules}\n${css.join('\n')}\n`
+}
+
+/**
+ * @param {string | URL} output
+ * @param {Iterable<string>} [classes]
+ */
+export function buildDesignSystemCssApi(output, classes) {
+  const layerOrder = readFileSync(styles, 'utf8').match(/^@layer [^;]+;/)?.[0]
+  if (!layerOrder) throw new Error('Missing cascade layer order in styles.css')
+
+  if (!classes) {
+    writeFileSync(output, `${layerOrder}\n${staticStylesheet()}`)
+    return
+  }
+  const rules = Array.from(new Set(classes), (name) => {
+    const rule = generatedRule(name)
+    if (!rule) throw new Error(`Invalid static CSS API class: ${name}`)
+    return rule
+  })
+  writeFileSync(output, `${layerOrder}\n${stylesheet(rules.sort(compareRules))}`)
 }

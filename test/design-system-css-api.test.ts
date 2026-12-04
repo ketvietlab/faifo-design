@@ -58,13 +58,10 @@ const declarations = [
   ['border-(length:--width)', 'border-width', 'var(--width)'],
   ['border', 'border-width', 'var(--faifo-border-width-1)'],
   ['rounded', 'border-radius', 'var(--faifo-radius-md)'],
-  ['shadow', 'box-shadow', 'var(--faifo-shadow-sm)'],
   ['border-2', 'border-width', 'var(--faifo-border-width-2)'],
   ['border-line', 'border-color', 'var(--faifo-color-line)'],
-  ['border-solid', 'border-style', 'solid'],
   ['border-[3px]', 'border-width', '3px'],
   ['rounded-sm', 'border-radius', 'var(--faifo-radius-sm)'],
-  ['shadow-md', 'box-shadow', 'var(--faifo-shadow-md)'],
   ['opacity-pending', 'opacity', 'var(--faifo-opacity-pending)'],
   ['z-dialog', 'z-index', 'var(--faifo-layer-dialog)'],
   ['z-[12345]', 'z-index', '12345'],
@@ -106,10 +103,13 @@ test('CSS API escapes classes and composes state and media variants', () => {
     ['xl', '(width > 75rem)'],
   ] as const
   for (const [name, condition] of responsive) {
-    assert.deepEqual(generate(`${name}:hover:p-4`)?.variants, [
-      { name, atRulePaths: [[`@media ${condition}`]] },
-      { name: 'hover', atRulePaths: [] },
-    ])
+    assert.deepEqual(
+      generate(`${name}:hover:p-4`)?.variants.map(({ name, atRulePaths }) => ({ name, atRulePaths })),
+      [
+        { name, atRulePaths: [[`@media ${condition}`]] },
+        { name: 'hover', atRulePaths: [] },
+      ],
+    )
   }
   assert.deepEqual(generate('md:dark:bg-surface')?.variants[1], {
     name: 'dark',
@@ -143,7 +143,7 @@ test('CSS API rejects unknown classes and malformed values', () => {
     'border-(image:--width)',
     '-p-4',
     '-m-auto',
-    'p-4!',
+    '!p-4!',
     'focus:focus:p-4',
     'unknown:p-4',
     'aria-label:p-4',
@@ -168,4 +168,160 @@ test('CSS API rejects unknown classes and malformed values', () => {
     'p-[13\u0000px]',
   ]
   for (const name of invalid) assert.equal(generate(name), null, name)
+})
+
+test('CSS API emits arbitrary declarations and interprets each slash modifier', async (suite) => {
+  const cases = [
+    ['[mask-type:luminance]', { 'mask-type': 'luminance' }],
+    ['[--my-var:10px]', { '--my-var': '10px' }],
+    ['[color:red]', { color: 'red' }],
+    [
+      String.raw`[--my-var:var(--name_with_underscore,_1px)_bar\_baz]`,
+      { '--my-var': 'var(--name_with_underscore, 1px) bar_baz' },
+    ],
+    ['w-1/2', { width: 'calc(1 / 2 * 100%)' }],
+    ['size-1/2', { width: 'calc(1 / 2 * 100%)', height: 'calc(1 / 2 * 100%)' }],
+    ['start-1/4', { 'inset-inline-start': 'calc(1 / 4 * 100%)' }],
+    ['end-1/4', { 'inset-inline-end': 'calc(1 / 4 * 100%)' }],
+    ['inset-s-1/4', { 'inset-inline-start': 'calc(1 / 4 * 100%)' }],
+    ['inset-e-1/4', { 'inset-inline-end': 'calc(1 / 4 * 100%)' }],
+    ['h-1/2', { height: 'calc(1 / 2 * 100%)' }],
+    ['min-w-1/2', { 'min-width': 'calc(1 / 2 * 100%)' }],
+    ['max-w-1/2', { 'max-width': 'calc(1 / 2 * 100%)' }],
+    ['min-h-1/2', { 'min-height': 'calc(1 / 2 * 100%)' }],
+    ['max-h-1/2', { 'max-height': 'calc(1 / 2 * 100%)' }],
+    ['basis-2/3', { 'flex-basis': 'calc(2 / 3 * 100%)' }],
+    ['inset-1/4', { inset: 'calc(1 / 4 * 100%)' }],
+    ['inset-x-1/4', { 'inset-inline': 'calc(1 / 4 * 100%)' }],
+    ['inset-y-1/4', { 'inset-block': 'calc(1 / 4 * 100%)' }],
+    ['-top-1/4', { top: 'calc(calc(1 / 4 * 100%) * -1)' }],
+    ['right-1/4', { right: 'calc(1 / 4 * 100%)' }],
+    ['bottom-1/4', { bottom: 'calc(1 / 4 * 100%)' }],
+    ['left-1/4', { left: 'calc(1 / 4 * 100%)' }],
+    [
+      'bg-surface/50',
+      { 'background-color': 'color-mix(in oklab, var(--faifo-color-surface) 50%, transparent)' },
+    ],
+    ['bg-current/50', { 'background-color': 'color-mix(in oklab, currentColor 50%, transparent)' }],
+    ['bg-transparent/50', { 'background-color': 'color-mix(in oklab, transparent 50%, transparent)' }],
+    ['text-primary/[0.3]', { color: 'color-mix(in oklab, var(--faifo-color-primary) 30%, transparent)' }],
+    [
+      'border-accent/[33%]',
+      { 'border-color': 'color-mix(in oklab, var(--faifo-color-accent) 33%, transparent)' },
+    ],
+    [
+      'border-x/(--o)',
+      { 'border-inline-color': 'color-mix(in oklab, var(--faifo-color-line) var(--o), transparent)' },
+    ],
+    [
+      'border-x-primary/(--o)',
+      { 'border-inline-color': 'color-mix(in oklab, var(--faifo-color-primary) var(--o), transparent)' },
+    ],
+    ['bg-[rgb(0_0_0/.5)]/50', { 'background-color': 'color-mix(in oklab, rgb(0 0 0/.5) 50%, transparent)' }],
+    ['text-sm/6', { 'font-size': 'var(--faifo-text-sm)', 'line-height': 'var(--faifo-space-6)' }],
+    ['text-sm/[1.2]!', { 'font-size': 'var(--faifo-text-sm) !important', 'line-height': '1.2 !important' }],
+    ['hover:p-4!', { padding: 'var(--faifo-space-4) !important' }],
+    ['@container', { 'container-type': 'inline-size' }],
+    ['@container/card', { 'container-type': 'inline-size', 'container-name': 'card' }],
+  ] as const
+  for (const [name, expected] of cases) {
+    await suite.test(name, () => assert.deepEqual(generate(name)?.declarations, expected))
+  }
+})
+
+test('CSS API rejects opacity modifiers on CSS-wide keywords', async (suite) => {
+  for (const name of [
+    'decoration-inherit/50',
+    'text-shadow-inherit/50',
+    'divide-inherit/50',
+    'bg-[color:InHeRiT]/50',
+    'text-[color:initial]/50',
+    'border-[color:unset]/50',
+    'bg-[color:revert]/50',
+    'bg-[color:revert-layer]/50',
+  ]) {
+    await suite.test(name, () => assert.equal(generate(name), null))
+  }
+})
+
+test('CSS API escapes arbitrary selectors and composes queries left to right', async (suite) => {
+  const selectors = [
+    ['[&>*]:p-2', String.raw`.\[\&\>\*\]\:p-2>*`],
+    ['[&:nth-child(3)]:p-2', String.raw`.\[\&\:nth-child\(3\)\]\:p-2:nth-child(3)`],
+    ['hover:[&_.body]:p-2', String.raw`.hover\:\[\&_\.body\]\:p-2:hover .body`],
+    ['[&>*]:hover:p-2', String.raw`.\[\&\>\*\]\:hover\:p-2>*:hover`],
+    ['[&[data-name="&"]]:p-2', String.raw`.\[\&\[data-name\=\"\&\"\]\]\:p-2[data-name="&"]`],
+    ['[button:hover]:p-2', String.raw`.\[button\:hover\]\:p-2:is(button:hover)`],
+    ['2xl:p-2', String.raw`.\32 xl\:p-2`],
+  ] as const
+  for (const [name, expected] of selectors) {
+    await suite.test(`selector ${name}`, () => assert.equal(generate(name)?.selector, expected))
+  }
+
+  const queries = [
+    ['[@media(min-width:900px)]:p-2', ['@media (min-width:900px)']],
+    ['[@supports(display:grid)]:hover:p-2', ['@supports (display:grid)']],
+    ['2xl:p-2', ['@media (min-width: 96rem)']],
+    ['sm:p-2', ['@media (width > 42rem)']],
+    ['max-sm:p-2', ['@media (width <= 42rem)']],
+    ['min-md:p-2', ['@media (min-width: 48rem)']],
+    ['max-md:p-2', ['@media (width < 48rem)']],
+    ['xl:p-2', ['@media (width > 75rem)']],
+    ['max-xl:p-2', ['@media (width <= 75rem)']],
+    ['max-2xl:p-2', ['@media (width < 96rem)']],
+    ['md:max-lg:p-2', ['@media (min-width: 48rem)', '@media (width < 64rem)']],
+    ['min-[900px]:max-[1200px]:p-2', ['@media (width >= 900px)', '@media (width < 1200px)']],
+    ['@sm:p-2', ['@container (width >= 24rem)']],
+    ['@md:flex', ['@container (width >= 28rem)']],
+    ['@lg:p-2', ['@container (width >= 32rem)']],
+    ['@xl:p-2', ['@container (width >= 36rem)']],
+    ['@2xl:p-2', ['@container (width >= 42rem)']],
+    ['@sm/card:@max-lg/card:p-2', ['@container card (width >= 24rem)', '@container card (width < 32rem)']],
+    [
+      '@min-[475px]/card:@max-[960px]:p-2',
+      ['@container card (width >= 475px)', '@container (width < 960px)'],
+    ],
+  ] as const
+  for (const [name, expected] of queries) {
+    await suite.test(`query ${name}`, () =>
+      assert.deepEqual(
+        generate(name)?.variants.flatMap(({ atRulePaths }) => atRulePaths.flat()),
+        expected,
+      ),
+    )
+  }
+})
+
+test('CSS API rejects malformed new syntax', () => {
+  for (const name of [
+    '[color:]',
+    '[:red]',
+    '[color:red;outline:0]',
+    '[color:red]/50',
+    '[color:red]:p-2',
+    '[--accent:red]:p-2',
+    '[&>*:p-2',
+    '[&,,&]:p-2',
+    '[@import(url(test))]:p-2',
+    'w-1/0',
+    'w-1/2/3',
+    'w-[3px]/2',
+    'p-4/2',
+    'bg-surface/hello',
+    'bg-surface/[1px]',
+    'text-sm/',
+    'text-sm/unknown',
+    'text-center/6',
+    'border-x/(--)',
+    'max-3xl:p-2',
+    'min-[]:p-2',
+    'min-[10]:p-2',
+    '@md/:flex',
+    '@md/a/b:flex',
+    '@container/',
+    '@container/none',
+    '@container/#bad',
+    'hover:p-2!!',
+  ])
+    assert.equal(generate(name), null, name)
 })

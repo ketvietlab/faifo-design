@@ -7,7 +7,20 @@ const code = (value) => `\`${value}\``
 export function cssApiReference() {
   const utilityRows = Object.entries(utilities).flatMap(([prefix, rows]) =>
     rows.map(
-      ({ property, key, scales, keywords, negative, arbitrary, arbitraryHint, values, integer, ratio }) => {
+      ({
+        property,
+        key,
+        scales,
+        keywords,
+        negative,
+        arbitrary,
+        arbitraryHint,
+        values,
+        integer,
+        ratio,
+        fractions,
+        modifier,
+      }) => {
         const named = [
           ...(key === undefined ? [] : [code(prefix)]),
           ...[...(keywords ?? []), ...Object.keys(values ?? {})].map((keyword) =>
@@ -18,7 +31,8 @@ export function cssApiReference() {
           ...(scales ?? []).map((scale) => code(`${prefix}-<${scale}>`)),
         ]
         const arbitraryValue = arbitrary === false ? '—' : code(`${prefix}-[${arbitraryHint ?? 'value'}]`)
-        return `| ${code(property)} | ${named.join(', ') || '—'} | ${arbitraryValue} | ${negative ? 'Yes' : '—'} |`
+        const slash = fractions ? 'fraction' : modifier
+        return `| ${code(property)} | ${named.join(', ') || '—'} | ${arbitraryValue} | ${negative ? 'Yes' : '—'} | ${slash ? code(slash) : '—'} |`
       },
     ),
   )
@@ -29,8 +43,8 @@ export function cssApiReference() {
     ([variant, query]) => `| ${code(`${variant}:`)} | ${code(query)} |`,
   )
   return [
-    '| CSS property | Named classes and scale patterns | Arbitrary form | Negative |',
-    '| --- | --- | --- | --- |',
+    '| CSS property | Named classes and scale patterns | Arbitrary form | Negative | Slash syntax |',
+    '| --- | --- | --- | --- | --- |',
     ...utilityRows,
     '',
     '### Token scales',
