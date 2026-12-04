@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Faifo CSS API variant checks</title>
+  <link rel="stylesheet" href="../packages/faifo-design/dist/api.css">
+  <link rel="stylesheet" href="../packages/faifo-design/dist/styles.css">
+</head>
+<body data-faifo-design>
+  <main class="grid gap-2 p-4">
+    <button type="button" id="hover" class="p-[7px] md:p-[11px] hover:p-[17px] md:hover:p-[23px]">
+      Hover target
+    </button>
+    <div id="focus" class="group/menu p-[7px] focus-within:p-[19px]">
+      <label>Focus target <input id="input"></label>
+      <span id="group" class="group-focus-within/menu:p-[29px]">Named group descendant</span>
+    </div>
+    <div id="has" class="p-[7px] has-checked:p-[31px]">
+      <input type="checkbox" id="peer" class="peer/choice" aria-label="Toggle peer">
+      <span id="sibling" class="peer-checked/choice:p-[37px]">Named peer target</span>
+    </div>
+    <div id="data" data-state="open" class="data-[state=open]:p-[41px]">Attribute target</div>
+    <div data-faifo-design data-theme="dark">
+      <div id="dark" class="dark:p-[43px]">Dark target</div>
+      <div data-faifo-design data-theme="light" id="light" class="dark:p-[43px] not-dark:p-[47px]">Light target</div>
+    </div>
+    <div id="motion" class="p-[7px] motion-reduce:p-[53px]">Reduced motion target</div>
+    <div id="print" class="p-[7px] print:p-[59px]">Print target</div>
+    <div dir="rtl" id="rtl" class="rtl:p-[61px]">Direction target</div>
+    <div id="before" class="before:[display:block] before:w-[7px]">Pseudo-element target</div>
+    <div id="content" class="before:content-['New'] before:w-[7px] after:content-none after:w-[7px]">Content target</div>
+    <div class="*:p-[67px] **:[margin:3px]"><div id="child"><span id="descendant">Descendant target</span></div></div>
+    <output id="results">Waiting for styles</output>
+  </main>
+  <script type="module">
+    import { start } from '../packages/faifo-design/dist/api/runtime.js'
+
+    start({ root: document.querySelector('main') })
+    const find = (id) => document.getElementById(id)
+    const padding = (id) => getComputedStyle(find(id)).paddingTop
+    let printResult = 'pending'
+    const render = () => {
+      const md = matchMedia('(min-width: 48rem)').matches
+      const capable = matchMedia('(hover: hover)').matches
+      const hovering = find('hover').matches(':hover')
+      const focused = document.activeElement === find('input')
+      const checked = find('peer').checked
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+      const checks = [
+        ['hover', padding('hover'), capable && hovering ? (md ? '23px' : '17px') : md ? '11px' : '7px'],
+        ['focus', padding('focus'), focused ? '19px' : '7px'],
+        ['group', padding('group'), focused ? '29px' : '0px'],
+        ['peer', padding('sibling'), checked ? '37px' : '0px'],
+        ['has', padding('has'), checked ? '31px' : '7px'],
+        ['data', padding('data'), '41px'],
+        ['dark', padding('dark'), '43px'],
+        ['light', padding('light'), '47px'],
+        ['motion', padding('motion'), reduced ? '53px' : '7px'],
+        ['print', printResult, '7px/59px'],
+        ['rtl', padding('rtl'), '61px'],
+        ['before', getComputedStyle(find('before'), '::before').content, '""'],
+        ['content', getComputedStyle(find('content'), '::before').content, '"New"'],
+        ['content-none', getComputedStyle(find('content'), '::after').content, 'none'],
+        ['child', padding('child'), '67px'],
+        ['descendant', getComputedStyle(find('descendant')).marginTop, '3px'],
+      ]
+      const status = checks.every(([, actual, expected]) => actual === expected) ? 'PASS' : 'FAIL'
+      find('results').textContent = [
+        `${status} ${innerWidth}px | hover ${capable && hovering} | focus ${focused} | checked ${checked} | reduce ${reduced}`,
+        ...checks.map(([name, actual, expected]) => `${name} ${actual}${actual === expected ? '' : ` expected ${expected}`}`),
+      ].join(' | ')
+    }
+    for (const event of ['pointerover', 'pointerout', 'focusin', 'focusout', 'change']) {
+      document.addEventListener(event, () => requestAnimationFrame(() => requestAnimationFrame(render)))
+    }
+    const verifyPrint = () => {
+      const runtimeSheet = document.head.querySelector('style').sheet
+      const conditionalRules = Array.from(runtimeSheet.cssRules).flatMap((layer) =>
+        Array.from(layer.cssRules ?? [], (rule) => ({ layer, rule })),
+      )
+      const printEntry = conditionalRules.find(({ rule }) =>
+        rule instanceof CSSMediaRule && rule.media.mediaText === 'print',
+      )
+      // The driver stays on screen. Activate the parsed print declarations in their original layer.
+      const printProbe = document.createElement('style')
+      if (printEntry) {
+        const declarations = Array.from(printEntry.rule.cssRules, (rule) => rule.cssText).join('')
+        printProbe.textContent = `@layer ${printEntry.layer.name}{${declarations}}`
+        document.head.append(printProbe)
+      }
+      requestAnimationFrame(() => {
+        const activatedPadding = padding('print')
+        printProbe.remove()
+        requestAnimationFrame(() => {
+          printResult = `${padding('print')}/${activatedPadding}`
+          render()
+        })
+      })
+    }
+    if (document.readyState === 'complete') requestAnimationFrame(verifyPrint)
+    else window.addEventListener('load', () => requestAnimationFrame(verifyPrint), { once: true })
+  </script>
+</body>
+</html>

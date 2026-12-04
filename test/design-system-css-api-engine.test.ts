@@ -102,6 +102,46 @@ test('generated stylesheets keep effect slots local even without the prebuilt st
   }
 })
 
+test('all CSS API delivery paths register non-inheriting typography slots', async (context) => {
+  const markup = '<main class="hover:ordinal text-shadow-accent/50"></main>'
+  const directory = mkdtempSync(join(tmpdir(), 'faifo-css-api-typography-'))
+  const dom = new JSDOM(markup, { virtualConsole: new VirtualConsole() })
+  const { document } = dom.window
+  const root = document.querySelector('main')
+  assert.ok(root)
+
+  try {
+    const path = join(directory, 'api.css')
+    buildDesignSystemCssApi(path)
+    start({ root })
+    const stylesheets = {
+      'api.css': readFileSync(path, 'utf8'),
+      runtime: document.head.querySelector('style')?.textContent ?? '',
+      extractCss: extractCss(markup),
+    }
+    for (const [name, css] of Object.entries(stylesheets)) {
+      await context.test(name, () => {
+        const normalized = normalize(css)
+        for (const slot of [
+          'num-ordinal',
+          'num-slashed-zero',
+          'num-figure',
+          'num-spacing',
+          'num-fraction',
+          'text-shadow-color',
+        ]) {
+          const registration = `@property --faifo-api-${slot}{syntax:"*";inherits:false}`
+          assert.ok(normalized.includes(registration), registration)
+        }
+      })
+    }
+  } finally {
+    stop()
+    dom.window.close()
+    rmSync(directory, { force: true, recursive: true })
+  }
+})
+
 test('layout utilities register sibling properties on first runtime use', async () => {
   const dom = new JSDOM('<main class="p-[13px]"></main>', { virtualConsole: new VirtualConsole() })
   const { document } = dom.window

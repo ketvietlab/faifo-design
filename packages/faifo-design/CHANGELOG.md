@@ -19,6 +19,36 @@ keeps focus and announces the new position (`labels.move`, `labels.moved`). The
 Thumbnails no longer drag as image files: dropping a picture on the Add tile used to upload a
 copy of it.
 
+### CSS API coverage and usage guide
+
+The documentation now shows Tailwind v4 class coverage generated from the utility
+engine and a tested class corpus. The guide explains the Faifo token scales,
+breakpoints, cascade and stylesheet entry points, with live examples for
+ketjs-view, vanilla and React.
+
+### CSS API motion, interaction, and paint utilities
+
+Added transitions, animations and composable transforms, plus cursor, touch,
+scroll snap, table, SVG, generated content and containment utilities. Transitions
+and animations respect the user's reduced-motion preference.
+
+### CSS API state, selector and environment variants
+
+Added structural and form states, pseudo-elements, named groups and peers,
+relationship and attribute selectors, feature and media queries, direction,
+and light theme scopes with their negations. Pseudo-elements support
+`content-[…]`, `content-(--variable)`, and `content-none`. Hover utilities
+now require hover capability. Selectors retain precedence over responsive
+utilities. Named colors are prebuilt for
+`focus-within:`, `checked:` and `enabled:`.
+
+### Keep CSS API typography slots local
+
+Numeric feature and text-shadow color utilities now compose on the element
+where they are applied. Nested numeric utilities use their own features, and a
+nested shadow size utility uses the theme's default color unless a color utility
+is applied to that element.
+
 ### CSS API syntax for responsive layouts and custom styles
 
 The CSS API accepts arbitrary properties and variants, slash fractions, color opacity,

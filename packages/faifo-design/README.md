@@ -43,16 +43,25 @@ provide business data and translated labels.
 
 ### CSS API
 
-Load `faifo-design/api.css` alongside `faifo-design/styles.css` for named
-utility classes such as `gap-4` and `md:p-6`. For arbitrary values and
-variants beyond the prebuilt set, generate CSS with `faifo-design/api/extract`
-on the server or during the build, or observe client markup with
-`faifo-design/api/runtime`. See the [CSS API guide](../docs/content/develop/css-api.md)
-for setup, syntax, cascade order and live examples.
+Load `faifo-design/styles.css` for the Faifo layers and tokens, then choose
+which utility rules your application needs.
+
+| Entry point | Use |
+| --- | --- |
+| `faifo-design/api.css` | Load named static utilities and selected responsive and state variants, such as `gap-4` and `md:p-6`. |
+| `start({ root })` from `faifo-design/api/runtime` | Generate rules from browser markup and watch class changes. Call `stop()` on teardown. |
+| `extractCss(renderedHtml)` from `faifo-design/api/extract` | Generate CSS from rendered markup for a build or server response. |
+| `npx faifo-design-api --watch -o public/utilities.css 'src/**/*.{html,tsx}'` | Generate CSS initially and rebuild when source files change. |
+
+Use the runtime, extractor or CLI for arbitrary values and variants beyond the
+prebuilt set. The [CSS API guide](../docs/content/develop/css-api.md) covers
+syntax, Tailwind v4 coverage, cascade order and live examples in ketjs-view,
+vanilla and React.
 
 Utilities style application-owned markup. Faifo Design components use their own
-styles. The Faifo and Két teams make component changes through the design system
-and use the public component API when composing screens.
+styles and do not use the CSS API internally. The Faifo and Két teams use public
+component options when composing screens and make styling changes in the design
+system itself. Keep utility classes off Faifo component markup and private descendants.
 
 ### HTML strings
 
