@@ -14,7 +14,7 @@ export function classTokens(value: string): string[] {
 }
 
 export function serializeUtilityBody(
-  { selector, declarations, container, motion }: GeneratedUtility,
+  { selector, declarations, container, motion, variants }: GeneratedUtility,
   terminator = '',
 ): string[] {
   const body = Object.entries(declarations)
@@ -29,7 +29,10 @@ export function serializeUtilityBody(
       )
     }
   }
-  return motion ? rules.map((rule) => `@media (prefers-reduced-motion: no-preference){${rule}}`) : rules
+  const explicitMotion = variants.some(({ name }) => name === 'motion-reduce' || name === 'motion-safe')
+  return motion && !explicitMotion
+    ? rules.map((rule) => `@media (prefers-reduced-motion: no-preference){${rule}}`)
+    : rules
 }
 
 function serialize(utility: GeneratedUtility): string[] {

@@ -1,4 +1,5 @@
 import type { Utility } from './utilities.ts'
+import { splitOutside } from './value.ts'
 
 const colors = 'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke'
 const transforms = 'transform, translate, scale, rotate'
@@ -82,6 +83,13 @@ function pair(property: string, axis: 'x' | 'y' | 'both', fallback: string, valu
     ...(axis !== 'x' && state(y, value)),
     [property]: `${slot(x, fallback)} ${slot(y, fallback)}`,
   }
+}
+
+function arbitraryPair(property: string, fallback: string, value: string) {
+  const singleValue = splitOutside(value, ' ')?.length === 1
+  return singleValue && !/^(?:none|inherit|initial|unset|revert(?:-layer)?)$/i.test(value)
+    ? pair(property, 'both', fallback, value)
+    : { [property]: value }
 }
 
 const containmentSlots = ['size', 'layout', 'style', 'paint'] as const
@@ -193,7 +201,11 @@ export const motionInteractionUtilities = {
       staticKeys: ['100', '105'],
       declarations: (value) => pair('scale', 'both', '1', value),
     },
-    { property: 'scale', negative: true },
+    {
+      property: 'scale',
+      negative: true,
+      declarations: (value) => arbitraryPair('scale', '1', value),
+    },
   ],
   'scale-x': [{ property: 'scale', ...scale, declarations: (value) => pair('scale', 'x', '1', value) }],
   'scale-y': [{ property: 'scale', ...scale, declarations: (value) => pair('scale', 'y', '1', value) }],
@@ -206,7 +218,11 @@ export const motionInteractionUtilities = {
       arbitrary: false,
       declarations: (value) => pair('translate', 'both', '0px', value),
     },
-    { property: 'translate', negative: true },
+    {
+      property: 'translate',
+      negative: true,
+      declarations: (value) => arbitraryPair('translate', '0px', value),
+    },
   ],
   'translate-x': [
     { property: 'translate', ...translate, declarations: (value) => pair('translate', 'x', '0px', value) },
@@ -350,7 +366,7 @@ export const motionInteractionUtilities = {
       prebuilt: false,
       declarations: (value) => pair('border-spacing', 'both', '0px', value),
     },
-    { property: 'border-spacing' },
+    { property: 'border-spacing', declarations: (value) => arbitraryPair('border-spacing', '0px', value) },
   ],
   'border-spacing-x': [
     {

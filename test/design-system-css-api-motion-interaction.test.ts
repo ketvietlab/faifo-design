@@ -166,3 +166,43 @@ test('axis-specific rules follow both-axis rules even when the axis value is neg
   assert.match(css, /translate-4\{[^}]*\}[\s\S]*-translate-y-1/)
   assert.match(css, /scale-75\{[^}]*\}[\s\S]*-scale-x-125/)
 })
+
+test('explicit motion variants supply the only preference wrapper', () => {
+  for (const [variant, preference] of [
+    ['motion-reduce', 'reduce'],
+    ['motion-safe', 'no-preference'],
+  ]) {
+    const css = extractCss(`<div class="${variant}:animate-spin"></div>`)
+    const wrapper = `@media (prefers-reduced-motion: ${preference})`
+    assert.ok(css.includes(`${wrapper}{.${variant}\\:animate-spin{animation:var(--faifo-animation-spin);`))
+    assert.equal(css.match(/@media \(prefers-reduced-motion:/g)?.length, 1)
+  }
+})
+
+test('single arbitrary values compose with axis overrides while lists stay intact', () => {
+  for (const [property, value, decoded, override, fallback] of [
+    ['scale', '1.7', '1.7', 'scale-x-50', '1'],
+    ['translate', '3px', '3px', 'translate-x-4', '0px'],
+    ['border-spacing', 'calc(2px_+_1px)', 'calc(2px + 1px)', 'border-spacing-x-4', '0px'],
+  ]) {
+    const name = `${property}-[${value}]`
+    const x = `--faifo-api-${property}-x`
+    const y = `--faifo-api-${property}-y`
+    assert.deepEqual(generate(name)?.declarations, {
+      [x]: decoded,
+      [y]: decoded,
+      [property]: `var(${x}, ${fallback}) var(${y}, ${fallback})`,
+    })
+    const css = extractCss(`<div class="${override} ${name}"></div>`)
+    const base = css.indexOf(`${y}:${decoded};`)
+    assert.ok(base >= 0 && base < css.indexOf(`.${override}{`))
+  }
+  for (const [property, value, decoded] of [
+    ['scale', '1_2', '1 2'],
+    ['translate', '3px_7px', '3px 7px'],
+    ['border-spacing', '2px_4px', '2px 4px'],
+    ['scale', 'inherit', 'inherit'],
+  ]) {
+    assert.deepEqual(generate(`${property}-[${value}]`)?.declarations, { [property]: decoded })
+  }
+})

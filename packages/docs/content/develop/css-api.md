@@ -383,14 +383,19 @@ attribute.
 | Generated content and rendering | `content-none`, `content-['Ready']`, `contain-paint`, `will-change-transform` |
 
 The motion rules use Faifo's semantic duration and easing tokens and activate
-under `prefers-reduced-motion: no-preference`. `transition-none` and
-`animate-none` also work when the user requests reduced motion. The individual
+under `prefers-reduced-motion: no-preference` by default. Use `motion-safe:`
+or `motion-reduce:` to choose the preference explicitly. Within a Faifo scope,
+the reset still shortens animations and transitions for reduced motion.
+`transition-none` and `animate-none` also work when the user requests reduced motion. The individual
 CSS properties for scale, rotate and translate compose with the skew and GPU
 utilities on the same element. Animation presets apply their keyframes to
 `transform`, so a class such as `-translate-x-1/2` keeps an element centered
 while it bounces. An axis-specific class can override that axis of a scale,
 translation or border-spacing utility. Use `contain-layout contain-paint` to
-apply both kinds of containment.
+apply both kinds of containment. A single arbitrary value, such as
+`scale-[1.7]` or `translate-[calc(1rem_+_2px)]`, sets both axes. Space-separated
+values such as `scale-[1_2]`, `translate-[3px_7px]` and
+`border-spacing-[2px_4px]` are written directly to the CSS property.
 
 The static sheet includes the named animation, transition and easing presets,
 common durations from 75 to 1000 ms, and `hover:scale-105`. Use the engine for
