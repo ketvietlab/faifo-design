@@ -10,6 +10,12 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### CSS API motion, interaction, and paint utilities
+
+Added transitions, animations and composable transforms, plus cursor, touch,
+scroll snap, table, SVG, generated content and containment utilities. Transitions
+and animations respect the user's reduced-motion preference.
+
 ### CSS API state, selector and environment variants
 
 Added structural and form states, pseudo-elements, named groups and peers,

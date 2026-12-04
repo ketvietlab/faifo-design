@@ -67,6 +67,27 @@
     <p class="text-shadow-sm" id="typography-shadow-default">Default shadow</p>
     <p id="typography-slots-result">Waiting for typography slot checks</p>
   </section>
+  <section class="p-4" aria-label="Motion and interaction utilities">
+    <h2>Motion and interaction utilities</h2>
+    <button id="motion-button" type="button"
+      class="group transition-colors duration-200 hover:scale-105 cursor-pointer select-none"><span id="motion-group" class="group-hover:rotate-3 inline-block">Preview motion</span></button>
+    <div id="motion-spinner" class="inline-block animate-spin" role="img" aria-label="Loading">⟳</div>
+    <div id="motion-reduce-spin" class="inline-block motion-reduce:animate-spin" role="img" aria-label="Reduced-motion animation sample">⟳</div>
+    <div id="motion-transform" class="scale-75 scale-x-125 rotate-12 translate-4 -translate-y-1/2 skew-x-6">Composed transform</div>
+    <div class="relative">
+      <div id="motion-bounce" class="relative left-1/2 inline-block -translate-x-1/2 animate-bounce motion-reduce:animate-none">Bounce</div>
+    </div>
+    <table id="motion-table" class="border-separate border-spacing-2 border-spacing-x-4" aria-label="Table spacing">
+      <tbody><tr><td>Spacing</td></tr></tbody>
+    </table>
+    <div id="motion-contain" class="contain-layout contain-paint">Contained content</div>
+    <div id="motion-scroll" class="flex overflow-x-auto scroll-smooth snap-x snap-mandatory w-full">
+      <div class="flex-none w-full snap-start">First page</div>
+      <div class="flex-none w-full snap-start">Second page</div>
+    </div>
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle id="motion-paint" class="fill-accent/50" cx="8" cy="8" r="8"></circle></svg>
+    <p id="motion-result">Waiting</p>
+  </section>
   <p id="result">Waiting</p>
   <main class="grid gap-4 p-4">
     <section data-faifo-design data-theme="light" aria-label="Light theme" class="bg-surface text-ink p-4">
@@ -168,6 +189,32 @@
       `child overrides ${overridesPass ? 'PASS' : 'FAIL'} (${spacingOverride.marginInlineStart} / ${spacingOverride.marginInlineEnd}, ${colorOverride})`,
       `size ${square.width} × ${square.height}`, `video ${video.width} × ${video.height}`,
       `screen-reader ${screenReader.position} ${screenReader.clipPath}`, `container ${container}`
+    ].join(' | ')
+    const motionButton = style('motion-button')
+    const spinner = style('motion-spinner')
+    const transform = style('motion-transform')
+    const scroll = style('motion-scroll')
+    const paint = style('motion-paint').fill
+    const bounce = style('motion-bounce')
+    const borderSpacing = style('motion-table').borderSpacing
+    const containment = style('motion-contain').contain
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const motionPass = (reduced ? parseFloat(motionButton.transitionDuration) < 0.001 : motionButton.transitionDuration === '0.2s') &&
+      (reduced || motionButton.transitionProperty.includes('background-color')) &&
+      spinner.animationName === (reduced ? 'none' : 'faifo-api-spin') &&
+      motionButton.cursor === 'pointer' && motionButton.userSelect === 'none' &&
+      transform.scale === '1.25 0.75' && transform.rotate === '12deg' && transform.translate === '16px -50%' && /\/ 0\.5\)$/.test(paint) &&
+      transform.transform.startsWith('matrix(') &&
+      bounce.translate === '-50%' && bounce.animationName === (reduced ? 'none' : 'faifo-api-bounce') &&
+      borderSpacing === '16px 8px' && containment === 'layout paint' &&
+      scroll.scrollBehavior === (reduced ? 'auto' : 'smooth') && scroll.scrollSnapType === 'x mandatory'
+    get('motion-result').textContent = [
+      motionPass ? 'PASS' : 'FAIL', `transition ${motionButton.transitionDuration}`,
+      `animation ${spinner.animationName}`, `cursor ${motionButton.cursor}`, `selection ${motionButton.userSelect}`,
+      `transform ${transform.scale} / ${transform.rotate} / ${transform.translate} / ${transform.transform}`,
+      `scroll ${scroll.scrollBehavior} / ${scroll.scrollSnapType}`, `paint ${paint}`,
+      `bounce ${bounce.animationName} with ${bounce.translate} / ${bounce.transform}`,
+      `table ${borderSpacing}`, `contain ${containment}`
     ].join(' | ')
     get('result').textContent = `${pass ? 'PASS' : 'FAIL'} | typography ${typographyPass ? 'PASS' : 'FAIL'} | component ${component} | utility ${utility} | user ${user} | light ${light} | dark ${dark}`
     function checkEffects() {

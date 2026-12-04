@@ -1,3 +1,4 @@
+import { apiKeyframes } from '../packages/faifo-design/src/api/motion-interaction.ts'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { apiLayerOrder, layerRule, utilityLayer } from '../packages/faifo-design/src/api/cascade.ts'
 import { generate } from '../packages/faifo-design/src/api/index.ts'
@@ -43,7 +44,7 @@ function staticStylesheet() {
     )
     return layerRule(priority, `\n${rules.join('\n')}\n`)
   })
-  return `${apiLayerOrder}\n${propertyRules}\n${css.join('\n')}\n`
+  return `${apiLayerOrder}\n${apiKeyframes}\n${propertyRules}\n${css.join('\n')}\n`
 }
 
 /**

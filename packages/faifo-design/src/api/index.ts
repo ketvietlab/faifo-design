@@ -12,6 +12,7 @@ export type GeneratedUtility = {
   readonly variants: readonly Variant[]
   readonly alternatives?: readonly Pick<GeneratedUtility, 'selector' | 'variants'>[]
   readonly container?: true
+  readonly motion?: true
 }
 
 const prefixes = Object.keys(utilities).sort((a, b) => b.length - a.length)
@@ -103,7 +104,7 @@ function resolveUtility(
 }
 
 function opacity(value: string, modifier: string): string | null {
-  if (/^(?:inherit|initial|unset|revert(?:-layer)?)$/i.test(value)) return null
+  if (/^(?:auto|none|inherit|initial|unset|revert(?:-layer)?)$/i.test(value)) return null
   const custom = customValue(modifier)
   const number = /^(?:\d+\.?\d*|\.\d+)$/
   let alpha = custom
@@ -215,6 +216,7 @@ export function generate(className: string): GeneratedUtility | null {
     selector: rules[0].selector,
     declarations,
     ...(utility?.container && { container: true }),
+    ...(utility?.motion && { motion: true }),
     ...(rules.length > 1 && { alternatives: rules.slice(1) }),
     layer: 'faifo.api',
     variants: rules[0].variants,

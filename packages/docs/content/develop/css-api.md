@@ -351,7 +351,7 @@ theme's default shadow color unless the child has its own color utility.
 ## Class reference
 
 The tables use the same utility definitions and token scales as the CSS API
-engine. The base classes for named values ship in `api.css`. The engine also
+engine. Selected base classes for named values ship in `api.css`. The engine also
 handles arbitrary values, aspect ratios such as `aspect-4/3`, and integer
 patterns. The static sheet includes grid track and span counts 1–12,
 `flex-1`, `grow-0`, `shrink-0`, and divider widths 0, 1, 2, 4, and 8.
@@ -370,6 +370,39 @@ The engine generates other integer values on demand.
 to center it and `px-4` for horizontal padding. The spacing and divider
 utilities apply between direct children and skip children with the `hidden`
 attribute.
+
+| Utility group | Examples |
+| --- | --- |
+| Transition and animation | `transition-colors`, `duration-200`, `delay-150`, `ease-in-out`, `animate-spin`, `animate-[fade_1s]` |
+| Transforms | `hover:scale-105`, `scale-y-75`, `rotate-12`, `translate-4`, `translate-y-1/2`, `translate-none`, `skew-y-6`, `origin-top-right`, `perspective-near`, `transform-gpu`, `backface-hidden`, `transform-3d` |
+| Input and text selection | `cursor-pointer`, `pointer-events-none`, `select-none`, `resize-y`, `appearance-none`, `accent-accent`, `caret-accent`, `field-sizing-content` |
+| Scroll and touch | `scroll-smooth`, `scroll-mt-4`, `scroll-px-4`, `snap-x`, `snap-mandatory`, `snap-start`, `touch-pan-x`, `touch-pinch-zoom` |
+| Display preferences | `scheme-light-dark`, `forced-color-adjust-none` |
+| Tables | `border-collapse`, `border-separate`, `border-spacing-x-2`, `table-fixed`, `caption-bottom` |
+| SVG paint | `fill-none`, `fill-accent`, `stroke-current`, `stroke-2` |
+| Generated content and rendering | `content-none`, `content-['Ready']`, `contain-paint`, `will-change-transform` |
+
+The motion rules use Faifo's semantic duration and easing tokens and activate
+under `prefers-reduced-motion: no-preference` by default. Use `motion-safe:`
+or `motion-reduce:` to choose the preference explicitly. Within a Faifo scope,
+the reset still shortens animations and transitions for reduced motion.
+`transition-none` and `animate-none` also work when the user requests reduced motion. The individual
+CSS properties for scale, rotate and translate compose with the skew and GPU
+utilities on the same element. Animation presets apply their keyframes to
+`transform`, so a class such as `-translate-x-1/2` keeps an element centered
+while it bounces. An axis-specific class can override that axis of a scale,
+translation or border-spacing utility. Use `contain-layout contain-paint` to
+apply both kinds of containment. A single arbitrary value, such as
+`scale-[1.7]` or `translate-[calc(1rem_+_2px)]`, sets both axes. Space-separated
+values such as `scale-[1_2]`, `translate-[3px_7px]` and
+`border-spacing-[2px_4px]` are written directly to the CSS property.
+
+The static sheet includes the named animation, transition and easing presets,
+common durations from 75 to 1000 ms, and `hover:scale-105`. Use the engine for
+delays, arbitrary values, scroll spacing, table border spacing, translations,
+semantic SVG, accent and caret colors, and unbundled transforms and variants.
+Paint colors accept slash opacity, for example `fill-accent/50` and
+`caret-accent/75`.
 
 For an arbitrary form, replace
 the word inside brackets with a CSS value. When a prefix is shared, use an

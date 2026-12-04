@@ -1,3 +1,4 @@
+import { interactionProperties, motionInteractionUtilities } from './motion-interaction.ts'
 import { backgroundRows, effectUtilities, shadowRows } from './effects.ts'
 import { tokenScales } from './tokens.generated.ts'
 
@@ -6,6 +7,8 @@ export type Utility = {
   readonly scales?: readonly (keyof typeof tokenScales)[]
   readonly keywords?: readonly string[]
   readonly negative?: boolean
+  readonly prebuilt?: false
+  readonly motion?: true
   readonly fractions?: boolean
   readonly modifierKey?: string
   readonly modifier?: 'opacity' | 'line-height' | 'container-name'
@@ -132,6 +135,7 @@ export const apiPropertyRules = [
   ...[...numericSlots.map((slot) => `--faifo-api-num-${slot}`), textShadowColor].map(
     (property) => `@property ${property}{syntax:"*";inherits:false}`,
   ),
+  ...interactionProperties,
 ].join('\n')
 
 const numericValue = numericSlots.map((slot) => `var(--faifo-api-num-${slot},)`).join(' ')
@@ -687,6 +691,7 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
   shadow: shadowRows,
   ...effectUtilities,
   opacity: [{ property: 'opacity', scales: ['opacity'] }],
+  ...motionInteractionUtilities,
   z: [{ property: 'z-index', scales: ['layer'], negative: true, keywords: ['auto'] }],
 }
 
