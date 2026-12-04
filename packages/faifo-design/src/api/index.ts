@@ -133,6 +133,7 @@ function resolveUtility(
 }
 
 function opacity(value: string, modifier: string): string | null {
+  if (/^(?:inherit|initial|unset|revert(?:-layer)?)$/i.test(value)) return null
   const custom = customValue(modifier)
   const number = /^(?:\d+\.?\d*|\.\d+)$/
   let alpha = custom

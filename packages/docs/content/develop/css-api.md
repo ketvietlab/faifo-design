@@ -56,7 +56,8 @@ and `-inset-1/4`. Color utilities accept an opacity modifier after `/`
 such as `bg-surface/50`, `text-primary/[0.3]`, `decoration-accent/50`,
 `text-shadow-ink/50` or `border-x/(--o)`.
 The color comes from the active theme and the custom opacity property uses a
-percentage. Faifo treats `border-x/(--o)` as an opacity modifier on the default
+percentage. Use CSS-wide keywords such as `inherit` without an opacity modifier.
+Faifo treats `border-x/(--o)` as an opacity modifier on the default
 inline border color. Use `border-x-primary/(--o)` to name a color explicitly. Use `text-sm/6` for a spacing-token line height or
 `text-sm/[1.2]` for a unitless line height.
 

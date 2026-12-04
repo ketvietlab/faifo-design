@@ -205,6 +205,8 @@ test('CSS API emits arbitrary declarations and interprets each slash modifier', 
       'bg-surface/50',
       { 'background-color': 'color-mix(in oklab, var(--faifo-color-surface) 50%, transparent)' },
     ],
+    ['bg-current/50', { 'background-color': 'color-mix(in oklab, currentColor 50%, transparent)' }],
+    ['bg-transparent/50', { 'background-color': 'color-mix(in oklab, transparent 50%, transparent)' }],
     ['text-primary/[0.3]', { color: 'color-mix(in oklab, var(--faifo-color-primary) 30%, transparent)' }],
     [
       'border-accent/[33%]',
@@ -227,6 +229,21 @@ test('CSS API emits arbitrary declarations and interprets each slash modifier', 
   ] as const
   for (const [name, expected] of cases) {
     await suite.test(name, () => assert.deepEqual(generate(name)?.declarations, expected))
+  }
+})
+
+test('CSS API rejects opacity modifiers on CSS-wide keywords', async (suite) => {
+  for (const name of [
+    'decoration-inherit/50',
+    'text-shadow-inherit/50',
+    'divide-inherit/50',
+    'bg-[color:InHeRiT]/50',
+    'text-[color:initial]/50',
+    'border-[color:unset]/50',
+    'bg-[color:revert]/50',
+    'bg-[color:revert-layer]/50',
+  ]) {
+    await suite.test(name, () => assert.equal(generate(name), null))
   }
 })
 
