@@ -24,7 +24,8 @@ Use utilities on application markup, for example `class="grid gap-4 md:gap-6 bg-
 The stylesheet preserves every static class shipped in 0.4.0. This includes
 named base classes, `sm:` through `xl:` layout variants such as `md:grid`,
 `md:relative` and `lg:overflow-hidden`, and the `hover:`, `focus-visible:` and
-`disabled:` color variants such as `hover:bg-accent`. Named colors follow the
+`disabled:` color variants such as `hover:bg-accent`. The same colors are also
+prebuilt for `focus-within:`, `checked:` and `enabled:`. Named colors follow the
 active theme through their tokens.
 
 New classes ship in documented static groups or are generated on demand. New
@@ -67,13 +68,50 @@ Arbitrary selector variants use `&` for the utility's element, as in
 variants left to right, for example `md:[&>*]:hover:p-2`. Arbitrary
 conditional variants can wrap the rule, as in `[@media(min-width:900px)]:p-2`.
 
-Use `-m-4` for negative margin and `p-4!` or `!p-4` for an important declaration. Stack
-variants with colons, for example `md:hover:bg-accent`. State variants include
-`hover`, `focus`, `focus-visible`, `active` and `disabled`. Boolean ARIA
-variants such as `aria-expanded` match the attribute value `true`.
-`group-hover` matches a descendant of a hovered element with class `group`.
-`dark` follows Faifo's root and scoped theme settings and uses the system
-preference where no explicit theme applies.
+Use `-m-4` for negative margin and `p-4!` or `!p-4` for an important declaration.
+Stack variants with colons, as in `md:hover:bg-accent`. The extractor and runtime
+generate the variants below beyond the prebuilt set.
+
+| Group | Variants |
+| --- | --- |
+| Interaction | `hover`, `focus`, `focus-visible`, `focus-within`, `active`, `enabled`, `disabled`, `visited`, `target`, `open`, `inert` |
+| Position and structure | `first`, `last`, `only`, `odd`, `even`, `first-of-type`, `last-of-type`, `only-of-type`, `empty`, `nth-*`, `nth-last-*`, `nth-of-type-*`, `nth-last-of-type-*`, `*:` (children), `**:` (descendants) |
+| Form state | `checked`, `indeterminate`, `default`, `required`, `optional`, `valid`, `invalid`, `user-valid`, `user-invalid`, `in-range`, `out-of-range`, `placeholder-shown`, `autofill`, `read-only`, `read-write` |
+| Pseudo-elements | `before`, `after`, `placeholder`, `file`, `marker`, `selection`, `first-line`, `first-letter`, `backdrop` |
+| Relationships | `group-*` (marked ancestor), `peer-*` (marked preceding sibling), `in-*` (any matching ancestor), `has-*`, `not-*` |
+| Attributes | `aria-*`, `aria-[…]`, `data-*`, `data-[…]` |
+| Media and feature queries | `motion-safe`, `motion-reduce`, `contrast-more`, `contrast-less`, `forced-colors`, `not-forced-colors`, `print`, `portrait`, `landscape`, `pointer-fine`, `pointer-coarse`, `pointer-none`, `any-pointer-fine`, `any-pointer-coarse`, `any-pointer-none`, `noscript`, `supports-[…]` |
+| Initial style | `starting` |
+| Direction and theme | `rtl`, `ltr`, `dark`, `light`, `not-dark`, `not-light` |
+
+`hover` and compounds such as `group-hover` require a primary input that can
+hover. Mark ancestors with `group` or `group/menu` and preceding siblings with
+`peer` or `peer/choice`. For example, `group-focus-within/menu:p-4` targets a
+descendant of `group/menu` while that group contains focus, and
+`peer-checked/choice:block` follows a checked `peer/choice`.
+
+Use `has-checked:` or `has-[:focus]:` to match an element with a matching
+descendant. Use `not-hover:` to match when hover is unavailable or the element
+is outside hover, and `not-[.selected]:` to exclude a selector.
+`group-not-checked:` and `peer-not-checked:` compose with a selector state.
+`group-not-hover:` and `peer-not-hover:` are unsupported because `not-hover:`
+produces both a selector and a separate media-only rule. Theme scopes are also
+standalone variants, so relationship variants such as `in-dark:` are unsupported.
+Stack independent variants, as in `dark:group-hover/menu:p-4`.
+`aria-expanded:` matches `aria-expanded="true"`, `aria-[sort=ascending]:` matches
+an explicit value, `data-active:` checks presence, and `data-[state=open]:`
+checks equality. For positions use `nth-3:` or `nth-[2n+1]:`. Use
+`supports-[display:grid]:` for CSS feature tests.
+
+`before:` and `after:` set empty content by default so the pseudo-element
+renders. Set it with `before:content-['New']` or `before:content-(--label)`, and
+suppress the pseudo-element with `before:content-none`. These utilities set
+the local `--faifo-api-content` property, which other pseudo-element utilities
+read even when they come later in the stylesheet. `marker:` and `selection:`
+apply to the utility element and its descendants. `dark:` and `light:` follow
+Faifo's root and scoped themes and use the system preference where no explicit
+theme applies. `not-dark:` follows the same scope and preference as `light:`,
+and `not-light:` follows `dark:`.
 
 Viewport variants use the [Faifo layout thresholds](#responsive-variants).
 `2xl:` starts at 96rem. Use `max-lg:` below 64rem and `md:max-lg:` for
@@ -222,7 +260,10 @@ Within `faifo.api`, a matching state variant outranks a plain responsive variant
 which outranks a base utility. Plain responsive variants increase in precedence
 in this order: viewport upper bounds, named viewport minimums from `sm`
 through `2xl`, arbitrary viewport minimums, container upper bounds, container
-minimums, and arbitrary conditional variants. Within a layer and unit,
+minimums, and other conditions such as media, supports, arbitrary at-rules,
+and `starting`. Pseudo-classes and pseudo-elements, compounds, attributes, child
+selectors, direction and theme scopes all count as states. The hover capability
+query is part of the state. Within a layer and unit,
 minimums increase and upper bounds decrease in width. A range takes the
 highest layer of its bounds. State variants follow the same order, starting
 with states that have no query. Class order in the markup has no effect on this priority.
@@ -329,10 +370,16 @@ decoration values outside the prebuilt scales, arbitrary values, and custom
 properties. For ambiguous custom properties, use a type hint such as
 `decoration-(length:--rule-width)` or `font-(family-name:--display-family)`.
 
+Apply composable numeric features and text-shadow colors to the element that
+uses them. For example, `ordinal tabular-nums` combines both numeric features
+on one element, and an `ordinal` child of a `tabular-nums` parent uses only
+`ordinal`. A `text-shadow-sm` child of a `text-shadow-accent` parent uses the
+theme's default shadow color unless the child has its own color utility.
+
 ## Class reference
 
 The tables use the same utility definitions and token scales as the CSS API
-engine. The base classes for named values ship in `api.css`. The engine also
+engine. Selected base classes for named values ship in `api.css`. The engine also
 handles arbitrary values, aspect ratios such as `aspect-4/3`, and integer
 patterns. The static sheet includes grid track and span counts 1–12,
 `flex-1`, `grow-0`, `shrink-0`, and divider widths 0, 1, 2, 4, and 8.
@@ -351,6 +398,39 @@ The engine generates other integer values on demand.
 to center it and `px-4` for horizontal padding. The spacing and divider
 utilities apply between direct children and skip children with the `hidden`
 attribute.
+
+| Utility group | Examples |
+| --- | --- |
+| Transition and animation | `transition-colors`, `duration-200`, `delay-150`, `ease-in-out`, `animate-spin`, `animate-[fade_1s]` |
+| Transforms | `hover:scale-105`, `scale-y-75`, `rotate-12`, `translate-4`, `translate-y-1/2`, `translate-none`, `skew-y-6`, `origin-top-right`, `perspective-near`, `transform-gpu`, `backface-hidden`, `transform-3d` |
+| Input and text selection | `cursor-pointer`, `pointer-events-none`, `select-none`, `resize-y`, `appearance-none`, `accent-accent`, `caret-accent`, `field-sizing-content` |
+| Scroll and touch | `scroll-smooth`, `scroll-mt-4`, `scroll-px-4`, `snap-x`, `snap-mandatory`, `snap-start`, `touch-pan-x`, `touch-pinch-zoom` |
+| Display preferences | `scheme-light-dark`, `forced-color-adjust-none` |
+| Tables | `border-collapse`, `border-separate`, `border-spacing-x-2`, `table-fixed`, `caption-bottom` |
+| SVG paint | `fill-none`, `fill-accent`, `stroke-current`, `stroke-2` |
+| Generated content and rendering | `content-none`, `content-['Ready']`, `contain-paint`, `will-change-transform` |
+
+The motion rules use Faifo's semantic duration and easing tokens and activate
+under `prefers-reduced-motion: no-preference` by default. Use `motion-safe:`
+or `motion-reduce:` to choose the preference explicitly. Within a Faifo scope,
+the reset still shortens animations and transitions for reduced motion.
+`transition-none` and `animate-none` also work when the user requests reduced motion. The individual
+CSS properties for scale, rotate and translate compose with the skew and GPU
+utilities on the same element. Animation presets apply their keyframes to
+`transform`, so a class such as `-translate-x-1/2` keeps an element centered
+while it bounces. An axis-specific class can override that axis of a scale,
+translation or border-spacing utility. Use `contain-layout contain-paint` to
+apply both kinds of containment. A single arbitrary value, such as
+`scale-[1.7]` or `translate-[calc(1rem_+_2px)]`, sets both axes. Space-separated
+values such as `scale-[1_2]`, `translate-[3px_7px]` and
+`border-spacing-[2px_4px]` are written directly to the CSS property.
+
+The static sheet includes the named animation, transition and easing presets,
+common durations from 75 to 1000 ms, and `hover:scale-105`. Use the engine for
+delays, arbitrary values, scroll spacing, table border spacing, translations,
+semantic SVG, accent and caret colors, and unbundled transforms and variants.
+Paint colors accept slash opacity, for example `fill-accent/50` and
+`caret-accent/75`.
 
 For an arbitrary form, replace
 the word inside brackets with a CSS value. When a prefix is shared, use an

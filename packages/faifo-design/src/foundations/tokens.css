@@ -495,6 +495,26 @@
     --faifo-shadow-control: 0 1px 1px light-dark(rgb(24 26 31 / 6%), rgb(0 0 0 / 26%));
     /* The lit top edge of a filled control. */
     --faifo-shadow-control-highlight: inset 0 1px 0 rgb(255 255 255 / 14%);
+    --faifo-duration-unit: 1ms;
+    --faifo-ease-linear: linear;
+    --faifo-ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --faifo-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --faifo-ease-bounce-in: cubic-bezier(0, 0, 0.2, 1);
+    --faifo-ease-bounce-out: cubic-bezier(0.8, 0, 1, 1);
+    --faifo-duration-animation-short: 1000ms;
+    --faifo-duration-animation-long: 2000ms;
+    --faifo-animation-spin: faifo-api-spin var(--faifo-duration-animation-short) var(--faifo-ease-linear)
+      infinite;
+    --faifo-animation-ping: faifo-api-ping var(--faifo-duration-animation-short) var(--faifo-ease-in-out)
+      infinite;
+    --faifo-animation-pulse: faifo-api-pulse var(--faifo-duration-animation-long) var(--faifo-ease-in-out)
+      infinite;
+    --faifo-animation-bounce: faifo-api-bounce var(--faifo-duration-animation-short) infinite;
+    --faifo-perspective-dramatic: 100px;
+    --faifo-perspective-near: 300px;
+    --faifo-perspective-normal: 500px;
+    --faifo-perspective-midrange: 800px;
+    --faifo-perspective-distant: 1200px;
     --faifo-blur-xs: 0.125rem;
     --faifo-blur-sm: 0.25rem;
     --faifo-blur-md: 0.5rem;

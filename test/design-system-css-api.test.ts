@@ -83,13 +83,13 @@ test('CSS API escapes classes and composes state and media variants', () => {
     ['md:hover:bg-[#0a0]', String.raw`.md\:hover\:bg-\[\#0a0\]:hover`],
     [
       'group-hover:focus-visible:!p-2.5',
-      String.raw`:where(.group:hover) .group-hover\:focus-visible\:\!p-2\.5:focus-visible`,
+      String.raw`.group-hover\:focus-visible\:\!p-2\.5:is(:where(.group):hover *):focus-visible`,
     ],
     ['focus:active:disabled:p-4', String.raw`.focus\:active\:disabled\:p-4:focus:active:disabled`],
     ['dark:bg-surface', String.raw`.dark\:bg-surface:where(:scope, :scope *)`],
     [
       'group-hover:dark:bg-surface',
-      String.raw`:where(.group:hover) .group-hover\:dark\:bg-surface:where(:scope, :scope *)`,
+      String.raw`.group-hover\:dark\:bg-surface:where(:scope, :scope *):is(:where(.group):hover *)`,
     ],
     ['aria-expanded:p-4', String.raw`.aria-expanded\:p-4[aria-expanded="true"]`],
     ['p-(--my-gap)', String.raw`.p-\(--my-gap\)`],
@@ -107,7 +107,7 @@ test('CSS API escapes classes and composes state and media variants', () => {
       generate(`${name}:hover:p-4`)?.variants.map(({ name, atRulePaths }) => ({ name, atRulePaths })),
       [
         { name, atRulePaths: [[`@media ${condition}`]] },
-        { name: 'hover', atRulePaths: [] },
+        { name: 'hover', atRulePaths: [['@media (hover: hover)']] },
       ],
     )
   }
@@ -146,7 +146,7 @@ test('CSS API rejects unknown classes and malformed values', () => {
     '!p-4!',
     'focus:focus:p-4',
     'unknown:p-4',
-    'aria-label:p-4',
+    'aria-:p-4',
     'md:',
     'hover::p-4',
     '!md:p-4',
@@ -260,7 +260,7 @@ test('CSS API escapes arbitrary selectors and composes queries left to right', a
 
   const queries = [
     ['[@media(min-width:900px)]:p-2', ['@media (min-width:900px)']],
-    ['[@supports(display:grid)]:hover:p-2', ['@supports (display:grid)']],
+    ['[@supports(display:grid)]:hover:p-2', ['@supports (display:grid)', '@media (hover: hover)']],
     ['2xl:p-2', ['@media (min-width: 96rem)']],
     ['sm:p-2', ['@media (width > 42rem)']],
     ['max-sm:p-2', ['@media (width <= 42rem)']],

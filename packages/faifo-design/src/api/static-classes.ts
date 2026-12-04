@@ -2,7 +2,8 @@ import { tokenScales, utilities } from './utilities.ts'
 
 // Preserve the responsive and state variants shipped in 0.4.0.
 const staticBreakpoints = ['sm', 'md', 'lg', 'xl']
-const staticStates = ['hover', 'focus-visible', 'disabled']
+// Include the same named colors for common focus and form states.
+const staticStates = ['hover', 'focus-visible', 'disabled', 'focus-within', 'checked', 'enabled']
 const staticResponsiveClasses = new Set(
   `flex inline-flex grid inline-grid block inline inline-block contents flow-root table hidden
   flex-auto flex-initial flex-none flex-row flex-row-reverse flex-col flex-col-reverse
@@ -61,6 +62,7 @@ for (const prefix of dimensionPrefixes) {
 }
 
 const staticStateClasses = new Set([
+  'scale-105',
   ...['text', 'bg', 'border'].flatMap((prefix) =>
     Object.keys(tokenScales.color).map((key) => `${prefix}-${key}`),
   ),
@@ -74,6 +76,7 @@ function baseClasses(): ReadonlySet<string> {
   const names = new Set<string>()
   for (const [prefix, rows] of Object.entries(utilities)) {
     for (const row of rows) {
+      if (row.prebuilt === false) continue
       if (row.key !== undefined) {
         names.add(prefix)
         if (row.negative) names.add(`-${prefix}`)

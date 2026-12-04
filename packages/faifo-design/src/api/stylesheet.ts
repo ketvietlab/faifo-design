@@ -1,6 +1,7 @@
 import { apiLayerOrder, layerRule, utilityLayer } from './cascade.ts'
 import { effectProperties } from './effects.ts'
 import { generate, type GeneratedUtility } from './index.ts'
+import { apiKeyframes } from './motion-interaction.ts'
 import { staticClasses } from './static-classes.ts'
 import { apiPropertyRules, responsiveQueries } from './utilities.ts'
 
@@ -13,7 +14,7 @@ export function classTokens(value: string): string[] {
 }
 
 export function serializeUtilityBody(
-  { selector, declarations, container }: GeneratedUtility,
+  { selector, declarations, container, motion, variants }: GeneratedUtility,
   terminator = '',
 ): string[] {
   const body = Object.entries(declarations)
@@ -28,10 +29,19 @@ export function serializeUtilityBody(
       )
     }
   }
-  return rules
+  const explicitMotion = variants.some(({ name }) => name === 'motion-reduce' || name === 'motion-safe')
+  return motion && !explicitMotion
+    ? rules.map((rule) => `@media (prefers-reduced-motion: no-preference){${rule}}`)
+    : rules
 }
 
 function serialize(utility: GeneratedUtility): string[] {
+  return [utility, ...(utility.alternatives ?? [])].flatMap((branch) =>
+    serializeBranch({ ...utility, ...branch }),
+  )
+}
+
+function serializeBranch(utility: GeneratedUtility): string[] {
   let rules = serializeUtilityBody(utility, ';')
   const { variants } = utility
   for (const variant of [...variants].reverse()) {
@@ -49,7 +59,9 @@ export type DynamicRule = {
   readonly name: string
   readonly priority: number
   readonly css: string
+  readonly keyframes: boolean
   readonly queries: readonly Query[]
+  readonly axisSpecific: boolean
 }
 
 export function dynamicRule(name: string): DynamicRule | undefined {
@@ -61,7 +73,19 @@ export function generatedRule(name: string): DynamicRule | undefined {
   if (!utility) return
   const priority = utilityLayer(utility)
   const queries = utility.variants.flatMap(({ query }) => (query ? [query] : [])).sort(compareQueries)
-  return { name, priority, css: layerRule(priority, serialize(utility).join('')), queries }
+  const axisSpecific = ['scale', 'translate', 'border-spacing', 'skew'].some(
+    (property) =>
+      Object.hasOwn(utility.declarations, `--faifo-api-${property}-x`) !==
+      Object.hasOwn(utility.declarations, `--faifo-api-${property}-y`),
+  )
+  return {
+    name,
+    priority,
+    axisSpecific,
+    css: layerRule(priority, serialize(utility).join('')),
+    queries,
+    keyframes: utility.motion === true && Object.hasOwn(utility.declarations, 'animation'),
+  }
 }
 
 function compareText(a: string, b: string): number {
@@ -79,12 +103,32 @@ export function compareRules(a: DynamicRule, b: DynamicRule): number {
     const difference = compareQueries(query, b.queries[index])
     if (difference) return difference
   }
-  return compareText(a.name, b.name)
+  // With the same variants, an axis override follows a utility that sets both axes.
+  return Number(a.axisSpecific) - Number(b.axisSpecific) || compareText(a.name, b.name)
 }
 
-export function stylesheet(rules: readonly DynamicRule[]): string {
+const prelude = {
+  properties: propertyRules.split('\n'),
+  keyframes: [apiKeyframes],
+}
+
+export type PreludeFeature = keyof typeof prelude
+
+export function preludeRules(rules: readonly DynamicRule[], installed: Set<PreludeFeature>): string[] {
+  const result: string[] = []
+  if (!installed.has('properties') && rules.some(({ css }) => css.includes('--faifo-api-'))) {
+    result.push(...prelude.properties)
+    installed.add('properties')
+  }
+  if (!installed.has('keyframes') && rules.some(({ keyframes }) => keyframes)) {
+    result.push(...prelude.keyframes)
+    installed.add('keyframes')
+  }
+  return result
+}
+
+export function stylesheet(rules: readonly DynamicRule[], installed = new Set<PreludeFeature>()): string {
+  installed.clear()
   if (!rules.length) return ''
-  const css = rules.map(({ css }) => css).join('\n')
-  const properties = css.includes('--faifo-api-') ? `${propertyRules}\n` : ''
-  return `${apiLayerOrder}\n${properties}${css}\n`
+  return [apiLayerOrder, ...preludeRules(rules, installed), ...rules.map(({ css }) => css), ''].join('\n')
 }
