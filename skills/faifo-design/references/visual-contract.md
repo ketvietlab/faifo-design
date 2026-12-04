@@ -319,6 +319,7 @@ cards, add tile, native picker, selection feedback and action focus. The host ow
 item identity, image sources, progress and mutations. See the design-system README's
 **Picture-grid uploads** for the controlled contract.
 Use `readOnly` to show the cards and their available item actions without the add tile.
+Order is changed only through `onReorder` and its Move handle; a thumbnail never drags as a file.
 
 ### Scannable codes
 

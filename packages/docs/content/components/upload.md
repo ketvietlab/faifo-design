@@ -27,3 +27,7 @@ actions.
   items when viewers can browse the existing pictures. Preview and the item actions
   supplied by the application stay available. The grid omits the picker and accepts no drops.
   The visible field label names the read-only group through `aria-labelledby`.
+- Pass `onReorder` when readers set the order of the pictures. Each picture gets a Move handle
+  beside Preview that drags, or moves with the arrow, Home and End keys. The handler receives
+  every item id in the new order. The pictures themselves never drag as files, so dropping one
+  on the Add tile does not upload a copy.
