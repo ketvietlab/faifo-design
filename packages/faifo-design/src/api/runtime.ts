@@ -59,11 +59,14 @@ export function start(options: RuntimeOptions = {}): void {
     }
     if (!pending.length) return
     const sheet = style.sheet
-    if (!sheet || !rules.length) {
+    const needsPropertyRules =
+      sheet?.cssRules.length === rules.length + 1 && pending.some(({ css }) => css.includes('--faifo-api-'))
+    if (!sheet || !rules.length || needsPropertyRules) {
       rules.push(...pending)
       rules.sort(compareRules)
       style.textContent = stylesheet(rules)
     } else {
+      const ruleOffset = sheet.cssRules.length - rules.length
       for (const rule of pending) {
         let left = 0
         let right = rules.length
@@ -72,7 +75,7 @@ export function start(options: RuntimeOptions = {}): void {
           if (compareRules(rules[middle], rule) < 0) left = middle + 1
           else right = middle
         }
-        sheet.insertRule(rule.css, left + 1)
+        sheet.insertRule(rule.css, left + ruleOffset)
         rules.splice(left, 0, rule)
       }
     }

@@ -61,6 +61,40 @@ test('directional borders and corner radii resolve logical and physical properti
   ])
 })
 
+test('effect colors use theme tokens and slash opacity', () => {
+  check([
+    [
+      'from-accent/50',
+      '--faifo-api-gradient-from',
+      'color-mix(in oklab, var(--faifo-color-accent) 50%, transparent)',
+    ],
+    [
+      'via-ink/[0.3]',
+      '--faifo-api-gradient-via',
+      'color-mix(in oklab, var(--faifo-color-ink) 30%, transparent)',
+    ],
+    [
+      'shadow-accent/50',
+      '--faifo-api-shadow-color',
+      'color-mix(in oklab, var(--faifo-color-accent) 50%, transparent)',
+    ],
+    [
+      'ring-accent/40',
+      '--faifo-api-ring-color',
+      'color-mix(in oklab, var(--faifo-color-accent) 40%, transparent)',
+    ],
+    ['outline-accent/50', 'outline-color', 'color-mix(in oklab, var(--faifo-color-accent) 50%, transparent)'],
+  ])
+  for (const name of [
+    'ring-inherit/50',
+    'shadow-[initial]/50',
+    'from-[unset]/50',
+    'outline-[revert-layer]/50',
+  ]) {
+    assert.equal(generate(name), null, name)
+  }
+})
+
 test('outlines, rings and shadows use independent size, color and inset slots', () => {
   check([
     ['outline', 'outline-width', '1px'],

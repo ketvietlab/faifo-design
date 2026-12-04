@@ -4,8 +4,9 @@ const mathOperator = /(?<=[\d%)]|\d[a-z]+)([+-])(?=(?:\d|\.\d|(?:var|env|calc|mi
 
 // Decode one CSS value while keeping delimiters inside strings or balanced functions.
 // The class grammar cannot introduce another declaration, rule, or HTML end tag.
-export function decodeValue(input: string): string | null {
-  if (!input || /[<{}]/.test(input) || input.includes('/*')) return null
+export function decodeValue(input: string, allowComparison = false): string | null {
+  const unsafe = allowComparison ? /[{}]|<(?![=_\d])/ : /[<{}]/
+  if (!input || unsafe.test(input) || input.includes('/*')) return null
   const stack: { close: string; url: boolean; math: boolean }[] = []
   let quote = ''
   let value = ''
@@ -60,19 +61,37 @@ export function decodeValue(input: string): string | null {
   return value.trim() || null
 }
 
-// A comma inside a CSS function or string is part of the argument.
-export function hasTopLevelComma(value: string): boolean {
-  let depth = 0
+// A separator in a CSS function, bracket expression, string or escape is data.
+export function splitOutside(input: string, separator: string): string[] | null {
+  const stack: string[] = []
+  const parts: string[] = []
   let quote = ''
-  for (let index = 0; index < value.length; index += 1) {
-    const char = value[index]
-    if (char === '\\') index += 1
-    else if (quote) {
+  let start = 0
+  for (let i = 0; i < input.length; i += 1) {
+    const char = input[i]
+    if (char === '\\') {
+      if (++i === input.length) return null
+    } else if (quote) {
       if (char === quote) quote = ''
-    } else if (char === '"' || char === "'") quote = char
-    else if (char === '(' || char === '[') depth += 1
-    else if (char === ')' || char === ']') depth -= 1
-    else if (char === ',' && depth === 0) return true
+    } else if (char === '"' || char === "'") {
+      quote = char
+    } else if (char === '[' || char === '(') {
+      stack.push(char === '[' ? ']' : ')')
+    } else if (char === ']' || char === ')') {
+      if (stack.pop() !== char) return null
+    } else if (char === separator && !stack.length) {
+      parts.push(input.slice(start, i))
+      start = i + 1
+    }
   }
-  return false
+  return quote || stack.length ? null : [...parts, input.slice(start)]
+}
+
+export function bracketValue(input: string, allowComparison = false): string | null {
+  return /^\[.+\]$/.test(input) ? decodeValue(input.slice(1, -1), allowComparison) : null
+}
+
+export function customValue(input: string): string | null {
+  const property = /^\((--[\w-]+)\)$/.exec(input)?.[1]
+  return property ? `var(${property})` : bracketValue(input)
 }

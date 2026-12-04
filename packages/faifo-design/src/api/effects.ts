@@ -1,6 +1,6 @@
 import { shadowRecipes } from './tokens.generated.ts'
 import type { Utility } from './utilities.ts'
-import { hasTopLevelComma } from './value.ts'
+import { splitOutside } from './value.ts'
 
 const length = /^[-+]?(?:\d|\.\d)|^(?:calc|min|max|clamp)\(/i
 const borderStyles = ['solid', 'dashed', 'dotted', 'double', 'hidden', 'none']
@@ -17,7 +17,13 @@ function read(property: string, fallback = '') {
 }
 
 function color(property: string): Utility {
-  return { property, scales: ['color'], keywords: ['transparent', 'current'], arbitraryHint: 'color' }
+  return {
+    property,
+    scales: ['color'],
+    modifier: 'opacity',
+    keywords: ['transparent', 'current'],
+    arbitraryHint: 'color',
+  }
 }
 
 function choices(property: string, values: Readonly<Record<string, string>>): Utility {
@@ -45,7 +51,7 @@ function borderRows(edge: string): Utility[] {
   const styleProperty = `${edge}-style`
   const styleSlot = slot(styleProperty)
   return [
-    color(`${edge}-color`),
+    { ...color(`${edge}-color`), modifierKey: edge === 'border-inline' ? 'line' : undefined },
     {
       property,
       scales: ['border'],
@@ -286,9 +292,10 @@ function gradient(kind: 'linear' | 'radial' | 'conic', key?: string): Utility {
     numeric: kind === 'radial' ? undefined : 'deg',
     negative: kind !== 'radial',
     declarations: (value) => ({
-      'background-image': hasTopLevelComma(value)
-        ? `${kind}-gradient(${value})`
-        : `${kind}-gradient(${direction(value)} in oklab, ${stops})`,
+      'background-image':
+        (splitOutside(value, ',')?.length ?? 0) > 1
+          ? `${kind}-gradient(${value})`
+          : `${kind}-gradient(${direction(value)} in oklab, ${stops})`,
     }),
   }
 }

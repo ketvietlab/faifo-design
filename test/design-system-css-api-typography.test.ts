@@ -129,6 +129,14 @@ const cases: Record<string, ReadonlyArray<readonly [string, Record<string, strin
       (value) => [`decoration-${value}`, { 'text-decoration-style': value }] as const,
     ),
     ['decoration-accent', { 'text-decoration-color': 'var(--faifo-color-accent)' }],
+    [
+      'decoration-accent/50',
+      { 'text-decoration-color': 'color-mix(in oklab, var(--faifo-color-accent) 50%, transparent)' },
+    ],
+    [
+      'decoration-ink/50',
+      { 'text-decoration-color': 'color-mix(in oklab, var(--faifo-color-ink) 50%, transparent)' },
+    ],
     ['decoration-(color:--rule)', { 'text-decoration-color': 'var(--rule)' }],
     ['decoration-2', { 'text-decoration-thickness': 'var(--faifo-decoration-thickness-2)' }],
     ['decoration-3', { 'text-decoration-thickness': '3px' }],
@@ -162,6 +170,14 @@ const cases: Record<string, ReadonlyArray<readonly [string, Record<string, strin
     ),
     ['text-shadow-none', { 'text-shadow': 'none' }],
     ['text-shadow-accent', { '--faifo-api-text-shadow-color': 'var(--faifo-color-accent)' }],
+    [
+      'text-shadow-accent/50',
+      { '--faifo-api-text-shadow-color': 'color-mix(in oklab, var(--faifo-color-accent) 50%, transparent)' },
+    ],
+    [
+      'text-shadow-ink/50',
+      { '--faifo-api-text-shadow-color': 'color-mix(in oklab, var(--faifo-color-ink) 50%, transparent)' },
+    ],
     ['text-shadow-[0_1px_2px_currentColor]', { 'text-shadow': '0 1px 2px currentColor' }],
     ['text-shadow-(--label-shadow)', { 'text-shadow': 'var(--label-shadow)' }],
   ],
