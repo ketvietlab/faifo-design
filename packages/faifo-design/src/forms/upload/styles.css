@@ -194,6 +194,44 @@
     display: flex;
   }
 
+  /* The Move handle drags with the pointer, touch included, so the page does not scroll under it. */
+  :where([data-faifo-design]) [data-picture-action="move"] > button:not(:disabled) {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="picture-grid"][data-reordering],
+  :where([data-faifo-design]) [data-ui="picture-grid"][data-reordering] * {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="picture-grid-item"][data-moving] {
+    opacity: var(--faifo-opacity-pending);
+  }
+
+  /* Where the dragged picture lands: a bar in the gap before or after the picture under the pointer. */
+  :where([data-faifo-design]) [data-ui="picture-grid-item"][data-drop] {
+    position: relative;
+  }
+
+  :where([data-faifo-design]) [data-ui="picture-grid-item"][data-drop]::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inline-size: 2px;
+    background: var(--faifo-accent);
+    pointer-events: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="picture-grid-item"][data-drop="before"]::before {
+    inset-inline-start: calc(-1 * var(--faifo-space-1) - 2px);
+  }
+
+  :where([data-faifo-design]) [data-ui="picture-grid-item"][data-drop="after"]::before {
+    inset-inline-end: calc(-1 * var(--faifo-space-1) - 2px);
+  }
+
   :where([data-faifo-design]) [data-ui="picture-grid-add"] {
     position: relative;
     display: grid;

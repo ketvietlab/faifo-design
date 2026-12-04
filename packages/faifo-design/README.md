@@ -1211,7 +1211,14 @@ native input. Use it to submit the file with a separate form. Omit it to use the
   Activating a focused Retry button moves focus to its card as the action restarts.
   The host publishes new `items` after handling the action. If `onRemove` or `onRetry`
   removes the card asynchronously, return a promise that resolves after the list update
-  so focus can move to a neighboring action or the Add picker. `disabled` disables the
+  so focus can move to a neighboring action or the Add picker. `onReorder(ids, item)` draws
+  a Move handle beside Preview once there are two items. Dragging the handle (mouse, pen or
+  touch) or pressing its arrow, Home and End keys passes every item id in the new order and
+  the moved item; Escape or a release away from another picture moves nothing. Return a
+  promise that resolves after the new `items` are published so the handle keeps focus and the
+  move is announced (`labels.moved`, with `{name}`, `{position}` and `{count}`). Thumbnails
+  are never dragged as files, so a picture cannot be dropped back on the Add tile as a copy.
+  `disabled` disables the
   whole field. `disabledActions` disables selected actions for one item, for example
   while a request is pending.
 - An uploading item uses a `progress` value from `0` to `100` when available. Leave it

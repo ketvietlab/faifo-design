@@ -10,6 +10,15 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Picture grids reorder through a Move handle
+
+`DropZone variant="picture-grid"` accepts `onReorder(ids, item)`. Each picture then has a Move
+handle beside Preview that drags with a pointer or moves with the arrow, Home and End keys,
+keeps focus and announces the new position (`labels.move`, `labels.moved`). The
+`DropZonePictureAction` union gains `move`, so `disabledActions` can lock it per item.
+Thumbnails no longer drag as image files: dropping a picture on the Add tile used to upload a
+copy of it.
+
 ### CSS API coverage and usage guide
 
 The documentation now shows Tailwind v4 class coverage generated from the utility
