@@ -21,15 +21,19 @@ Load the optional utility stylesheet alongside the main stylesheet:
 ```
 
 Use utilities on application markup, for example `class="grid gap-4 md:gap-6 bg-surface"`.
-The stylesheet includes the named scale and keyword utilities, including supported
-negative values. It includes `sm:`, `md:`, `lg:` and `xl:` for display, flex, grid,
-position, overflow, spacing and sizing, and `hover:`, `focus-visible:` and
-`disabled:` for color. Named colors follow the active theme through their tokens.
+The stylesheet preserves every static class shipped in 0.4.0. This includes
+named base classes, `sm:` through `xl:` layout variants such as `md:grid`,
+`md:relative` and `lg:overflow-hidden`, and the `hover:`, `focus-visible:` and
+`disabled:` color variants such as `hover:bg-accent`. Named colors follow the
+active theme through their tokens.
 
-The prebuilt stylesheet includes base classes and the single variants listed above.
-Arbitrary values, custom property syntax, important modifiers and stacked variants
-are part of the grammar below and require generated rules. Normal utility declarations
-take precedence over component styles, and declarations in `faifo.user` can override them.
+New classes ship in documented static groups or are generated on demand. New
+named layout base classes such as `col-span-2` are prebuilt. Generate additional
+variants such as `md:col-span-2` and all `2xl:` variants through the extractor or
+runtime. Arbitrary values, custom property syntax, important modifiers and
+stacked variants also require generated rules. Normal utility declarations take
+precedence over component styles, and declarations in `faifo.user` can override
+them.
 
 ## Class syntax
 
@@ -43,10 +47,9 @@ For a class that can set more than one property, use a type hint such as
 
 `border`, `rounded` and `shadow` use Faifo's default width, radius and shadow
 tokens. Pair `border` with `border-solid` when the element has no border style.
-`w-screen` and `h-screen` use the viewport width and height. Numeric flex
-values, grid counts, spans and fractions use explicit bracket values in this
-release, for example `flex-[1]`, `grid-cols-[repeat(3,minmax(0,1fr))]`,
-`col-[span_2]` and `w-[50%]`.
+`w-screen` and `h-screen` use the viewport width and height. Numeric flex values,
+grid counts and spans accept names such as `flex-1`, `grid-cols-3` and
+`col-span-2`. Use a bracket value such as `w-[50%]` for a fractional width.
 
 Use `-m-4` for negative margin and `!p-4` for an important declaration. Stack
 variants with colons, for example `md:hover:bg-accent`. State variants include
@@ -190,7 +193,7 @@ For normal declarations, precedence increases from left to right.
 
 Within `faifo.api`, a matching state variant outranks a plain responsive variant,
 which outranks a base utility. Plain responsive variants increase in precedence
-from `sm` to `xl`. State variants follow the same breakpoint order, starting
+from `sm` to `2xl`. State variants follow the same breakpoint order, starting
 with states that have no breakpoint. The order of classes in the markup does
 not change this priority.
 
@@ -242,7 +245,27 @@ properties. For ambiguous custom properties, use a type hint such as
 ## Class reference
 
 The tables use the same utility definitions and token scales as the CSS API
-engine. The named classes ship in `api.css`. For an arbitrary form, replace
+engine. The base classes for named values ship in `api.css`. The engine also
+handles arbitrary values, aspect ratios such as `aspect-4/3`, and integer
+patterns. The static sheet includes grid track and span counts 1–12,
+`flex-1`, `grow-0`, `shrink-0`, and divider widths 0, 1, 2, 4, and 8.
+The engine generates other integer values on demand.
+
+| Layout group | Examples |
+| --- | --- |
+| Grid tracks and placement | `grid-cols-3`, `grid-cols-subgrid`, `col-span-2`, `row-span-full`, `col-start-2` |
+| Logical spacing and insets | `ms-4`, `pe-2`, `start-0`, `inset-e-auto` |
+| Spacing and dividers between children | `space-x-4`, `space-x-reverse`, `divide-y-2`, `divide-line`, `divide-dashed` |
+| Dimensions and aspect ratio | `size-8`, `h-dvh`, `min-w-xs`, `max-w-prose`, `max-w-screen-lg`, `aspect-video` |
+| Flow and alignment | `float-start`, `columns-3`, `break-inside-avoid`, `object-cover`, `overscroll-y-contain`, `place-content-between` |
+| Display and accessibility | `inline-table`, `list-item`, `invisible`, `isolate`, `sr-only`, `focus:not-sr-only` |
+
+`container` caps its width at the active Faifo breakpoint. Apply `mx-auto`
+to center it and `px-4` for horizontal padding. The spacing and divider
+utilities apply between direct children and skip children with the `hidden`
+attribute.
+
+For an arbitrary form, replace
 the word inside brackets with a CSS value. When a prefix is shared, use an
 explicit hint if needed, for example `text-[length:13px]`. A negative form is
 available for the indicated scales and arbitrary values.

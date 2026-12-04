@@ -333,6 +333,26 @@
     --faifo-weight-semibold: 600;
     --faifo-weight-bold: 700;
 
+    /* Container widths. */
+    --faifo-container-width-3xs: 16rem;
+    --faifo-container-width-2xs: 18rem;
+    --faifo-container-width-xs: 20rem;
+    --faifo-container-width-sm: 24rem;
+    --faifo-container-width-md: 28rem;
+    --faifo-container-width-lg: 32rem;
+    --faifo-container-width-xl: 36rem;
+    --faifo-container-width-2xl: 42rem;
+    --faifo-container-width-3xl: 48rem;
+    --faifo-container-width-4xl: 56rem;
+    --faifo-container-width-5xl: 64rem;
+    --faifo-container-width-6xl: 72rem;
+    --faifo-container-width-7xl: 80rem;
+    --faifo-container-limit-screen-sm: 42rem;
+    --faifo-container-limit-screen-md: 48rem;
+    --faifo-container-limit-screen-lg: 64rem;
+    --faifo-container-limit-screen-xl: 75rem;
+    --faifo-container-limit-screen-2xl: 96rem;
+
     --faifo-tracking-tighter: -0.05em;
     --faifo-tracking-tight: -0.025em;
     --faifo-tracking-normal: 0em;

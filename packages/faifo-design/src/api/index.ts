@@ -12,6 +12,7 @@ export type GeneratedUtility = {
   readonly declarations: Readonly<Record<string, string>>
   readonly layer: 'faifo.api'
   readonly variants: readonly Variant[]
+  readonly container?: true
 }
 
 const pseudoClasses = new Set(['hover', 'focus', 'focus-visible', 'active', 'disabled'])
@@ -85,7 +86,9 @@ function resolveArbitrary(rows: readonly Utility[], key: string) {
   return utility ? { utility, value } : null
 }
 
-function resolveUtility(name: string): { utility: Utility; value: string; keyword?: true } | null {
+function resolveUtility(
+  name: string,
+): { utility: Utility; value: string; keyword?: true; integer?: true } | null {
   const prefix = prefixes.find((item) => name === item || name.startsWith(`${item}-`))
   if (!prefix) return null
   const rows = utilities[prefix]
@@ -101,11 +104,20 @@ function resolveUtility(name: string): { utility: Utility; value: string; keywor
   for (const utility of rows) {
     const value = fromScale(utility, key)
     if (value) return { utility, value }
+    const named = utility.values && own(utility.values, key)
+    if (named !== undefined) return { utility, value: named, keyword: true }
+    if (utility.integer && /^(?:0|[1-9]\d*)$/.test(key) && (key !== '0' || utility.integer !== 'positive')) {
+      const value = key + (utility.integerUnit ?? '')
+      return { utility, value, integer: true }
+    }
+    if (utility.ratio && /^(?:0|[1-9]\d*)\/[1-9]\d*$/.test(key)) {
+      return { utility, value: key.replace('/', ' / '), keyword: true }
+    }
     if (utility.keywords?.includes(key)) {
       return { utility, value: own(keywordValues, key) ?? key, keyword: true }
     }
-    const named = utility.named?.(key)
-    if (named !== undefined) return { utility, value: named }
+    const resolvedName = utility.named?.(key)
+    if (resolvedName !== undefined) return { utility, value: resolvedName }
   }
   return null
 }
@@ -118,7 +130,8 @@ export function generate(className: string): GeneratedUtility | null {
   let grouped = false
   const variants: Variant[] = []
   const seen = new Set<string>()
-  for (let prefix = /^([a-z][a-z0-9-]*):/.exec(name); prefix; prefix = /^([a-z][a-z0-9-]*):/.exec(name)) {
+  const variantPrefix = /^([a-z0-9][a-z0-9-]*):/
+  for (let prefix = variantPrefix.exec(name); prefix; prefix = variantPrefix.exec(name)) {
     const variant = prefix[1]
     if (seen.has(variant)) return null
     seen.add(variant)
@@ -143,16 +156,24 @@ export function generate(className: string): GeneratedUtility | null {
   if (!resolved || (negative && (!resolved.utility.negative || resolved.keyword))) return null
   const { utility, value } = resolved
   const signed = negative ? `calc(${value} * -1)` : value
+  const cssValue =
+    !resolved.keyword && (resolved.integer || utility.transformArbitrary)
+      ? (utility.transform?.(signed) ?? signed)
+      : signed
+  const declarations = utility.declarations?.(cssValue) ?? { [utility.property]: cssValue, ...utility.extra }
   // An explicit :scope matches the theme root itself and keeps ancestor
   // selectors, such as .group:hover, free to match outside the theme.
-  const declarations = { [utility.property]: signed, ...utility.extra }
-  if (important) {
-    for (const property of Object.keys(declarations)) declarations[property] += ' !important'
-  }
   const theme = seen.has('dark') ? ':where(:scope, :scope *)' : ''
+  const selector = `${grouped ? ':where(.group:hover) ' : ''}.${escapeClass(className)}${theme}${pseudo}`
+  // Utilities applied directly to a child take precedence over its parent's sibling utilities.
   return {
-    selector: `${grouped ? ':where(.group:hover) ' : ''}.${escapeClass(className)}${theme}${pseudo}`,
-    declarations,
+    selector: utility.selectorSuffix ? `:where(${selector}${utility.selectorSuffix})` : selector,
+    declarations: important
+      ? Object.fromEntries(
+          Object.entries(declarations).map(([property, value]) => [property, `${value} !important`]),
+        )
+      : declarations,
+    ...(utility.container && { container: true }),
     layer: 'faifo.api',
     variants,
   }
