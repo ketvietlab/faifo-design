@@ -57,7 +57,8 @@ and publishes with provenance. See the [npm Trusted Publishing documentation](ht
 2. Enter the exact version from `packages/faifo-design/package.json` at the release commit, such
    as `0.2.0`, and run the workflow.
 3. Check the run summary. The workflow runs `npm run verify`, checks the package file list,
-   publishes the version, and confirms that the expected dist-tag points to it. If the final
+   publishes the version, and waits up to 10 minutes for npm to serve it with the expected
+   dist-tag, since npm processes a new version for a few minutes first. If the final
    check fails after the publish step succeeds, inspect the version and dist-tag on npm before
    taking further action. The workflow rejects versions already on the registry.
 

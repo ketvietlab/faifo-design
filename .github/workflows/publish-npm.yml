@@ -115,14 +115,15 @@ jobs:
           VERSION: ${{ steps.release.outputs.version }}
           TAG: ${{ steps.release.outputs.tag }}
         run: |
-          for attempt in {1..6}; do
+          # npm processes a new version for a few minutes before the registry serves it.
+          for attempt in {1..40}; do
             if [[ "$(npm view "faifo-design@$VERSION" version --prefer-online)" == "$VERSION" &&
                   "$(npm view faifo-design "dist-tags.$TAG" --prefer-online)" == "$VERSION" ]]; then
               echo "Verified faifo-design@$VERSION and the $TAG dist-tag."
               exit 0
             fi
-            if [[ "$attempt" != 6 ]]; then
-              sleep 5
+            if [[ "$attempt" != 40 ]]; then
+              sleep 15
             fi
           done
           echo "::error::npm did not confirm faifo-design@$VERSION with dist-tag $TAG."
