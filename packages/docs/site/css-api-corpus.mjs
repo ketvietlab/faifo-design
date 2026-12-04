@@ -126,7 +126,7 @@ export const cssApiCorpus = {
       capitalize normal-case truncate text-clip text-ellipsis text-nowrap text-wrap text-balance
       text-pretty indent-2 -indent-2 align-top align-middle whitespace-normal whitespace-nowrap
       whitespace-break-spaces break-normal break-all break-keep wrap-break-word wrap-anywhere
-      hyphens-auto
+      hyphens-auto content-none
     `),
     ...unsupported(
       'Faifo uses its own font-weight scale.',
@@ -156,12 +156,6 @@ export const cssApiCorpus = {
       'Standalone line heights use the Faifo leading and line scales.',
       `
       leading-none leading-6
-    `,
-    ),
-    ...unsupported(
-      'The content property is available through arbitrary property syntax.',
-      `
-      content-none
     `,
     ),
     ...unsupported(
@@ -235,127 +229,79 @@ export const cssApiCorpus = {
     `),
   ],
   Tables: [
-    ...unsupported(
-      'Table styling utilities are outside the current utility set.',
-      `
+    ...supported(`
       table-auto table-fixed border-collapse border-separate border-spacing-2 border-spacing-x-4
       caption-top caption-bottom
-    `,
-    ),
+    `),
   ],
   'Transitions & Animation': [
-    ...unsupported(
-      'Transition and animation utilities are outside the current utility set.',
-      `
+    ...supported(`
       transition transition-all transition-colors transition-opacity transition-shadow
-      transition-transform transition-none transition-discrete duration-100 duration-300 duration-700
-      delay-150 ease-linear ease-in ease-out ease-in-out animate-none animate-spin animate-ping
+      transition-transform transition-none duration-100 duration-300 duration-700 delay-150
+      ease-linear ease-in ease-out ease-in-out animate-none animate-spin animate-ping
       animate-pulse animate-bounce animate-[spin_2s_linear_infinite]
-    `,
-    ),
+    `),
+    ...unsupported('Transition-behavior utilities are unavailable.', 'transition-discrete'),
   ],
   Transforms: [
+    ...supported(`
+      transform-none transform-gpu transform-3d transform-flat origin-center origin-top-right
+      translate-x-4 -translate-y-1/2 scale-95 scale-x-110 scale-y-75 rotate-45 -rotate-90 skew-x-6
+      -skew-y-3 perspective-none perspective-distant perspective-origin-center backface-hidden
+    `),
+    ...unsupported('Use a named transform mode or an arbitrary transform.', 'transform'),
     ...unsupported(
-      'Transform and 3D utilities are outside the current utility set.',
-      `
-      transform transform-none transform-gpu transform-3d transform-flat origin-center
-      origin-top-right translate-x-4 -translate-y-1/2 translate-z-2 scale-95 scale-x-110 scale-y-75
-      rotate-45 -rotate-90 rotate-x-45 skew-x-6 -skew-y-3 perspective-none perspective-distant
-      perspective-origin-center backface-hidden
-    `,
+      'Individual Z translation and X rotation utilities are unavailable.',
+      'translate-z-2 rotate-x-45',
     ),
   ],
   Interactivity: [
-    ...unsupported(
-      'Interactivity utilities are outside the current utility set.',
-      `
-      appearance-none appearance-auto accent-current accent-red-500 caret-current caret-red-500
-      cursor-pointer cursor-not-allowed field-sizing-content pointer-events-none resize resize-none
-      resize-x scroll-auto scroll-smooth scroll-m-2 scroll-mt-4 scroll-p-2 scroll-pt-4 snap-x
-      snap-mandatory snap-start snap-always touch-none touch-pan-x select-none select-text select-all
-      will-change-transform
-    `,
-    ),
+    ...supported(`
+      appearance-none appearance-auto accent-current caret-current cursor-pointer cursor-not-allowed
+      field-sizing-content pointer-events-none resize resize-none resize-x scroll-auto scroll-smooth
+      scroll-m-2 scroll-mt-4 scroll-p-2 scroll-pt-4 snap-x snap-mandatory snap-start snap-always
+      touch-none touch-pan-x select-none select-text select-all will-change-transform
+    `),
+    ...unsupported('Named colors use the Faifo palette.', 'accent-red-500 caret-red-500'),
   ],
   SVG: [
-    ...unsupported(
-      'SVG fill and stroke utilities are outside the current utility set.',
-      `
-      fill-none fill-current fill-red-500 fill-[#ff0000] stroke-none stroke-current stroke-1 stroke-2
-      stroke-[3] stroke-red-500
-    `,
-    ),
-  ],
-  Accessibility: [
     ...supported(`
-      sr-only not-sr-only
+      fill-none fill-current fill-[#ff0000] stroke-none stroke-current stroke-1 stroke-2 stroke-[3]
     `),
-    ...unsupported(
-      'Forced-color adjustment utilities are outside the current utility set.',
-      `
-      forced-color-adjust-none forced-color-adjust-auto
-    `,
-    ),
+    ...unsupported('Named colors use the Faifo palette.', 'fill-red-500 stroke-red-500'),
   ],
+  Accessibility: [...supported('sr-only not-sr-only forced-color-adjust-none forced-color-adjust-auto')],
   Variants: [
     ...supported(`
       sm:block md:grid lg:flex xl:block 2xl:block max-lg:hidden md:max-lg:grid min-[900px]:block
       max-[600px]:block hover:block focus:flex focus-visible:grid active:block dark:block
       group-hover:block aria-expanded:block [&>*]:p-2 [@media(min-width:900px)]:p-2
       md:[&>*]:hover:p-2 @container @container/card @sm:flex @md:flex @sm/card:p-2 @max-md:block
-    `),
-    ...unsupported(
-      'Faifo opacity utilities use named tokens or arbitrary values.',
-      `
-      disabled:opacity-50
-    `,
-    ),
-    ...unsupported(
-      'Named group variants are unavailable.',
-      `
-      group-hover/menu:block
-    `,
-    ),
-    ...unsupported(
-      'Peer variants are unavailable.',
-      `
-      peer-checked:block
-    `,
-    ),
-    ...unsupported(
-      'The engine accepts named boolean ARIA attributes.',
-      `
-      aria-[sort=ascending]:block
-    `,
-    ),
-    ...unsupported(
-      'Data attribute variants are unavailable.',
-      `
-      data-[state=open]:block
-    `,
-    ),
-    ...unsupported(
-      'Use an arbitrary selector for this state or pseudo-element.',
-      `
+      group-hover/menu:block peer-checked:block aria-[sort=ascending]:block data-[state=open]:block
       first:block last:block odd:block even:block before:block after:block not-hover:block
-      has-[input:checked]:block focus-within:block
-    `,
+      has-[input:checked]:block focus-within:block motion-safe:block motion-reduce:block print:block
+      forced-colors:block supports-[display:grid]:grid rtl:block in-focus:block group-not-checked:block
+      peer-not-checked:block before:content-['New'] before:content-none
+    `),
+    ...unsupported('Faifo opacity utilities use named tokens or arbitrary values.', 'disabled:opacity-50'),
+    ...unsupported(
+      'Negated hover emits a separate media-only branch, which cannot target a group or peer.',
+      'group-not-hover:block peer-not-hover:block',
     ),
     ...unsupported(
-      'Use an arbitrary at-rule for this condition.',
-      `
-      motion-safe:block motion-reduce:block print:block forced-colors:block
-      supports-[display:grid]:grid
-    `,
+      'Theme scopes must be standalone variants and cannot be nested in relationship variants.',
+      'in-dark:block',
     ),
     ...unsupported(
-      'Named direction variants are unavailable.',
-      `
-      rtl:block
-    `,
+      'Faifo uses fixed breakpoints and theme scopes rather than configurable variants.',
+      '3xl:grid theme-midnight:block',
     ),
   ],
   'Class syntax': [
+    ...unsupported(
+      'Named utility values come from Faifo tokens rather than custom configuration.',
+      'bg-brand',
+    ),
     ...supported(`
       p-4! !p-4 text-(length:--size) [mask-type:luminance] [--my-var:10px]
     `),

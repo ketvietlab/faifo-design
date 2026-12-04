@@ -20,9 +20,34 @@ function ReleaseCard() {
       className="grid gap-2 rounded border border-solid border-line bg-surface p-[13px] shadow-sm md:grid-cols-2 md:p-6"
     >
       <h2 className="text-balance text-md font-semibold">Release checklist</h2>
-      <details>
-        <summary className="hover:text-accent focus-visible:text-accent">Review steps</summary>
-        <p className="mt-2 text-ink-secondary">Check the changelog and verify the package build.</p>
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-center gap-2 hover:text-accent focus-visible:text-accent motion-safe:transition-colors">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            className="size-4 fill-none stroke-current stroke-2 drop-shadow-sm motion-safe:transition-transform group-open:rotate-90"
+          >
+            <path d="m6 3 5 5-5 5" />
+          </svg>
+          Review steps
+        </summary>
+        <table className="mt-2 w-full table-fixed border-collapse text-ink-secondary">
+          <caption className="sr-only">Release review checklist</caption>
+          <tbody>
+            <tr>
+              <th scope="row" className="py-2 text-start">
+                Changelog
+              </th>
+              <td>Confirm the entry</td>
+            </tr>
+            <tr>
+              <th scope="row" className="py-2 text-start">
+                Package
+              </th>
+              <td>Verify the build</td>
+            </tr>
+          </tbody>
+        </table>
       </details>
     </article>
   )

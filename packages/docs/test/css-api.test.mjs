@@ -18,6 +18,7 @@ test('the Develop reference picks up a utility added to the core table', (t) => 
   assert.ok(page)
   assert.deepEqual(site.problems, [])
   assert.match(page.html, /<code>object-fit<\/code><\/td><td><code>css-api-test-fit<\/code>/u)
+  assert.match(page.html, /<td>Accessibility<\/td><td>Supported<\/td>/u)
   for (const platform of ['ketjs-view', 'vanilla', 'react']) {
     assert.ok(page.html.includes(`src="/_generated/examples/${platform}/css-api/preview.html"`))
   }

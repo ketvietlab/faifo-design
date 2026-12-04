@@ -278,7 +278,9 @@ Each card uses `gap-2`, `text-balance` and `shadow-sm` from the prebuilt scale.
 The runtime generates `p-[13px]` and `md:grid-cols-2`. Open a preview on its
 own to use the full window width. At 48rem, the details move beside the heading
 and `md:p-6` takes precedence over the arbitrary padding. Select **Review steps**
-to open the native disclosure.
+to open the native disclosure and see the `table-fixed` checklist.
+`group-open:rotate-90` turns the SVG chevron, and
+`motion-safe:transition-transform` animates the turn when reduced motion is off.
 
 ### ketjs-view
 
