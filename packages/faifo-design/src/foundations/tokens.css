@@ -272,6 +272,7 @@
     --faifo-color-focus: var(--faifo-focus-border);
     --faifo-color-focus-ring: light-dark(#dde6ff, rgb(102 140 255 / 24%));
     --faifo-color-accent: var(--faifo-accent);
+    --faifo-color-primary: var(--faifo-color-accent);
     --faifo-color-accent-hover: var(--faifo-accent-hover);
     --faifo-color-accent-soft: var(--faifo-accent-subtle);
     --faifo-color-on-accent: var(--faifo-on-accent);

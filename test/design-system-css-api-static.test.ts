@@ -28,7 +28,7 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
   assert.equal(printCss(order), '@layer faifo.reset,faifo.theme,faifo.app,faifo.api,faifo.user;')
   assert.match(
     printCss(variants),
-    /faifo\.api\.base,faifo\.api\.sm,faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl,faifo\.api\.bp-2xl,faifo\.api\.state,/,
+    /faifo\.api\.base,faifo\.api\.viewport-max,faifo\.api\.sm,faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl,faifo\.api\.bp-2xl,faifo\.api\.viewport-min,faifo\.api\.container-max,faifo\.api\.container-min,faifo\.api\.condition,faifo\.api\.state,/,
   )
   const rules = new Map<string, { declarations: string; layer: string; wrapper?: string }>()
   assert.equal(layers.filter((node) => node.type === 'Atrule' && node.name === 'property').length, 5)
@@ -87,6 +87,9 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
     )
   }
   for (const name of [
+    '2xl:p-2',
+    'w-1/2',
+    'size-1/2',
     'p-[13px]',
     'p-(--gap)',
     '!p-4',

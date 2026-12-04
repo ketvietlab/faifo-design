@@ -200,5 +200,11 @@ test('CSS API layout: rejects unsupported named values and validates the 2xl var
   }
   const rule = generate('2xl:grid-cols-4')
   assert.equal(rule?.selector, String.raw`.\32 xl\:grid-cols-4`)
-  assert.deepEqual(rule?.variants, [{ name: '2xl', atRulePaths: [['@media (min-width: 96rem)']] }])
+  assert.deepEqual(rule?.variants, [
+    {
+      name: '2xl',
+      atRulePaths: [['@media (min-width: 96rem)']],
+      query: { atRule: '@media (min-width: 96rem)', layer: 'bp-2xl', unit: 'rem', width: 96 },
+    },
+  ])
 })

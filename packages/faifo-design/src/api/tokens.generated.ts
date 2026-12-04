@@ -53,6 +53,7 @@ export const tokenScales = {
     focus: '--faifo-color-focus',
     'focus-ring': '--faifo-color-focus-ring',
     accent: '--faifo-color-accent',
+    primary: '--faifo-color-primary',
     'accent-hover': '--faifo-color-accent-hover',
     'accent-soft': '--faifo-color-accent-soft',
     'on-accent': '--faifo-color-on-accent',

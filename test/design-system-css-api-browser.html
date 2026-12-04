@@ -19,6 +19,15 @@
   <button type="button" data-ui="action" id="user" class="p-4">User override</button>
   <div data-faifo-design data-theme="light"><div id="light" class="bg-surface">Light surface</div></div>
   <div data-faifo-design data-theme="dark"><div id="dark" class="bg-surface">Dark surface</div></div>
+  <section id="frame" class="@container/demo">
+    <div id="query-demo" class="@md:flex @md/demo:flex">
+      <div id="syntax-demo" class="w-1/2 bg-surface/50 [&amp;>*]:p-2 2xl:w-full">
+        <span id="syntax-child">Responsive syntax</span>
+      </div>
+    </div>
+  </section>
+  <p id="syntax-result">Waiting</p>
+
   <main id="layout-demo" class="container mx-auto px-4">
     <h1>Layout utilities</h1>
     <div id="layout-grid" class="grid grid-cols-2 md:grid-cols-3">
@@ -54,8 +63,11 @@
   <p id="result">Waiting</p>
   <script type="module">
     import { start } from '../packages/faifo-design/dist/api/runtime.js'
-
-    start({ root: document.getElementById('layout-demo') })
+    if (document.readyState !== 'complete') {
+      await new Promise((resolve) => window.addEventListener('load', resolve, { once: true }))
+    }
+    start()
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     const get = (id) => document.getElementById(id)
     const style = (id) => getComputedStyle(get(id))
     const component = style('component').paddingTop
@@ -78,6 +90,17 @@
       numeric.includes('ordinal') && numeric.includes('tabular-nums')
     const pass = typographyPass && component !== utility && utility === '16px' && user === '3px' &&
       light !== dark && light !== 'rgba(0, 0, 0, 0)' && dark !== 'rgba(0, 0, 0, 0)'
+    const width = get('syntax-demo').getBoundingClientRect().width
+    const parent = get('query-demo').getBoundingClientRect().width
+    const display = style('query-demo').display
+    const background = style('syntax-demo').backgroundColor
+    const padding = style('syntax-child').paddingTop
+    const wide = matchMedia('(min-width: 96rem)').matches
+    const frame = get('frame').getBoundingClientRect().width
+    const syntaxPass = Math.abs(width - (wide ? parent : parent / 2)) < 1 &&
+      display === (frame >= 448 ? 'flex' : 'block') && background.includes('/ 0.5') && padding === '8px'
+    get('syntax-result').textContent = `${syntaxPass ? 'PASS' : 'FAIL'} | viewport ${innerWidth} | width ${width}/${parent} | container ${display} | background ${background} | child padding ${padding} | 2xl ${wide}`
+
     const span = style('span').gridColumn
     const spacing = style('spacing').marginInlineEnd
     const divider = style('division')

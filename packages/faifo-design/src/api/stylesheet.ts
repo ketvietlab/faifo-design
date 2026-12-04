@@ -40,18 +40,43 @@ function serialize(utility: GeneratedUtility): string[] {
   return rules
 }
 
-export type DynamicRule = { readonly name: string; readonly priority: number; readonly css: string }
+type Query = NonNullable<GeneratedUtility['variants'][number]['query']>
+
+export type DynamicRule = {
+  readonly name: string
+  readonly priority: number
+  readonly css: string
+  readonly queries: readonly Query[]
+}
 
 export function dynamicRule(name: string): DynamicRule | undefined {
-  if (staticClasses.has(name)) return
+  return staticClasses.has(name) ? undefined : generatedRule(name)
+}
+
+export function generatedRule(name: string): DynamicRule | undefined {
   const utility = generate(name)
   if (!utility) return
   const priority = utilityLayer(utility)
-  return { name, priority, css: layerRule(priority, serialize(utility).join('')) }
+  const queries = utility.variants.flatMap(({ query }) => (query ? [query] : [])).sort(compareQueries)
+  return { name, priority, css: layerRule(priority, serialize(utility).join('')), queries }
+}
+
+function compareText(a: string, b: string): number {
+  return a < b ? -1 : Number(a > b)
+}
+
+function compareQueries(a: Query, b: Query): number {
+  return compareText(a.layer, b.layer) || compareText(a.unit, b.unit) || a.width - b.width
 }
 
 export function compareRules(a: DynamicRule, b: DynamicRule): number {
-  return a.priority - b.priority || (a.name < b.name ? -1 : Number(a.name > b.name))
+  const priority = a.priority - b.priority || a.queries.length - b.queries.length
+  if (priority) return priority
+  for (const [index, query] of a.queries.entries()) {
+    const difference = compareQueries(query, b.queries[index])
+    if (difference) return difference
+  }
+  return compareText(a.name, b.name)
 }
 
 export function stylesheet(rules: readonly DynamicRule[]): string {
