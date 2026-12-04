@@ -13,7 +13,7 @@ const sample: readonly DropZonePictureItem[] = [
     thumbnailSrc: back.src,
     status: 'uploading',
     progress: 42,
-    disabledActions: ['replace', 'remove'],
+    disabledActions: ['replace', 'remove', 'move'],
   },
   { id: 'detail', name: 'Collar detail.jpg', thumbnailSrc: detail.src, status: 'uploading' },
   { id: 'zip', name: 'Side zip.jpg', status: 'error', error: 'Connection interrupted. Try again.' },
@@ -71,6 +71,10 @@ export const pictureGridDemo = (props: IslandProps): IslandController => {
           onReplace={(item) => {
             replacing = item.id
             document.getElementById(replaceId)?.click()
+          }}
+          onReorder={(ids) => {
+            const byId = new Map(items().map((item) => [item.id, item]))
+            items.set(ids.flatMap((id) => byId.get(id) ?? []))
           }}
           onRemove={(item) => {
             release(item.id)

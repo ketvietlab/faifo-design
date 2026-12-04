@@ -43,16 +43,25 @@ provide business data and translated labels.
 
 ### CSS API
 
-Load `faifo-design/api.css` alongside `faifo-design/styles.css` for named
-utility classes such as `gap-4` and `md:p-6`. For arbitrary values and
-variants beyond the prebuilt set, generate CSS with `faifo-design/api/extract`
-on the server or during the build, or observe client markup with
-`faifo-design/api/runtime`. See the [CSS API guide](../docs/content/develop/css-api.md)
-for setup, syntax, cascade order and live examples.
+Load `faifo-design/styles.css` for the Faifo layers and tokens, then choose
+which utility rules your application needs.
+
+| Entry point | Use |
+| --- | --- |
+| `faifo-design/api.css` | Load named static utilities and selected responsive and state variants, such as `gap-4` and `md:p-6`. |
+| `start({ root })` from `faifo-design/api/runtime` | Generate rules from browser markup and watch class changes. Call `stop()` on teardown. |
+| `extractCss(renderedHtml)` from `faifo-design/api/extract` | Generate CSS from rendered markup for a build or server response. |
+| `npx faifo-design-api --watch -o public/utilities.css 'src/**/*.{html,tsx}'` | Generate CSS initially and rebuild when source files change. |
+
+Use the runtime, extractor or CLI for arbitrary values and variants beyond the
+prebuilt set. The [CSS API guide](../docs/content/develop/css-api.md) covers
+syntax, Tailwind v4 coverage, cascade order and live examples in ketjs-view,
+vanilla and React.
 
 Utilities style application-owned markup. Faifo Design components use their own
-styles. The Faifo and Két teams make component changes through the design system
-and use the public component API when composing screens.
+styles and do not use the CSS API internally. The Faifo and Két teams use public
+component options when composing screens and make styling changes in the design
+system itself. Keep utility classes off Faifo component markup and private descendants.
 
 ### HTML strings
 
@@ -1138,6 +1147,11 @@ fields or a generic `Grid`:
   least 52rem on desktop, which a default-size dialog's body reaches; narrower
   containers keep the two-column grid and a phone stacks them. A `default`
   dialog is wide enough: do not enlarge the dialog to get three columns.
+- `columns={4}` is for a run of short values (codes, barcodes, prices, weights).
+  It takes four columns once the group is at least 64rem wide on desktop, three
+  from 52rem, two below that, and one column under 28rem or on a phone. Labels
+  stay above their controls and help and errors keep their cell. `columns` 2 and
+  3 behave as before.
 - The grid owns the 16px row and 24px column gaps (`--faifo-gap-form-row`,
   `--faifo-gap-form-column`); each field keeps its label, help and error. A
   `span="full"` field such as a note keeps one cell's label width, so its label
@@ -1197,7 +1211,14 @@ native input. Use it to submit the file with a separate form. Omit it to use the
   Activating a focused Retry button moves focus to its card as the action restarts.
   The host publishes new `items` after handling the action. If `onRemove` or `onRetry`
   removes the card asynchronously, return a promise that resolves after the list update
-  so focus can move to a neighboring action or the Add picker. `disabled` disables the
+  so focus can move to a neighboring action or the Add picker. `onReorder(ids, item)` draws
+  a Move handle beside Preview once there are two items. Dragging the handle (mouse, pen or
+  touch) or pressing its arrow, Home and End keys passes every item id in the new order and
+  the moved item; Escape or a release away from another picture moves nothing. Return a
+  promise that resolves after the new `items` are published so the handle keeps focus and the
+  move is announced (`labels.moved`, with `{name}`, `{position}` and `{count}`). Thumbnails
+  are never dragged as files, so a picture cannot be dropped back on the Add tile as a copy.
+  `disabled` disables the
   whole field. `disabledActions` disables selected actions for one item, for example
   while a request is pending.
 - An uploading item uses a `progress` value from `0` to `100` when available. Leave it

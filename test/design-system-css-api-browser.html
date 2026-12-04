@@ -2,12 +2,15 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
   <title>Faifo CSS API cascade test</title>
   <link rel="stylesheet" href="../packages/faifo-design/dist/api.css">
   <link rel="stylesheet" href="../packages/faifo-design/dist/styles.css">
   <style>
     @layer faifo.user {
       #user { padding: 3px; }
+      [data-effects] * { transition-property: none; }
     }
   </style>
 </head>
@@ -17,8 +20,104 @@
   <button type="button" data-ui="action" id="user" class="p-4">User override</button>
   <div data-faifo-design data-theme="light"><div id="light" class="bg-surface">Light surface</div></div>
   <div data-faifo-design data-theme="dark"><div id="dark" class="bg-surface">Dark surface</div></div>
+  <section id="frame" class="@container/demo">
+    <div id="query-demo" class="@md:flex @md/demo:flex">
+      <div id="syntax-demo" class="w-1/2 bg-surface/50 [&amp;>*]:p-2 2xl:w-full">
+        <span id="syntax-child">Responsive syntax</span>
+      </div>
+    </div>
+  </section>
+  <p id="syntax-result">Waiting</p>
+
+  <main id="layout-demo" class="container mx-auto px-4">
+    <h1>Layout utilities</h1>
+    <div id="layout-grid" class="grid grid-cols-2 md:grid-cols-3">
+      <div id="span" class="col-span-2">Grid item spanning two tracks</div>
+      <div>Next grid item</div>
+    </div>
+    <div class="flex space-x-4">
+      <span id="spacing">First item</span><span hidden>Hidden item</span><span>Second item</span>
+    </div>
+    <div class="divide-y-2 divide-dashed divide-line">
+      <div id="division">First row</div><div>Second row</div><div hidden>Hidden row</div>
+    </div>
+    <div class="flex space-x-4">
+      <span id="spacing-override" class="ms-8 me-8">Custom spacing</span><span>Next item</span>
+    </div>
+    <div class="divide-y-2 divide-line">
+      <div id="color-override" class="border-accent">Custom border color</div><div>Next row</div>
+    </div>
+    <div id="square" class="size-8 bg-line"></div>
+    <div id="video" class="w-16 aspect-video bg-surface-subtle">
+      <span id="accessible-name" class="sr-only">Video preview</span>
+    </div>
+    <p id="layout-result">Waiting</p>
+  </main>
+  <section class="p-4 text-sm">
+    <h1 class="uppercase tracking-wide" id="typography-case">Typography utilities</h1>
+    <p class="w-16 truncate" id="typography-truncate">Quarterly operations review</p>
+    <p class="w-16 line-clamp-2" id="typography-clamp">Compare shipment dates, plan warehouse capacity, and confirm dispatch schedules with the operations team.</p>
+    <p class="underline decoration-dotted" id="typography-decoration">Status pending</p>
+    <ul class="list-disc list-inside" id="typography-list"><li>Review shipment dates</li></ul>
+    <p class="ordinal tabular-nums" id="typography-numeric">3rd quarter</p>
+    <p class="tabular-nums" id="typography-numeric-parent">2026 <span class="ordinal" id="typography-numeric-child">3rd</span></p>
+    <p class="text-shadow-sm text-shadow-accent" id="typography-shadow-parent">
+      Accent shadow <span class="text-shadow-sm" id="typography-shadow-child">Nested shadow</span>
+    </p>
+    <p class="text-shadow-sm" id="typography-shadow-default">Default shadow</p>
+    <p id="typography-slots-result">Waiting for typography slot checks</p>
+  </section>
+  <section class="p-4" aria-label="Motion and interaction utilities">
+    <h2>Motion and interaction utilities</h2>
+    <button id="motion-button" type="button"
+      class="group transition-colors duration-200 hover:scale-105 cursor-pointer select-none"><span id="motion-group" class="group-hover:rotate-3 inline-block">Preview motion</span></button>
+    <div id="motion-spinner" class="inline-block animate-spin" role="img" aria-label="Loading">⟳</div>
+    <div id="motion-reduce-spin" class="inline-block motion-reduce:animate-spin" role="img" aria-label="Reduced-motion animation sample">⟳</div>
+    <div id="motion-transform" class="scale-75 scale-x-125 rotate-12 translate-4 -translate-y-1/2 skew-x-6">Composed transform</div>
+    <div class="relative">
+      <div id="motion-bounce" class="relative left-1/2 inline-block -translate-x-1/2 animate-bounce motion-reduce:animate-none">Bounce</div>
+    </div>
+    <table id="motion-table" class="border-separate border-spacing-2 border-spacing-x-4" aria-label="Table spacing">
+      <tbody><tr><td>Spacing</td></tr></tbody>
+    </table>
+    <div id="motion-contain" class="contain-layout contain-paint">Contained content</div>
+    <div id="motion-scroll" class="flex overflow-x-auto scroll-smooth snap-x snap-mandatory w-full">
+      <div class="flex-none w-full snap-start">First page</div>
+      <div class="flex-none w-full snap-start">Second page</div>
+    </div>
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle id="motion-paint" class="fill-accent/50" cx="8" cy="8" r="8"></circle></svg>
+    <p id="motion-result">Waiting</p>
+  </section>
   <p id="result">Waiting</p>
+  <main class="grid gap-4 p-4">
+    <section data-faifo-design data-theme="light" aria-label="Light theme" class="bg-surface text-ink p-4">
+      <h2 class="border-b border-b-line rounded-t-lg p-2">Light theme</h2>
+      <div class="grid gap-4 p-4">
+        <div data-effects class="rounded-t-lg ring-2 ring-offset-2 shadow-md shadow-accent bg-linear-to-r from-accent-soft via-surface via-40% to-surface-subtle p-4">
+          <div class="p-2 backdrop-blur bg-surface-subtle">Gradient, ring, shadow and backdrop</div>
+          <div class="p-2"><span class="inline-block blur brightness-75">Blur sample</span></div>
+        </div>
+      </div>
+      <p data-effects-result>Waiting for light effects</p>
+    </section>
+    <section data-faifo-design data-theme="dark" aria-label="Dark theme" class="bg-surface text-ink p-4">
+      <h2 class="border-b border-b-line rounded-t-lg p-2">Dark theme</h2>
+      <div class="grid gap-4 p-4">
+        <div data-effects class="rounded-t-lg ring-2 ring-offset-2 shadow-md shadow-accent bg-linear-to-r from-accent-soft via-surface via-40% to-surface-subtle p-4">
+          <div class="p-2 backdrop-blur bg-surface-subtle">Gradient, ring, shadow and backdrop</div>
+          <div class="p-2"><span class="inline-block blur brightness-75">Blur sample</span></div>
+        </div>
+      </div>
+      <p data-effects-result>Waiting for dark effects</p>
+    </section>
+  </main>
   <script type="module">
+    import { start } from '../packages/faifo-design/dist/api/runtime.js'
+    if (document.readyState !== 'complete') {
+      await new Promise((resolve) => window.addEventListener('load', resolve, { once: true }))
+    }
+    start()
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     const get = (id) => document.getElementById(id)
     const style = (id) => getComputedStyle(get(id))
     const component = style('component').paddingTop
@@ -26,9 +125,129 @@
     const user = style('user').paddingTop
     const light = style('light').backgroundColor
     const dark = style('dark').backgroundColor
-    const pass = component !== utility && utility === '16px' && user === '3px' &&
+    const clamp = style('typography-clamp')
+    const truncate = style('typography-truncate')
+    const heading = style('typography-case')
+    const decoration = style('typography-decoration')
+    const numeric = style('typography-numeric').fontVariantNumeric
+    const nestedNumeric = style('typography-numeric-child').fontVariantNumeric
+    const nestedShadow = style('typography-shadow-child').textShadow
+    const defaultShadow = style('typography-shadow-default').textShadow
+    const parentShadow = style('typography-shadow-parent').textShadow
+    const slotsPass = style('typography-numeric-parent').fontVariantNumeric === 'tabular-nums' &&
+      nestedNumeric === 'ordinal' && defaultShadow !== 'none' && parentShadow !== 'none' &&
+      parentShadow !== defaultShadow && nestedShadow === defaultShadow
+    get('typography-slots-result').textContent = [
+      `${slotsPass ? 'PASS' : 'FAIL'} typography slots`,
+      `child numeric ${nestedNumeric}`,
+      `child shadow ${nestedShadow}`,
+      `default shadow ${defaultShadow}`,
+      `parent shadow ${parentShadow}`
+    ].join(' | ')
+    const typographyPass = truncate.textOverflow === 'ellipsis' &&
+      get('typography-truncate').scrollWidth > get('typography-truncate').clientWidth &&
+      clamp.webkitLineClamp === '2' && clamp.webkitBoxOrient === 'vertical' &&
+      get('typography-clamp').scrollHeight > get('typography-clamp').clientHeight &&
+      heading.textTransform === 'uppercase' && parseFloat(heading.letterSpacing) > 0 &&
+      decoration.textDecorationLine === 'underline' && decoration.textDecorationStyle === 'dotted' &&
+      style('typography-list').listStyleType === 'disc' &&
+      numeric.includes('ordinal') && numeric.includes('tabular-nums') && slotsPass
+    const pass = typographyPass && component !== utility && utility === '16px' && user === '3px' &&
       light !== dark && light !== 'rgba(0, 0, 0, 0)' && dark !== 'rgba(0, 0, 0, 0)'
-    get('result').textContent = `${pass ? 'PASS' : 'FAIL'} | component ${component} | utility ${utility} | user ${user} | light ${light} | dark ${dark}`
+    const width = get('syntax-demo').getBoundingClientRect().width
+    const parent = get('query-demo').getBoundingClientRect().width
+    const display = style('query-demo').display
+    const background = style('syntax-demo').backgroundColor
+    const padding = style('syntax-child').paddingTop
+    const wide = matchMedia('(min-width: 96rem)').matches
+    const frame = get('frame').getBoundingClientRect().width
+    const syntaxPass = Math.abs(width - (wide ? parent : parent / 2)) < 1 &&
+      display === (frame >= 448 ? 'flex' : 'block') && background.includes('/ 0.5') && padding === '8px'
+    get('syntax-result').textContent = `${syntaxPass ? 'PASS' : 'FAIL'} | viewport ${innerWidth} | width ${width}/${parent} | container ${display} | background ${background} | child padding ${padding} | 2xl ${wide}`
+
+    const span = style('span').gridColumn
+    const spacing = style('spacing').marginInlineEnd
+    const divider = style('division')
+    const spacingOverride = style('spacing-override')
+    const colorOverride = style('color-override').borderBottomColor
+    const square = style('square')
+    const video = style('video')
+    const screenReader = style('accessible-name')
+    const desktop = window.innerWidth >= 1200
+    const tracks = style('layout-grid').gridTemplateColumns.split(' ').length
+    const container = style('layout-demo').maxWidth
+    const layoutPass = tracks === (window.innerWidth >= 768 ? 3 : 2) && span === 'span 2 / span 2' && spacing === '16px' &&
+      divider.borderBottomWidth === '2px' && divider.borderBottomStyle === 'dashed' &&
+      divider.borderLeftWidth === '0px' && square.width === '32px' && square.height === '32px' &&
+      video.width === '64px' && video.height === '36px' && screenReader.position === 'absolute' &&
+      screenReader.clipPath === 'inset(50%)' && container === (desktop ? '1200px' : 'none')
+    const overridesPass = spacingOverride.marginInlineStart === '32px' &&
+      spacingOverride.marginInlineEnd === '32px' && colorOverride !== divider.borderBottomColor
+    get('layout-result').textContent = [
+      layoutPass && overridesPass ? 'PASS' : 'FAIL', `grid ${span}, tracks ${tracks}`, `gap ${spacing}`,
+      `divider ${divider.borderBottomWidth} ${divider.borderBottomStyle}, side ${divider.borderLeftWidth}`,
+      `child overrides ${overridesPass ? 'PASS' : 'FAIL'} (${spacingOverride.marginInlineStart} / ${spacingOverride.marginInlineEnd}, ${colorOverride})`,
+      `size ${square.width} × ${square.height}`, `video ${video.width} × ${video.height}`,
+      `screen-reader ${screenReader.position} ${screenReader.clipPath}`, `container ${container}`
+    ].join(' | ')
+    const motionButton = style('motion-button')
+    const spinner = style('motion-spinner')
+    const transform = style('motion-transform')
+    const scroll = style('motion-scroll')
+    const paint = style('motion-paint').fill
+    const bounce = style('motion-bounce')
+    const borderSpacing = style('motion-table').borderSpacing
+    const containment = style('motion-contain').contain
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const motionPass = (reduced ? parseFloat(motionButton.transitionDuration) < 0.001 : motionButton.transitionDuration === '0.2s') &&
+      (reduced || motionButton.transitionProperty.includes('background-color')) &&
+      spinner.animationName === (reduced ? 'none' : 'faifo-api-spin') &&
+      motionButton.cursor === 'pointer' && motionButton.userSelect === 'none' &&
+      transform.scale === '1.25 0.75' && transform.rotate === '12deg' && transform.translate === '16px -50%' && /\/ 0\.5\)$/.test(paint) &&
+      transform.transform.startsWith('matrix(') &&
+      bounce.translate === '-50%' && bounce.animationName === (reduced ? 'none' : 'faifo-api-bounce') &&
+      borderSpacing === '16px 8px' && containment === 'layout paint' &&
+      scroll.scrollBehavior === (reduced ? 'auto' : 'smooth') && scroll.scrollSnapType === 'x mandatory'
+    get('motion-result').textContent = [
+      motionPass ? 'PASS' : 'FAIL', `transition ${motionButton.transitionDuration}`,
+      `animation ${spinner.animationName}`, `cursor ${motionButton.cursor}`, `selection ${motionButton.userSelect}`,
+      `transform ${transform.scale} / ${transform.rotate} / ${transform.translate} / ${transform.transform}`,
+      `scroll ${scroll.scrollBehavior} / ${scroll.scrollSnapType}`, `paint ${paint}`,
+      `bounce ${bounce.animationName} with ${bounce.translate} / ${bounce.transform}`,
+      `table ${borderSpacing}`, `contain ${containment}`
+    ].join(' | ')
+    get('result').textContent = `${pass ? 'PASS' : 'FAIL'} | typography ${typographyPass ? 'PASS' : 'FAIL'} | component ${component} | utility ${utility} | user ${user} | light ${light} | dark ${dark}`
+    function checkEffects() {
+      const gradients = new Set()
+      const outcomes = []
+      for (const panel of document.querySelectorAll('section:has(> [data-effects-result])')) {
+        const title = getComputedStyle(panel.querySelector('h2'))
+        const effects = panel.querySelector('[data-effects]')
+        const card = getComputedStyle(effects)
+        const backdrop = getComputedStyle(effects.querySelector('.backdrop-blur'))
+        const blurred = getComputedStyle(effects.querySelector('.blur'))
+        gradients.add(card.backgroundImage)
+        outcomes.push({
+          panel,
+          checks: [
+            ['border', title.borderBottomWidth === '1px' && title.borderBottomStyle === 'solid' && title.borderTopWidth === '0px'],
+            ['radius', card.borderTopLeftRadius === '9px' && card.borderBottomLeftRadius === '0px'],
+            ['ring and shadow', card.boxShadow.includes('4px') && card.boxShadow.includes('20px')],
+            ['gradient', card.backgroundImage.startsWith('linear-gradient') && card.backgroundImage.includes('40%')],
+            [`blur (${blurred.filter})`, /^blur\(4px\) brightness\((?:0\.75|75%)\)$/.test(blurred.filter)],
+            ['backdrop', backdrop.backdropFilter === 'blur(4px)' && backdrop.boxShadow === 'none'],
+          ],
+        })
+      }
+      for (const { panel, checks } of outcomes) {
+        const failed = checks.filter(([, ok]) => !ok).map(([name]) => name)
+        if (gradients.size !== 2) failed.push('theme gradient colors')
+        panel.querySelector('[data-effects-result]').textContent = failed.length
+          ? `FAIL ${panel.dataset.theme}: ${failed.join(', ')}`
+          : `PASS ${panel.dataset.theme}: border, radius, ring, shadow, gradient, blur and backdrop`
+      }
+    }
+    window.addEventListener('load', () => requestAnimationFrame(checkEffects), { once: true })
   </script>
 </body>
 </html>

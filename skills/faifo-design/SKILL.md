@@ -40,12 +40,21 @@ When touching shell, navigation, app switching or screen help, read the
 ## Use the CSS API on application markup
 
 The [CSS API guide](../../packages/docs/content/develop/css-api.md) lists utilities,
-variants and cascade order. Load `faifo-design/api.css` for named utilities and use
-`faifo-design/api/extract` or `faifo-design/api/runtime` for arbitrary values and
-variants beyond the prebuilt set. Prefer named tokens on application-owned layout
-elements. Faifo Design components use their own styles. The Faifo and Két teams
-use public component options and fix missing component behavior in the design
-system itself.
+Tailwind v4 coverage, variants and cascade order. Prefer named tokens on
+application-owned layout elements.
+
+| Entry point | Use |
+| --- | --- |
+| `faifo-design/api.css` | Load the named static set and selected variants alongside `faifo-design/styles.css`. |
+| `start({ root })` from `faifo-design/api/runtime` | Observe browser markup and generate rules for classes that appear. Call `stop()` on teardown. |
+| `extractCss(renderedHtml)` from `faifo-design/api/extract` | Generate CSS from rendered HTML for a build or server response. |
+| `npx faifo-design-api --watch -o public/utilities.css 'src/**/*.{html,tsx}'` | Generate CSS and watch source files during development. |
+
+Use generated rules for arbitrary values and variants beyond the static set.
+Faifo Design components use their own styles and do not use the CSS API
+internally. Keep utility classes off component markup and private descendants.
+The Faifo and Két teams use public component options and fix missing component
+behavior in the design system itself.
 
 ## Choose the owner before writing markup
 
