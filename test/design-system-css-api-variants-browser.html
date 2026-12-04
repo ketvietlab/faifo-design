@@ -24,12 +24,13 @@
     <div id="data" data-state="open" class="data-[state=open]:p-[41px]">Attribute target</div>
     <div data-faifo-design data-theme="dark">
       <div id="dark" class="dark:p-[43px]">Dark target</div>
-      <div data-faifo-design data-theme="light" id="light" class="dark:p-[43px] light:p-[47px]">Light target</div>
+      <div data-faifo-design data-theme="light" id="light" class="dark:p-[43px] not-dark:p-[47px]">Light target</div>
     </div>
     <div id="motion" class="p-[7px] motion-reduce:p-[53px]">Reduced motion target</div>
     <div id="print" class="p-[7px] print:p-[59px]">Print target</div>
     <div dir="rtl" id="rtl" class="rtl:p-[61px]">Direction target</div>
-    <div id="before" class="before:[display:block] before:[width:7px]">Pseudo-element target</div>
+    <div id="before" class="before:[display:block] before:w-[7px]">Pseudo-element target</div>
+    <div id="content" class="before:content-['New'] before:w-[7px] after:content-none after:w-[7px]">Content target</div>
     <div class="*:p-[67px] **:[margin:3px]"><div id="child"><span id="descendant">Descendant target</span></div></div>
     <output id="results">Waiting for styles</output>
   </main>
@@ -60,6 +61,8 @@
         ['print', printResult, '7px/59px'],
         ['rtl', padding('rtl'), '61px'],
         ['before', getComputedStyle(find('before'), '::before').content, '""'],
+        ['content', getComputedStyle(find('content'), '::before').content, '"New"'],
+        ['content-none', getComputedStyle(find('content'), '::after').content, 'none'],
         ['child', padding('child'), '67px'],
         ['descendant', getComputedStyle(find('descendant')).marginTop, '3px'],
       ]

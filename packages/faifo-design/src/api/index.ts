@@ -176,22 +176,20 @@ export function generate(className: string): GeneratedUtility | null {
   if (!result) return null
   const { declarations, utility } = result
 
-  const seen = new Set<string>()
-  const scoped = parts.includes('dark') || parts.includes('light')
+  if (new Set(parts).size !== parts.length) return null
+  const resolvedVariants = parts.map((variant) => resolveVariant(variant))
+  const scoped = resolvedVariants.some((variant) => variant?.scoped)
   let branches: { selector: string; variants: Variant[] }[] = [
     { selector: `.${escapeClass(className)}${scoped ? ':where(:scope, :scope *)' : ''}`, variants: [] },
   ]
   if (parts.includes('before') || parts.includes('after')) {
     declarations.content ??= 'var(--faifo-api-content, "")'
   }
-  for (const variant of parts) {
-    if (seen.has(variant)) return null
-    seen.add(variant)
-    const resolved = resolveVariant(variant)
+  for (const resolved of resolvedVariants) {
     if (!resolved) return null
-    const { selector: template, alternatives, atRulePaths, conditional, query } = resolved
+    const { name, selector: template, alternatives, atRulePaths, conditional, query } = resolved
     const metadata: Variant = {
-      name: variant,
+      name,
       atRulePaths,
       ...(conditional && { conditional }),
       ...(query && { query }),

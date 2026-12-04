@@ -82,7 +82,7 @@ generate the variants below beyond the prebuilt set.
 | Attributes | `aria-*`, `aria-[…]`, `data-*`, `data-[…]` |
 | Media and feature queries | `motion-safe`, `motion-reduce`, `contrast-more`, `contrast-less`, `forced-colors`, `not-forced-colors`, `print`, `portrait`, `landscape`, `pointer-fine`, `pointer-coarse`, `pointer-none`, `any-pointer-fine`, `any-pointer-coarse`, `any-pointer-none`, `noscript`, `supports-[…]` |
 | Initial style | `starting` |
-| Direction and theme | `rtl`, `ltr`, `dark`, `light` |
+| Direction and theme | `rtl`, `ltr`, `dark`, `light`, `not-dark`, `not-light` |
 
 `hover` and compounds such as `group-hover` require a primary input that can
 hover. Mark ancestors with `group` or `group/menu` and preceding siblings with
@@ -93,16 +93,25 @@ descendant of `group/menu` while that group contains focus, and
 Use `has-checked:` or `has-[:focus]:` to match an element with a matching
 descendant. Use `not-hover:` to match when hover is unavailable or the element
 is outside hover, and `not-[.selected]:` to exclude a selector.
+`group-not-checked:` and `peer-not-checked:` compose with a selector state.
+`group-not-hover:` and `peer-not-hover:` are unsupported because `not-hover:`
+produces both a selector and a separate media-only rule. Theme scopes are also
+standalone variants, so relationship variants such as `in-dark:` are unsupported.
+Stack independent variants, as in `dark:group-hover/menu:p-4`.
 `aria-expanded:` matches `aria-expanded="true"`, `aria-[sort=ascending]:` matches
 an explicit value, `data-active:` checks presence, and `data-[state=open]:`
 checks equality. For positions use `nth-3:` or `nth-[2n+1]:`. Use
 `supports-[display:grid]:` for CSS feature tests.
 
 `before:` and `after:` set empty content by default so the pseudo-element
-renders. Set its content with an arbitrary property such as
-`before:[content:'New']`. `marker:` and `selection:` apply to the utility element
-and its descendants. `dark:` and `light:` follow Faifo's root and scoped themes
-and use the system preference where no explicit theme applies.
+renders. Set it with `before:content-['New']` or `before:content-(--label)`, and
+suppress the pseudo-element with `before:content-none`. These utilities set
+the local `--faifo-api-content` property, which other pseudo-element utilities
+read even when they come later in the stylesheet. `marker:` and `selection:`
+apply to the utility element and its descendants. `dark:` and `light:` follow
+Faifo's root and scoped themes and use the system preference where no explicit
+theme applies. `not-dark:` follows the same scope and preference as `light:`,
+and `not-light:` follows `dark:`.
 
 Viewport variants use the [Faifo layout thresholds](#responsive-variants).
 `2xl:` starts at 96rem. Use `max-lg:` below 64rem and `md:max-lg:` for

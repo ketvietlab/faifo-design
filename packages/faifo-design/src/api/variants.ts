@@ -184,6 +184,7 @@ type ResolvedVariant = Variant &
   Branch & {
     readonly alternatives?: readonly Branch[]
     readonly nonCompound?: true
+    readonly scoped?: true
   }
 
 function state(name: string, selector: string, atRulePaths: Variant['atRulePaths'] = []): ResolvedVariant {
@@ -194,18 +195,19 @@ function condition(name: string, rule: string): ResolvedVariant {
   return { ...state(name, '&', [[rule]]), conditional: true }
 }
 
-function theme(name: 'dark' | 'light'): ResolvedVariant {
-  const opposite = name === 'dark' ? 'light' : 'dark'
+function theme(name: string, mode: 'dark' | 'light'): ResolvedVariant {
+  const opposite = mode === 'dark' ? 'light' : 'dark'
   const boundary = `[data-faifo-design][data-theme="${opposite}"]`
   return {
     ...state(name, '&', [
-      [`@scope (:root[data-theme="${name}"], [data-faifo-design][data-theme="${name}"]) to (${boundary})`],
+      [`@scope (:root[data-theme="${mode}"], [data-faifo-design][data-theme="${mode}"]) to (${boundary})`],
       [
-        `@media (prefers-color-scheme: ${name})`,
+        `@media (prefers-color-scheme: ${mode})`,
         `@scope (:root:not([data-theme="${opposite}"])) to (${boundary})`,
       ],
     ]),
     nonCompound: true,
+    scoped: true,
   }
 }
 
@@ -296,7 +298,8 @@ export function resolveVariant(name: string, depth = 0): ResolvedVariant | null 
   if (depth > 32) return null
   const query = resolveQuery(name)
   if (query) return { ...state(name, '&', [[query.atRule]]), query }
-  if (name === 'dark' || name === 'light') return theme(name)
+  if (name === 'dark' || name === 'not-light') return theme(name, 'dark')
+  if (name === 'light' || name === 'not-dark') return theme(name, 'light')
   if (name === 'ltr' || name === 'rtl') {
     return state(name, `&:where(:dir(${name}), [dir="${name}"], [dir="${name}"] *)`)
   }

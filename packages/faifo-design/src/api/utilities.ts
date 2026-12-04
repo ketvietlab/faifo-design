@@ -197,7 +197,15 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
   ],
   content: [
     {
+      property: 'content',
+      values: { none: 'none' },
+      declarations: (value) => ({ '--faifo-api-content': value, content: 'var(--faifo-api-content)' }),
+    },
+    {
       property: 'align-content',
+      arbitraryMatch:
+        /^(?:(?:safe |unsafe )?(?:start|end|center|flex-start|flex-end)|(?:first |last )?baseline|space-between|space-around|space-evenly|stretch)$/,
+
       keywords: ['start', 'end', 'center', 'between', 'around', 'evenly', 'stretch'],
     },
   ],

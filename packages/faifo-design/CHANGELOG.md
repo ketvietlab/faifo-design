@@ -14,7 +14,9 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 Added structural and form states, pseudo-elements, named groups and peers,
 relationship and attribute selectors, feature and media queries, direction,
-and light theme scopes. Hover utilities now require hover capability. Selectors
+and light theme scopes with their negations. Pseudo-elements support
+`content-[…]`, `content-(--variable)`, and `content-none`. Hover utilities
+now require hover capability. Selectors
 retain precedence over responsive utilities. Named colors are prebuilt for
 `focus-within:`, `checked:` and `enabled:`.
 

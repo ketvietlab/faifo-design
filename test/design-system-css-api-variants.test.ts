@@ -175,10 +175,43 @@ test('CSS API variants combine with theme scopes and preserve generated pseudo-e
   ])
 })
 
+test('CSS API content utilities set pseudo-element content and preserve alignment classes', () => {
+  for (const [name, value] of [
+    ["before:content-['New']", "'New'"],
+    ['after:content-none', 'none'],
+    ['before:content-(--label)', 'var(--label)'],
+  ]) {
+    assert.deepEqual(
+      generate(name)?.declarations,
+      {
+        '--faifo-api-content': value,
+        content: 'var(--faifo-api-content)',
+      },
+      name,
+    )
+  }
+  assert.deepEqual(generate('content-center')?.declarations, { 'align-content': 'center' })
+  assert.deepEqual(generate('content-[safe_center]')?.declarations, { 'align-content': 'safe center' })
+})
+
+test('CSS API negated theme variants match the opposite Faifo scope and preference', () => {
+  for (const [variant, opposite] of [
+    ['not-dark', 'light'],
+    ['not-light', 'dark'],
+  ]) {
+    const generated = rule(variant)
+    assert.equal(generated?.selector, `${anchor(variant)}:where(:scope, :scope *)`)
+    assert.deepEqual(generated?.variants[0].atRulePaths, rule(opposite)?.variants[0].atRulePaths)
+  }
+})
+
 test('CSS API rejects malformed variants and incompatible compounds', () => {
   for (const variant of [
     'group-before',
     'group-print',
+    'group-not-hover',
+    'peer-not-hover',
+    'in-dark',
     'group-hover/',
     'peer-checked/a/b',
     'in-focus/name',
@@ -228,7 +261,7 @@ test('CSS API cascades plain conditions below selector states in both importance
 
 test('CSS API runtime, extraction and prebuilding agree for the same on-demand variants', () => {
   const variants = [...selectorCases, ...compounds, ...conditions].map(([variant]) => variant)
-  variants.push('selection', 'marker', 'md:dark:group-hover/menu:before', 'light')
+  variants.push('selection', 'marker', 'md:dark:group-hover/menu:before', 'light', 'not-dark', 'not-light')
   const dom = new JSDOM('<main></main>', { virtualConsole: new VirtualConsole() })
   const root = dom.window.document.querySelector('main')
   assert.ok(root)
