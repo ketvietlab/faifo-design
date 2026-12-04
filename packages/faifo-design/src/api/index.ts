@@ -72,11 +72,16 @@ function fromScale(utility: Utility, key: string): string | undefined {
 
 function resolveArbitrary(rows: readonly Utility[], key: string) {
   const candidates = rows.filter((row) => row.arbitrary !== false)
-  const variable = /^\((?:(color|length|image|number|family-name|generic-name):)?(--[\w-]+)\)$/.exec(key)
+  const variable =
+    /^\((?:(color|length|image|position|size|shadow|number|family-name|generic-name):)?(--[\w-]+)\)$/.exec(
+      key,
+    )
   const bracket = /^\[(.+)\]$/.exec(key)
   if (!variable && !bracket) return null
 
-  const bracketHint = /^(color|length|image|number|family-name|generic-name):/.exec(bracket?.[1] ?? '')
+  const bracketHint = /^(color|length|image|position|size|shadow|number|family-name|generic-name):/.exec(
+    bracket?.[1] ?? '',
+  )
   const hint = variable?.[1] ?? bracketHint?.[1]
   const value = variable
     ? `var(${variable[2]})`
@@ -114,8 +119,12 @@ function resolveUtility(
   for (const utility of rows) {
     const value = fromScale(utility, key)
     if (value) return { utility, value }
-    const named = utility.values && own(utility.values, key)
-    if (named !== undefined) return { utility, value: named, keyword: true }
+    const fixed = utility.values && own(utility.values, key)
+    if (fixed !== undefined) return { utility, value: fixed, ...(/^\d+$/.test(key) ? {} : { keyword: true }) }
+    if (utility.numeric === 'percent-suffix' && /^\d+(?:\.\d+)?%$/.test(key)) return { utility, value: key }
+    if (utility.numeric && utility.numeric !== 'percent-suffix' && /^\d+$/.test(key)) {
+      return { utility, value: `${key}${utility.numeric}` }
+    }
     if (utility.integer && /^(?:0|[1-9]\d*)$/.test(key) && (key !== '0' || utility.integer !== 'positive')) {
       const value = key + (utility.integerUnit ?? '')
       return { utility, value, integer: true }

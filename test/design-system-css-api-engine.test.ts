@@ -74,6 +74,34 @@ test('the browser and Node generate the same CSS and track new, unique utilities
   }
 })
 
+test('generated stylesheets keep effect slots local even without the prebuilt stylesheet', async () => {
+  const dom = new JSDOM('<main><div></div></main>', { virtualConsole: new VirtualConsole() })
+  const document = dom.window.document
+  const root = document.querySelector('main')
+  const target = root?.firstElementChild
+  assert.ok(root && target)
+  const registration = /@property --faifo-api-filter-brightness[^}]*inherits:\s*false/
+  try {
+    start({ root })
+    const style = document.head.querySelector('style')
+    assert.ok(style)
+    assert.equal(style.textContent, '')
+    target.classList.add('brightness-75')
+    await flush()
+    assert.match(style.textContent, registration)
+    assert.match(extractCss(root.outerHTML), registration)
+    target.classList.add('backdrop-brightness-75')
+    await flush()
+    const expectedStyle = document.createElement('style')
+    expectedStyle.textContent = extractCss(root.outerHTML)
+    document.head.append(expectedStyle)
+    assert.equal(cssom(style), cssom(expectedStyle))
+  } finally {
+    stop()
+    dom.window.close()
+  }
+})
+
 test('layout utilities register sibling properties on first runtime use', async () => {
   const dom = new JSDOM('<main class="p-[13px]"></main>', { virtualConsole: new VirtualConsole() })
   const { document } = dom.window
@@ -115,6 +143,7 @@ test('responsive utilities cascade from the base through increasing breakpoints'
       .trim()
       .split('\n')
       .slice(1)
+      .filter((line) => line.startsWith('@layer'))
       .map((line) => /padding:(\d+)px/.exec(line)?.[1]),
     ['13', '16', '20', '24'],
   )
@@ -138,7 +167,9 @@ test('matching states override plain responsive utilities and retain their own b
     /faifo\.api\.state,faifo\.api\.state-viewport-max,faifo\.api\.state-sm,faifo\.api\.state-md,faifo\.api\.state-lg/,
   )
   assert.deepEqual(
-    rules.map((rule) => /^@layer faifo\.api\.([\w-]+).*padding:(\d+)px/.exec(rule)?.slice(1)),
+    rules
+      .filter((rule) => rule.startsWith('@layer'))
+      .map((rule) => /^@layer faifo\.api\.([\w-]+).*padding:(\d+)px/.exec(rule)?.slice(1)),
     [
       ['md', '20'],
       ['state', '15'],

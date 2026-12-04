@@ -31,7 +31,23 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
     /faifo\.api\.base,faifo\.api\.viewport-max,faifo\.api\.sm,faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl,faifo\.api\.bp-2xl,faifo\.api\.viewport-min,faifo\.api\.container-max,faifo\.api\.container-min,faifo\.api\.condition,faifo\.api\.state,/,
   )
   const rules = new Map<string, { declarations: string; layer: string; wrapper?: string }>()
-  assert.equal(layers.filter((node) => node.type === 'Atrule' && node.name === 'property').length, 5)
+  const registrations = layers.flatMap((node) =>
+    node.type === 'Atrule' && node.name === 'property' && node.prelude ? [printCss(node.prelude)] : [],
+  )
+  assert.equal(registrations.length, new Set(registrations).size)
+  for (const name of [
+    'space-x-reverse',
+    'space-y-reverse',
+    'divide-x-reverse',
+    'divide-y-reverse',
+    'divide-style',
+    'filter-brightness',
+    'gradient-from',
+    'ring-color',
+    'shadow-color',
+  ]) {
+    assert.ok(registrations.includes(`--faifo-api-${name}`), name)
+  }
   for (const layer of layers) {
     if (layer.type === 'Atrule' && layer.name === 'property') continue
     assert.ok(layer.type === 'Atrule' && layer.name === 'layer' && layer.block && layer.prelude)

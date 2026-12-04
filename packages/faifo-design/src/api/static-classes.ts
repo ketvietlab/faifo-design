@@ -84,6 +84,9 @@ function baseClasses(): ReadonlySet<string> {
         ...(row.staticKeys ?? []),
       ]) {
         names.add(`${prefix}-${key}`)
+        if (row.negative && /^\d+$/.test(key) && Object.hasOwn(row.values ?? {}, key)) {
+          names.add(`-${prefix}-${key}`)
+        }
       }
       for (const scale of row.scales ?? []) {
         for (const key of Object.keys(tokenScales[scale])) {
