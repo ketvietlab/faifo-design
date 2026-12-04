@@ -184,7 +184,7 @@
       motionButton.cursor === 'pointer' && motionButton.userSelect === 'none' &&
       transform.scale === '1.25 0.75' && transform.rotate === '12deg' && transform.translate === '16px -50%' && /\/ 0\.5\)$/.test(paint) &&
       transform.transform.startsWith('matrix(') &&
-      bounce.translate === '-50% 0px' && bounce.animationName === (reduced ? 'none' : 'faifo-api-bounce') &&
+      bounce.translate === '-50%' && bounce.animationName === (reduced ? 'none' : 'faifo-api-bounce') &&
       borderSpacing === '16px 8px' && containment === 'layout paint' &&
       scroll.scrollBehavior === (reduced ? 'auto' : 'smooth') && scroll.scrollSnapType === 'x mandatory'
     get('motion-result').textContent = [

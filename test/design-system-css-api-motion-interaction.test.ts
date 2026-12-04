@@ -152,3 +152,9 @@ test('animation keyframes preserve individual transforms', () => {
   assert.match(css, /rotate:45deg/)
   assert.match(css, /--faifo-api-scale-y:75%/)
 })
+
+test('axis-specific rules follow both-axis rules even when the axis value is negative', () => {
+  const css = extractCss('<div class="-translate-y-1/2 translate-4 -scale-x-125 scale-75"></div>')
+  assert.match(css, /translate-4\{[^}]*\}[\s\S]*-translate-y-1/)
+  assert.match(css, /scale-75\{[^}]*\}[\s\S]*-scale-x-125/)
+})

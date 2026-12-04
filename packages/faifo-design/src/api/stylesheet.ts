@@ -52,6 +52,7 @@ export type DynamicRule = {
   readonly css: string
   readonly keyframes: boolean
   readonly queries: readonly Query[]
+  readonly axisSpecific: boolean
 }
 
 export function dynamicRule(name: string): DynamicRule | undefined {
@@ -63,9 +64,15 @@ export function generatedRule(name: string): DynamicRule | undefined {
   if (!utility) return
   const priority = utilityLayer(utility)
   const queries = utility.variants.flatMap(({ query }) => (query ? [query] : [])).sort(compareQueries)
+  const axisSpecific = ['scale', 'translate', 'border-spacing', 'skew'].some(
+    (property) =>
+      Object.hasOwn(utility.declarations, `--faifo-api-${property}-x`) !==
+      Object.hasOwn(utility.declarations, `--faifo-api-${property}-y`),
+  )
   return {
     name,
     priority,
+    axisSpecific,
     css: layerRule(priority, serialize(utility).join('')),
     queries,
     keyframes: utility.motion === true && Object.hasOwn(utility.declarations, 'animation'),
@@ -87,7 +94,8 @@ export function compareRules(a: DynamicRule, b: DynamicRule): number {
     const difference = compareQueries(query, b.queries[index])
     if (difference) return difference
   }
-  return compareText(a.name, b.name)
+  // With the same variants, an axis override follows a utility that sets both axes.
+  return Number(a.axisSpecific) - Number(b.axisSpecific) || compareText(a.name, b.name)
 }
 
 const prelude = {
