@@ -274,10 +274,13 @@ state precedence within the utility API. Write `md:hover:p-6!` or `md:hover:!p-6
 
 ## Build a card
 
-Each card uses `gap-2` and `bg-surface` from the prebuilt scale and
-`p-[13px]` from the runtime. Open a preview on its own to use the full window
-width. At 48rem, `md:p-6` takes precedence over the arbitrary padding.
-Select **Review steps** to open the native disclosure.
+Each card uses `gap-2`, `text-balance` and `shadow-sm` from the prebuilt scale.
+The runtime generates `p-[13px]` and `md:grid-cols-2`. Open a preview on its
+own to use the full window width. At 48rem, the details move beside the heading
+and `md:p-6` takes precedence over the arbitrary padding. Select **Review steps**
+to open the native disclosure and see the `table-fixed` checklist.
+`group-open:rotate-90` turns the SVG chevron, and
+`motion-safe:transition-transform` animates the turn when reduced motion is off.
 
 ### ketjs-view
 
@@ -290,6 +293,33 @@ Select **Review steps** to open the native disclosure.
 ### React example
 
 {{css-api-preview:react}}
+
+## Tailwind v4 coverage
+
+The matrix checks a sample of Tailwind v4 class names against the Faifo
+generator. A group is supported when the generator accepts every sample, partial
+when it accepts some, and unavailable when it accepts none. Generated values and
+styles follow Faifo's design tokens and cascade.
+
+{{css-api-coverage}}
+
+## Differences from Tailwind
+
+- **Configuration.** Faifo has no utility configuration file. Theme the
+  underlying Faifo tokens and use arbitrary values for one-off application styles.
+- **Scales.** Named values use Faifo's spacing, typography, color, elevation and
+  layer scales. For example, use `bg-surface` or `bg-accent` for a theme-aware color.
+- **Breakpoints.** Faifo's `sm`, `md`, `lg`, `xl` and `2xl` thresholds are
+  42, 48, 64, 75 and 96rem. The legacy `sm` and `xl` queries start just above
+  their thresholds. Tailwind's defaults are 40, 48, 64, 80 and 96rem.
+  See [Tailwind's breakpoint table](https://tailwindcss.com/docs/responsive-design).
+- **Cascade.** Utilities belong to `faifo.api`, between `faifo.app` and
+  `faifo.user`. Matching state variants outrank plain responsive variants,
+  which outrank base utilities. See [Cascade order](#cascade-order).
+- **Delivery.** `faifo-design/api.css` contains the named static groups and
+  selected responsive and state variants, including `gap-4`, `md:gap-6`
+  and `hover:bg-accent`. Use the engine via the [runtime or extractor](#generate-utilities-on-demand)
+  for classes such as `2xl:grid`, `w-1/2`, `p-[13px]` and `md:hover:bg-accent`.
 
 ## Borders, backgrounds and effects
 

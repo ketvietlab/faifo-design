@@ -10,6 +10,13 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### CSS API coverage and usage guide
+
+The documentation now shows Tailwind v4 class coverage generated from the utility
+engine and a tested class corpus. The guide explains the Faifo token scales,
+breakpoints, cascade and stylesheet entry points, with live examples for
+ketjs-view, vanilla and React.
+
 ### CSS API motion, interaction, and paint utilities
 
 Added transitions, animations and composable transforms, plus cursor, touch,
