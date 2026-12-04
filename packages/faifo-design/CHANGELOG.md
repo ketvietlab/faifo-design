@@ -10,6 +10,13 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Keep CSS API typography slots local
+
+Numeric feature and text-shadow color utilities now compose on the element
+where they are applied. Nested numeric utilities use their own features, and a
+nested shadow size utility uses the theme's default color unless a color utility
+is applied to that element.
+
 ### CSS API syntax for responsive layouts and custom styles
 
 The CSS API accepts arbitrary properties and variants, slash fractions, color opacity,

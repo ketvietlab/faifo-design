@@ -301,6 +301,12 @@ decoration values outside the prebuilt scales, arbitrary values, and custom
 properties. For ambiguous custom properties, use a type hint such as
 `decoration-(length:--rule-width)` or `font-(family-name:--display-family)`.
 
+Apply composable numeric features and text-shadow colors to the element that
+uses them. For example, `ordinal tabular-nums` combines both numeric features
+on one element, and an `ordinal` child of a `tabular-nums` parent uses only
+`ordinal`. A `text-shadow-sm` child of a `text-shadow-accent` parent uses the
+theme's default shadow color unless the child has its own color utility.
+
 ## Class reference
 
 The tables use the same utility definitions and token scales as the CSS API
