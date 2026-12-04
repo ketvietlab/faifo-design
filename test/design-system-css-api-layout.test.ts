@@ -167,7 +167,7 @@ test('CSS API layout: spacing and dividers select direct non-hidden children wit
     ['divide-dashed', '.divide-dashed', '--faifo-api-divide-style', 'dashed'],
     [
       'group-hover:focus:divide-line',
-      String.raw`:where(.group:hover) .group-hover\:focus\:divide-line:focus`,
+      String.raw`.group-hover\:focus\:divide-line:is(:where(.group):hover *):focus`,
       'border-color',
       'var(--faifo-color-line)',
     ],

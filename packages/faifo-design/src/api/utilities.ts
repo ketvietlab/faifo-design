@@ -56,6 +56,7 @@ export const siblingReverseProperties = Object.keys(siblingDirections).map(
 export const apiPropertyRules = siblingReverseProperties
   .map((property) => `@property ${property}{syntax:"<number>";inherits:false;initial-value:0;}`)
   .concat('@property --faifo-api-divide-style{syntax:"*";inherits:false;initial-value:solid;}')
+  .concat('@property --faifo-api-content{syntax:"*";inherits:false;initial-value:"";}')
   .join('\n')
 
 function siblings(name: keyof typeof siblingDirections, options: Partial<Utility>): readonly Utility[] {

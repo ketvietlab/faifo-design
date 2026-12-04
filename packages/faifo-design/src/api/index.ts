@@ -1,62 +1,23 @@
-import { isContainerName, type Query, resolveQuery } from './queries.ts'
+import { isContainerName } from './queries.ts'
 import { keywordValues, tokenScales, type Utility, utilities } from './utilities.ts'
-import { bracketValue, customValue, decodeValue, splitOutside } from './value.ts'
+import { customValue, decodeValue, splitOutside } from './value.ts'
+import { escapeClass, replaceAnchor, resolveVariant, type Variant } from './variants.ts'
 
-export type Variant = {
-  readonly name: string
-  readonly query?: Query
-  readonly conditional?: boolean
-  /** Alternative wrapper chains, ordered outermost first. Empty means no wrapper. */
-  readonly atRulePaths: readonly (readonly string[])[]
-}
+export type { Variant } from './variants.ts'
 
 export type GeneratedUtility = {
   readonly selector: string
   readonly declarations: Readonly<Record<string, string>>
   readonly layer: 'faifo.api'
   readonly variants: readonly Variant[]
+  readonly alternatives?: readonly Pick<GeneratedUtility, 'selector' | 'variants'>[]
   readonly container?: true
 }
-
-const pseudoClasses = new Set(['hover', 'focus', 'focus-visible', 'active', 'disabled'])
-const booleanAria = new Set([
-  'busy',
-  'checked',
-  'disabled',
-  'expanded',
-  'hidden',
-  'modal',
-  'multiline',
-  'multiselectable',
-  'pressed',
-  'readonly',
-  'required',
-  'selected',
-])
-const lightBoundary = '[data-faifo-design][data-theme="light"]'
-const darkPaths = [
-  ['@scope (:root[data-theme="dark"], [data-faifo-design][data-theme="dark"]) to (' + lightBoundary + ')'],
-  [
-    '@media (prefers-color-scheme: dark)',
-    '@scope (:root:not([data-theme="light"])) to (' + lightBoundary + ')',
-  ],
-] as const
 
 const prefixes = Object.keys(utilities).sort((a, b) => b.length - a.length)
 
 function own<T>(record: Readonly<Record<string, T>>, key: string): T | undefined {
   return Object.hasOwn(record, key) ? record[key] : undefined
-}
-
-// Classes exclude whitespace and controls. A digit in either CSSOM position
-// where it would start a number needs a hex escape followed by a space.
-function escapeClass(value: string): string {
-  return Array.from(value, (char, index) => {
-    if ((index === 0 || (index === 1 && value[0] === '-')) && /\d/.test(char)) {
-      return `\\${char.charCodeAt(0).toString(16)} `
-    }
-    return /[\w\u0080-\u{10ffff}-]/u.test(char) ? char : `\\${char}`
-  }).join('')
 }
 
 function fromScale(utility: Utility, key: string): string | undefined {
@@ -194,93 +155,6 @@ function declarationsFor(
   return { declarations, utility }
 }
 
-const selectorAnchor = /\\.|"[^"\\]*(?:\\.[^"\\]*)*"|'[^'\\]*(?:\\.[^'\\]*)*'|&/g
-
-// A bare type selector followed by one colon is also the shape of a declaration.
-const bareTypeAndPseudo = /^[a-z_-][\w-]*:([\w-]+)$/i
-const simplePseudos = new Set([
-  'active',
-  'after',
-  'any-link',
-  'autofill',
-  'before',
-  'blank',
-  'checked',
-  'current',
-  'default',
-  'defined',
-  'disabled',
-  'empty',
-  'enabled',
-  'first-child',
-  'first-letter',
-  'first-line',
-  'first-of-type',
-  'focus',
-  'focus-visible',
-  'focus-within',
-  'fullscreen',
-  'future',
-  'heading',
-  'host',
-  'hover',
-  'indeterminate',
-  'in-range',
-  'interest-source',
-  'interest-target',
-  'invalid',
-  'last-child',
-  'last-of-type',
-  'link',
-  'local-link',
-  'modal',
-  'only-child',
-  'only-of-type',
-  'open',
-  'optional',
-  'out-of-range',
-  'past',
-  'paused',
-  'picture-in-picture',
-  'placeholder-shown',
-  'playing',
-  'popover-open',
-  'read-only',
-  'read-write',
-  'required',
-  'root',
-  'scope',
-  'seeking',
-  'stalled',
-  'target',
-  'target-within',
-  'user-invalid',
-  'user-valid',
-  'valid',
-  'visited',
-  'volume-locked',
-])
-
-function arbitrarySelector(value: string, selector: string): string | null {
-  const branches = splitOutside(value, ',')
-  if (!branches) return null
-  const selectors = []
-  for (const branch of branches) {
-    const input = branch.trim()
-    if (!input || /^[>+~]|[>+~]$/.test(input)) return null
-    const pseudo = bareTypeAndPseudo.exec(input)?.[1].toLowerCase()
-    if (pseudo && !simplePseudos.has(pseudo) && !pseudo.startsWith('-')) return null
-    let anchored = false
-    const replaced = input.replace(selectorAnchor, (token) => {
-      if (token !== '&') return token
-      anchored = true
-      return selector
-    })
-    selectors.push(anchored ? replaced : `${selector}:is(${replaced})`)
-  }
-  return selectors.length === 1 ? selectors[0] : `:is(${selectors.join(',')})`
-}
-
 export function generate(className: string): GeneratedUtility | null {
   // biome-ignore lint/suspicious/noControlCharactersInRegex: Control characters are invalid class input.
   if (!className || /[\s\u0000-\u001f\u007f]/.test(className)) return null
@@ -293,42 +167,49 @@ export function generate(className: string): GeneratedUtility | null {
   if (!result) return null
   const { declarations, utility } = result
 
-  const variants: Variant[] = []
   const seen = new Set<string>()
-  // Attach the scope guard to the utility's element even when a selector variant retargets it.
-  let selector = `.${escapeClass(className)}${parts.includes('dark') ? ':where(:scope, :scope *)' : ''}`
+  const scoped = parts.includes('dark') || parts.includes('light')
+  let branches: { selector: string; variants: Variant[] }[] = [
+    { selector: `.${escapeClass(className)}${scoped ? ':where(:scope, :scope *)' : ''}`, variants: [] },
+  ]
+  if (parts.includes('before') || parts.includes('after')) {
+    declarations.content ??= 'var(--faifo-api-content, "")'
+  }
   for (const variant of parts) {
     if (seen.has(variant)) return null
     seen.add(variant)
-    const query = resolveQuery(variant)
-    if (query) variants.push({ name: variant, atRulePaths: [[query.atRule]], query })
-    else if (variant === 'dark') variants.push({ name: variant, atRulePaths: darkPaths })
-    else {
-      const arbitrary = bracketValue(variant, true)
-      if (arbitrary && /^@(?:media|supports|container)(?=\([^)]| +\S)/.test(arbitrary)) {
-        const atRule = arbitrary.replace(/^(@[a-z]+)(?=\()/, '$1 ')
-        variants.push({ name: variant, atRulePaths: [[atRule]], conditional: true })
-        continue
-      }
-      if (variant === 'group-hover') selector = `:where(.group:hover) ${selector}`
-      else if (pseudoClasses.has(variant)) selector += `:${variant}`
-      else if (variant.startsWith('aria-') && booleanAria.has(variant.slice(5))) {
-        selector += `[${variant}="true"]`
-      } else if (arbitrary && !arbitrary.startsWith('@')) {
-        const next = arbitrarySelector(arbitrary, selector)
-        if (!next) return null
-        selector = next
-      } else return null
-      variants.push({ name: variant, atRulePaths: [] })
+    const resolved = resolveVariant(variant)
+    if (!resolved) return null
+    const { selector: template, alternatives, atRulePaths, conditional, query } = resolved
+    const metadata: Variant = {
+      name: variant,
+      atRulePaths,
+      ...(conditional && { conditional }),
+      ...(query && { query }),
     }
+    branches = branches.flatMap(({ selector, variants: applied }) => {
+      const primary = replaceAnchor(template, selector)
+      return [
+        { selector: primary, variants: [...applied, metadata] },
+        ...(alternatives ?? []).map((alternative) => ({
+          selector: replaceAnchor(alternative.selector, selector),
+          variants: [...applied, { ...metadata, atRulePaths: alternative.atRulePaths }],
+        })),
+      ]
+    })
   }
 
   // Utilities applied directly to a child take precedence over its parent's sibling utilities.
-  return {
+  const rules = branches.map(({ selector, variants: applied }) => ({
     selector: utility?.selectorSuffix ? `:where(${selector}${utility.selectorSuffix})` : selector,
+    variants: applied,
+  }))
+  return {
+    selector: rules[0].selector,
     declarations,
     ...(utility?.container && { container: true }),
+    ...(rules.length > 1 && { alternatives: rules.slice(1) }),
     layer: 'faifo.api',
-    variants,
+    variants: rules[0].variants,
   }
 }

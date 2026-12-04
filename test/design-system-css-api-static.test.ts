@@ -31,7 +31,7 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
     /faifo\.api\.base,faifo\.api\.viewport-max,faifo\.api\.sm,faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl,faifo\.api\.bp-2xl,faifo\.api\.viewport-min,faifo\.api\.container-max,faifo\.api\.container-min,faifo\.api\.condition,faifo\.api\.state,/,
   )
   const rules = new Map<string, { declarations: string; layer: string; wrapper?: string }>()
-  assert.equal(layers.filter((node) => node.type === 'Atrule' && node.name === 'property').length, 5)
+  assert.equal(layers.filter((node) => node.type === 'Atrule' && node.name === 'property').length, 6)
   for (const layer of layers) {
     if (layer.type === 'Atrule' && layer.name === 'property') continue
     assert.ok(layer.type === 'Atrule' && layer.name === 'layer' && layer.block && layer.prelude)
@@ -69,6 +69,7 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
     return names[seed % names.length]
   })
   sample.push('sm:grid', 'md:-mx-4', 'lg:w-screen', 'xl:gap-4', 'grid-cols-3', 'space-x-4', 'divide-y-2')
+  sample.push('hover:bg-surface', 'focus-within:bg-surface', 'checked:bg-surface', 'enabled:bg-surface')
   for (const name of sample) {
     const rule = generate(name)
     assert.ok(rule, name)

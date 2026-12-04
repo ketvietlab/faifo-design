@@ -9,6 +9,7 @@ const conditions = [
   'viewport-min',
   'container-max',
   'container-min',
+  // Arbitrary conditions, supports, environment media and starting-style.
   'condition',
 ]
 const layers = ['base', ...conditions, 'state', ...conditions.map((name) => `state-${name}`)]
@@ -24,6 +25,8 @@ export function utilityLayer(rule: GeneratedUtility): number {
   for (const variant of rule.variants) {
     const condition = variant.query?.layer ?? (variant.conditional ? 'condition' : '')
     if (condition) breakpoint = Math.max(breakpoint, conditions.indexOf(condition) + 1)
+    // Theme scopes, direction, structural/state selectors, pseudo-elements,
+    // and compounds (including hover-capability guards) are selector states.
     else state = true
   }
   const priority = (state ? conditions.length + 1 : 0) + breakpoint

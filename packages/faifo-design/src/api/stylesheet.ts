@@ -29,6 +29,12 @@ export function serializeUtilityBody(
 }
 
 function serialize(utility: GeneratedUtility): string[] {
+  return [utility, ...(utility.alternatives ?? [])].flatMap((branch) =>
+    serializeBranch({ ...utility, ...branch }),
+  )
+}
+
+function serializeBranch(utility: GeneratedUtility): string[] {
   let rules = serializeUtilityBody(utility, ';')
   const { variants } = utility
   for (const variant of [...variants].reverse()) {
