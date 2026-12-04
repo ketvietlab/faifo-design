@@ -10,6 +10,93 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Picture grids reorder through a Move handle
+
+`DropZone variant="picture-grid"` accepts `onReorder(ids, item)`. Each picture then has a Move
+handle beside Preview that drags with a pointer or moves with the arrow, Home and End keys,
+keeps focus and announces the new position (`labels.move`, `labels.moved`). The
+`DropZonePictureAction` union gains `move`, so `disabledActions` can lock it per item.
+Thumbnails no longer drag as image files: dropping a picture on the Add tile used to upload a
+copy of it.
+
+### CSS API coverage and usage guide
+
+The documentation now shows Tailwind v4 class coverage generated from the utility
+engine and a tested class corpus. The guide explains the Faifo token scales,
+breakpoints, cascade and stylesheet entry points, with live examples for
+ketjs-view, vanilla and React.
+
+### CSS API motion, interaction, and paint utilities
+
+Added transitions, animations and composable transforms, plus cursor, touch,
+scroll snap, table, SVG, generated content and containment utilities. Transitions
+and animations respect the user's reduced-motion preference.
+
+### CSS API state, selector and environment variants
+
+Added structural and form states, pseudo-elements, named groups and peers,
+relationship and attribute selectors, feature and media queries, direction,
+and light theme scopes with their negations. Pseudo-elements support
+`content-[…]`, `content-(--variable)`, and `content-none`. Hover utilities
+now require hover capability. Selectors retain precedence over responsive
+utilities. Named colors are prebuilt for
+`focus-within:`, `checked:` and `enabled:`.
+
+### Keep CSS API typography slots local
+
+Numeric feature and text-shadow color utilities now compose on the element
+where they are applied. Nested numeric utilities use their own features, and a
+nested shadow size utility uses the theme's default color unless a color utility
+is applied to that element.
+
+### CSS API syntax for responsive layouts and custom styles
+
+The CSS API accepts arbitrary properties and variants, slash fractions, color opacity,
+font size with line height, and trailing important modifiers. Added the `2xl`
+viewport breakpoint, viewport ranges and named container queries. Opacity
+modifiers also work on text decoration and text shadow colors.
+
+### CSS API layout utilities
+
+Added grid tracks and placement, logical spacing and insets, child spacing and
+dividers, sizing and aspect ratios, layout and alignment utilities, screen-reader
+visibility, and a responsive container. The `2xl:` variant starts at 96rem.
+The prebuilt stylesheet preserves all static classes from 0.4.0 and adds the
+named base classes for the new layout utilities. New classes ship in documented
+static groups or are generated on demand through the runtime or extractor.
+
+### CSS API supports directional borders, backgrounds and effects
+
+The utility stylesheet and generator now support physical and logical borders
+and radii, outlines, composable rings and shadows, gradient stops, filters,
+backdrop filters and blend modes. Named values use Faifo theme tokens. Open-ended
+numbers and arbitrary values are available through the runtime and extractor.
+Existing `shadow` sizes keep their semantic token values and now emit a
+composed `box-shadow` so they can render alongside rings and inset shadows.
+Border styles also emit a local value that directional borders can reuse.
+
+### CSS API watch and check modes
+
+Run `faifo-design-api --watch --output <file>` beside a dev server to regenerate
+CSS when matching inputs change. Use `--check --output <file>` to fail a CI check
+when the generated stylesheet is missing or stale.
+
+### FormGrid takes four columns for short values
+
+`FormGrid` accepts `columns={4}`. The group measures its own width: four columns from 64rem,
+three from 52rem, two below that, one under 28rem and on a phone. Labels stay above their
+controls. `columns` 2 and 3 are unchanged.
+
+### CSS API typography utilities
+
+Use Tailwind-style class names for font families, numeric features, tracking,
+text wrapping and clamping, decorations, list markers and text shadows.
+Named scales use Faifo semantic tokens. The stylesheet ships common named
+classes, with arbitrary values and additional numeric forms available through
+the runtime and extraction tools.
+
+## 0.4.0
+
 ### RelationSelect leaves a refused submit's focus on the first invalid control
 
 When a submit is refused, a required `relationSelect` now takes the focus only when it is the

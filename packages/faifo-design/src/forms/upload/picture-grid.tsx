@@ -8,15 +8,21 @@ import { Progress } from '../../primitives/progress/index.tsx'
 import { describedBy } from '../shared.tsx'
 import type { FileUploadProps } from './index.tsx'
 import {
+  dragPicture,
+  droppedPictureIndex,
   droppedPictures,
   gridPicker,
+  movedPictureIds,
   openPicturePreview,
   pictureSelectionError,
+  rightToLeft,
+  settleMovedPicture,
   showPictureSelectionError,
+  steppedPictureIndex,
   updatePictureWithFocus,
 } from './picture-grid-runtime.ts'
 
-export type DropZonePictureAction = 'preview' | 'replace' | 'remove' | 'retry'
+export type DropZonePictureAction = 'preview' | 'move' | 'replace' | 'remove' | 'retry'
 
 export type DropZonePictureItem = {
   id: string
@@ -36,6 +42,9 @@ export type DropZonePictureLabels = {
   invalidType: string
   /** Item labels accept a `{name}` placeholder. */
   preview: string
+  move: string
+  /** Announced after a move; accepts `{name}`, `{position}` and `{count}`. */
+  moved: string
   replace: string
   remove: string
   retry: string
@@ -52,6 +61,8 @@ const defaultLabels: DropZonePictureLabels = {
   limit: 'Choose fewer images to stay within the limit.',
   invalidType: 'Choose a supported image format.',
   preview: 'Preview {name}',
+  move: 'Move {name}',
+  moved: '{name} moved to position {position} of {count}',
   replace: 'Replace {name}',
   remove: 'Remove {name}',
   retry: 'Retry {name}',
@@ -72,6 +83,13 @@ export type DropZonePictureGridProps = {
   onRemove?: (item: DropZonePictureItem) => void | Promise<void>
   onRetry?: (item: DropZonePictureItem) => void
   /**
+   * Draws a Move handle beside Preview on every picture once there are two. Dragging the handle,
+   * or its arrow, Home and End keys, calls this with every item id in the new order and the moved
+   * item. Return a promise that resolves after the new `items` are published, so the handle keeps
+   * focus and the move is announced.
+   */
+  onReorder?: (ids: string[], item: DropZonePictureItem) => void | Promise<void>
+  /**
    * Shows the pictures without the add tile or drop target, for a viewer who may not add any.
    * Unlike `disabled`, each picture keeps the actions the host passes (preview, remove).
    */
@@ -85,12 +103,13 @@ const itemLabel = (template: string, name: string): string =>
 
 const actionIcons: Record<DropZonePictureAction, IconName> = {
   preview: 'eye',
+  move: 'grip-vertical',
   replace: 'redo-2',
   remove: 'trash-2',
   retry: 'refresh-cw',
 }
 
-const itemActions: readonly DropZonePictureAction[] = ['preview', 'replace', 'remove', 'retry']
+const itemActions: readonly DropZonePictureAction[] = ['preview', 'move', 'replace', 'remove', 'retry']
 const rejectedPickerInputs = new WeakSet<HTMLInputElement>()
 
 const previewSource = (item: DropZonePictureItem): string => item.previewSrc || item.thumbnailSrc || ''
@@ -161,12 +180,36 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
   }
   const actionAvailable = (item: DropZonePictureItem, action: DropZonePictureAction): boolean => {
     if (action === 'preview') return Boolean(actions.preview || previewSource(item))
+    if (action === 'move') return Boolean(props.onReorder) && items.length > 1
     return Boolean(actions[action]) && (action !== 'retry' || item.status === 'error')
   }
   const actionDisabled = (item: DropZonePictureItem, action: DropZonePictureAction): boolean =>
     props.disabled === true ||
     !actionAvailable(item, action) ||
     item.disabledActions?.includes(action) === true
+
+  const ids = items.map(({ id }) => id)
+  const reorder = (grid: Element, item: DropZonePictureItem, index: number): void => {
+    const next = movedPictureIds(ids, item.id, index)
+    const onReorder = props.onReorder
+    if (!next || !onReorder) return
+    const message = labels.moved
+      .replaceAll('{name}', () => item.name)
+      .replaceAll('{position}', String(next.indexOf(item.id) + 1))
+      .replaceAll('{count}', String(next.length))
+    settleMovedPicture(grid, item.id, message, () => onReorder(next, item))
+  }
+  /** The picture whose enabled Move handle an event started on, if any. */
+  const moveHandle = (event: Event) => {
+    const button = (event.target as Element | null)?.closest('button')
+    const grid = event.currentTarget as HTMLElement
+    if (!button || button.disabled || button.closest('[data-ui="picture-grid"]') !== grid) return null
+    if (button.parentElement?.getAttribute('data-picture-action') !== 'move') return null
+    const row = button.closest<HTMLElement>('[data-picture-id]')
+    const item = row && items.find(({ id }) => id === row.getAttribute('data-picture-id'))
+    if (!row || !item || actionDisabled(item, 'move')) return null
+    return { grid, row, button, item }
+  }
 
   const validate = (input: HTMLInputElement, files: File[]): boolean => {
     const error = pictureSelectionError(files, accept, remaining, multiple)
@@ -178,8 +221,8 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
   }
 
   return (
-    // The click delegate answers only native, keyboard-operable buttons.
-    // biome-ignore lint/a11y/useKeyWithClickEvents: Native picture actions already handle Enter and Space.
+    // The click delegate answers only native, keyboard-operable buttons; the key delegate moves a
+    // picture from its Move handle.
     <div
       data-ui="picture-grid"
       data-drag={props.dragging && adding && !props.disabled && !full ? 'true' : null}
@@ -202,7 +245,7 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
         const action = itemActions.find(
           (key) => button.parentElement?.getAttribute('data-picture-action') === key,
         )
-        if (!row || !item || !action || actionDisabled(item, action)) return
+        if (!row || !item || !action || action === 'move' || actionDisabled(item, action)) return
         if (action === 'preview') {
           if (actions.preview) actions.preview(item, button)
           else openPicturePreview(grid, button, previewSource(item), item.name)
@@ -218,6 +261,32 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
           })
         } else if (action === 'replace') actions.replace?.(item)
       }}
+      onPointerDown={(event: PointerEvent) => {
+        if (event.button !== 0) return
+        const handle = moveHandle(event)
+        if (!handle) return
+        const { grid, row, button, item } = handle
+        event.preventDefault()
+        button.focus()
+        dragPicture(grid, row, button, event, (target, before) =>
+          reorder(grid, item, droppedPictureIndex(ids, item.id, target, before)),
+        )
+      }}
+      onKeyDown={(event: KeyboardEvent) => {
+        const handle = moveHandle(event)
+        if (!handle || handle.grid.getAttribute('data-reordering') !== null) return
+        const index = steppedPictureIndex(
+          event.key,
+          ids.indexOf(handle.item.id),
+          ids.length,
+          rightToLeft(handle.grid),
+        )
+        if (index === null) return
+        event.preventDefault()
+        reorder(handle.grid, handle.item, index)
+      }}
+      // A picture is never dragged as a file: dropped on the Add tile it would upload a copy.
+      onDragStart={(event: DragEvent) => event.preventDefault()}
       onDragOver={(event: DragEvent) => {
         if (!droppedPictures(event)) return
         event.preventDefault()
@@ -265,7 +334,13 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
             >
               <div data-ui="picture-grid-thumbnail">
                 {item.thumbnailSrc || item.previewSrc ? (
-                  <img src={item.thumbnailSrc || item.previewSrc} alt="" loading="lazy" decoding="async" />
+                  <img
+                    src={item.thumbnailSrc || item.previewSrc}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                  />
                 ) : (
                   <Icon name="image" size="large" />
                 )}
@@ -357,6 +432,7 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
         </div>
       )}
       <div data-ui="picture-grid-validation" id={validationId} role="alert" />
+      {props.onReorder && <span data-ui="visually-hidden" role="status" data-picture-announcement />}
       {!actions.preview && items.some(previewSource) && (
         <dialog data-ui="picture-grid-preview" aria-labelledby={`${previewId}-title`}>
           <ModalSheet

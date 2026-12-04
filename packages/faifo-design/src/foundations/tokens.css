@@ -206,6 +206,8 @@
     --faifo-border-width-0: 0;
     --faifo-border-width-1: 1px;
     --faifo-border-width-2: 2px;
+    --faifo-border-width-4: 4px;
+    --faifo-border-width-8: 8px;
     --faifo-border-default: light-dark(#dddcde, var(--faifo-ref-border-default));
     --faifo-border-strong: light-dark(#cccccd, var(--faifo-ref-border-strong));
     --faifo-interactive-bg: light-dark(#ffffff, var(--faifo-ref-control));
@@ -272,6 +274,7 @@
     --faifo-color-focus: var(--faifo-focus-border);
     --faifo-color-focus-ring: light-dark(#dde6ff, rgb(102 140 255 / 24%));
     --faifo-color-accent: var(--faifo-accent);
+    --faifo-color-primary: var(--faifo-color-accent);
     --faifo-color-accent-hover: var(--faifo-accent-hover);
     --faifo-color-accent-soft: var(--faifo-accent-subtle);
     --faifo-color-on-accent: var(--faifo-on-accent);
@@ -297,6 +300,7 @@
     --faifo-font-sans:
       "Porto Faifo Sans", "Porto Faifo Sans Fallback", "Inter", ui-sans-serif, -apple-system,
       BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --faifo-font-serif: Georgia, Cambria, "Times New Roman", Times, serif;
     --faifo-font-display: var(--faifo-font-sans);
     --faifo-font-mono:
       "Porto Faifo Mono", "Porto Faifo Mono Fallback", "SFMono-Regular", Consolas, "Liberation Mono",
@@ -331,6 +335,49 @@
     --faifo-weight-medium: 500;
     --faifo-weight-semibold: 600;
     --faifo-weight-bold: 700;
+
+    /* Container widths. */
+    --faifo-container-width-3xs: 16rem;
+    --faifo-container-width-2xs: 18rem;
+    --faifo-container-width-xs: 20rem;
+    --faifo-container-width-sm: 24rem;
+    --faifo-container-width-md: 28rem;
+    --faifo-container-width-lg: 32rem;
+    --faifo-container-width-xl: 36rem;
+    --faifo-container-width-2xl: 42rem;
+    --faifo-container-width-3xl: 48rem;
+    --faifo-container-width-4xl: 56rem;
+    --faifo-container-width-5xl: 64rem;
+    --faifo-container-width-6xl: 72rem;
+    --faifo-container-width-7xl: 80rem;
+    --faifo-container-limit-screen-sm: 42rem;
+    --faifo-container-limit-screen-md: 48rem;
+    --faifo-container-limit-screen-lg: 64rem;
+    --faifo-container-limit-screen-xl: 75rem;
+    --faifo-container-limit-screen-2xl: 96rem;
+
+    --faifo-tracking-tighter: -0.05em;
+    --faifo-tracking-tight: -0.025em;
+    --faifo-tracking-normal: 0em;
+    --faifo-tracking-wide: 0.025em;
+    --faifo-tracking-wider: 0.05em;
+    --faifo-tracking-widest: 0.1em;
+    --faifo-decoration-thickness-0: 0px;
+    --faifo-decoration-thickness-1: 1px;
+    --faifo-decoration-thickness-2: 2px;
+    --faifo-decoration-thickness-4: 4px;
+    --faifo-decoration-thickness-8: 8px;
+    --faifo-underline-offset-0: 0px;
+    --faifo-underline-offset-1: 1px;
+    --faifo-underline-offset-2: 2px;
+    --faifo-underline-offset-4: 4px;
+    --faifo-underline-offset-8: 8px;
+    --faifo-text-shadow-2xs: 0 1px 0;
+    --faifo-text-shadow-xs: 0 1px 1px;
+    --faifo-text-shadow-sm: 0 1px 2px;
+    --faifo-text-shadow-md: 0 2px 3px;
+    --faifo-text-shadow-lg: 0 3px 4px;
+    --faifo-text-shadow-color-default: light-dark(rgb(24 26 31 / 18%), rgb(0 0 0 / 48%));
 
     /* Spacing. */
     --faifo-space-0: 0;
@@ -412,6 +459,11 @@
     --faifo-container-field-narrow: 42rem;
     --faifo-container-rail-collapse: 64rem;
     --faifo-container-page-wide: 80rem;
+    --faifo-radius-none: 0;
+    --faifo-radius-2xs: 0.125rem;
+    --faifo-radius-2xl: 1rem;
+    --faifo-radius-3xl: 1.5rem;
+    --faifo-radius-4xl: 2rem;
     --faifo-radius-xs: 0.1875rem;
     --faifo-radius-sm: 0.3125rem;
     --faifo-radius-md: 0.4375rem;
@@ -443,6 +495,46 @@
     --faifo-shadow-control: 0 1px 1px light-dark(rgb(24 26 31 / 6%), rgb(0 0 0 / 26%));
     /* The lit top edge of a filled control. */
     --faifo-shadow-control-highlight: inset 0 1px 0 rgb(255 255 255 / 14%);
+    --faifo-duration-unit: 1ms;
+    --faifo-ease-linear: linear;
+    --faifo-ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --faifo-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --faifo-ease-bounce-in: cubic-bezier(0, 0, 0.2, 1);
+    --faifo-ease-bounce-out: cubic-bezier(0.8, 0, 1, 1);
+    --faifo-duration-animation-short: 1000ms;
+    --faifo-duration-animation-long: 2000ms;
+    --faifo-animation-spin: faifo-api-spin var(--faifo-duration-animation-short) var(--faifo-ease-linear)
+      infinite;
+    --faifo-animation-ping: faifo-api-ping var(--faifo-duration-animation-short) var(--faifo-ease-in-out)
+      infinite;
+    --faifo-animation-pulse: faifo-api-pulse var(--faifo-duration-animation-long) var(--faifo-ease-in-out)
+      infinite;
+    --faifo-animation-bounce: faifo-api-bounce var(--faifo-duration-animation-short) infinite;
+    --faifo-perspective-dramatic: 100px;
+    --faifo-perspective-near: 300px;
+    --faifo-perspective-normal: 500px;
+    --faifo-perspective-midrange: 800px;
+    --faifo-perspective-distant: 1200px;
+    --faifo-blur-xs: 0.125rem;
+    --faifo-blur-sm: 0.25rem;
+    --faifo-blur-md: 0.5rem;
+    --faifo-blur-lg: 0.75rem;
+    --faifo-blur-xl: 1rem;
+    --faifo-blur-2xl: 1.5rem;
+    --faifo-blur-3xl: 2.5rem;
+    --faifo-inset-shadow-2xs: inset 0 1px 0 var(--faifo-color-line);
+    --faifo-inset-shadow-xs: inset 0 1px 1px var(--faifo-color-line);
+    --faifo-inset-shadow-sm: inset 0 2px 4px var(--faifo-color-line);
+    --faifo-drop-shadow-xs: 0 1px 1px var(--faifo-color-line);
+    --faifo-drop-shadow-sm: 0 1px 2px var(--faifo-color-line);
+    --faifo-drop-shadow-md: 0 2px 3px var(--faifo-color-line);
+    --faifo-drop-shadow-lg: 0 4px 4px var(--faifo-color-line);
+    --faifo-drop-shadow-xl: 0 6px 6px var(--faifo-color-line);
+    --faifo-drop-shadow-2xl: 0 12px 8px var(--faifo-color-line);
+    --faifo-shadow-2xs: var(--faifo-shadow-control);
+    --faifo-shadow-lg: var(--faifo-shadow-popover);
+    --faifo-shadow-xl: var(--faifo-shadow-float);
+    --faifo-shadow-2xl: var(--faifo-shadow-dialog);
     --faifo-duration-fast: 100ms;
     --faifo-duration-normal: 160ms;
     --faifo-duration-slow: 240ms;
@@ -637,4 +729,35 @@
       --faifo-duration-slow: 0.01ms;
     }
   }
+}
+
+/* Numeric features compose on the same element and inherit as font-variant-numeric. */
+@property --faifo-api-num-ordinal {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --faifo-api-num-slashed-zero {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --faifo-api-num-figure {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --faifo-api-num-spacing {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --faifo-api-num-fraction {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --faifo-api-text-shadow-color {
+  syntax: "*";
+  inherits: false;
 }

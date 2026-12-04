@@ -90,3 +90,144 @@ export function openPicturePreview(grid: Element, opener: HTMLElement, src: stri
     { once: true },
   )
 }
+
+/** `ids` with `id` moved to `index` of the new order (clamped), or null when nothing moves. */
+export const movedPictureIds = (ids: readonly string[], id: string, index: number): string[] | null => {
+  const from = ids.indexOf(id)
+  if (from < 0) return null
+  const to = Math.max(0, Math.min(ids.length - 1, index))
+  if (to === from) return null
+  const next = ids.filter((each) => each !== id)
+  next.splice(to, 0, id)
+  return next
+}
+
+/** Where a picture dropped beside `target` lands in the new order. */
+export const droppedPictureIndex = (
+  ids: readonly string[],
+  id: string,
+  target: string,
+  before: boolean,
+): number => {
+  const at = ids.filter((each) => each !== id).indexOf(target)
+  return before ? at : at + 1
+}
+
+/**
+ * Where a Move handle's key sends its picture: one place back or forward, or to either end. Left
+ * and right follow the reading direction; up and down always mean back and forward.
+ */
+export const steppedPictureIndex = (
+  key: string,
+  from: number,
+  count: number,
+  rtl: boolean,
+): number | null => {
+  const back = rtl ? 'ArrowRight' : 'ArrowLeft'
+  const forward = rtl ? 'ArrowLeft' : 'ArrowRight'
+  if (key === back || key === 'ArrowUp') return from - 1
+  if (key === forward || key === 'ArrowDown') return from + 1
+  if (key === 'Home') return 0
+  if (key === 'End') return count - 1
+  return null
+}
+
+export const rightToLeft = (grid: Element): boolean =>
+  grid.ownerDocument?.defaultView?.getComputedStyle?.(grid).direction === 'rtl'
+
+/**
+ * A drag from a Move handle: the handle captures the pointer, the picture under it is marked
+ * `data-drop="before|after"` and the dragged one `data-moving`. Releasing beside another picture
+ * calls `drop` with that picture's id and side; releasing elsewhere, Escape or a cancelled pointer
+ * moves nothing. Crossing the gap between two pictures keeps the last mark.
+ */
+export function dragPicture(
+  grid: HTMLElement,
+  row: HTMLElement,
+  handle: HTMLElement,
+  start: PointerEvent,
+  drop: (target: string, before: boolean) => void,
+): void {
+  const doc = handle.ownerDocument
+  const rtl = rightToLeft(grid)
+  let target: { row: HTMLElement; before: boolean } | null = null
+  const mark = (next: { row: HTMLElement; before: boolean } | null): void => {
+    if (target && target.row !== next?.row) target.row.removeAttribute('data-drop')
+    target = next
+    if (target) target.row.setAttribute('data-drop', target.before ? 'before' : 'after')
+  }
+  const move = (event: PointerEvent): void => {
+    if (event.pointerId !== start.pointerId) return
+    const under = doc.elementFromPoint(event.clientX, event.clientY)
+    if (!under || under.closest(gridSelector) !== grid) {
+      mark(null)
+      return
+    }
+    const over = under.closest<HTMLElement>(itemSelector)
+    if (!over) return
+    if (over === row) {
+      mark(null)
+      return
+    }
+    const rect = over.getBoundingClientRect()
+    const leading = event.clientX < rect.left + rect.width / 2
+    mark({ row: over, before: rtl ? !leading : leading })
+  }
+  const finish = (dropped: boolean): void => {
+    handle.removeEventListener('pointermove', move as EventListener)
+    handle.removeEventListener('pointerup', release as EventListener)
+    handle.removeEventListener('pointercancel', cancel as EventListener)
+    handle.removeEventListener('keydown', onEscape as EventListener)
+    if (handle.hasPointerCapture?.(start.pointerId)) handle.releasePointerCapture(start.pointerId)
+    row.removeAttribute('data-moving')
+    grid.removeAttribute('data-reordering')
+    const chosen = target
+    mark(null)
+    const id = chosen?.row.getAttribute('data-picture-id')
+    if (dropped && chosen && id) drop(id, chosen.before)
+  }
+  const release = (event: PointerEvent): void => {
+    if (event.pointerId === start.pointerId) finish(true)
+  }
+  const cancel = (event: PointerEvent): void => {
+    if (event.pointerId === start.pointerId) finish(false)
+  }
+  const onEscape = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape') return
+    event.preventDefault()
+    event.stopPropagation()
+    finish(false)
+  }
+  handle.setPointerCapture?.(start.pointerId)
+  row.setAttribute('data-moving', 'true')
+  grid.setAttribute('data-reordering', 'true')
+  handle.addEventListener('pointermove', move as EventListener)
+  handle.addEventListener('pointerup', release as EventListener)
+  handle.addEventListener('pointercancel', cancel as EventListener)
+  handle.addEventListener('keydown', onEscape as EventListener)
+}
+
+/**
+ * After the host publishes the new order, the moved picture's Move handle keeps focus (moving its
+ * card drops focus in a browser) and the grid announces where it landed.
+ */
+export function settleMovedPicture(grid: Element, id: string, message: string, update: () => unknown): void {
+  const doc = grid.ownerDocument
+  void Promise.resolve(update()).then(
+    () => {
+      doc.defaultView?.requestAnimationFrame(() => {
+        if (!grid.isConnected) return
+        const row = Array.from(grid.querySelectorAll(itemSelector)).find(
+          (element) => element.getAttribute('data-picture-id') === id,
+        )
+        const handle = row?.querySelector<HTMLElement>('[data-picture-action="move"] > button')
+        const active = doc.activeElement
+        if (handle && handle !== active && (!active || active === doc.body || !active.isConnected))
+          handle.focus()
+        const status = grid.querySelector('[data-picture-announcement]')
+        if (status) status.textContent = message
+      })
+    },
+    () => {},
+  )
+}

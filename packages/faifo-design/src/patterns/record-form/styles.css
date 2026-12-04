@@ -88,6 +88,22 @@
     }
   }
 
+  /* Four peer columns are for short values and need a wider group; between 52rem and 64rem the grid keeps
+     three, then two, and a group under 28rem (and a phone) stacks them. */
+  @media (min-width: 48rem) {
+    @container form-fields (min-width: 52rem) {
+      :where([data-faifo-design]) [data-ui="form-fields"] > [data-ui="form-grid"][data-columns="4"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @container form-fields (min-width: 64rem) {
+      :where([data-faifo-design]) [data-ui="form-fields"] > [data-ui="form-grid"][data-columns="4"] {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+  }
+
   :where([data-faifo-design]) [data-ui="form-actions"] {
     display: flex;
     justify-content: flex-end;
