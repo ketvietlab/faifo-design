@@ -327,7 +327,7 @@ attribute.
 | Utility group | Examples |
 | --- | --- |
 | Transition and animation | `transition-colors`, `duration-200`, `delay-150`, `ease-in-out`, `animate-spin`, `animate-[fade_1s]` |
-| Transforms | `hover:scale-105`, `scale-y-75`, `rotate-12`, `-translate-x-4`, `translate-y-1/2`, `skew-y-6`, `origin-top-right`, `perspective-near`, `transform-gpu`, `backface-hidden`, `transform-3d` |
+| Transforms | `hover:scale-105`, `scale-y-75`, `rotate-12`, `translate-4`, `translate-y-1/2`, `translate-none`, `skew-y-6`, `origin-top-right`, `perspective-near`, `transform-gpu`, `backface-hidden`, `transform-3d` |
 | Input and text selection | `cursor-pointer`, `pointer-events-none`, `select-none`, `resize-y`, `appearance-none`, `accent-accent`, `caret-accent`, `field-sizing-content` |
 | Scroll and touch | `scroll-smooth`, `scroll-mt-4`, `scroll-px-4`, `snap-x`, `snap-mandatory`, `snap-start`, `touch-pan-x`, `touch-pinch-zoom` |
 | Display preferences | `scheme-light-dark`, `forced-color-adjust-none` |
@@ -339,7 +339,11 @@ The motion rules use Faifo's semantic duration and easing tokens and activate
 under `prefers-reduced-motion: no-preference`. `transition-none` and
 `animate-none` also work when the user requests reduced motion. The individual
 CSS properties for scale, rotate and translate compose with the skew and GPU
-utilities on the same element.
+utilities on the same element. Animation presets apply their keyframes to
+`transform`, so a class such as `-translate-x-1/2` keeps an element centered
+while it bounces. An axis-specific class can override that axis of a scale,
+translation or border-spacing utility. Use `contain-layout contain-paint` to
+apply both kinds of containment.
 
 The static sheet includes the named animation, transition and easing presets,
 common durations from 75 to 1000 ms, and `hover:scale-105`. Use the engine for

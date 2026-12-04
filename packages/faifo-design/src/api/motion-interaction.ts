@@ -13,10 +13,10 @@ function transition(value: string): Readonly<Record<string, string>> {
 
 const animationNames = ['spin', 'ping', 'pulse', 'bounce']
 export const apiKeyframes = `@layer faifo.api {
-@keyframes faifo-api-spin{to{rotate:1turn}}
-@keyframes faifo-api-ping{75%,100%{scale:2;opacity:0}}
+@keyframes faifo-api-spin{to{transform:rotate(360deg)}}
+@keyframes faifo-api-ping{75%,100%{transform:scale(2);opacity:0}}
 @keyframes faifo-api-pulse{50%{opacity:0.5}}
-@keyframes faifo-api-bounce{0%,100%{translate:0 -25%;animation-timing-function:var(--faifo-ease-bounce-out)}50%{translate:none;animation-timing-function:var(--faifo-ease-bounce-in)}}
+@keyframes faifo-api-bounce{0%,100%{transform:translateY(-25%);animation-timing-function:var(--faifo-ease-bounce-out)}50%{transform:none;animation-timing-function:var(--faifo-ease-bounce-in)}}
 }`
 
 export const interactionProperties = [
@@ -35,6 +35,10 @@ export const interactionProperties = [
   'touch-x',
   'touch-y',
   'touch-pinch',
+  'contain-size',
+  'contain-layout',
+  'contain-style',
+  'contain-paint',
 ].map((name) => `@property --faifo-api-${name}{syntax:"*";inherits:false;}`)
 
 const keywords = (property: string, names: string, options: Partial<Utility> = {}): Utility[] => [
@@ -70,12 +74,18 @@ function slot(axis: string, fallback: string): string {
   return `var(--faifo-api-${axis}, ${fallback})`
 }
 
-function pair(property: string, axis: 'x' | 'y', fallback: string, value: string) {
+function pair(property: string, axis: 'x' | 'y' | 'both', fallback: string, value: string) {
+  const x = `${property}-x`
+  const y = `${property}-y`
   return {
-    ...state(`${property}-${axis}`, value),
-    [property]: `${slot(`${property}-x`, fallback)} ${slot(`${property}-y`, fallback)}`,
+    ...(axis !== 'y' && state(x, value)),
+    ...(axis !== 'x' && state(y, value)),
+    [property]: `${slot(x, fallback)} ${slot(y, fallback)}`,
   }
 }
+
+const containmentSlots = ['size', 'layout', 'style', 'paint'] as const
+const composedContainment = containmentSlots.map((name) => slot(`contain-${name}`, ' ')).join(' ')
 
 const compositeTransform = `${slot('gpu', ' ')} skewX(${slot('skew-x', '0deg')}) skewY(${slot('skew-y', '0deg')})`
 const color: Partial<Utility> = {
@@ -174,10 +184,30 @@ export const motionInteractionUtilities = {
       },
     ),
   ],
-  scale: [{ property: 'scale', ...scale, values: { none: 'none' }, staticKeys: ['100', '105'] }],
+  scale: [
+    ...keywords('scale', 'none'),
+    {
+      property: 'scale',
+      ...scale,
+      arbitrary: false,
+      staticKeys: ['100', '105'],
+      declarations: (value) => pair('scale', 'both', '1', value),
+    },
+    { property: 'scale', negative: true },
+  ],
   'scale-x': [{ property: 'scale', ...scale, declarations: (value) => pair('scale', 'x', '1', value) }],
   'scale-y': [{ property: 'scale', ...scale, declarations: (value) => pair('scale', 'y', '1', value) }],
   rotate: [{ property: 'rotate', ...angle, keywords: ['none'] }],
+  translate: [
+    ...keywords('translate', 'none'),
+    {
+      property: 'translate',
+      ...translate,
+      arbitrary: false,
+      declarations: (value) => pair('translate', 'both', '0px', value),
+    },
+    { property: 'translate', negative: true },
+  ],
   'translate-x': [
     { property: 'translate', ...translate, declarations: (value) => pair('translate', 'x', '0px', value) },
   ],
@@ -312,7 +342,16 @@ export const motionInteractionUtilities = {
   'forced-color-adjust': keywords('forced-color-adjust', 'auto none'),
   'border-collapse': fixed('border-collapse', 'collapse'),
   'border-separate': fixed('border-collapse', 'separate'),
-  'border-spacing': [{ property: 'border-spacing', ...spacing, prebuilt: false }],
+  'border-spacing': [
+    {
+      property: 'border-spacing',
+      ...spacing,
+      arbitrary: false,
+      prebuilt: false,
+      declarations: (value) => pair('border-spacing', 'both', '0px', value),
+    },
+    { property: 'border-spacing' },
+  ],
   'border-spacing-x': [
     {
       property: 'border-spacing',
@@ -344,7 +383,13 @@ export const motionInteractionUtilities = {
     { property: 'stroke-width', arbitraryHint: 'length' },
   ],
   contain: [
-    ...keywords('contain', 'none strict content size layout style paint'),
-    ...values('contain', { 'inline-size': 'inline-size' }),
+    ...keywords('contain', 'none strict content'),
+    ...keywords('contain', 'size inline-size layout style paint', {
+      declarations: (value) => ({
+        ...state(`contain-${value === 'inline-size' ? 'size' : value}`, value),
+        contain: composedContainment,
+      }),
+    }),
+    { property: 'contain' },
   ],
 } satisfies Readonly<Record<string, readonly Utility[]>>

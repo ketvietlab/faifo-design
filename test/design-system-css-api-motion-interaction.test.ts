@@ -17,7 +17,14 @@ const groups = {
     ['animate-none', 'animation', 'none'],
   ],
   transforms: [
-    ['scale-105', 'scale', '105%'],
+    ['scale-105', '--faifo-api-scale-x', '105%'],
+    ['scale-105', '--faifo-api-scale-y', '105%'],
+    ['scale-none', 'scale', 'none'],
+    ['scale-[1_2]', 'scale', '1 2'],
+    ['translate-4', '--faifo-api-translate-x', 'var(--faifo-space-4)'],
+    ['translate-4', '--faifo-api-translate-y', 'var(--faifo-space-4)'],
+    ['translate-1/2', '--faifo-api-translate-y', 'calc(1 / 2 * 100%)'],
+    ['translate-none', 'translate', 'none'],
     ['scale-y-75', '--faifo-api-scale-y', '75%'],
     ['-rotate-12', 'rotate', 'calc(12deg * -1)'],
     ['-translate-x-4', '--faifo-api-translate-x', 'calc(var(--faifo-space-4) * -1)'],
@@ -60,7 +67,8 @@ const groups = {
   tables: [
     ['border-collapse', 'border-collapse', 'collapse'],
     ['border-separate', 'border-collapse', 'separate'],
-    ['border-spacing-2', 'border-spacing', 'var(--faifo-space-2)'],
+    ['border-spacing-2', '--faifo-api-border-spacing-x', 'var(--faifo-space-2)'],
+    ['border-spacing-2', '--faifo-api-border-spacing-y', 'var(--faifo-space-2)'],
     ['border-spacing-x-4', '--faifo-api-border-spacing-x', 'var(--faifo-space-4)'],
     ['table-auto', 'table-layout', 'auto'],
     ['table-fixed', 'table-layout', 'fixed'],
@@ -81,7 +89,10 @@ const groups = {
     ['content-none', 'content', 'none'],
     ["content-['Ready_to_ship']", 'content', "'Ready to ship'"],
     ['content-start', 'align-content', 'start'],
-    ['contain-paint', 'contain', 'paint'],
+    ['contain-paint', '--faifo-api-contain-paint', 'paint'],
+    ['contain-layout', '--faifo-api-contain-layout', 'layout'],
+    ['contain-inline-size', '--faifo-api-contain-size', 'inline-size'],
+    ['contain-strict', 'contain', 'strict'],
     ['contain-[layout_paint]', 'contain', 'layout paint'],
   ],
 }
@@ -128,4 +139,16 @@ test('static and extracted motion rules respect reduced motion', () => {
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\)\{\.hover\\:animate-spin:hover/)
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\)\{\.hover\\:transition-opacity:hover/)
   assert.match(css, /\{\.hover\\:animate-none:hover\{animation:none;/)
+})
+
+test('animation keyframes preserve individual transforms', () => {
+  const css = extractCss(
+    '<div class="-translate-x-1/2 animate-bounce hover:animate-bounce rotate-45 scale-75"></div>',
+  )
+  assert.match(css, /@keyframes faifo-api-spin\{to\{transform:rotate\(360deg\)/)
+  assert.match(css, /@keyframes faifo-api-ping\{75%,100%\{transform:scale\(2\)/)
+  assert.match(css, /@keyframes faifo-api-bounce\{0%,100%\{transform:translateY\(-25%\)/)
+  assert.match(css, /--faifo-api-translate-x:calc\(calc\(1 \/ 2 \* 100%\) \* -1\)/)
+  assert.match(css, /rotate:45deg/)
+  assert.match(css, /--faifo-api-scale-y:75%/)
 })
