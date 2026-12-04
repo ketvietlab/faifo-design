@@ -86,8 +86,8 @@ const groups = {
     ['stroke-[color:currentColor]', 'stroke', 'currentColor'],
   ],
   content: [
-    ['content-none', 'content', 'none'],
-    ["content-['Ready_to_ship']", 'content', "'Ready to ship'"],
+    ['content-none', '--faifo-api-content', 'none'],
+    ["content-['Ready_to_ship']", '--faifo-api-content', "'Ready to ship'"],
     ['content-start', 'align-content', 'start'],
     ['contain-paint', '--faifo-api-contain-paint', 'paint'],
     ['contain-layout', '--faifo-api-contain-layout', 'layout'],
@@ -133,12 +133,20 @@ test('static and extracted motion rules respect reduced motion', () => {
     assert.ok(staticClasses.has(name), name)
   }
   const css = extractCss(
-    '<div class="hover:animate-spin hover:transition-opacity animate-[appear_1s] hover:animate-none"></div>',
+    '<div class="hover:animate-spin hover:transition-opacity animate-[appear_1s] motion-reduce:animate-none group-hover:rotate-3"></div>',
   )
   assert.match(css, /@layer faifo\.api\s*\{\s*@keyframes faifo-api-spin/)
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\)\{\.hover\\:animate-spin:hover/)
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\)\{\.hover\\:transition-opacity:hover/)
-  assert.match(css, /\{\.hover\\:animate-none:hover\{animation:none;/)
+  assert.match(css, /@media \(hover: hover\)\{@media \(prefers-reduced-motion: no-preference\)/)
+  assert.match(
+    css,
+    /@media \(prefers-reduced-motion: reduce\)\{\.motion-reduce\\:animate-none\{animation:none;/,
+  )
+  assert.match(
+    css,
+    /@media \(hover: hover\)\{\.group-hover\\:rotate-3:is\(:where\(\.group\):hover \*\)\{rotate:3deg;/,
+  )
 })
 
 test('animation keyframes preserve individual transforms', () => {

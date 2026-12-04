@@ -2,7 +2,8 @@ import { tokenScales, utilities } from './utilities.ts'
 
 // Preserve the responsive and state variants shipped in 0.4.0.
 const staticBreakpoints = ['sm', 'md', 'lg', 'xl']
-const staticStates = ['hover', 'focus-visible', 'disabled']
+// Include the same named colors for common focus and form states.
+const staticStates = ['hover', 'focus-visible', 'disabled', 'focus-within', 'checked', 'enabled']
 const staticResponsiveClasses = new Set(
   `flex inline-flex grid inline-grid block inline inline-block contents flow-root table hidden
   flex-auto flex-initial flex-none flex-row flex-row-reverse flex-col flex-col-reverse
