@@ -20,7 +20,17 @@ function staticStylesheet() {
     const rule = generate(name)
     if (!rule) throw new Error(`Invalid static CSS API class: ${name}`)
     const priority = utilityLayer(rule)
-    const wrapper = rule.variants[0]?.atRulePaths[0]?.[0] ?? ''
+    const [variant] = rule.variants
+    const [path] = variant?.atRulePaths ?? []
+    if (
+      rule.alternatives ||
+      rule.variants.length > 1 ||
+      (variant?.atRulePaths.length ?? 0) > 1 ||
+      (path?.length ?? 0) > 1
+    ) {
+      throw new Error(`Cannot group complex static CSS API class: ${name}`)
+    }
+    const wrapper = path?.[0] ?? ''
     const group = groups.get(priority) ?? new Map()
     const rules = group.get(wrapper) ?? []
     rules.push(...serializeUtilityBody(rule))

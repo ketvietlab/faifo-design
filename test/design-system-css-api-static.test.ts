@@ -41,6 +41,7 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
     'divide-x-reverse',
     'divide-y-reverse',
     'divide-style',
+    'content',
     'filter-brightness',
     'gradient-from',
     'ring-color',
@@ -85,6 +86,7 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
     return names[seed % names.length]
   })
   sample.push('sm:grid', 'md:-mx-4', 'lg:w-screen', 'xl:gap-4', 'grid-cols-3', 'space-x-4', 'divide-y-2')
+  sample.push('hover:bg-surface', 'focus-within:bg-surface', 'checked:bg-surface', 'enabled:bg-surface')
   for (const name of sample) {
     const rule = generate(name)
     assert.ok(rule, name)

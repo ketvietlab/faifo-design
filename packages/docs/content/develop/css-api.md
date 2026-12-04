@@ -24,7 +24,8 @@ Use utilities on application markup, for example `class="grid gap-4 md:gap-6 bg-
 The stylesheet preserves every static class shipped in 0.4.0. This includes
 named base classes, `sm:` through `xl:` layout variants such as `md:grid`,
 `md:relative` and `lg:overflow-hidden`, and the `hover:`, `focus-visible:` and
-`disabled:` color variants such as `hover:bg-accent`. Named colors follow the
+`disabled:` color variants such as `hover:bg-accent`. The same colors are also
+prebuilt for `focus-within:`, `checked:` and `enabled:`. Named colors follow the
 active theme through their tokens.
 
 New classes ship in documented static groups or are generated on demand. New
@@ -67,13 +68,50 @@ Arbitrary selector variants use `&` for the utility's element, as in
 variants left to right, for example `md:[&>*]:hover:p-2`. Arbitrary
 conditional variants can wrap the rule, as in `[@media(min-width:900px)]:p-2`.
 
-Use `-m-4` for negative margin and `p-4!` or `!p-4` for an important declaration. Stack
-variants with colons, for example `md:hover:bg-accent`. State variants include
-`hover`, `focus`, `focus-visible`, `active` and `disabled`. Boolean ARIA
-variants such as `aria-expanded` match the attribute value `true`.
-`group-hover` matches a descendant of a hovered element with class `group`.
-`dark` follows Faifo's root and scoped theme settings and uses the system
-preference where no explicit theme applies.
+Use `-m-4` for negative margin and `p-4!` or `!p-4` for an important declaration.
+Stack variants with colons, as in `md:hover:bg-accent`. The extractor and runtime
+generate the variants below beyond the prebuilt set.
+
+| Group | Variants |
+| --- | --- |
+| Interaction | `hover`, `focus`, `focus-visible`, `focus-within`, `active`, `enabled`, `disabled`, `visited`, `target`, `open`, `inert` |
+| Position and structure | `first`, `last`, `only`, `odd`, `even`, `first-of-type`, `last-of-type`, `only-of-type`, `empty`, `nth-*`, `nth-last-*`, `nth-of-type-*`, `nth-last-of-type-*`, `*:` (children), `**:` (descendants) |
+| Form state | `checked`, `indeterminate`, `default`, `required`, `optional`, `valid`, `invalid`, `user-valid`, `user-invalid`, `in-range`, `out-of-range`, `placeholder-shown`, `autofill`, `read-only`, `read-write` |
+| Pseudo-elements | `before`, `after`, `placeholder`, `file`, `marker`, `selection`, `first-line`, `first-letter`, `backdrop` |
+| Relationships | `group-*` (marked ancestor), `peer-*` (marked preceding sibling), `in-*` (any matching ancestor), `has-*`, `not-*` |
+| Attributes | `aria-*`, `aria-[…]`, `data-*`, `data-[…]` |
+| Media and feature queries | `motion-safe`, `motion-reduce`, `contrast-more`, `contrast-less`, `forced-colors`, `not-forced-colors`, `print`, `portrait`, `landscape`, `pointer-fine`, `pointer-coarse`, `pointer-none`, `any-pointer-fine`, `any-pointer-coarse`, `any-pointer-none`, `noscript`, `supports-[…]` |
+| Initial style | `starting` |
+| Direction and theme | `rtl`, `ltr`, `dark`, `light`, `not-dark`, `not-light` |
+
+`hover` and compounds such as `group-hover` require a primary input that can
+hover. Mark ancestors with `group` or `group/menu` and preceding siblings with
+`peer` or `peer/choice`. For example, `group-focus-within/menu:p-4` targets a
+descendant of `group/menu` while that group contains focus, and
+`peer-checked/choice:block` follows a checked `peer/choice`.
+
+Use `has-checked:` or `has-[:focus]:` to match an element with a matching
+descendant. Use `not-hover:` to match when hover is unavailable or the element
+is outside hover, and `not-[.selected]:` to exclude a selector.
+`group-not-checked:` and `peer-not-checked:` compose with a selector state.
+`group-not-hover:` and `peer-not-hover:` are unsupported because `not-hover:`
+produces both a selector and a separate media-only rule. Theme scopes are also
+standalone variants, so relationship variants such as `in-dark:` are unsupported.
+Stack independent variants, as in `dark:group-hover/menu:p-4`.
+`aria-expanded:` matches `aria-expanded="true"`, `aria-[sort=ascending]:` matches
+an explicit value, `data-active:` checks presence, and `data-[state=open]:`
+checks equality. For positions use `nth-3:` or `nth-[2n+1]:`. Use
+`supports-[display:grid]:` for CSS feature tests.
+
+`before:` and `after:` set empty content by default so the pseudo-element
+renders. Set it with `before:content-['New']` or `before:content-(--label)`, and
+suppress the pseudo-element with `before:content-none`. These utilities set
+the local `--faifo-api-content` property, which other pseudo-element utilities
+read even when they come later in the stylesheet. `marker:` and `selection:`
+apply to the utility element and its descendants. `dark:` and `light:` follow
+Faifo's root and scoped themes and use the system preference where no explicit
+theme applies. `not-dark:` follows the same scope and preference as `light:`,
+and `not-light:` follows `dark:`.
 
 Viewport variants use the [Faifo layout thresholds](#responsive-variants).
 `2xl:` starts at 96rem. Use `max-lg:` below 64rem and `md:max-lg:` for
@@ -222,7 +260,10 @@ Within `faifo.api`, a matching state variant outranks a plain responsive variant
 which outranks a base utility. Plain responsive variants increase in precedence
 in this order: viewport upper bounds, named viewport minimums from `sm`
 through `2xl`, arbitrary viewport minimums, container upper bounds, container
-minimums, and arbitrary conditional variants. Within a layer and unit,
+minimums, and other conditions such as media, supports, arbitrary at-rules,
+and `starting`. Pseudo-classes and pseudo-elements, compounds, attributes, child
+selectors, direction and theme scopes all count as states. The hover capability
+query is part of the state. Within a layer and unit,
 minimums increase and upper bounds decrease in width. A range takes the
 highest layer of its bounds. State variants follow the same order, starting
 with states that have no query. Class order in the markup has no effect on this priority.

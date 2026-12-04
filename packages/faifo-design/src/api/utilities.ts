@@ -55,6 +55,7 @@ const siblingDirections = {
 export const siblingReverseProperties = Object.keys(siblingDirections).map(
   (name) => `--faifo-api-${name}-reverse`,
 )
+
 function siblings(name: keyof typeof siblingDirections, options: Partial<Utility>): readonly Utility[] {
   const [start, end] = siblingDirections[name]
   const reverse = `--faifo-api-${name}-reverse`
@@ -127,6 +128,7 @@ export const apiPropertyRules = [
     (property) => `@property ${property}{syntax:"<number>";inherits:false;initial-value:0;}`,
   ),
   '@property --faifo-api-divide-style{syntax:"*";inherits:false;initial-value:solid;}',
+  '@property --faifo-api-content{syntax:"*";inherits:false;initial-value:"";}',
   ...[...numericSlots.map((slot) => `--faifo-api-num-${slot}`), textShadowColor].map(
     (property) => `@property ${property}{syntax:"*";inherits:false}`,
   ),
@@ -204,7 +206,14 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
   ],
   content: [
     {
+      property: 'content',
+      values: { none: 'none' },
+      declarations: (value) => ({ '--faifo-api-content': value, content: 'var(--faifo-api-content)' }),
+    },
+    {
       property: 'align-content',
+      arbitraryMatch:
+        /^(?:(?:safe |unsafe )?(?:start|end|center|flex-start|flex-end)|(?:first |last )?baseline|space-between|space-around|space-evenly|stretch)$/,
       keywords: ['start', 'end', 'center', 'between', 'around', 'evenly', 'stretch'],
     },
   ],

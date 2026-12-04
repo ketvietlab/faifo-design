@@ -10,6 +10,16 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### CSS API state, selector and environment variants
+
+Added structural and form states, pseudo-elements, named groups and peers,
+relationship and attribute selectors, feature and media queries, direction,
+and light theme scopes with their negations. Pseudo-elements support
+`content-[…]`, `content-(--variable)`, and `content-none`. Hover utilities
+now require hover capability. Selectors retain precedence over responsive
+utilities. Named colors are prebuilt for
+`focus-within:`, `checked:` and `enabled:`.
+
 ### Keep CSS API typography slots local
 
 Numeric feature and text-shadow color utilities now compose on the element
