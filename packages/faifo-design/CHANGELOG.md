@@ -16,9 +16,16 @@ Added structural and form states, pseudo-elements, named groups and peers,
 relationship and attribute selectors, feature and media queries, direction,
 and light theme scopes with their negations. Pseudo-elements support
 `content-[…]`, `content-(--variable)`, and `content-none`. Hover utilities
-now require hover capability. Selectors
-retain precedence over responsive utilities. Named colors are prebuilt for
+now require hover capability. Selectors retain precedence over responsive
+utilities. Named colors are prebuilt for
 `focus-within:`, `checked:` and `enabled:`.
+
+### Keep CSS API typography slots local
+
+Numeric feature and text-shadow color utilities now compose on the element
+where they are applied. Nested numeric utilities use their own features, and a
+nested shadow size utility uses the theme's default color unless a color utility
+is applied to that element.
 
 ### CSS API syntax for responsive layouts and custom styles
 

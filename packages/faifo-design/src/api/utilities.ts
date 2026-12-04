@@ -55,11 +55,6 @@ const siblingDirections = {
 export const siblingReverseProperties = Object.keys(siblingDirections).map(
   (name) => `--faifo-api-${name}-reverse`,
 )
-export const apiPropertyRules = siblingReverseProperties
-  .map((property) => `@property ${property}{syntax:"<number>";inherits:false;initial-value:0;}`)
-  .concat('@property --faifo-api-divide-style{syntax:"*";inherits:false;initial-value:solid;}')
-  .concat('@property --faifo-api-content{syntax:"*";inherits:false;initial-value:"";}')
-  .join('\n')
 
 function siblings(name: keyof typeof siblingDirections, options: Partial<Utility>): readonly Utility[] {
   const [start, end] = siblingDirections[name]
@@ -125,6 +120,20 @@ const fixed = (property: string, key: string, extra?: Utility['extra']): readonl
   { property, key, extra, arbitrary: false },
 ]
 const numericSlots = ['ordinal', 'slashed-zero', 'figure', 'spacing', 'fraction']
+const textShadowColor = '--faifo-api-text-shadow-color'
+
+// Unset typography slots use the consuming utility's var() fallback.
+export const apiPropertyRules = [
+  ...siblingReverseProperties.map(
+    (property) => `@property ${property}{syntax:"<number>";inherits:false;initial-value:0;}`,
+  ),
+  '@property --faifo-api-divide-style{syntax:"*";inherits:false;initial-value:solid;}',
+  '@property --faifo-api-content{syntax:"*";inherits:false;initial-value:"";}',
+  ...[...numericSlots.map((slot) => `--faifo-api-num-${slot}`), textShadowColor].map(
+    (property) => `@property ${property}{syntax:"*";inherits:false}`,
+  ),
+].join('\n')
+
 const numericValue = numericSlots.map((slot) => `var(--faifo-api-num-${slot},)`).join(' ')
 const numeric = (slot: string, feature: string) =>
   fixed('font-variant-numeric', numericValue, { [`--faifo-api-num-${slot}`]: feature })
@@ -205,7 +214,6 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
       property: 'align-content',
       arbitraryMatch:
         /^(?:(?:safe |unsafe )?(?:start|end|center|flex-start|flex-end)|(?:first |last )?baseline|space-between|space-around|space-evenly|stretch)$/,
-
       keywords: ['start', 'end', 'center', 'between', 'around', 'evenly', 'stretch'],
     },
   ],
@@ -624,11 +632,10 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
       property: 'text-shadow',
       scales: ['textShadow'],
       keywords: ['none'],
-      scaleValue: (value) =>
-        `${value} var(--faifo-api-text-shadow-color, var(--faifo-text-shadow-color-default))`,
+      scaleValue: (value) => `${value} var(${textShadowColor}, var(--faifo-text-shadow-color-default))`,
     },
     {
-      property: '--faifo-api-text-shadow-color',
+      property: textShadowColor,
       scales: ['color'],
       modifier: 'opacity',
       keywords: ['transparent', 'current', 'inherit'],

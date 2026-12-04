@@ -60,6 +60,12 @@
     <p class="underline decoration-dotted" id="typography-decoration">Status pending</p>
     <ul class="list-disc list-inside" id="typography-list"><li>Review shipment dates</li></ul>
     <p class="ordinal tabular-nums" id="typography-numeric">3rd quarter</p>
+    <p class="tabular-nums" id="typography-numeric-parent">2026 <span class="ordinal" id="typography-numeric-child">3rd</span></p>
+    <p class="text-shadow-sm text-shadow-accent" id="typography-shadow-parent">
+      Accent shadow <span class="text-shadow-sm" id="typography-shadow-child">Nested shadow</span>
+    </p>
+    <p class="text-shadow-sm" id="typography-shadow-default">Default shadow</p>
+    <p id="typography-slots-result">Waiting for typography slot checks</p>
   </section>
   <p id="result">Waiting</p>
   <main class="grid gap-4 p-4">
@@ -103,6 +109,20 @@
     const heading = style('typography-case')
     const decoration = style('typography-decoration')
     const numeric = style('typography-numeric').fontVariantNumeric
+    const nestedNumeric = style('typography-numeric-child').fontVariantNumeric
+    const nestedShadow = style('typography-shadow-child').textShadow
+    const defaultShadow = style('typography-shadow-default').textShadow
+    const parentShadow = style('typography-shadow-parent').textShadow
+    const slotsPass = style('typography-numeric-parent').fontVariantNumeric === 'tabular-nums' &&
+      nestedNumeric === 'ordinal' && defaultShadow !== 'none' && parentShadow !== 'none' &&
+      parentShadow !== defaultShadow && nestedShadow === defaultShadow
+    get('typography-slots-result').textContent = [
+      `${slotsPass ? 'PASS' : 'FAIL'} typography slots`,
+      `child numeric ${nestedNumeric}`,
+      `child shadow ${nestedShadow}`,
+      `default shadow ${defaultShadow}`,
+      `parent shadow ${parentShadow}`
+    ].join(' | ')
     const typographyPass = truncate.textOverflow === 'ellipsis' &&
       get('typography-truncate').scrollWidth > get('typography-truncate').clientWidth &&
       clamp.webkitLineClamp === '2' && clamp.webkitBoxOrient === 'vertical' &&
@@ -110,7 +130,7 @@
       heading.textTransform === 'uppercase' && parseFloat(heading.letterSpacing) > 0 &&
       decoration.textDecorationLine === 'underline' && decoration.textDecorationStyle === 'dotted' &&
       style('typography-list').listStyleType === 'disc' &&
-      numeric.includes('ordinal') && numeric.includes('tabular-nums')
+      numeric.includes('ordinal') && numeric.includes('tabular-nums') && slotsPass
     const pass = typographyPass && component !== utility && utility === '16px' && user === '3px' &&
       light !== dark && light !== 'rgba(0, 0, 0, 0)' && dark !== 'rgba(0, 0, 0, 0)'
     const width = get('syntax-demo').getBoundingClientRect().width
