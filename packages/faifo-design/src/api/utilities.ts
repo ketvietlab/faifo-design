@@ -1,3 +1,4 @@
+import { interactionProperties, motionInteractionUtilities } from './motion-interaction.ts'
 import { tokenScales } from './tokens.generated.ts'
 
 export type Utility = {
@@ -5,6 +6,8 @@ export type Utility = {
   readonly scales?: readonly (keyof typeof tokenScales)[]
   readonly keywords?: readonly string[]
   readonly negative?: boolean
+  readonly prebuilt?: false
+  readonly motion?: true
   readonly arbitrary?: boolean
   readonly arbitraryHint?: string
   readonly arbitraryMatch?: RegExp
@@ -53,6 +56,7 @@ export const siblingReverseProperties = Object.keys(siblingDirections).map(
 export const apiPropertyRules = siblingReverseProperties
   .map((property) => `@property ${property}{syntax:"<number>";inherits:false;initial-value:0;}`)
   .concat('@property --faifo-api-divide-style{syntax:"*";inherits:false;initial-value:solid;}')
+  .concat(interactionProperties)
   .join('\n')
 
 function siblings(name: keyof typeof siblingDirections, options: Partial<Utility>): readonly Utility[] {
@@ -187,6 +191,11 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
     },
   ],
   content: [
+    {
+      property: 'content',
+      keywords: ['none'],
+      arbitraryMatch: /^(?!normal$|start$|end$|center$|stretch$|baseline$|space-)/,
+    },
     {
       property: 'align-content',
       keywords: ['start', 'end', 'center', 'between', 'around', 'evenly', 'stretch'],
@@ -597,6 +606,7 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
   rounded: [{ property: 'border-radius', scales: ['radius'], key: 'md' }],
   shadow: [{ property: 'box-shadow', scales: ['shadow'], key: 'sm', keywords: ['none'] }],
   opacity: [{ property: 'opacity', scales: ['opacity'] }],
+  ...motionInteractionUtilities,
   z: [{ property: 'z-index', scales: ['layer'], negative: true, keywords: ['auto'] }],
 }
 

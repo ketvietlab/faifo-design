@@ -1,6 +1,13 @@
 import { apiLayerOrder } from './cascade.ts'
-import { apiPropertyRules } from './utilities.ts'
-import { classTokens, compareRules, type DynamicRule, dynamicRule, stylesheet } from './stylesheet.ts'
+import {
+  classTokens,
+  compareRules,
+  type DynamicRule,
+  dynamicRule,
+  type PreludeFeature,
+  preludeRules,
+  stylesheet,
+} from './stylesheet.ts'
 
 export type RuntimeOptions = {
   /** The document, shadow root, or element to scan. Defaults to document. */
@@ -27,6 +34,7 @@ export function start(options: RuntimeOptions = {}): void {
   const seen = new Set<string>()
   const rules: DynamicRule[] = []
   const pending: DynamicRule[] = []
+  const installed = new Set<PreludeFeature>()
 
   const scanElement = (element: Element) => {
     for (const name of classTokens(element.getAttribute('class') ?? '')) {
@@ -46,7 +54,7 @@ export function start(options: RuntimeOptions = {}): void {
   scan(root)
   rules.push(...pending.sort(compareRules))
   pending.length = 0
-  style.textContent = stylesheet(rules)
+  style.textContent = stylesheet(rules, installed)
   target.append(style)
 
   const observer = new Observer((mutations) => {
@@ -64,16 +72,12 @@ export function start(options: RuntimeOptions = {}): void {
     if (!sheet) {
       rules.push(...pending)
       rules.sort(compareRules)
-      style.textContent = stylesheet(rules)
+      style.textContent = stylesheet(rules, installed)
     } else {
       if (!rules.length) sheet.insertRule(apiLayerOrder, 0)
-      if (
-        sheet.cssRules.length === rules.length + 1 &&
-        pending.some(({ css }) => css.includes('--faifo-api-'))
-      ) {
-        for (const [index, registration] of apiPropertyRules.split('\n').entries()) {
-          sheet.insertRule(registration, index + 1)
-        }
+      let preludeEnd = sheet.cssRules.length - rules.length
+      for (const rule of preludeRules(pending, installed)) {
+        sheet.insertRule(rule, preludeEnd++)
       }
       const ruleOffset = sheet.cssRules.length - rules.length
       for (const rule of pending) {

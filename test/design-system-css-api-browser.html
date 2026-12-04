@@ -51,11 +51,23 @@
     <ul class="list-disc list-inside" id="typography-list"><li>Review shipment dates</li></ul>
     <p class="ordinal tabular-nums" id="typography-numeric">3rd quarter</p>
   </section>
+  <section class="p-4" aria-label="Motion and interaction utilities">
+    <h2>Motion and interaction utilities</h2>
+    <button id="motion-button" type="button"
+      class="transition-colors duration-200 hover:scale-105 cursor-pointer select-none">Preview motion</button>
+    <div id="motion-spinner" class="inline-block animate-spin" role="img" aria-label="Loading">⟳</div>
+    <div id="motion-transform" class="scale-x-125 scale-y-75 rotate-12 translate-x-4 translate-y-2 skew-x-6">Composed transform</div>
+    <div id="motion-scroll" class="flex overflow-x-auto scroll-smooth snap-x snap-mandatory w-full">
+      <div class="flex-none w-full snap-start">First page</div>
+      <div class="flex-none w-full snap-start">Second page</div>
+    </div>
+    <p id="motion-result">Waiting</p>
+  </section>
   <p id="result">Waiting</p>
   <script type="module">
     import { start } from '../packages/faifo-design/dist/api/runtime.js'
 
-    start({ root: document.getElementById('layout-demo') })
+    start()
     const get = (id) => document.getElementById(id)
     const style = (id) => getComputedStyle(get(id))
     const component = style('component').paddingTop
@@ -102,6 +114,25 @@
       `child overrides ${overridesPass ? 'PASS' : 'FAIL'} (${spacingOverride.marginInlineStart} / ${spacingOverride.marginInlineEnd}, ${colorOverride})`,
       `size ${square.width} × ${square.height}`, `video ${video.width} × ${video.height}`,
       `screen-reader ${screenReader.position} ${screenReader.clipPath}`, `container ${container}`
+    ].join(' | ')
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    const motionButton = style('motion-button')
+    const spinner = style('motion-spinner')
+    const transform = style('motion-transform')
+    const scroll = style('motion-scroll')
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const motionPass = (reduced ? parseFloat(motionButton.transitionDuration) < 0.001 : motionButton.transitionDuration === '0.2s') &&
+      (reduced || motionButton.transitionProperty.includes('background-color')) &&
+      spinner.animationName === (reduced ? 'none' : 'faifo-api-spin') &&
+      motionButton.cursor === 'pointer' && motionButton.userSelect === 'none' &&
+      transform.scale === '1.25 0.75' && transform.rotate === '12deg' && transform.translate === '16px 8px' &&
+      transform.transform.startsWith('matrix(') &&
+      scroll.scrollBehavior === (reduced ? 'auto' : 'smooth') && scroll.scrollSnapType === 'x mandatory'
+    get('motion-result').textContent = [
+      motionPass ? 'PASS' : 'FAIL', `transition ${motionButton.transitionDuration}`,
+      `animation ${spinner.animationName}`, `cursor ${motionButton.cursor}`, `selection ${motionButton.userSelect}`,
+      `transform ${transform.scale} / ${transform.rotate} / ${transform.translate} / ${transform.transform}`,
+      `scroll ${scroll.scrollBehavior} / ${scroll.scrollSnapType}`
     ].join(' | ')
     get('result').textContent = `${pass ? 'PASS' : 'FAIL'} | typography ${typographyPass ? 'PASS' : 'FAIL'} | component ${component} | utility ${utility} | user ${user} | light ${light} | dark ${dark}`
   </script>

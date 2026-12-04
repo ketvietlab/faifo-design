@@ -31,11 +31,12 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
     /faifo\.api\.base,faifo\.api\.sm,faifo\.api\.md,faifo\.api\.lg,faifo\.api\.xl,faifo\.api\.bp-2xl,faifo\.api\.state,/,
   )
   const rules = new Map<string, { declarations: string; layer: string; wrapper?: string }>()
-  assert.equal(layers.filter((node) => node.type === 'Atrule' && node.name === 'property').length, 5)
+  assert.equal(layers.filter((node) => node.type === 'Atrule' && node.name === 'property').length, 20)
   for (const layer of layers) {
     if (layer.type === 'Atrule' && layer.name === 'property') continue
     assert.ok(layer.type === 'Atrule' && layer.name === 'layer' && layer.block && layer.prelude)
     const name = printCss(layer.prelude)
+    if (name === 'faifo.api') continue
     for (const node of layer.block.children) {
       if (node.type === 'Rule') {
         rules.set(printCss(node.prelude), { declarations: printCss(node.block), layer: name })
@@ -73,7 +74,9 @@ test('prebuilt rules agree with generate() for a seeded sample and representativ
     const rule = generate(name)
     assert.ok(rule, name)
     const declarations = Object.entries(rule.declarations).map(([property, value]) => `${property}:${value}`)
-    const wrapper = rule.variants[0]?.atRulePaths[0]?.[0]
+    const wrapper =
+      rule.variants[0]?.atRulePaths[0]?.[0] ??
+      (rule.motion ? '@media (prefers-reduced-motion: no-preference)' : undefined)
     const actual = rules.get(printCss(parse(rule.selector, { context: 'selectorList' })))
     assert.equal(
       actual?.declarations,

@@ -1,3 +1,4 @@
+import { apiKeyframes } from '../packages/faifo-design/src/api/motion-interaction.ts'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { apiLayerOrder, layerRule, utilityLayer } from '../packages/faifo-design/src/api/cascade.ts'
 import { generate } from '../packages/faifo-design/src/api/index.ts'
@@ -31,5 +32,8 @@ export function buildDesignSystemCssApi(output) {
     )
     return layerRule(priority, `\n${rules.join('\n')}\n`)
   })
-  writeFileSync(output, `${layerOrder}\n${apiLayerOrder}\n${apiPropertyRules}\n${css.join('\n')}\n`)
+  writeFileSync(
+    output,
+    `${layerOrder}\n${apiLayerOrder}\n${apiKeyframes}\n${apiPropertyRules}\n${css.join('\n')}\n`,
+  )
 }

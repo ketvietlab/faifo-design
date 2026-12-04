@@ -13,6 +13,7 @@ export type GeneratedUtility = {
   readonly layer: 'faifo.api'
   readonly variants: readonly Variant[]
   readonly container?: true
+  readonly motion?: true
 }
 
 const pseudoClasses = new Set(['hover', 'focus', 'focus-visible', 'active', 'disabled'])
@@ -174,6 +175,7 @@ export function generate(className: string): GeneratedUtility | null {
         )
       : declarations,
     ...(utility.container && { container: true }),
+    ...(utility.motion && { motion: true }),
     layer: 'faifo.api',
     variants,
   }

@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { extractCss } from '../packages/faifo-design/src/api/extract.ts'
+import { generate } from '../packages/faifo-design/src/api/index.ts'
+import { staticClasses } from '../packages/faifo-design/src/api/static-classes.ts'
+
+const groups = {
+  motion: [
+    ['transition-transform', 'transition-property', 'transform, translate, scale, rotate'],
+    ['transition-shadow', 'transition-property', 'box-shadow'],
+    ['transition-none', 'transition-property', 'none'],
+    ['duration-200', 'transition-duration', 'calc(200 * var(--faifo-duration-unit))'],
+    ['delay-15', 'transition-delay', 'calc(15 * var(--faifo-duration-unit))'],
+    ['ease-in-out', 'transition-timing-function', 'var(--faifo-ease-in-out)'],
+    ['animate-spin', 'animation', 'var(--faifo-animation-spin)'],
+    ['animate-[appear_1s]', 'animation', 'appear 1s'],
+    ['animate-none', 'animation', 'none'],
+  ],
+  transforms: [
+    ['scale-105', 'scale', '105%'],
+    ['scale-y-75', '--faifo-api-scale-y', '75%'],
+    ['-rotate-12', 'rotate', 'calc(12deg * -1)'],
+    ['-translate-x-4', '--faifo-api-translate-x', 'calc(var(--faifo-space-4) * -1)'],
+    ['translate-y-full', '--faifo-api-translate-y', '100%'],
+    ['skew-x-6', '--faifo-api-skew-x', '6deg'],
+    ['origin-bottom-left', 'transform-origin', 'bottom left'],
+    ['perspective-near', 'perspective', 'var(--faifo-perspective-near)'],
+    ['transform-gpu', '--faifo-api-gpu', 'translateZ(0px)'],
+    ['transform-none', 'transform', 'none'],
+    ['transform-3d', 'transform-style', 'preserve-3d'],
+    ['backface-hidden', 'backface-visibility', 'hidden'],
+  ],
+  interaction: [
+    ['cursor-pointer', 'cursor', 'pointer'],
+    ['pointer-events-auto', 'pointer-events', 'auto'],
+    ['select-none', 'user-select', 'none'],
+    ['resize-x', 'resize', 'horizontal'],
+    ['appearance-none', 'appearance', 'none'],
+    ['accent-accent', 'accent-color', 'var(--faifo-color-accent)'],
+    ['caret-current', 'caret-color', 'currentColor'],
+    ['will-change-scroll', 'will-change', 'scroll-position'],
+    ['field-sizing-content', 'field-sizing', 'content'],
+    ['scheme-light-dark', 'color-scheme', 'light dark'],
+    ['forced-color-adjust-none', 'forced-color-adjust', 'none'],
+  ],
+  scroll: [
+    ['scroll-smooth', 'scroll-behavior', 'smooth'],
+    ['-scroll-mt-2', 'scroll-margin-top', 'calc(var(--faifo-space-2) * -1)'],
+    ['scroll-px-4', 'scroll-padding-inline', 'var(--faifo-space-4)'],
+    ['snap-x', 'scroll-snap-type', 'x var(--faifo-api-snap-strictness, proximity)'],
+    ['snap-mandatory', '--faifo-api-snap-strictness', 'mandatory'],
+    ['snap-align-none', 'scroll-snap-align', 'none'],
+    ['touch-pan-x', '--faifo-api-touch-x', 'pan-x'],
+    ['touch-pinch-zoom', '--faifo-api-touch-pinch', 'pinch-zoom'],
+  ],
+  tables: [
+    ['border-collapse', 'border-collapse', 'collapse'],
+    ['border-separate', 'border-collapse', 'separate'],
+    ['border-spacing-2', 'border-spacing', 'var(--faifo-space-2)'],
+    ['border-spacing-x-4', '--faifo-api-border-spacing-x', 'var(--faifo-space-4)'],
+    ['table-auto', 'table-layout', 'auto'],
+    ['table-fixed', 'table-layout', 'fixed'],
+    ['caption-bottom', 'caption-side', 'bottom'],
+  ],
+  svg: [
+    ['fill-none', 'fill', 'none'],
+    ['fill-accent', 'fill', 'var(--faifo-color-accent)'],
+    ['stroke-none', 'stroke', 'none'],
+    ['stroke-accent', 'stroke', 'var(--faifo-color-accent)'],
+    ['stroke-2', 'stroke-width', '2'],
+    ['stroke-[length:2px]', 'stroke-width', '2px'],
+    ['stroke-[color:currentColor]', 'stroke', 'currentColor'],
+  ],
+  content: [
+    ['content-none', 'content', 'none'],
+    ["content-['Ready_to_ship']", 'content', "'Ready to ship'"],
+    ['content-start', 'align-content', 'start'],
+    ['contain-paint', 'contain', 'paint'],
+    ['contain-[layout_paint]', 'contain', 'layout paint'],
+  ],
+}
+
+for (const [group, rows] of Object.entries(groups)) {
+  test(`CSS API generates ${group} utilities`, () => {
+    for (const [name, property, value] of rows) {
+      assert.equal(generate(name)?.declarations[property], value, name)
+    }
+  })
+}
+
+test('malformed motion and interaction classes are ignored', () => {
+  for (const name of [
+    'delay-fast',
+    'duration--200',
+    'animate-slither',
+    'scale-3/4',
+    'scroll-pi-1',
+    'snap-z',
+    'stroke-wide',
+    'content-empty',
+  ]) {
+    assert.equal(generate(name), null, name)
+  }
+})
+
+test('static and extracted motion rules respect reduced motion', () => {
+  for (const name of ['transition-colors', 'duration-200', 'animate-spin', 'hover:scale-105']) {
+    assert.ok(staticClasses.has(name), name)
+  }
+  const css = extractCss(
+    '<div class="hover:animate-spin hover:transition-opacity animate-[appear_1s] hover:animate-none"></div>',
+  )
+  assert.match(css, /@layer faifo\.api\s*\{\s*@keyframes faifo-api-spin/)
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\)\{\.hover\\:animate-spin:hover/)
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\)\{\.hover\\:transition-opacity:hover/)
+  assert.match(css, /\{\.hover\\:animate-none:hover\{animation:none;/)
+})
