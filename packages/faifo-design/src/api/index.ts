@@ -15,6 +15,7 @@ export type GeneratedUtility = {
   readonly declarations: Readonly<Record<string, string>>
   readonly layer: 'faifo.api'
   readonly variants: readonly Variant[]
+  readonly container?: true
 }
 
 const pseudoClasses = new Set(['hover', 'focus', 'focus-visible', 'active', 'disabled'])
@@ -91,7 +92,7 @@ function resolveArbitrary(rows: readonly Utility[], key: string) {
 function resolveUtility(
   name: string,
   modifier: string | undefined,
-): { utility: Utility; value: string; keyword?: true; fraction?: true } | null {
+): { utility: Utility; value: string; keyword?: true; fraction?: true; ratio?: true; integer?: true } | null {
   const prefix = prefixes.find((item) => name === item || name.startsWith(`${item}-`))
   if (!prefix) return null
   const rows = utilities[prefix]
@@ -113,11 +114,20 @@ function resolveUtility(
   for (const utility of rows) {
     const value = fromScale(utility, key)
     if (value) return { utility, value }
+    const named = utility.values && own(utility.values, key)
+    if (named !== undefined) return { utility, value: named, keyword: true }
+    if (utility.integer && /^(?:0|[1-9]\d*)$/.test(key) && (key !== '0' || utility.integer !== 'positive')) {
+      const value = key + (utility.integerUnit ?? '')
+      return { utility, value, integer: true }
+    }
+    if (utility.ratio && modifier && /^(?:0|[1-9]\d*)$/.test(key) && /^[1-9]\d*$/.test(modifier)) {
+      return { utility, value: `${key} / ${modifier}`, keyword: true, ratio: true }
+    }
     if (utility.keywords?.includes(key)) {
       return { utility, value: own(keywordValues, key) ?? key, keyword: true }
     }
-    const named = utility.named?.(key)
-    if (named !== undefined) return { utility, value: named }
+    const resolvedName = utility.named?.(key)
+    if (resolvedName !== undefined) return { utility, value: resolvedName }
   }
   return null
 }
@@ -134,7 +144,10 @@ function opacity(value: string, modifier: string): string | null {
   return alpha === '100%' ? value : `color-mix(in oklab, ${value} ${alpha}, transparent)`
 }
 
-function declarationsFor(input: string, important: boolean): Record<string, string> | null {
+function declarationsFor(
+  input: string,
+  important: boolean,
+): { declarations: Record<string, string>; utility?: Utility } | null {
   const parts = splitOutside(input, '/')
   if (!parts || parts.length > 2 || parts.some((part) => !part)) return null
   const [name, modifier] = parts
@@ -147,34 +160,37 @@ function declarationsFor(input: string, important: boolean): Record<string, stri
     const value = property && !modifier && decodeValue(name.slice(property[0].length, -1))
     if (!property || !name.endsWith(']') || !value) return null
     add(property[1], value)
-    return declarations
+    return { declarations }
   }
   const negative = name.startsWith('-')
   const resolved = resolveUtility(negative ? name.slice(1) : name, modifier)
   if (!resolved || (negative && (!resolved.utility.negative || resolved.keyword))) return null
   const { utility, value } = resolved
   const signed = negative ? `calc(${value} * -1)` : value
-  add(utility.property, signed)
-  for (const [property, value] of Object.entries(utility.extra ?? {})) add(property, value)
+  let cssValue =
+    !resolved.keyword && (resolved.integer || utility.transformArbitrary)
+      ? (utility.transform?.(signed) ?? signed)
+      : signed
+  let extra: Record<string, string> = {}
   if (modifier) {
     if (utility.modifier === 'opacity') {
-      const color = opacity(signed, modifier)
+      const color = opacity(cssValue, modifier)
       if (!color) return null
-      add(utility.property, color)
-      return declarations
-    }
-    if (utility.modifier === 'line-height') {
+      cssValue = color
+    } else if (utility.modifier === 'line-height') {
       const token = own<string>(tokenScales.space, modifier) ?? own<string>(tokenScales.leading, modifier)
       const lineHeight = token ? `var(${token})` : customValue(modifier)
       if (!lineHeight) return null
-      add('line-height', lineHeight)
+      extra = { 'line-height': lineHeight }
     } else if (utility.modifier === 'container-name' && name === '@container' && isContainerName(modifier)) {
-      add('container-name', modifier)
-    } else if (!resolved.fraction) {
+      extra = { 'container-name': modifier }
+    } else if (!resolved.fraction && !resolved.ratio) {
       return null
     }
   }
-  return declarations
+  const values = utility.declarations?.(cssValue) ?? { [utility.property]: cssValue, ...utility.extra }
+  for (const [property, value] of Object.entries({ ...values, ...extra })) add(property, value)
+  return { declarations, utility }
 }
 
 const selectorAnchor = /\\.|"[^"\\]*(?:\\.[^"\\]*)*"|'[^'\\]*(?:\\.[^'\\]*)*'|&/g
@@ -272,8 +288,9 @@ export function generate(className: string): GeneratedUtility | null {
   let name = parts.pop() ?? ''
   const important = name.startsWith('!') || name.endsWith('!')
   if (important) name = name.startsWith('!') ? name.slice(1) : name.slice(0, -1)
-  const declarations = declarationsFor(name, important)
-  if (!declarations) return null
+  const result = declarationsFor(name, important)
+  if (!result) return null
+  const { declarations, utility } = result
 
   const variants: Variant[] = []
   const seen = new Set<string>()
@@ -305,5 +322,12 @@ export function generate(className: string): GeneratedUtility | null {
     }
   }
 
-  return { selector, declarations, layer: 'faifo.api', variants }
+  // Utilities applied directly to a child take precedence over its parent's sibling utilities.
+  return {
+    selector: utility?.selectorSuffix ? `:where(${selector}${utility.selectorSuffix})` : selector,
+    declarations,
+    ...(utility?.container && { container: true }),
+    layer: 'faifo.api',
+    variants,
+  }
 }

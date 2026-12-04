@@ -1,4 +1,5 @@
 import { apiLayerOrder } from './cascade.ts'
+import { apiPropertyRules } from './utilities.ts'
 import { classTokens, compareRules, type DynamicRule, dynamicRule, stylesheet } from './stylesheet.ts'
 
 export type RuntimeOptions = {
@@ -66,6 +67,15 @@ export function start(options: RuntimeOptions = {}): void {
       style.textContent = stylesheet(rules)
     } else {
       if (!rules.length) sheet.insertRule(apiLayerOrder, 0)
+      if (
+        sheet.cssRules.length === rules.length + 1 &&
+        pending.some(({ css }) => css.includes('--faifo-api-'))
+      ) {
+        for (const [index, registration] of apiPropertyRules.split('\n').entries()) {
+          sheet.insertRule(registration, index + 1)
+        }
+      }
+      const ruleOffset = sheet.cssRules.length - rules.length
       for (const rule of pending) {
         let left = 0
         let right = rules.length
@@ -74,7 +84,7 @@ export function start(options: RuntimeOptions = {}): void {
           if (compareRules(rules[middle], rule) < 0) left = middle + 1
           else right = middle
         }
-        sheet.insertRule(rule.css, left + 1)
+        sheet.insertRule(rule.css, left + ruleOffset)
         rules.splice(left, 0, rule)
       }
     }

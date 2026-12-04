@@ -16,6 +16,15 @@ The CSS API accepts arbitrary properties and variants, slash fractions, color op
 font size with line height, and trailing important modifiers. Added the `2xl`
 viewport breakpoint, viewport ranges and named container queries.
 
+### CSS API layout utilities
+
+Added grid tracks and placement, logical spacing and insets, child spacing and
+dividers, sizing and aspect ratios, layout and alignment utilities, screen-reader
+visibility, and a responsive container. The `2xl:` variant starts at 96rem.
+The prebuilt stylesheet preserves all static classes from 0.4.0 and adds the
+named base classes for the new layout utilities. New classes ship in documented
+static groups or are generated on demand through the runtime or extractor.
+
 ### CSS API watch and check modes
 
 Run `faifo-design-api --watch --output <file>` beside a dev server to regenerate

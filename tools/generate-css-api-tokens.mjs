@@ -5,6 +5,8 @@ const source = new URL('../packages/faifo-design/src/foundations/tokens.css', im
 const output = new URL('../packages/faifo-design/src/api/tokens.generated.ts', import.meta.url)
 const groups = {
   space: 'space',
+  containerWidth: 'container-width',
+  containerScreen: 'container-limit',
   color: 'color',
   text: 'text',
   weight: 'weight',

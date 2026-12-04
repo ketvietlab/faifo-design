@@ -1,6 +1,7 @@
 import { apiLayerOrder, layerRule, utilityLayer } from './cascade.ts'
 import { generate, type GeneratedUtility } from './index.ts'
 import { staticClasses } from './static-classes.ts'
+import { apiPropertyRules, responsiveQueries } from './utilities.ts'
 
 const whitespace = /[\t\n\f\r ]+/
 
@@ -8,11 +9,28 @@ export function classTokens(value: string): string[] {
   return value.split(whitespace).filter(Boolean)
 }
 
-function serialize({ selector, declarations, variants }: GeneratedUtility): string[] {
+export function serializeUtilityBody(
+  { selector, declarations, container }: GeneratedUtility,
+  terminator = '',
+): string[] {
   const body = Object.entries(declarations)
-    .map(([property, value]) => `${property}:${value};`)
-    .join('')
-  let rules = [`${selector}{${body}}`]
+    .map(([property, value]) => `${property}:${value}`)
+    .join(';')
+  const rules = [`${selector}{${body}${terminator}}`]
+  if (container) {
+    const important = declarations.width.endsWith(' !important') ? ' !important' : ''
+    for (const [name, query] of Object.entries(responsiveQueries)) {
+      rules.push(
+        `@media ${query}{${selector}{max-width:var(--faifo-container-limit-screen-${name})${important}${terminator}}}`,
+      )
+    }
+  }
+  return rules
+}
+
+function serialize(utility: GeneratedUtility): string[] {
+  let rules = serializeUtilityBody(utility, ';')
+  const { variants } = utility
   for (const variant of [...variants].reverse()) {
     if (!variant.atRulePaths.length) continue
     rules = variant.atRulePaths.flatMap((path) =>
@@ -63,5 +81,7 @@ export function compareRules(a: DynamicRule, b: DynamicRule): number {
 
 export function stylesheet(rules: readonly DynamicRule[]): string {
   if (!rules.length) return ''
-  return `${apiLayerOrder}\n${rules.map(({ css }) => css).join('\n')}\n`
+  const css = rules.map(({ css }) => css).join('\n')
+  const properties = css.includes('--faifo-api-') ? `${apiPropertyRules}\n` : ''
+  return `${apiLayerOrder}\n${properties}${css}\n`
 }

@@ -1,19 +1,18 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { apiLayerOrder, layerRule, utilityLayer } from '../packages/faifo-design/src/api/cascade.ts'
 import { generate } from '../packages/faifo-design/src/api/index.ts'
-import { compareRules, generatedRule, stylesheet } from '../packages/faifo-design/src/api/stylesheet.ts'
+import {
+  compareRules,
+  generatedRule,
+  serializeUtilityBody,
+  stylesheet,
+} from '../packages/faifo-design/src/api/stylesheet.ts'
 import { staticClasses } from '../packages/faifo-design/src/api/static-classes.ts'
+import { apiPropertyRules } from '../packages/faifo-design/src/api/utilities.ts'
 
 const styles = new URL('../packages/faifo-design/src/styles.css', import.meta.url)
 
-/** @param {NonNullable<ReturnType<typeof generate>>} rule */
-function serialize(rule) {
-  const declarations = Object.entries(rule.declarations).map(([property, value]) => `${property}:${value}`)
-  return `${rule.selector}{${declarations.join(';')}}`
-}
-
-// The shipped catalogue has one media wrapper per class at most. Group
-// those rules into shared blocks to keep the complete stylesheet compact.
+// Group the shipped catalogue into shared media blocks to keep the stylesheet compact.
 function staticStylesheet() {
   /** @type {Map<number, Map<string, string[]>>} */
   const groups = new Map()
@@ -24,7 +23,7 @@ function staticStylesheet() {
     const wrapper = rule.variants[0]?.atRulePaths[0]?.[0] ?? ''
     const group = groups.get(priority) ?? new Map()
     const rules = group.get(wrapper) ?? []
-    rules.push(serialize(rule))
+    rules.push(...serializeUtilityBody(rule))
     group.set(wrapper, rules)
     groups.set(priority, group)
   }
@@ -34,7 +33,7 @@ function staticStylesheet() {
     )
     return layerRule(priority, `\n${rules.join('\n')}\n`)
   })
-  return `${apiLayerOrder}\n${css.join('\n')}\n`
+  return `${apiLayerOrder}\n${apiPropertyRules}\n${css.join('\n')}\n`
 }
 
 /**

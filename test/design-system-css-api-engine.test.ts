@@ -74,6 +74,31 @@ test('the browser and Node generate the same CSS and track new, unique utilities
   }
 })
 
+test('layout utilities register sibling properties on first runtime use', async () => {
+  const dom = new JSDOM('<main class="p-[13px]"></main>', { virtualConsole: new VirtualConsole() })
+  const { document } = dom.window
+  const root = document.querySelector('main')
+  assert.ok(root)
+  try {
+    start({ root })
+    const style = document.head.querySelector('style')
+    assert.ok(style)
+    root.classList.add('space-x-[3px]', 'hover:space-x-reverse', 'focus:container', '2xl:col-start-2')
+    await flush()
+    const serverStyle = document.createElement('style')
+    const css = extractCss(root.outerHTML)
+    serverStyle.textContent = css
+    document.head.append(serverStyle)
+    assert.match(css, /@property --faifo-api-space-x-reverse/)
+    assert.match(css, /@media \(width > 75rem\).*max-width:var\(--faifo-container-limit-screen-xl\)/)
+    assert.match(css, /@layer faifo\.api\.bp-2xl.*grid-column-start:2/)
+    assert.equal(cssom(style), cssom(serverStyle))
+  } finally {
+    stop()
+    dom.window.close()
+  }
+})
+
 test('extractCss reads encoded HTML class values and static source literals', () => {
   const html = '<span class=p-[13px]></span><a class="hover&#58;bg-[#0a0]"></a>'
   const jsx = 'const view = <a className={active ? "hover:bg-[#0a0]" : "p-[13px]"} />'
