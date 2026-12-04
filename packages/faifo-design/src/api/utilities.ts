@@ -577,6 +577,7 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
     {
       property: 'text-decoration-color',
       scales: ['color'],
+      modifier: 'opacity',
       arbitraryHint: 'color',
       keywords: ['transparent', 'current', 'inherit'],
     },
@@ -618,6 +619,7 @@ export const utilities: Readonly<Record<string, readonly Utility[]>> = {
     {
       property: '--faifo-api-text-shadow-color',
       scales: ['color'],
+      modifier: 'opacity',
       keywords: ['transparent', 'current', 'inherit'],
       arbitraryHint: 'color',
       arbitraryMatch:

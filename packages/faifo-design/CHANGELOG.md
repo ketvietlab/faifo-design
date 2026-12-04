@@ -14,7 +14,8 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 The CSS API accepts arbitrary properties and variants, slash fractions, color opacity,
 font size with line height, and trailing important modifiers. Added the `2xl`
-viewport breakpoint, viewport ranges and named container queries.
+viewport breakpoint, viewport ranges and named container queries. Opacity
+modifiers also work on text decoration and text shadow colors.
 
 ### CSS API layout utilities
 
