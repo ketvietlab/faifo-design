@@ -12,12 +12,15 @@ only:
   - Tag
   - TagProps
   - TagHue
+  - TagAdd
+  - TagAddProps
   - CountBadge
   - Tone
   - Status
 specimens:
   - status/badges
   - status/solid-tags
+  - status/tag-add
 ---
 `Badge` states a status with a tone. `Tag` labels a category the reader may have chosen.
 `CountBadge` shows a number beside a label, and `Status` is the record-level state with its
@@ -36,4 +39,9 @@ indicator.
   person picks a colour to tell their own categories apart, and keep the semantic tones for a
   category that is good, risky or wrong.
 - `size="small"` fits a tag into a list row.
+- Close a row of tags the reader can add to with `TagAdd`, not a hand-made button. It opens a
+  picker (`expanded` and `controls`), follows a link (`href`) or submits a form command
+  (`command`). A plus alone is named by `label`, which is also its tooltip; give it
+  `showLabel` where there is room or no tag yet. Match the tags' `size`, and use `disabled`
+  while the record cannot take another tag.
 - Announce a changing count only when the reader needs to hear it (`announce`).

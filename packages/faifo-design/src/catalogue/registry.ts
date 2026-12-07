@@ -49,6 +49,7 @@ export const componentRegistry: readonly ComponentRegistration[] = [
   entry('Code', 'Status', 'primitives/status', 'status', 'identity'),
   entry('CountBadge', 'Status', 'primitives/status', 'status', 'badges'),
   entry('Tag', 'Status', 'primitives/status', 'status', 'badges'),
+  entry('TagAdd', 'Status', 'primitives/status', 'status', 'tag-add'),
   entry('EmptyState', 'Feedback', 'primitives/feedback', 'feedback', 'empty-loading', 'stable', [
     'empty',
     'responsive',
