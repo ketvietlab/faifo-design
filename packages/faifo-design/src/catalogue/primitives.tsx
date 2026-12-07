@@ -39,6 +39,7 @@ import {
   TabbedView,
   Tabs,
   Tag,
+  TagAdd,
   Text,
 } from '../index.ts'
 
@@ -52,7 +53,7 @@ export const primitiveSections = [
   {
     id: 'status',
     label: 'Status & identity',
-    components: ['Avatar', 'Badge', 'Code', 'CodeBlock', 'CountBadge', 'MediaLabel', 'Tag', 'Text'],
+    components: ['Avatar', 'Badge', 'Code', 'CodeBlock', 'CountBadge', 'MediaLabel', 'Tag', 'TagAdd', 'Text'],
   },
   { id: 'fields', label: 'Fields', components: ['Field'] },
   {
@@ -128,6 +129,30 @@ export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): TemplateRes
               <Icon name="circle-check" tone="positive" label="Complete" />,
               <Icon name="triangle-alert" tone="warning" label="Warning" />,
               <Icon name="x" label="Close" />,
+            ]}
+          />
+        </Row>
+        <Row
+          label="Conversation symbols"
+          detail="Commands of a message thread, its composer and its header, at the 16px size of a command button."
+        >
+          <Inline
+            gap="column"
+            items={[
+              <Icon name="send" size="small" label="Send" />,
+              <Icon name="reply" size="small" label="Reply" />,
+              <Icon name="paperclip" size="small" label="Attach a file" />,
+              <Icon name="smile" size="small" label="Emoji" />,
+              <Icon name="sticker" size="small" label="Sticker" />,
+              <Icon name="check-check" size="small" label="Read" />,
+              <Icon name="pin" size="small" label="Pin" />,
+              <Icon name="tag" size="small" label="Labels" />,
+              <Icon name="mail" size="small" label="Email" />,
+              <Icon name="panel-right" size="small" label="Details panel" />,
+              <Icon name="ellipsis" size="small" label="More actions" />,
+              <Icon name="radio" size="small" label="Channel" />,
+              <Icon name="user-round" size="small" label="Assignee" />,
+              <Icon name="sun-moon" size="small" label="Colour scheme" />,
             ]}
           />
         </Row>
@@ -306,6 +331,7 @@ export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): TemplateRes
                 removeHref="#primitive-status"
                 removeLabel="Remove Hà Nội filter specimen"
               />,
+              <TagAdd label="Add a filter specimen" />,
               <CountBadge count={0} label="No pending items" />,
               <CountBadge count={128} label="128 pending items" />,
               <Text tone="muted">Updated just now</Text>,

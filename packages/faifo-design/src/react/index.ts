@@ -17,6 +17,7 @@ export {
   CodeBlock,
   CountBadge,
   Tag,
+  TagAdd,
   Text,
   MediaLabel,
 } from '../primitives/status/index.tsx'
@@ -25,6 +26,7 @@ export type {
   TextProps,
   TextVariant,
   BadgeProps,
+  TagAddProps,
   TagHue,
   TagProps,
   AvatarProps,
