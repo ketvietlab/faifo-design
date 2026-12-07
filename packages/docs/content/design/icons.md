@@ -37,4 +37,8 @@ export const Mark = () => <Icon name="package" size="small" tone="muted" />
 
 The name under each symbol is the `name` prop.
 
+A few names have no drawing of their own yet and borrow the nearest symbol by meaning: `radio`
+draws `radio-tower`, `user-round` draws `user` and `sun-moon` draws `contrast`. Their names stay,
+so a later drawing replaces them without a change on your side.
+
 {{icons}}

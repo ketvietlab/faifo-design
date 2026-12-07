@@ -53,6 +53,7 @@ test('primitive harness covers every registered primitive exactly once', () => {
     'count-badge',
     'media-label',
     'tag',
+    'tag-add',
     'text',
     'field',
     'breadcrumbs',

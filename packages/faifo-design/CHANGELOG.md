@@ -8,6 +8,26 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## 0.5.2
+
+### TagAdd closes a row of tags
+
+`TagAdd` is the control that adds a tag, placed after the tags it adds to: a dashed control
+with the tag's height and shape and a plus. It opens a picker (`expanded`, `controls`),
+follows a link (`href`) or submits a form command (`command`). Alone, the plus is named and
+titled by `label`; `showLabel` shows the label beside it. `size="small"` matches a small tag,
+and `disabled` renders a disabled button, never a live link. It has hover, open and disabled
+styles and the shared focus ring, and `faifo-design/html` renders it as `TagAdd`.
+
+### Fourteen more symbols for message threads
+
+`Icon` gains `send`, `reply`, `paperclip`, `smile`, `sticker`, `check-check`, `pin`, `tag`,
+`mail`, `panel-right`, `ellipsis`, `radio`, `user-round` and `sun-moon`, drawn from Porto
+Faifo Symbols at the revision already bundled (16, 20 and 24 px, Regular). Porto Faifo has no
+drawing of the last three yet, so they borrow the nearest symbol by meaning: `radio` draws
+`radio-tower`, `user-round` draws `user` and `sun-moon` draws `contrast`. No existing name
+changes.
+
 ## 0.5.1
 
 ### Tags can be solid, toned and small
