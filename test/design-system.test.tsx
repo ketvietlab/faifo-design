@@ -2863,7 +2863,7 @@ test('design system: catalogue renders every registered specimen', () => {
 
 test('design system: governance connects public components to owners and specimens', () => {
   const names = componentRegistry.map((component) => component.name)
-  assert.equal(names.length, 162)
+  assert.equal(names.length, 163)
   assert.equal(new Set(names).size, names.length)
   const examples = new Set(componentGroups.flatMap((group) => group.examples.map((example) => example.id)))
   assert.deepEqual(
@@ -2901,8 +2901,8 @@ test('design system: density, layer, focus, motion and container tokens are cont
 })
 
 test('design system: inventory classifies every public export', () => {
-  assert.equal(designSystemInventory.summary.publicExports, 408)
-  assert.equal(designSystemInventory.summary.runtimeExports, 185)
+  assert.equal(designSystemInventory.summary.publicExports, 410)
+  assert.equal(designSystemInventory.summary.runtimeExports, 186)
   assert.equal(designSystemInventory.summary.plannedComponents, 0)
   // A consumer inventories its own compatibility layer; this repository holds only the public package.
   assert.equal(designSystemInventory.summary.compatibilityModules, 0)
@@ -2926,7 +2926,7 @@ test('design system: inventory is an SSR review surface with URL-owned filters',
   assert.match(inventory, /action="\/inventory" method="get"/)
   assert.match(inventory, /name="q" value="Page"/)
   assert.match(inventory, /data-decision="keep"/)
-  assert.match(inventory.replace(/<!--k\[?-->/gu, ''), /5 entries in this view/)
+  assert.match(inventory.replace(/<!--k\[?-->/gu, ''), /6 entries in this view/)
   assert.match(inventory, /CSS and JavaScript delivery/)
   assert.doesNotMatch(inventory, /<script/)
   assert.doesNotMatch(inventory, /FormPage<\/code>/)
