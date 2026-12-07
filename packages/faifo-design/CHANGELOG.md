@@ -10,15 +10,6 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
-### Tags can be solid, toned and small
-
-`Tag` accepts `variant="solid"` with a `tone` (`neutral`, `info`, `positive`, `warning`,
-`danger`): a filled tag with a white label, for a category the reader has to spot, such as a
-customer label. Three more fills carry no meaning and only tell categories apart: `purple`,
-`teal` and `pink` (the `TagHue` type). The fills are the new `--faifo-tag-solid-*` tokens and
-keep at least 4.5:1 under the label in both colour schemes. `size="small"` fits a tag into a list row. An outline tag is
-unchanged and takes no tone.
-
 ### TagAdd closes a row of tags
 
 `TagAdd` is the control that adds a tag, placed after the tags it adds to: a dashed control
@@ -36,6 +27,17 @@ Faifo Symbols at the revision already bundled (16, 20 and 24 px, Regular). Porto
 drawing of the last three yet, so they borrow the nearest symbol by meaning: `radio` draws
 `radio-tower`, `user-round` draws `user` and `sun-moon` draws `contrast`. No existing name
 changes.
+
+## 0.5.1
+
+### Tags can be solid, toned and small
+
+`Tag` accepts `variant="solid"` with a `tone` (`neutral`, `info`, `positive`, `warning`,
+`danger`): a filled tag with a white label, for a category the reader has to spot, such as a
+customer label. Three more fills carry no meaning and only tell categories apart: `purple`,
+`teal` and `pink` (the `TagHue` type). The fills are the new `--faifo-tag-solid-*` tokens and
+keep at least 4.5:1 under the label in both colour schemes. `size="small"` fits a tag into a list row. An outline tag is
+unchanged and takes no tone.
 
 ## 0.5.0
 
