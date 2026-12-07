@@ -398,6 +398,63 @@
     cursor: not-allowed;
     color: var(--faifo-text-disabled);
   }
+  /* The add control has the tag's height and shape; the dashed edge says it is not a tag yet. */
+  :where([data-faifo-design]) [data-ui="tag-add"] {
+    display: inline-flex;
+    flex: none;
+    min-height: 1.6rem;
+    min-width: 1.6rem;
+    align-items: center;
+    justify-content: center;
+    gap: var(--faifo-space-1);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--faifo-space-2);
+    border: 1px dashed var(--faifo-color-line-strong);
+    border-radius: var(--faifo-radius-full);
+    background: transparent;
+    color: var(--faifo-color-ink-muted);
+    font: inherit;
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  :where([data-faifo-design]) [data-ui="tag-add-label"] {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  :where([data-faifo-design]) [data-ui="tag-add"][data-icon-only="true"] {
+    padding-inline: 0;
+  }
+  :where([data-faifo-design]) [data-ui="tag-add"]:hover:not(:disabled) {
+    border-color: var(--faifo-color-ink-muted);
+    background: var(--faifo-interactive-hover);
+    color: var(--faifo-color-ink);
+  }
+  :where([data-faifo-design]) [data-ui="tag-add"][aria-expanded="true"] {
+    border-style: solid;
+    border-color: var(--faifo-color-focus);
+    color: var(--faifo-color-ink);
+  }
+  :where([data-faifo-design]) [data-ui="tag-add"]:disabled {
+    border-color: var(--faifo-color-line);
+    color: var(--faifo-text-disabled);
+    cursor: not-allowed;
+  }
+  :where([data-faifo-design]) [data-ui="tag-add"][data-size="small"] {
+    min-height: var(--faifo-space-5);
+    min-width: var(--faifo-space-5);
+    padding-inline: var(--faifo-space-1-5);
+    font-size: var(--faifo-text-2xs);
+    line-height: var(--faifo-line-2xs);
+  }
+  :where([data-faifo-design]) [data-ui="tag-add"][data-size="small"][data-icon-only="true"] {
+    padding-inline: 0;
+  }
   :where([data-faifo-design]) [data-ui="avatar-image"],
   :where([data-faifo-design]) [data-ui="avatar-initials"] {
     grid-area: 1 / 1;

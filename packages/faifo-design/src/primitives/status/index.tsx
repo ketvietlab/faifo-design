@@ -10,6 +10,8 @@ export const HOOKS = [
   'avatar-initials',
   'tag',
   'tag-remove',
+  'tag-add',
+  'tag-add-label',
   'count-badge',
   'avatar',
   'code',
@@ -205,6 +207,78 @@ export const Tag = (props: TagProps): TemplateResult => (
     ) : null}
   </span>
 )
+
+export type TagAddProps = {
+  /** The action, such as "Add label". It names the control and, with showLabel, is its visible text. */
+  label: string
+  /** Show the label beside the plus. Without it the plus stands alone and the label is its name and tooltip. */
+  showLabel?: boolean
+  /** Small matches a small tag in a list row. */
+  size?: 'small' | 'default'
+  disabled?: boolean
+  id?: string
+} & (
+  | {
+      /** Navigate to the page or dialog that adds a tag. */
+      href: string
+      command?: never
+      expanded?: never
+      controls?: never
+    }
+  | {
+      /** A native form command; form can target an external form. */
+      command: { name: string; value: string; form?: string }
+      href?: never
+      expanded?: never
+      controls?: never
+    }
+  | {
+      href?: never
+      command?: never
+      /** For a button that opens a picker: whether the picker is open now. */
+      expanded?: boolean
+      /** The id of the picker the button opens. */
+      controls?: string | null
+    }
+)
+
+/** The control that adds a tag, placed after the tags it adds to. */
+export const TagAdd = (props: TagAddProps): TemplateResult => {
+  const content = (
+    <>
+      <Icon name="plus" size="small" />
+      {props.showLabel ? <span data-ui="tag-add-label">{props.label}</span> : null}
+    </>
+  )
+  const shared = {
+    id: props.id,
+    'data-ui': 'tag-add',
+    'data-size': props.size === 'small' ? 'small' : null,
+    'data-icon-only': props.showLabel ? null : 'true',
+    'aria-label': props.showLabel ? null : props.label,
+    title: props.showLabel ? undefined : props.label,
+  }
+  if (props.href !== undefined && !props.disabled)
+    return (
+      <a {...shared} href={props.href}>
+        {content}
+      </a>
+    )
+  return (
+    <button
+      {...shared}
+      type={props.command ? 'submit' : 'button'}
+      name={props.command?.name ?? null}
+      value={props.command?.value ?? null}
+      form={props.command?.form ?? null}
+      disabled={props.disabled === true}
+      aria-expanded={props.expanded === undefined ? null : props.expanded ? 'true' : 'false'}
+      aria-controls={props.controls ?? null}
+    >
+      {content}
+    </button>
+  )
+}
 
 export const CountBadge = (props: { count: number; label: string; announce?: boolean }): TemplateResult => (
   <span data-ui="count-badge" role={props.announce ? 'status' : undefined}>

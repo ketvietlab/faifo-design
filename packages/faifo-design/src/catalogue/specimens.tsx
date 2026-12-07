@@ -7,7 +7,17 @@ import { disabledPictureGridDemo, pictureGridDemo } from './picture-grid-demo.ts
 import { Icon } from '../primitives/icon/index.tsx'
 import { ReorderList } from '../interactions/reorder-list/index.tsx'
 import { ActionGroup, Button, IconButton, LinkButton, Link } from '../primitives/actions.tsx'
-import { Avatar, Badge, Code, CodeBlock, CountBadge, Tag, Text, MediaLabel } from '../primitives/status.tsx'
+import {
+  Avatar,
+  Badge,
+  Code,
+  CodeBlock,
+  CountBadge,
+  Tag,
+  TagAdd,
+  Text,
+  MediaLabel,
+} from '../primitives/status.tsx'
 import { EmptyState, LoadingState, Notice } from '../primitives/feedback.tsx'
 import { Field } from '../primitives/field.tsx'
 import { Breadcrumbs, NavList, TabbedView, Tabs } from '../primitives/navigation.tsx'
@@ -557,6 +567,39 @@ export const componentGroups: readonly ComponentGroup[] = [
                   <Tag label="Regular" variant="solid" tone="positive" size="small" />,
                   <Tag label="Unpaid" variant="solid" tone="danger" size="small" />,
                   <Tag label="Wholesale" size="small" />,
+                ]}
+              />,
+            ]}
+          />
+        ),
+      },
+      {
+        id: 'tag-add',
+        name: 'Add a tag',
+        description:
+          'TagAdd closes a row of tags: a dashed control of the same height that opens a picker, follows a link or submits a command. Alone, the plus is named by its label.',
+        render: () => (
+          <Stack
+            gap="compact"
+            items={[
+              <Inline
+                items={[
+                  <Tag label="Regular" variant="solid" tone="positive" />,
+                  <Tag label="Wholesale" variant="solid" tone="purple" />,
+                  <TagAdd label="Add label" controls="status-tag-picker" expanded={false} />,
+                ]}
+              />,
+              <Inline
+                items={[
+                  <Tag label="Operations" />,
+                  <TagAdd label="Add tag" showLabel href="#status" />,
+                  <TagAdd label="Add tag" showLabel disabled />,
+                ]}
+              />,
+              <Inline
+                items={[
+                  <Tag label="Unpaid" variant="solid" tone="danger" size="small" />,
+                  <TagAdd label="Add label" size="small" command={{ name: 'intent', value: 'add-label' }} />,
                 ]}
               />,
             ]}

@@ -19,6 +19,21 @@ customer label. Three more fills carry no meaning and only tell categories apart
 keep at least 4.5:1 under the label in both colour schemes. `size="small"` fits a tag into a list row. An outline tag is
 unchanged and takes no tone.
 
+### TagAdd closes a row of tags
+
+`TagAdd` is the control that adds a tag, placed after the tags it adds to: a dashed control
+with the tag's height and shape and a plus. It opens a picker (`expanded`, `controls`),
+follows a link (`href`) or submits a form command (`command`). Alone, the plus is named and
+titled by `label`; `showLabel` shows the label beside it. `size="small"` matches a small tag,
+and `disabled` renders a disabled button, never a live link. It has hover, open and disabled
+styles and the shared focus ring, and `faifo-design/html` renders it as `TagAdd`.
+
+### Eleven more symbols for message threads
+
+`Icon` gains `send`, `reply`, `paperclip`, `smile`, `sticker`, `check-check`, `pin`, `tag`,
+`mail`, `panel-right` and `ellipsis`, drawn from Porto Faifo Symbols at the revision already
+bundled (16, 20 and 24 px, Regular). No existing name changes.
+
 ## 0.5.0
 
 ### Picture grids reorder through a Move handle

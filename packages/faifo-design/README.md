@@ -310,7 +310,7 @@ The component APIs and compatibility notes below describe the implementation.
 | Multiline input | TextArea: rows, resize and native validation/access | Render + catalogue |
 | Selection | Select: native choices, disabled state and label association | Render + browser |
 | Choices | Checkbox / RadioGroup / CheckboxGroup / Switch: checked state separate from submitted value | Render + browser mixed/reset/submission |
-| Status | Badge / CountBadge / Tag: tone, icons, progress, solid tags and optional announcements/removal | Render + catalogue |
+| Status | Badge / CountBadge / Tag / TagAdd: tone, icons, progress, solid tags, optional announcements/removal and the add-a-tag control | Render + catalogue |
 | Identity | Avatar / MediaLabel: optional image, fallback and text content | Render + browser image failure |
 | Feedback | Notice / Tooltip: announcements, associations and shared interaction runtime | Render + browser keyboard/Escape |
 | Progress | Progress / Spinner / Skeleton / LoadingState: determinate or loading semantics | Render + catalogue |
