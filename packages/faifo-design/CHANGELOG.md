@@ -20,6 +20,8 @@ and the location bar leave, whatever their height, and the document never scroll
 on. Hooks `full-screen-page` and `full-screen-page-body`; `faifo-design/html` and
 `faifo-design/react` export it. Shells without one are unchanged.
 
+## 0.5.2
+
 ### TagAdd closes a row of tags
 
 `TagAdd` is the control that adds a tag, placed after the tags it adds to: a dashed control
