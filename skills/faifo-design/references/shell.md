@@ -60,6 +60,8 @@ Các đường dẫn trong bảng tương đối với `ketsuite/`; đường d�
   Ads (menu gốc `ads`) chỉ lên rail, sau Phone, khi deployment compose module cung cấp và người
   xem được mở ít nhất một màn của nó; không bao giờ hiện "sắp ra mắt". Màn của nó dùng `app: 'ads'`.
   Trang của app chưa mua có thể là `EmbeddedPage` (iframe trang giới thiệu, `topbar: false`).
+  Màn của app tự chia vùng (danh sách, luồng, ô soạn) dùng `FullScreenPage({ title, body })`: shell
+  cao đúng một viewport, tài liệu không cuộn, các vùng trong `body` tự cuộn; slot content của host bỏ padding.
   Website và native Flow ở rail; bỏ các link trùng và Kế toán khỏi menu chính, giữ menu Flow
   cũ ở deployment chưa thay thế. Cài đặt lấy
   các liên kết quản trị đã có quyền, mở bằng click/chạm/bàn phím.

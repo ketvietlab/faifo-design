@@ -334,6 +334,13 @@
       "wave": 4,
       "gapTask": "DS-015"
     },
+    "./patterns/full-screen-page/index.tsx": {
+      "owner": "Layout",
+      "maturity": "stable",
+      "decision": "keep",
+      "wave": 4,
+      "gapTask": "DS-015"
+    },
     "./patterns/settings-directory/index.tsx": {
       "owner": "Page recipes",
       "maturity": "stable",
