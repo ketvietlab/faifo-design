@@ -344,6 +344,56 @@
   :where([data-faifo-design]) [data-ui="tag"][aria-disabled="true"] {
     color: var(--faifo-text-disabled);
   }
+  :where([data-faifo-design]) [data-ui="tag"][data-size="small"] {
+    min-height: var(--faifo-space-5);
+    padding-inline: var(--faifo-space-1-5);
+    font-size: var(--faifo-text-2xs);
+    line-height: var(--faifo-line-2xs);
+  }
+  /* The border stays, transparent, so a solid tag keeps its edge in forced colours. */
+  :where([data-faifo-design]) [data-ui="tag"][data-variant="solid"] {
+    border-color: transparent;
+    background: var(--faifo-tag-solid-neutral);
+    color: var(--faifo-tag-solid-ink);
+  }
+  :where([data-faifo-design]) [data-ui="tag"][data-variant="solid"][data-tone="info"] {
+    background: var(--faifo-tag-solid-info);
+  }
+  :where([data-faifo-design]) [data-ui="tag"][data-variant="solid"][data-tone="positive"] {
+    background: var(--faifo-tag-solid-positive);
+  }
+  :where([data-faifo-design]) [data-ui="tag"][data-variant="solid"][data-tone="warning"] {
+    background: var(--faifo-tag-solid-warning);
+  }
+  :where([data-faifo-design]) [data-ui="tag"][data-variant="solid"][data-tone="danger"] {
+    background: var(--faifo-tag-solid-danger);
+  }
+  :where([data-faifo-design]) [data-ui="tag"][data-variant="solid"][data-tone="purple"] {
+    background: var(--faifo-tag-solid-purple);
+  }
+  :where([data-faifo-design]) [data-ui="tag"][data-variant="solid"][data-tone="teal"] {
+    background: var(--faifo-tag-solid-teal);
+  }
+  :where([data-faifo-design]) [data-ui="tag"][data-variant="solid"][data-tone="pink"] {
+    background: var(--faifo-tag-solid-pink);
+  }
+  :where([data-faifo-design]) [data-ui="tag"][data-variant="solid"] [data-ui="tag-remove"] {
+    color: inherit;
+  }
+  :where([data-faifo-design]) [data-ui="tag"][data-variant="solid"] [data-ui="tag-remove"]:hover {
+    background: color-mix(in srgb, currentcolor 24%, transparent);
+    color: inherit;
+  }
+  /* The accent ring disappears on a filled tag; the label colour does not. */
+  :where([data-faifo-design]) [data-ui="tag"][data-variant="solid"] :where(a, button):focus-visible {
+    outline-color: currentcolor;
+    outline-offset: 1px;
+    box-shadow: none;
+  }
+  :where([data-faifo-design]) [data-ui="tag"][data-variant="solid"][aria-disabled="true"] {
+    background: var(--faifo-interactive-disabled);
+    color: var(--faifo-text-disabled);
+  }
   :where([data-faifo-design]) [data-ui="tag-remove"]:disabled {
     cursor: not-allowed;
     color: var(--faifo-text-disabled);

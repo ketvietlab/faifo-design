@@ -132,6 +132,9 @@ export const Badge = (props: BadgeProps): TemplateResult => (
   </span>
 )
 
+/** Fills of a solid tag that carry no meaning: a category that only has to differ from the others. */
+export type TagHue = 'purple' | 'teal' | 'pink'
+
 export type TagProps = {
   label: string
   href?: string
@@ -141,11 +144,23 @@ export type TagProps = {
   removeCommand?: { name: string; value: string; form?: string }
   disabled?: boolean
   truncate?: boolean
-}
+  /** Small fits a dense row, such as a list item. */
+  size?: 'small' | 'default'
+} & (
+  | { variant?: 'outline'; tone?: never }
+  /**
+   * A filled tag with a white label, for a category the reader has to spot. Tone picks the fill:
+   * a semantic tone where the colour means something, a hue where it only tells categories apart.
+   */
+  | { variant: 'solid'; tone?: Tone | TagHue }
+)
 
 export const Tag = (props: TagProps): TemplateResult => (
   <span
     data-ui="tag"
+    data-variant={props.variant === 'solid' ? 'solid' : null}
+    data-tone={props.variant === 'solid' ? (props.tone ?? 'neutral') : null}
+    data-size={props.size === 'small' ? 'small' : null}
     data-truncate={props.truncate ? 'true' : null}
     aria-disabled={props.disabled ? 'true' : null}
   >

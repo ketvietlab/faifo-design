@@ -520,6 +520,50 @@ export const componentGroups: readonly ComponentGroup[] = [
         ),
       },
       {
+        id: 'solid-tags',
+        name: 'Solid tags',
+        description:
+          'A solid tag is a category the reader has to spot: a tone or a plain hue picks the fill and the label stays white. Small fits a list row.',
+        render: () => (
+          <Stack
+            gap="compact"
+            items={[
+              <Inline
+                items={[
+                  <Tag label="Walk-in" variant="solid" />,
+                  <Tag label="New customer" variant="solid" tone="info" />,
+                  <Tag label="Regular" variant="solid" tone="positive" />,
+                  <Tag label="Priority" variant="solid" tone="warning" />,
+                  <Tag label="Unpaid" variant="solid" tone="danger" />,
+                  <Tag
+                    label="Priority"
+                    variant="solid"
+                    tone="warning"
+                    removeHref="#status"
+                    removeLabel="Remove the Priority tag"
+                  />,
+                  <Tag label="Archived" variant="solid" tone="info" removeHref="#status" disabled />,
+                ]}
+              />,
+              <Inline
+                items={[
+                  <Tag label="Wholesale" variant="solid" tone="purple" />,
+                  <Tag label="District 3" variant="solid" tone="teal" />,
+                  <Tag label="Gift buyer" variant="solid" tone="pink" />,
+                ]}
+              />,
+              <Inline
+                items={[
+                  <Tag label="Regular" variant="solid" tone="positive" size="small" />,
+                  <Tag label="Unpaid" variant="solid" tone="danger" size="small" />,
+                  <Tag label="Wholesale" size="small" />,
+                ]}
+              />,
+            ]}
+          />
+        ),
+      },
+      {
         id: 'identity',
         name: 'Avatar and code',
         description: 'Stable fallbacks for people and exact machine-readable values.',

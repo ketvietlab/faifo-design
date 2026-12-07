@@ -8,6 +8,17 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## Unreleased
+
+### Tags can be solid, toned and small
+
+`Tag` accepts `variant="solid"` with a `tone` (`neutral`, `info`, `positive`, `warning`,
+`danger`): a filled tag with a white label, for a category the reader has to spot, such as a
+customer label. Three more fills carry no meaning and only tell categories apart: `purple`,
+`teal` and `pink` (the `TagHue` type). The fills are the new `--faifo-tag-solid-*` tokens and
+keep at least 4.5:1 under the label in both colour schemes. `size="small"` fits a tag into a list row. An outline tag is
+unchanged and takes no tone.
+
 ## 0.5.0
 
 ### Picture grids reorder through a Move handle

@@ -26,6 +26,7 @@ export type {
   TextProps,
   TextVariant,
   BadgeProps,
+  TagHue,
   TagProps,
   AvatarProps,
 } from './primitives/status/index.tsx'
