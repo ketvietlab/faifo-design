@@ -8,7 +8,7 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
-## Unreleased
+## 0.5.3
 
 ### FullScreenPage holds an application's own screen
 
