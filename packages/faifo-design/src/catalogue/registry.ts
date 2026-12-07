@@ -164,6 +164,7 @@ export const componentRegistry: readonly ComponentRegistration[] = [
   entry('Dock', 'Overlays', 'patterns/dock', 'patterns', 'dock'),
   entry('DockRegion', 'Layout', 'patterns/dock', 'patterns', 'dock'),
   entry('EmbeddedPage', 'Layout', 'patterns/embedded-page', 'application-structure', 'embedded-page'),
+  entry('FullScreenPage', 'Layout', 'patterns/full-screen-page', 'application-structure', 'full-screen-page'),
   entry('Pipeline', 'Data display', 'patterns/pipeline', 'patterns', 'pipeline'),
   entry('SettingsDirectory', 'Page recipes', 'patterns/settings-directory', 'patterns', 'settings-directory'),
   entry('RecordForm', 'Forms', 'patterns/record-form', 'patterns', 'record-form'),

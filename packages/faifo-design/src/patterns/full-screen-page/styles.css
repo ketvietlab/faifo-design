@@ -1,0 +1,51 @@
+@layer faifo.app {
+  /*
+   * A shell holding a full-screen page is exactly one viewport high, so its last grid row gives the
+   * main column a definite height: whatever the top bar and the location bar leave, whatever their
+   * height (the location bar is taller on touch screens than the top bar token). The page is the
+   * main column's child, or its grandchild through a host content slot.
+   */
+  :where([data-faifo-design])
+  [data-ui="app-shell"][data-mode="viewport"]:has(
+    > [data-ui="app-main"] > [data-ui="full-screen-page"],
+    > [data-ui="app-main"] > * > [data-ui="full-screen-page"]
+  ) {
+    block-size: 100dvh;
+    min-block-size: 0;
+  }
+
+  /* The main column stacks the location bar over the page and never grows past its row. */
+  :where([data-faifo-design])
+  [data-ui="app-main"]:has(> [data-ui="full-screen-page"], > * > [data-ui="full-screen-page"]) {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  /* A host content slot between the main column and the page passes the height on. */
+  :where([data-faifo-design]) [data-ui="app-main"] > :has(> [data-ui="full-screen-page"]) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  /* The page takes the rest; the application's regions scroll inside it, never the document. */
+  :where([data-faifo-design]) [data-ui="full-screen-page"] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+    overflow: hidden;
+    background: var(--faifo-page-bg);
+  }
+
+  :where([data-faifo-design]) [data-ui="full-screen-page-body"] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+}

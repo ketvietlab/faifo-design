@@ -8,6 +8,18 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## 0.5.3
+
+### FullScreenPage holds an application's own screen
+
+`FullScreenPage({ title, body })` shows an application's own screen, such as a chat inbox, edge
+to edge below the location bar. A viewport-mode `AppShell` holding it is exactly one viewport
+high and its main column a flex column with a definite height, so the page takes what the top bar
+and the location bar leave, whatever their height, and the document never scrolls; the regions in
+`body` scroll inside. A host content slot between the main column and the page passes the height
+on. Hooks `full-screen-page` and `full-screen-page-body`; `faifo-design/html` and
+`faifo-design/react` export it. Shells without one are unchanged.
+
 ## 0.5.2
 
 ### TagAdd closes a row of tags

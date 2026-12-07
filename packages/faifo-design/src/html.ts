@@ -55,6 +55,7 @@ import * as markdown from './content/markdown/index.tsx'
 import * as peek from './patterns/peek/index.tsx'
 import * as dock from './patterns/dock/index.tsx'
 import * as embeddedPage from './patterns/embedded-page/index.tsx'
+import * as fullScreenPage from './patterns/full-screen-page/index.tsx'
 import * as pipeline from './patterns/pipeline/index.tsx'
 import * as settingsDirectory from './patterns/settings-directory/index.tsx'
 import * as recordForm from './patterns/record-form/index.tsx'
@@ -205,6 +206,7 @@ export const PeekLayout = render(peek.PeekLayout)
 export const Dock = render(dock.Dock)
 export const DockRegion = render(dock.DockRegion)
 export const EmbeddedPage = render(embeddedPage.EmbeddedPage)
+export const FullScreenPage = render(fullScreenPage.FullScreenPage)
 export const Pipeline = render(pipeline.Pipeline)
 export const SettingsDirectory = render(settingsDirectory.SettingsDirectory)
 export const FormActions = render(recordForm.FormActions)

@@ -50,6 +50,7 @@ import { MermaidDiagram } from '../content/markdown/index.tsx'
 import { ModalSheet } from '../patterns/modal-sheet.tsx'
 import { Peek, PeekLayout } from '../patterns/peek/index.tsx'
 import { EmbeddedPage } from '../patterns/embedded-page/index.tsx'
+import { FullScreenPage } from '../patterns/full-screen-page/index.tsx'
 import { SettingsDirectory } from '../patterns/settings-directory/index.tsx'
 import { Dock, DockRegion } from '../patterns/dock/index.tsx'
 import { Pipeline } from '../patterns/pipeline.tsx'
@@ -1338,6 +1339,20 @@ export const componentGroups: readonly ComponentGroup[] = [
         description:
           'A page served by another site shown as the whole screen, edge to edge below the top bar, such as a product introduction for an app the company has not bought. Sandboxed, with a visually hidden heading; the host chooses the URL.',
         render: () => <EmbeddedPage src="https://example.com/" title="Example website" />,
+      },
+      {
+        id: 'full-screen-page',
+        name: 'Full-screen page',
+        description:
+          "An application's own screen, such as a chat inbox, edge to edge below the location bar. The shell becomes one viewport high and the page takes what its bars leave, so the document never scrolls and the screen's regions scroll inside. Has a visually hidden heading.",
+        render: () => (
+          <FullScreenPage
+            title="Inbox"
+            body={
+              <EmptyState title="No conversation selected" message="Pick a conversation to read it here." />
+            }
+          />
+        ),
       },
       {
         id: 'app-shell',
