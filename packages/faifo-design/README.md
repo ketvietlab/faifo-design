@@ -952,6 +952,21 @@ never top navigation) and sends `strict-origin-when-cross-origin` referrers. The
 validates the URL: another origin, over https. The embedded site must allow framing by the suite's
 origin (`frame-ancestors`); a refused frame shows the browser's own error. Specimen `embedded-page`.
 
+### Full-screen page
+
+`FullScreenPage({ title, body })` shows an application's own screen as the whole screen, edge to edge
+below the shell's location bar: for example a chat inbox with a conversation list, a thread and a
+composer. It renders a section with a visually hidden level-one heading (`title`) and a
+`full-screen-page-body` flex column holding `body`. A viewport-mode `AppShell` holding it becomes
+exactly `100dvh` high, so its last grid row gives the main column a definite height: what the top bar
+and the location bar leave, whatever their height (the location bar is taller on touch screens than
+`--faifo-app-topbar-height`). The main column is a flex column that hides overflow, and the page takes
+the rest with `flex: 1` and `min-block-size: 0`, so the document never scrolls; the regions inside
+`body` scroll themselves. The page is the main column's child or grandchild: a host content slot
+between them gets the flex sizing from the design system, and the host drops that slot's own padding
+for it, as it does for an embedded page. A shell with a right rail is not supported. Specimen
+`full-screen-page`.
+
 ### Peek beside a spatial view
 
 `Peek` is a non-modal summary of one record docked beside the view it came from, inside a
