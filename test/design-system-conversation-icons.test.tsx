@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { renderToString } from '@ketvietlab/ketjs-view'
 import { Icon, type IconName } from '../packages/faifo-design/src/primitives/icon/index.js'
 
-// The commands of a message thread and its composer, named as Lucide names them.
+// The commands of a message thread, its composer and its header, named as Lucide names them.
 const conversation: Partial<Record<IconName, string>> = {
   ellipsis: 'more',
   tag: 'tag',
@@ -17,6 +17,10 @@ const conversation: Partial<Record<IconName, string>> = {
   sticker: 'sticker',
   send: 'send',
   reply: 'mail-reply',
+  // No Porto Faifo drawing of these yet: each borrows the nearest symbol by meaning.
+  radio: 'radio-tower',
+  'user-round': 'user',
+  'sun-moon': 'contrast',
 }
 
 test('design system: conversation symbols come from Porto Faifo Symbols at every optical size', () => {

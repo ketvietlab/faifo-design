@@ -28,11 +28,14 @@ titled by `label`; `showLabel` shows the label beside it. `size="small"` matches
 and `disabled` renders a disabled button, never a live link. It has hover, open and disabled
 styles and the shared focus ring, and `faifo-design/html` renders it as `TagAdd`.
 
-### Eleven more symbols for message threads
+### Fourteen more symbols for message threads
 
 `Icon` gains `send`, `reply`, `paperclip`, `smile`, `sticker`, `check-check`, `pin`, `tag`,
-`mail`, `panel-right` and `ellipsis`, drawn from Porto Faifo Symbols at the revision already
-bundled (16, 20 and 24 px, Regular). No existing name changes.
+`mail`, `panel-right`, `ellipsis`, `radio`, `user-round` and `sun-moon`, drawn from Porto
+Faifo Symbols at the revision already bundled (16, 20 and 24 px, Regular). Porto Faifo has no
+drawing of the last three yet, so they borrow the nearest symbol by meaning: `radio` draws
+`radio-tower`, `user-round` draws `user` and `sun-moon` draws `contrast`. No existing name
+changes.
 
 ## 0.5.0
 

@@ -134,7 +134,7 @@ export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): TemplateRes
         </Row>
         <Row
           label="Conversation symbols"
-          detail="Commands of a message thread and its composer, at the 16px size of a command button."
+          detail="Commands of a message thread, its composer and its header, at the 16px size of a command button."
         >
           <Inline
             gap="column"
@@ -150,6 +150,9 @@ export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): TemplateRes
               <Icon name="mail" size="small" label="Email" />,
               <Icon name="panel-right" size="small" label="Details panel" />,
               <Icon name="ellipsis" size="small" label="More actions" />,
+              <Icon name="radio" size="small" label="Channel" />,
+              <Icon name="user-round" size="small" label="Assignee" />,
+              <Icon name="sun-moon" size="small" label="Colour scheme" />,
             ]}
           />
         </Row>
