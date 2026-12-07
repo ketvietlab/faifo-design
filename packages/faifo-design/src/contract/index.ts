@@ -56,6 +56,7 @@ import { HOOKS as helpDrawerHooks } from '../patterns/help-drawer/index.tsx'
 import { HOOKS as markdownHooks } from '../content/markdown/index.tsx'
 import { HOOKS as peekHooks } from '../patterns/peek/index.tsx'
 import { HOOKS as embeddedPageHooks } from '../patterns/embedded-page/index.tsx'
+import { HOOKS as fullScreenPageHooks } from '../patterns/full-screen-page/index.tsx'
 import { HOOKS as settingsDirectoryHooks } from '../patterns/settings-directory/index.tsx'
 import { HOOKS as dockHooks } from '../patterns/dock/index.tsx'
 import { HOOKS as pipelineHooks } from '../patterns/pipeline/index.tsx'
@@ -120,6 +121,7 @@ const GROUPS = {
   markdown: markdownHooks,
   peek: peekHooks,
   embeddedPage: embeddedPageHooks,
+  fullScreenPage: fullScreenPageHooks,
   settingsDirectory: settingsDirectoryHooks,
   dock: dockHooks,
   pipeline: pipelineHooks,

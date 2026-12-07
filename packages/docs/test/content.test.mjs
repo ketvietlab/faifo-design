@@ -150,7 +150,7 @@ test('the application island can start every island the site registers for examp
 
 test('every full-page specimen uses a wide stage wherever it is shown', () => {
   const pageLayout =
-    /<(?:AppShell|DemoShell|Page|ListPage|RecordPage|WorkspacePage|FormPage|DashboardPage|BoardPage|EmbeddedPage|PeekLayout)\b/u
+    /<(?:AppShell|DemoShell|Page|ListPage|RecordPage|WorkspacePage|FormPage|DashboardPage|BoardPage|EmbeddedPage|FullScreenPage|PeekLayout)\b/u
   const missingWide = site.components.flatMap((page) =>
     page.demos
       .filter((demo) => pageLayout.test(demo.code) && demo.stage !== 'wide')
