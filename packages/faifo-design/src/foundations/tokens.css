@@ -252,6 +252,17 @@
     --faifo-danger-border: light-dark(#fecdca, var(--faifo-ref-danger-border));
     /* Small status text needs AA contrast over tinted dark surfaces. */
     --faifo-badge-danger-text: light-dark(var(--faifo-danger), var(--faifo-ref-danger-hover));
+    /* Solid tag fills keep at least 4.5:1 under the white label in both schemes.
+       Dark fills are lifted so the tag still separates from a dark surface. */
+    --faifo-tag-solid-neutral: light-dark(#5a5c5e, #626b78);
+    --faifo-tag-solid-info: light-dark(#1238db, #365fd6);
+    --faifo-tag-solid-positive: light-dark(#1d5d3b, #1f7a4c);
+    --faifo-tag-solid-warning: light-dark(#8b5c12, #9a6410);
+    --faifo-tag-solid-danger: light-dark(#b42318, #c8352a);
+    --faifo-tag-solid-purple: light-dark(#6a3fb5, #7d56cf);
+    --faifo-tag-solid-teal: light-dark(#0f6672, #137886);
+    --faifo-tag-solid-pink: light-dark(#a8286f, #bf3a86);
+    --faifo-tag-solid-ink: var(--faifo-ref-white);
     --faifo-info: light-dark(#1238db, var(--faifo-ref-info));
     --faifo-info-bg: light-dark(#edf2ff, var(--faifo-ref-info-bg));
     --faifo-info-border: light-dark(#c2d1ff, var(--faifo-ref-info-border));
