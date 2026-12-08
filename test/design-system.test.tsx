@@ -2863,7 +2863,7 @@ test('design system: catalogue renders every registered specimen', () => {
 
 test('design system: governance connects public components to owners and specimens', () => {
   const names = componentRegistry.map((component) => component.name)
-  assert.equal(names.length, 163)
+  assert.equal(names.length, 164)
   assert.equal(new Set(names).size, names.length)
   const examples = new Set(componentGroups.flatMap((group) => group.examples.map((example) => example.id)))
   assert.deepEqual(
@@ -2901,8 +2901,8 @@ test('design system: density, layer, focus, motion and container tokens are cont
 })
 
 test('design system: inventory classifies every public export', () => {
-  assert.equal(designSystemInventory.summary.publicExports, 410)
-  assert.equal(designSystemInventory.summary.runtimeExports, 186)
+  assert.equal(designSystemInventory.summary.publicExports, 414)
+  assert.equal(designSystemInventory.summary.runtimeExports, 187)
   assert.equal(designSystemInventory.summary.plannedComponents, 0)
   // A consumer inventories its own compatibility layer; this repository holds only the public package.
   assert.equal(designSystemInventory.summary.compatibilityModules, 0)

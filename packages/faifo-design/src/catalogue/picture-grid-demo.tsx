@@ -1,8 +1,9 @@
 import { signal } from '@ketvietlab/ketjs-view'
 import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
 import { DropZone } from '../forms/upload/index.tsx'
-import type { DropZonePictureItem } from '../forms/upload/index.tsx'
+import type { DropZonePictureItem, DropZoneRejectedFile } from '../forms/upload/index.tsx'
 import { lightboxDemoConfig } from '../interactions/lightbox/demo.ts'
+import { Notice } from '../primitives/feedback/index.tsx'
 
 const [front, back, detail] = lightboxDemoConfig.items
 const sample: readonly DropZonePictureItem[] = [
@@ -18,6 +19,16 @@ const sample: readonly DropZonePictureItem[] = [
   { id: 'detail', name: 'Collar detail.jpg', thumbnailSrc: detail.src, status: 'uploading' },
   { id: 'zip', name: 'Side zip.jpg', status: 'error', error: 'Connection interrupted. Try again.' },
 ]
+
+const rejectionReasons: Record<DropZoneRejectedFile['reason'], string> = {
+  type: 'not a PNG or JPEG image',
+  size: 'larger than 2 MB',
+  limit: 'over the limit of four pictures',
+}
+
+/** One line per file the partial gallery left out, in the order they were chosen. */
+const rejectionMessage = (rejected: readonly DropZoneRejectedFile[]): string =>
+  rejected.map(({ file, reason }) => `${file.name}: ${rejectionReasons[reason]}.`).join(' ')
 
 export const pictureGridDemo = (props: IslandProps): IslandController => {
   const id = String(props.id)
@@ -35,7 +46,9 @@ export const pictureGridDemo = (props: IslandProps): IslandController => {
       ),
     }
   }
-  const items = signal<readonly DropZonePictureItem[]>(props.empty ? [] : sample)
+  const partial = props.partial === true
+  const items = signal<readonly DropZonePictureItem[]>(props.empty || partial ? [] : sample)
+  const rejected = signal<readonly DropZoneRejectedFile[]>([])
   const localUrls = new Map<string, string>()
   const replaceId = `${id}-replace`
   let replacing: string | null = null
@@ -60,11 +73,15 @@ export const pictureGridDemo = (props: IslandProps): IslandController => {
         <DropZone
           id={id}
           name={id}
-          label={props.empty ? 'Empty gallery' : 'Product gallery'}
+          label={partial ? 'Partial gallery' : props.empty ? 'Empty gallery' : 'Product gallery'}
           variant="picture-grid"
           items={items()}
           multiple
-          maxItems={6}
+          maxItems={partial ? 4 : 6}
+          accept={partial ? 'image/png,image/jpeg' : undefined}
+          maxFileSize={partial ? 2 * 1024 * 1024 : undefined}
+          partial={partial}
+          onRejected={partial ? (files) => rejected.set(files) : undefined}
           onFiles={(files) =>
             items.set([...items(), ...files.map((file) => localPicture(`local-${++nextId}`, file))])
           }
@@ -89,8 +106,21 @@ export const pictureGridDemo = (props: IslandProps): IslandController => {
               ),
             )
           }
-          help="Choose or drop images. Up to six files. Changes stay in this demo."
+          help={
+            partial
+              ? 'Choose or drop PNG or JPEG images up to 2 MB, four at most. Valid files are added; the rest are listed. Changes stay in this demo.'
+              : 'Choose or drop images. Up to six files. Changes stay in this demo.'
+          }
         />
+        {rejected().length > 0 && (
+          <Notice
+            tone="warning"
+            title={
+              rejected().length === 1 ? 'One file was not added' : `${rejected().length} files were not added`
+            }
+            message={rejectionMessage(rejected())}
+          />
+        )}
         <input
           id={replaceId}
           type="file"

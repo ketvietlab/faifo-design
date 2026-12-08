@@ -140,6 +140,17 @@
     overflow-wrap: anywhere;
   }
 
+  :where([data-faifo-design]) [data-ui="upload-validation"] {
+    color: var(--faifo-badge-danger-text);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    overflow-wrap: anywhere;
+  }
+
+  :where([data-faifo-design]) [data-ui="upload-validation"]:empty {
+    display: none;
+  }
+
   :where([data-faifo-design]) [data-ui="picture-grid-status"] > [role="status"]:empty {
     position: absolute;
   }

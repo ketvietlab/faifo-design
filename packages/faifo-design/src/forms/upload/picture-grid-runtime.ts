@@ -20,14 +20,69 @@ export const matchesPictureAccept = (file: Pick<File, 'name' | 'type'>, accept: 
   )
 }
 
+/** Why a selected or dropped file was not taken. */
+export type UploadRejection = 'type' | 'size' | 'limit'
+
+const tooLarge = (file: { size?: number }, maxFileSize: number | undefined): boolean =>
+  maxFileSize !== undefined && Number.isFinite(maxFileSize) && (file.size ?? 0) > maxFileSize
+
 export const pictureSelectionError = (
-  files: readonly Pick<File, 'name' | 'type'>[],
+  files: readonly (Pick<File, 'name' | 'type'> & { size?: number })[],
   accept: string,
   remaining: number,
   multiple: boolean,
-): 'limit' | 'type' | null => {
+  maxFileSize?: number,
+): UploadRejection | null => {
   if (files.length > Math.min(remaining, multiple ? Infinity : 1)) return 'limit'
-  return files.some((file) => !matchesPictureAccept(file, accept)) ? 'type' : null
+  if (files.some((file) => !matchesPictureAccept(file, accept))) return 'type'
+  return files.some((file) => tooLarge(file, maxFileSize)) ? 'size' : null
+}
+
+export type UploadSelectionRules = {
+  /** The `accept` list of the picker; empty takes every type. */
+  accept?: string
+  /** How many more files fit; omitted means no limit. */
+  remaining?: number
+  /** False takes at most one file. */
+  multiple?: boolean
+  /** The largest file size in bytes; omitted means no limit. */
+  maxFileSize?: number
+}
+
+/**
+ * Sorts one selection or drop file by file, in the order it was given: a file of a type `accept`
+ * does not list is rejected as `type`, one larger than `maxFileSize` as `size`, and a valid file
+ * once `remaining` (or one, without `multiple`) are taken as `limit`.
+ */
+export function sortUploadFiles<T extends Pick<File, 'name' | 'type'> & { size?: number }>(
+  files: readonly T[],
+  rules: UploadSelectionRules = {},
+): { accepted: T[]; rejected: { file: T; reason: UploadRejection }[] } {
+  const remaining = rules.remaining ?? Infinity
+  const capacity = Math.max(0, Math.min(remaining, rules.multiple === false ? 1 : Infinity))
+  const accepted: T[] = []
+  const rejected: { file: T; reason: UploadRejection }[] = []
+  for (const file of files) {
+    const reason: UploadRejection | null = !matchesPictureAccept(file, rules.accept ?? '')
+      ? 'type'
+      : tooLarge(file, rules.maxFileSize)
+        ? 'size'
+        : accepted.length >= capacity
+          ? 'limit'
+          : null
+    if (reason) rejected.push({ file, reason })
+    else accepted.push(file)
+  }
+  return { accepted, rejected }
+}
+
+/** A FileList of these files, for a native picker that keeps only part of a selection. */
+export function uploadFileList(files: readonly File[]): FileList {
+  const Transfer = (globalThis as { DataTransfer?: typeof DataTransfer }).DataTransfer
+  if (!Transfer) return files as unknown as FileList
+  const transfer = new Transfer()
+  for (const file of files) transfer.items.add(file)
+  return transfer.files
 }
 
 export const droppedPictures = (event: DragEvent): boolean =>
@@ -36,7 +91,10 @@ export const droppedPictures = (event: DragEvent): boolean =>
 export const gridPicker = (grid: Element): HTMLInputElement | null => grid.querySelector(pickerSelector)
 
 export function showPictureSelectionError(input: HTMLInputElement, message: string): void {
-  const error = input.closest(gridSelector)?.querySelector('[data-ui="picture-grid-validation"]')
+  // A picture grid holds its message line; a plain upload holds it beside the input.
+  const error = (input.closest(gridSelector) ?? input.parentElement)?.querySelector(
+    '[data-ui="picture-grid-validation"], [data-ui="upload-validation"]',
+  )
   if (!error) return
   if (error.textContent !== message) error.textContent = message
   if (message) input.setAttribute('aria-invalid', 'true')
