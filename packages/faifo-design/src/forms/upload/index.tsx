@@ -4,7 +4,15 @@ import type { FieldIssue } from '../shared.tsx'
 import { pictureGridControl } from './picture-grid.tsx'
 import type { DropZonePictureGridProps } from './picture-grid.tsx'
 
-export type { DropZonePictureAction, DropZonePictureItem, DropZonePictureLabels } from './picture-grid.tsx'
+export type {
+  DropZonePictureAction,
+  DropZonePictureItem,
+  DropZonePictureLabels,
+  DropZoneRejectedFile,
+  UploadRejection,
+  UploadSelectionRules,
+} from './picture-grid.tsx'
+export { sortUploadFiles } from './picture-grid.tsx'
 
 export const HOOKS = [
   'file-upload',

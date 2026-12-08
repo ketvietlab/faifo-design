@@ -124,6 +124,9 @@ export type {
   DropZonePictureItem,
   DropZonePictureLabels,
   DropZoneProps,
+  DropZoneRejectedFile,
+  UploadRejection,
+  UploadSelectionRules,
   FileUploadProps,
 } from '../forms/upload/index.tsx'
 export { RelationPicker } from '../forms/relation-picker/index.tsx'

@@ -3840,6 +3840,12 @@ export const componentGroups: readonly ComponentGroup[] = [
               ),
               trustedMarkup(
                 renderIsland('design-system.picture-grid-demo', pictureGridDemo, {
+                  id: 'catalogue-gallery-partial',
+                  partial: true,
+                }),
+              ),
+              trustedMarkup(
+                renderIsland('design-system.picture-grid-demo', pictureGridDemo, {
                   id: 'catalogue-gallery-read-only',
                   readOnly: true,
                 }),

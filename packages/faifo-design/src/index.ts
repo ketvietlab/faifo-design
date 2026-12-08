@@ -226,12 +226,15 @@ export type {
   DateRangePickerProps,
   TemporalProps,
 } from './forms/date-time/index.tsx'
-export { DropZone, FileUpload, ImageDropZone } from './forms/upload/index.tsx'
+export { DropZone, FileUpload, ImageDropZone, sortUploadFiles } from './forms/upload/index.tsx'
 export type {
   DropZonePictureAction,
   DropZonePictureItem,
   DropZonePictureLabels,
   DropZoneProps,
+  DropZoneRejectedFile,
+  UploadRejection,
+  UploadSelectionRules,
   FileUploadProps,
 } from './forms/upload/index.tsx'
 export { RelationPicker } from './forms/relation-picker/index.tsx'

@@ -8,6 +8,21 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## Unreleased
+
+### DropZone picture grid takes part of a batch
+
+`<DropZone variant="picture-grid" partial />` keeps the valid files of a selection or drop in the
+order chosen and leaves out each file that fails `accept`, is larger than the new `maxFileSize` or
+does not fit under `maxItems`, instead of rejecting the whole batch. `onRejected(rejected)` runs
+once per batch, before `onFiles`, with `{ file, reason }` for each file left out (`type`, `size` or
+`limit`), or an empty array; without it the grid announces the new `skipped` label. `accept` still
+reaches the native input, so the system file picker keeps its filter, and in native form mode the
+input keeps only the taken files. `maxFileSize` also applies without `partial`, rejecting the batch
+with the new `tooLarge` label. `sortUploadFiles` exports the same file-by-file check, with the types
+`DropZoneRejectedFile`, `UploadRejection` and `UploadSelectionRules`. Grids without `partial` and
+`maxFileSize` behave as before.
+
 ## 0.5.3
 
 ### FullScreenPage holds an application's own screen

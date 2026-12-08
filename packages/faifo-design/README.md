@@ -1216,6 +1216,17 @@ native input. Use it to submit the file with a separate form. Omit it to use the
   to accept at most one file per selection. At capacity the picker remains focusable for
   its limit notice. `required` applies to the native input while `items` is empty. A host
   using `onFiles` validates upload completion and saved state in its own save flow.
+- `maxFileSize` sets the largest file in bytes; a larger file fails validation like a wrong type.
+- Set `partial` to take the valid files of a batch instead of rejecting it together. The grid
+  keeps the valid files in the order chosen and leaves out each file that fails `accept`, is
+  larger than `maxFileSize` or does not fit the remaining capacity, for the picker and drops
+  alike. `accept` still reaches the native input, so the system file picker keeps its filter.
+  `onRejected(rejected)` runs once per batch, before `onFiles`, with `{ file, reason }` for each
+  file left out (`reason` is `type`, `size` or `limit`) and an empty array when every file was
+  taken, so the host can show and clear a `Notice` that names each file. Without `onRejected`
+  the grid announces the `skipped` label. In native form mode the input keeps only the taken
+  files. `sortUploadFiles(files, { accept, remaining, multiple, maxFileSize })` is the same
+  file-by-file check for a host that handles a `FileUpload` or plain `DropZone` itself.
 - Set `readOnly` to show the pictures without the Add tile, native picker or file drops.
   Preview and any item actions supplied by the host remain available. The field label is
   rendered as a span with ID `<id>-label`, which names the group through `aria-labelledby`.
