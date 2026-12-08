@@ -10,6 +10,13 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### FaifoTable selection boxes follow the selection
+
+The row boxes and the select-all box of a `FaifoTable` with `selection` now get their `checked`
+property from the current selection on every change. The `checked` binding only wrote the
+attribute, which stops driving a box once the user has ticked it, so a selection cleared while its
+rows stayed (a new sort, a search, history navigation) left the boxes ticked.
+
 ### DropZone picture grid takes part of a batch
 
 `<DropZone variant="picture-grid" partial />` keeps the valid files of a selection or drop in the

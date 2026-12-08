@@ -295,6 +295,37 @@ test('FaifoTable keeps selection when callbacks change and applies the next conf
   }
 })
 
+test('FaifoTable writes the checked property of its selection boxes from the selection', async () => {
+  const dom = browser()
+  try {
+    const host = dom.host()
+    const handle = html.mountFaifoTable(host, { id: 'orders', config: tableConfig })
+    const rowBoxes = () => [...host.querySelectorAll<HTMLInputElement>('[data-ui="ft-row-select"]')]
+    const selectAll = () => host.querySelector<HTMLInputElement>('[data-ui="ft-select-all"]')
+    assert.ok(rowBoxes().length > 1)
+    // A user tick toggles the live property, which stops following the attribute.
+    const first = rowBoxes()[0]
+    first.checked = true
+    first.dispatchEvent(new dom.window.Event('click', { bubbles: true }))
+    await setImmediate()
+    assert.equal(rowBoxes()[0].checked, true)
+    // The selection is emptied from outside the box: select all, then select none.
+    selectAll()?.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    await setImmediate()
+    selectAll()?.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    await setImmediate()
+    assert.ok(rowBoxes().length > 1, 'the rows are still there')
+    assert.deepEqual(
+      rowBoxes().map((box) => box.checked),
+      rowBoxes().map(() => false),
+    )
+    assert.equal(selectAll()?.checked, false)
+    handle.destroy()
+  } finally {
+    dom.restore()
+  }
+})
+
 test('destroy during a SearchFilter apply abort leaves the host available for reuse', () => {
   const dom = browser()
   try {

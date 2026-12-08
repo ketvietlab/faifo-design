@@ -1037,11 +1037,28 @@ export function createFaifoTableView(
     mount: ({ root, lifetime }) => {
       const stop = effect(() => {
         const visible = visibleRows()
-        const selected = visible.filter(isSelected).length
+        const selectedCount = visible.filter(isSelected).length
         const checkbox = (root as unknown as HTMLElement).querySelector<HTMLInputElement>(
           '[data-ui="ft-select-all"]',
         )
-        if (checkbox) checkbox.indeterminate = selected > 0 && selected < visible.length
+        if (checkbox) checkbox.indeterminate = selectedCount > 0 && selectedCount < visible.length
+        // The `checked` binding writes the attribute, which stops driving a box once the
+        // user has toggled it. Write the live property from the selection on every change,
+        // for the select-all box and each row box, so a selection cleared elsewhere
+        // (sort, search, history) cannot leave a ticked box behind.
+        const selectedNow = selected()
+        const syncBoxes = (): void => {
+          const element = root as unknown as HTMLElement
+          const all = element.querySelector<HTMLInputElement>('[data-ui="ft-select-all"]')
+          if (all) all.checked = visible.length > 0 && visible.every(isSelected)
+          for (const box of element.querySelectorAll<HTMLInputElement>('[data-ui="ft-row-select"]')) {
+            const id = box.closest('tr')?.getAttribute('data-row')
+            if (id != null) box.checked = selectedNow.has(id)
+          }
+        }
+        syncBoxes()
+        // Rows patched after this effect runs are covered by the next microtask.
+        queueMicrotask(syncBoxes)
       })
       lifetime.addEventListener('abort', stop, { once: true })
       // "Clear selection" in the bulk bar is a command addressed to the form this
