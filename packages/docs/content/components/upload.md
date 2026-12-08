@@ -31,8 +31,9 @@ actions.
   each file that matches `accept`, fits `maxFileSize` and fits under `maxItems`, in the order
   chosen, and passes the others to `onRejected` with the reason for each. `accept` still filters
   the system file picker. Show the reasons in a `Notice` that names each file, as the partial
-  gallery example does, and clear it when `onRejected` reports an empty list. A host that
-  handles a `FileUpload` or plain `DropZone` itself can call `sortUploadFiles` for the same check.
+  gallery example does, and clear it when `onRejected` reports an empty list. A plain `DropZone`
+  takes the same props for files chosen or dropped on its frame, with `maxItems` counted per batch.
+  A host that handles a `FileUpload` itself can call `sortUploadFiles` for the same check.
 - Pass `onReorder` when readers set the order of the pictures. Each picture gets a Move handle
   beside Preview that drags, or moves with the arrow, Home and End keys. The handler receives
   every item id in the new order. The pictures themselves never drag as files, so dropping one

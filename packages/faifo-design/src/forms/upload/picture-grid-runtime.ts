@@ -91,7 +91,10 @@ export const droppedPictures = (event: DragEvent): boolean =>
 export const gridPicker = (grid: Element): HTMLInputElement | null => grid.querySelector(pickerSelector)
 
 export function showPictureSelectionError(input: HTMLInputElement, message: string): void {
-  const error = input.closest(gridSelector)?.querySelector('[data-ui="picture-grid-validation"]')
+  // A picture grid holds its message line; a plain upload holds it beside the input.
+  const error = (input.closest(gridSelector) ?? input.parentElement)?.querySelector(
+    '[data-ui="picture-grid-validation"], [data-ui="upload-validation"]',
+  )
   if (!error) return
   if (error.textContent !== message) error.textContent = message
   if (message) input.setAttribute('aria-invalid', 'true')

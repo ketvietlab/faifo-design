@@ -20,8 +20,12 @@ once per batch, before `onFiles`, with `{ file, reason }` for each file left out
 reaches the native input, so the system file picker keeps its filter, and in native form mode the
 input keeps only the taken files. `maxFileSize` also applies without `partial`, rejecting the batch
 with the new `tooLarge` label. `sortUploadFiles` exports the same file-by-file check, with the types
-`DropZoneRejectedFile`, `UploadRejection` and `UploadSelectionRules`. Grids without `partial` and
-`maxFileSize` behave as before.
+`DropZoneRejectedFile`, `UploadRejection` and `UploadSelectionRules`. A full `partial` grid
+still accepts a drop so each file is reported as `limit`. A plain `DropZone` takes the same
+`partial`, `maxFileSize`, `onRejected` and `onFiles` for files chosen or dropped on its frame, with
+`maxItems` counted per batch and the new hook `upload-validation` for the `skipped` message. The new
+labels `tooLarge` and `skipped` are optional, so existing `DropZonePictureLabels` objects still
+compile. Uploads without `partial` and `maxFileSize` behave as before.
 
 ## 0.5.3
 

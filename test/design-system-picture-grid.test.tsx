@@ -2,7 +2,12 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createRoot, domHost, renderToStaticString } from '@ketvietlab/ketjs-view'
 import { DropZone, FileUpload, ImageDropZone, sortUploadFiles } from 'faifo-design'
-import type { DropZonePictureItem, DropZoneProps, DropZoneRejectedFile } from 'faifo-design'
+import type {
+  DropZonePictureItem,
+  DropZonePictureLabels,
+  DropZoneProps,
+  DropZoneRejectedFile,
+} from 'faifo-design'
 import {
   droppedPictureIndex,
   movedPictureIds,
@@ -332,6 +337,7 @@ const mountPictureGrid = (props: Partial<DropZoneProps>) => {
   }) as typeof input & { value: string }
   Object.assign(grid, { querySelector: () => input })
   return {
+    grid,
     input: pickerValue,
     validation,
     bubbled,
@@ -446,6 +452,198 @@ for (const route of ['pick', 'drop'] as const) {
     assert.deepEqual(rejected, [[{ file: notes, reason: 'type' }]])
   })
 }
+
+test('a full partial picture grid still takes a drop so it can name each file it leaves out', () => {
+  const front = sized('front.png', 'image/png', 10)
+  const notes = sized('notes.pdf', 'application/pdf', 10)
+  const rejected: DropZoneRejectedFile[][] = []
+  const accepted: File[][] = []
+  const items = [{ id: 'kept', name: 'kept.png' }]
+  const full = mountPictureGrid({
+    items,
+    maxItems: 1,
+    partial: true,
+    onFiles: (files) => accepted.push(files),
+    onRejected: (files) => rejected.push(files),
+  })
+  const dataTransfer = { types: ['Files'], dropEffect: 'none' }
+  full.grid.fire('dragover', {
+    currentTarget: full.grid,
+    dataTransfer,
+    preventDefault: () => {},
+  })
+  assert.equal(dataTransfer.dropEffect, 'copy')
+  full.drop([front, notes])
+  assert.deepEqual(accepted, [])
+  assert.deepEqual(rejected, [
+    [
+      { file: front, reason: 'limit' },
+      { file: notes, reason: 'type' },
+    ],
+  ])
+
+  // Without partial a full grid keeps refusing the drop.
+  const refusing = mountPictureGrid({ items, maxItems: 1 })
+  const refused = { types: ['Files'], dropEffect: 'copy' }
+  refusing.grid.fire('dragover', {
+    currentTarget: refusing.grid,
+    dataTransfer: refused,
+    preventDefault: () => {},
+  })
+  assert.equal(refused.dropEffect, 'none')
+})
+
+/** Mounts a plain DropZone whose native input, which covers the frame, the test drives. */
+const mountPlainDropZone = (props: Partial<DropZoneProps>) => {
+  const container = testDocument.createElement('div')
+  const root = createRoot(domHost(testDocument as never), container as never)
+  root.render(<DropZone {...gallery} {...props} />)
+  const validation = { textContent: '' }
+  const bubbled: Array<{ type: string; files: File[] }> = []
+  const picker = container.querySelectorAll('input')[0]
+  let value = ''
+  const input = Object.assign(picker, {
+    files: [] as File[],
+    disabled: false,
+    hasAttribute: (name: string) => picker.getAttribute(name) !== null,
+    closest: () => null,
+    parentElement: { querySelector: () => validation },
+    dispatchEvent: (event: Event) => {
+      let stopped = false
+      input.fire(event.type, {
+        currentTarget: input,
+        stopPropagation: () => {
+          stopped = true
+        },
+      })
+      if (!stopped && event.bubbles) bubbled.push({ type: event.type, files: [...input.files] })
+    },
+  })
+  const pickerValue = Object.defineProperty(input, 'value', {
+    get: () => value,
+    set: (nextValue: string) => {
+      value = nextValue
+      if (!value) input.files = []
+    },
+  }) as typeof input & { value: string }
+  // The browser fills the covering input the same way for a selection and for a drop onto the frame.
+  const send = (files: File[]) => {
+    pickerValue.value = files.length ? 'selected' : ''
+    input.files = files
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+  }
+  return { html: container.innerHTML, input: pickerValue, validation, bubbled, pick: send, drop: send }
+}
+
+for (const route of ['pick', 'drop'] as const) {
+  test(`a partial plain DropZone takes the valid files of a ${route} and reports the rest`, () => {
+    const front = sized('front.png', 'image/png', 10)
+    const back = sized('back.png', 'image/png', 10)
+    const side = sized('side.png', 'image/png', 10)
+    const notes = sized('notes.pdf', 'application/pdf', 10)
+    const huge = sized('huge.png', 'image/png', 500)
+    const accepted: File[][] = []
+    const rejected: DropZoneRejectedFile[][] = []
+    const zone = mountPlainDropZone({
+      accept: 'image/*',
+      multiple: true,
+      maxItems: 2,
+      maxFileSize: 100,
+      partial: true,
+      onFiles: (files) => accepted.push(files),
+      onRejected: (files) => rejected.push(files),
+    })
+    zone[route]([front, notes])
+    zone[route]([huge, back])
+    zone[route]([side, front, back])
+    zone[route]([notes, huge])
+    assert.deepEqual(accepted, [[front], [back], [side, front]])
+    assert.deepEqual(rejected, [
+      [{ file: notes, reason: 'type' }],
+      [{ file: huge, reason: 'size' }],
+      [{ file: back, reason: 'limit' }],
+      [
+        { file: notes, reason: 'type' },
+        { file: huge, reason: 'size' },
+      ],
+    ])
+    assert.deepEqual(zone.bubbled, [])
+
+    // Native form mode keeps only the taken files and reports once.
+    const nativeRejected: DropZoneRejectedFile[][] = []
+    const native = mountPlainDropZone({
+      accept: 'image/*',
+      multiple: true,
+      partial: true,
+      onRejected: (files) => nativeRejected.push(files),
+    })
+    native[route]([notes, front])
+    assert.deepEqual(native.input.files, [front])
+    assert.deepEqual(native.bubbled, [
+      { type: 'input', files: [front] },
+      { type: 'change', files: [front] },
+    ])
+    assert.deepEqual(nativeRejected, [[{ file: notes, reason: 'type' }]])
+
+    // Without onRejected the zone announces how many files it left out.
+    const quiet = mountPlainDropZone({ accept: 'image/*', multiple: true, partial: true })
+    quiet[route]([notes, front, notes])
+    assert.equal(quiet.validation.textContent, '2 files were not added.')
+    assert.equal(quiet.input.getAttribute('aria-invalid'), 'true')
+  })
+}
+
+test('a partial plain DropZone keeps accept on its input and names its message line', () => {
+  const zone = mountPlainDropZone({ accept: 'image/png', partial: true })
+  assert.match(zone.html, /accept="image\/png"/)
+  assert.match(zone.html, /aria-describedby="product-gallery-selection-error"/)
+  assert.match(zone.html, /data-ui="upload-validation" id="product-gallery-selection-error" role="alert"/)
+})
+
+test('a plain DropZone without partial leaves every file to the application', () => {
+  const front = sized('front.png', 'image/png', 10)
+  const notes = sized('notes.pdf', 'application/pdf', 10)
+  const rejected: DropZoneRejectedFile[][] = []
+  const zone = mountPlainDropZone({
+    accept: 'image/*',
+    multiple: true,
+    maxItems: 1,
+    maxFileSize: 1,
+    onRejected: (files) => rejected.push(files),
+  })
+  zone.pick([front, notes])
+  assert.deepEqual(zone.input.files, [front, notes])
+  assert.deepEqual(zone.bubbled, [
+    { type: 'input', files: [front, notes] },
+    { type: 'change', files: [front, notes] },
+  ])
+  assert.deepEqual(rejected, [])
+  assert.doesNotMatch(zone.html, /upload-validation/)
+})
+
+test('label sets written before tooLarge and skipped still type-check and fall back to defaults', () => {
+  const labels: DropZonePictureLabels = {
+    add: 'Add',
+    full: 'Full',
+    limit: 'Too many',
+    invalidType: 'Wrong type',
+    preview: 'Preview {name}',
+    move: 'Move {name}',
+    moved: '{name} moved',
+    replace: 'Replace {name}',
+    remove: 'Remove {name}',
+    retry: 'Retry {name}',
+    uploading: 'Uploading {name}',
+    pending: 'Uploading',
+    done: 'Done',
+    failed: 'Failed',
+    close: 'Close',
+  }
+  const grid = mountPictureGrid({ labels, maxFileSize: 1 })
+  grid.pick([sized('front.png', 'image/png', 10)])
+  assert.equal(grid.validation.textContent, 'Choose smaller images.')
+})
 
 test('a partial picture grid still hands accept to the system file picker', () => {
   const html = renderToStaticString(

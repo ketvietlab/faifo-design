@@ -1,8 +1,9 @@
 import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { describedBy, FieldFrame, issueFor } from '../shared.tsx'
 import type { FieldIssue } from '../shared.tsx'
-import { pictureGridControl } from './picture-grid.tsx'
-import type { DropZonePictureGridProps } from './picture-grid.tsx'
+import { defaultUploadLabels, pictureGridControl } from './picture-grid.tsx'
+import type { DropZonePictureGridProps, DropZonePictureLabels } from './picture-grid.tsx'
+import { takeUploadFiles, uploadPickerHandlers } from './upload-picker.ts'
 
 export type {
   DropZonePictureAction,
@@ -20,6 +21,7 @@ export const HOOKS = [
   'upload-preview',
   'upload-caption',
   'upload-status',
+  'upload-validation',
   'picture-grid',
   'picture-grid-items',
   'picture-grid-item',
@@ -67,45 +69,83 @@ export type DropZoneProps = FileUploadProps &
     dragging?: boolean
   }
 
-const uploadControl = (props: DropZoneProps, error: string | null, drop: boolean): TemplateResult => (
-  <div
-    data-ui={drop ? 'drop-zone' : 'file-upload'}
-    data-preview={drop && props.preview !== undefined ? 'true' : null}
-    data-drag={drop && props.dragging ? 'true' : null}
-    data-disabled={props.disabled ? 'true' : null}
-  >
-    {drop && props.preview && (
-      <img data-ui="upload-preview" src={props.preview.src} alt={props.preview.alt} />
-    )}
-    {drop && (
-      <span data-ui="upload-caption" aria-hidden="true">
-        {props.label}
-      </span>
-    )}
-    <input
-      data-ui="field-control"
-      id={props.id}
-      type="file"
-      name={props.name}
-      form={props.form}
-      accept={props.accept}
-      multiple={props.multiple === true}
-      required={props.required === true}
-      disabled={props.disabled === true}
-      aria-invalid={error ? 'true' : null}
-      aria-describedby={
-        [describedBy(props.id, props.help, error), props.status !== undefined ? `${props.id}-status` : null]
-          .filter(Boolean)
-          .join(' ') || null
-      }
-    />
-    {props.status !== undefined && (
-      <div data-ui="upload-status" id={`${props.id}-status`}>
-        {props.status}
-      </div>
-    )}
-  </div>
-)
+/**
+ * The handlers of a plain `partial` DropZone. Its native input covers the frame, so a drop lands
+ * on the input and arrives through the same input and change events as a selection.
+ */
+const partialPicker = (props: DropZoneProps) => {
+  const labels = { ...defaultUploadLabels, ...props.labels } as Required<DropZonePictureLabels>
+  const remaining =
+    props.maxItems !== undefined && Number.isFinite(props.maxItems)
+      ? Math.max(0, Math.floor(props.maxItems))
+      : Infinity
+  return uploadPickerHandlers(
+    (input, files) =>
+      takeUploadFiles(input, files, {
+        accept: props.accept ?? '',
+        remaining,
+        multiple: props.multiple === true,
+        maxFileSize: props.maxFileSize,
+        partial: true,
+        labels,
+        onRejected: props.onRejected,
+      }),
+    props.onFiles,
+  )
+}
+
+const uploadControl = (props: DropZoneProps, error: string | null, drop: boolean): TemplateResult => {
+  const partial = drop && props.partial === true
+  const picker = partial ? partialPicker(props) : null
+  const validationId = `${props.id}-selection-error`
+  return (
+    <div
+      data-ui={drop ? 'drop-zone' : 'file-upload'}
+      data-preview={drop && props.preview !== undefined ? 'true' : null}
+      data-drag={drop && props.dragging ? 'true' : null}
+      data-disabled={props.disabled ? 'true' : null}
+    >
+      {drop && props.preview && (
+        <img data-ui="upload-preview" src={props.preview.src} alt={props.preview.alt} />
+      )}
+      {drop && (
+        <span data-ui="upload-caption" aria-hidden="true">
+          {props.label}
+        </span>
+      )}
+      <input
+        data-ui="field-control"
+        id={props.id}
+        type="file"
+        name={props.name}
+        form={props.form}
+        accept={props.accept}
+        multiple={props.multiple === true}
+        required={props.required === true}
+        disabled={props.disabled === true}
+        aria-invalid={error ? 'true' : null}
+        aria-describedby={
+          [
+            describedBy(props.id, props.help, error),
+            partial ? validationId : null,
+            props.status !== undefined ? `${props.id}-status` : null,
+          ]
+            .filter(Boolean)
+            .join(' ') || null
+        }
+        data-field-invalid={partial && error ? 'true' : null}
+        onInput={picker?.onInput}
+        onChange={picker?.onChange}
+      />
+      {props.status !== undefined && (
+        <div data-ui="upload-status" id={`${props.id}-status`}>
+          {props.status}
+        </div>
+      )}
+      {partial && <div data-ui="upload-validation" id={validationId} role="alert" />}
+    </div>
+  )
+}
 
 const renderUpload = (props: DropZoneProps, drop: boolean): TemplateResult => {
   const error = props.error ?? issueFor(props.issues, props.name)
