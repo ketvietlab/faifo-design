@@ -1,9 +1,10 @@
 import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { describedBy, FieldFrame, issueFor } from '../shared.tsx'
 import type { FieldIssue } from '../shared.tsx'
-import { defaultUploadLabels, pictureGridControl } from './picture-grid.tsx'
-import type { DropZonePictureGridProps, DropZonePictureLabels } from './picture-grid.tsx'
-import { takeUploadFiles, uploadPickerHandlers } from './upload-picker.ts'
+import { droppedPictures } from './picture-grid-runtime.ts'
+import { pictureGridControl, uploadLabels } from './picture-grid.tsx'
+import type { DropZonePictureGridProps } from './picture-grid.tsx'
+import { forwardDroppedFiles, takeUploadFiles, uploadPickerHandlers } from './upload-picker.ts'
 
 export type {
   DropZonePictureAction,
@@ -70,28 +71,47 @@ export type DropZoneProps = FileUploadProps &
   }
 
 /**
- * The handlers of a plain `partial` DropZone. Its native input covers the frame, so a drop lands
- * on the input and arrives through the same input and change events as a selection.
+ * The handlers of a plain `partial` DropZone. A selection arrives through the input and change
+ * events. The frame takes a drop itself: a browser refuses several files dropped on a picker
+ * without `multiple` before the input sees them, so the frame sorts the drop the same way.
  */
 const partialPicker = (props: DropZoneProps) => {
-  const labels = { ...defaultUploadLabels, ...props.labels } as Required<DropZonePictureLabels>
+  const labels = uploadLabels(props.labels)
   const remaining =
     props.maxItems !== undefined && Number.isFinite(props.maxItems)
       ? Math.max(0, Math.floor(props.maxItems))
       : Infinity
-  return uploadPickerHandlers(
-    (input, files) =>
-      takeUploadFiles(input, files, {
-        accept: props.accept ?? '',
-        remaining,
-        multiple: props.multiple === true,
-        maxFileSize: props.maxFileSize,
-        partial: true,
-        labels,
-        onRejected: props.onRejected,
-      }),
-    props.onFiles,
-  )
+  const take = (input: HTMLInputElement, files: File[]) =>
+    takeUploadFiles(input, files, {
+      accept: props.accept ?? '',
+      remaining,
+      multiple: props.multiple === true,
+      maxFileSize: props.maxFileSize,
+      partial: true,
+      labels,
+      onRejected: props.onRejected,
+    })
+  const picker = (zone: Element) => zone.querySelector<HTMLInputElement>('input[type="file"]')
+  return {
+    ...uploadPickerHandlers(take, props.onFiles),
+    onDragOver: (event: DragEvent) => {
+      if (!droppedPictures(event)) return
+      event.preventDefault()
+      const input = picker(event.currentTarget as Element)
+      if (event.dataTransfer) event.dataTransfer.dropEffect = !input || input.disabled ? 'none' : 'copy'
+    },
+    onDrop: (event: DragEvent) => {
+      if (!droppedPictures(event)) return
+      event.preventDefault()
+      const input = picker(event.currentTarget as Element)
+      const fileList = event.dataTransfer?.files
+      if (!input || input.disabled || !fileList?.length) return
+      const accepted = take(input, Array.from(fileList))
+      if (!accepted) return
+      if (props.onFiles) props.onFiles(accepted)
+      else forwardDroppedFiles(input, accepted, fileList)
+    },
+  }
 }
 
 const uploadControl = (props: DropZoneProps, error: string | null, drop: boolean): TemplateResult => {
@@ -99,11 +119,14 @@ const uploadControl = (props: DropZoneProps, error: string | null, drop: boolean
   const picker = partial ? partialPicker(props) : null
   const validationId = `${props.id}-selection-error`
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: the native input inside stays the keyboard and assistive control; the frame only takes pointer drops for a partial DropZone.
     <div
       data-ui={drop ? 'drop-zone' : 'file-upload'}
       data-preview={drop && props.preview !== undefined ? 'true' : null}
       data-drag={drop && props.dragging ? 'true' : null}
       data-disabled={props.disabled ? 'true' : null}
+      onDragOver={picker?.onDragOver}
+      onDrop={picker?.onDrop}
     >
       {drop && props.preview && (
         <img data-ui="upload-preview" src={props.preview.src} alt={props.preview.alt} />

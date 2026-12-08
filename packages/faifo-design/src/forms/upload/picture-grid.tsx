@@ -14,7 +14,6 @@ import {
   gridPicker,
   movedPictureIds,
   openPicturePreview,
-  pictureSelectionError,
   rightToLeft,
   settleMovedPicture,
   steppedPictureIndex,
@@ -64,6 +63,19 @@ export type DropZonePictureLabels = {
   done: string
   failed: string
   close: string
+}
+
+/** The labels of an upload, with the default for every label the host leaves out or sets to undefined. */
+export const uploadLabels = (
+  labels: Partial<DropZonePictureLabels> | undefined,
+): Required<DropZonePictureLabels> => {
+  const merged = { ...defaultUploadLabels }
+  for (const [key, value] of Object.entries(labels ?? {}) as [
+    keyof DropZonePictureLabels,
+    string | undefined,
+  ][])
+    if (value !== undefined) merged[key] = value
+  return merged
 }
 
 export const defaultUploadLabels: Required<DropZonePictureLabels> = {
@@ -180,7 +192,7 @@ const pictureStatus = (item: DropZonePictureItem, labels: DropZonePictureLabels)
 
 export function pictureGridControl(props: PictureGridProps, fieldError: string | null): TemplateResult {
   const items = props.items ?? []
-  const labels = { ...defaultUploadLabels, ...props.labels } as Required<DropZonePictureLabels>
+  const labels = uploadLabels(props.labels)
   const maximum =
     props.maxItems !== undefined && Number.isFinite(props.maxItems)
       ? Math.max(0, Math.floor(props.maxItems))

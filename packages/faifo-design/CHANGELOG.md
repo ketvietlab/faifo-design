@@ -14,18 +14,21 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 `<DropZone variant="picture-grid" partial />` keeps the valid files of a selection or drop in the
 order chosen and leaves out each file that fails `accept`, is larger than the new `maxFileSize` or
-does not fit under `maxItems`, instead of rejecting the whole batch. `onRejected(rejected)` runs
+does not fit under `maxItems`, instead of rejecting the whole batch. A file of the wrong type or
+size is reported as `type` or `size` even when no place is left; only a valid file without a place
+is `limit`. `onRejected(rejected)` runs
 once per batch, before `onFiles`, with `{ file, reason }` for each file left out (`type`, `size` or
 `limit`), or an empty array; without it the grid announces the new `skipped` label. `accept` still
 reaches the native input, so the system file picker keeps its filter, and in native form mode the
 input keeps only the taken files. `maxFileSize` also applies without `partial`, rejecting the batch
 with the new `tooLarge` label. `sortUploadFiles` exports the same file-by-file check, with the types
 `DropZoneRejectedFile`, `UploadRejection` and `UploadSelectionRules`. A full `partial` grid
-still accepts a drop so each file is reported as `limit`. A plain `DropZone` takes the same
-`partial`, `maxFileSize`, `onRejected` and `onFiles` for files chosen or dropped on its frame, with
-`maxItems` counted per batch and the new hook `upload-validation` for the `skipped` message. The new
-labels `tooLarge` and `skipped` are optional, so existing `DropZonePictureLabels` objects still
-compile. Uploads without `partial` and `maxFileSize` behave as before.
+still accepts a drop so it can report each file. A plain `DropZone` takes the same `partial`,
+`maxFileSize`, `onRejected` and `onFiles`; with `partial` its frame handles drops itself, so a drop
+of several files on a picker without `multiple` keeps the first valid one. `maxItems` counts per
+batch and the new hook `upload-validation` holds the `skipped` message. The new labels `tooLarge`
+and `skipped` are optional, and one set to `undefined` uses its default, so existing
+`DropZonePictureLabels` objects still compile. Uploads without `partial` and `maxFileSize` behave as before.
 
 ## 0.5.3
 

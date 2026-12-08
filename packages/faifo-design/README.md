@@ -1223,15 +1223,20 @@ native input. Use it to submit the file with a separate form. Omit it to use the
   alike. `accept` still reaches the native input, so the system file picker keeps its filter.
   `onRejected(rejected)` runs once per batch, before `onFiles`, with `{ file, reason }` for each
   file left out (`reason` is `type`, `size` or `limit`) and an empty array when every file was
-  taken, so the host can show and clear a `Notice` that names each file. Without `onRejected`
-  the grid announces the `skipped` label. In native form mode the input keeps only the taken
-  files. A full `partial` grid still takes a drop, so every dropped file is reported as `limit`.
-  `tooLarge` and `skipped` are optional labels with English defaults.
-- A plain `DropZone` takes the same `partial`, `maxFileSize`, `onRejected` and `onFiles`. Its
-  native input covers the frame, so a selection and a drop both arrive through the input; `maxItems`
+  taken, so the host can show and clear a `Notice` that names each file. Each file is checked
+  in turn: a file `accept` does not list is `type` and a larger one is `size`, even when no place
+  is left; only a valid file that finds no place is `limit`. Without `onRejected` the grid
+  announces the `skipped` label. The native input never keeps a file left out: in native form
+  mode it holds only the taken files. A full `partial` grid still takes a drop, so it can report
+  every dropped file. `tooLarge` and `skipped` are optional labels; a label left out or set to
+  `undefined` uses its English default.
+- A plain `DropZone` takes the same `partial`, `maxFileSize`, `onRejected` and `onFiles`. A
+  selection arrives through its native input. With `partial` the frame takes drops itself, since a
+  browser refuses several files dropped on a picker without `multiple` before the input sees them;
+  so without `multiple` it keeps the first valid file of a drop and reports the rest. `maxItems`
   counts the files of one selection or drop, and without `onRejected` the `skipped` label shows
-  in an `upload-validation` line inside the frame. Without `partial` a plain `DropZone` leaves
-  every file to the application as before.
+  in an `upload-validation` line inside the frame. Without `partial` a plain `DropZone` attaches no
+  handlers and leaves every file to the application as before.
   `sortUploadFiles(files, { accept, remaining, multiple, maxFileSize })` is the same
   file-by-file check for a host that handles a `FileUpload` itself.
 - Set `readOnly` to show the pictures without the Add tile, native picker or file drops.
