@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { setImmediate } from 'node:timers/promises'
+import { createRoot, domHost, effect, signal } from '@ketvietlab/ketjs-view'
+import { FaifoTable } from 'faifo-design'
 import * as html from 'faifo-design/html'
 import { parseHTML } from 'linkedom'
 import { htmlExclusions } from '../packages/faifo-design/src/html-exclusions.ts'
@@ -290,6 +292,82 @@ test('FaifoTable keeps selection when callbacks change and applies the next conf
     assert.deepEqual(events, [[String(tableConfig.rows[0][tableConfig.idField])], []])
     assert.equal(host.querySelector('[data-ui="ft-row-select"]'), null)
     handle.destroy()
+  } finally {
+    dom.restore()
+  }
+})
+
+test('FaifoTable writes the checked property of its selection boxes from the selection', async () => {
+  const dom = browser()
+  try {
+    const host = dom.host()
+    const handle = html.mountFaifoTable(host, { id: 'orders', config: tableConfig })
+    const rowBoxes = () => [...host.querySelectorAll<HTMLInputElement>('[data-ui="ft-row-select"]')]
+    const selectAll = () => host.querySelector<HTMLInputElement>('[data-ui="ft-select-all"]')
+    assert.ok(rowBoxes().length > 1)
+    // A user tick toggles the live property, which stops following the attribute.
+    const first = rowBoxes()[0]
+    first.checked = true
+    first.dispatchEvent(new dom.window.Event('click', { bubbles: true }))
+    await setImmediate()
+    assert.equal(rowBoxes()[0].checked, true)
+    // The selection is emptied from outside the box: select all, then select none.
+    selectAll()?.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    await setImmediate()
+    selectAll()?.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    await setImmediate()
+    assert.ok(rowBoxes().length > 1, 'the rows are still there')
+    assert.deepEqual(
+      rowBoxes().map((box) => box.checked),
+      rowBoxes().map(() => false),
+    )
+    assert.equal(selectAll()?.checked, false)
+    handle.destroy()
+  } finally {
+    dom.restore()
+  }
+})
+
+test('a render-pure FaifoTable with selectionState keeps a ticked box and clears it with the selection', async () => {
+  const dom = browser()
+  try {
+    const host = dom.host()
+    const rows = [{ id: 'A' }, { id: 'B' }]
+    const ids = signal<string[]>([])
+    const root = createRoot(domHost(dom.document as never), host as never)
+    // The adopter renders the table again every time its selection changes.
+    const stop = effect(() =>
+      root.render(
+        FaifoTable({
+          rows,
+          id: (row: { id: string }) => row.id,
+          selection: { formId: 'bulk' },
+          selectionState: { ids: ids(), onChange: (next: string[]) => ids.set(next) },
+          columns: [{ key: 'id', label: 'Id', cell: (row: { id: string }) => row.id }],
+          labels: tableConfig.labels,
+        }) as never,
+      ),
+    )
+    const boxes = () => [...host.querySelectorAll<HTMLInputElement>('[data-ui="ft-row-select"]')]
+    // A user tick toggles the live property, then the click reaches the table.
+    boxes()[0].checked = true
+    boxes()[0].dispatchEvent(new dom.window.Event('click', { bubbles: true }))
+    await setImmediate()
+    assert.deepEqual(ids(), ['A'])
+    assert.deepEqual(
+      boxes().map((box) => box.checked),
+      [true, false],
+    )
+    // The selection is emptied from outside while both rows stay.
+    ids.set([])
+    await setImmediate()
+    assert.equal(boxes().length, 2, 'the rows are still there')
+    assert.deepEqual(
+      boxes().map((box) => box.checked),
+      [false, false],
+    )
+    stop()
+    root.dispose()
   } finally {
     dom.restore()
   }

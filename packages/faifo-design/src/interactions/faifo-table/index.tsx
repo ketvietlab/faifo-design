@@ -364,6 +364,25 @@ const updateNodeAt = (
   })
 }
 
+// Tables whose boxes the user has touched without a `mount` to follow them; see watchSelection.
+const watchedTables = new Set<HTMLElement>()
+const syncWatchedTables = (): void => {
+  for (const element of watchedTables) {
+    if (!element.isConnected) {
+      watchedTables.delete(element)
+      continue
+    }
+    for (const box of element.querySelectorAll<HTMLInputElement>('[data-ui="ft-row-select"]'))
+      box.checked = box.closest('tr')?.getAttribute('data-selected') === 'true'
+    const all = element.querySelector<HTMLInputElement>('[data-ui="ft-select-all"]')
+    if (all) all.checked = all.hasAttribute('checked')
+  }
+}
+const syncAfterRender = (template: TemplateResult): TemplateResult => {
+  if (watchedTables.size > 0) queueMicrotask(syncWatchedTables)
+  return template
+}
+
 export function createFaifoTableView(
   props: FaifoTableIslandProps,
   extensions?: FaifoTableExtensions,
@@ -670,6 +689,39 @@ export function createFaifoTableView(
     return emphasis === 'group' || emphasis === 'total' ? emphasis : null
   }
 
+  // The `checked` binding writes the attribute, which stops driving a box once the user has
+  // ticked it. Write the live property (and the select-all state) from the selection so a
+  // selection cleared elsewhere (sort, search, history) cannot leave a ticked box behind.
+  const syncSelectionBoxes = (element: HTMLElement): void => {
+    const visible = visibleRows()
+    const ids = selected()
+    const apply = (): void => {
+      const all = element.querySelector<HTMLInputElement>('[data-ui="ft-select-all"]')
+      if (all) {
+        const count = visible.filter(isSelected).length
+        all.checked = visible.length > 0 && count === visible.length
+        all.indeterminate = count > 0 && count < visible.length
+      }
+      for (const box of element.querySelectorAll<HTMLInputElement>('[data-ui="ft-row-select"]')) {
+        const id = box.closest('tr')?.getAttribute('data-row')
+        if (id != null) box.checked = ids.has(id)
+      }
+    }
+    apply()
+    // Rows patched after this runs are covered by the next microtask.
+    queueMicrotask(apply)
+  }
+  // A render-pure table has no `mount`, and every render builds a new view, so no effect can
+  // follow its selection. It registers its element the first time the user touches a box (the
+  // only way a box can drift); each later render of any table reads the applied selection back
+  // from the patched `data-selected` / `checked` attributes and writes it to the properties.
+  const watchSelection = (event: Event): void => {
+    const origin =
+      event.currentTarget instanceof Element ? event.currentTarget : (event.target as Element | null)
+    const element = origin?.closest?.<HTMLElement>('[data-ui="faifo-table"]')
+    if (element) watchedTables.add(element)
+  }
+
   const tableRow = (row: FaifoTableRow): TemplateResult => (
     <tr
       data-ui="ft-row"
@@ -701,7 +753,10 @@ export function createFaifoTableView(
               form={server ? config.selection.formId : undefined}
               checked={isSelected(row)}
               aria-label={`${labels.selectRow}: ${rowNameOf(row)}`}
-              onClick={(event: Event) => toggleSelect(row, (event as MouseEvent).shiftKey)}
+              onClick={(event: Event) => {
+                watchSelection(event)
+                toggleSelect(row, (event as MouseEvent).shiftKey)
+              }}
             />
           </label>
         </td>
@@ -940,109 +995,106 @@ export function createFaifoTableView(
   const selectionRem = config.selection ? 2.5 : 0
 
   return {
-    view: () => (
-      <div
-        data-ui="faifo-table"
-        data-server={server ? 'true' : null}
-        data-responsive={server?.responsive}
-        data-has-sort={
-          columns.some((column) => column.sortHref || (column.sortable && !isGrouped())) ? 'true' : null
-        }
-        data-gutter={server?.gutter}
-        data-layout={fixedColumns ? 'fixed' : null}
-        style={
-          fixedColumns
-            ? `--kt-column-units: ${columnUnits}; --kt-selection-width: ${selectionRem}rem`
-            : undefined
-        }
-        data-busy={loading() || server?.busy ? 'true' : null}
-        aria-busy={server?.loading || server?.busy ? 'true' : null}
-        data-loading={server?.loading ? 'true' : null}
-      >
-        {server?.tools !== undefined && <div data-ui="ft-tools">{server.tools}</div>}
-        {error() ? (
-          <Notice
-            tone="danger"
-            title={labels.loadError}
-            message={error()}
-            actions={
-              <button type="button" onClick={() => void (isGrouped() ? undefined : fetchFlat())}>
-                {labels.retry}
-              </button>
-            }
-          />
-        ) : null}
-        {persistedInputs()}
-        {(isGrouped() ? groups().length === 0 : rows().length === 0) ? (
-          <EmptyState title={labels.empty} message={labels.emptyHint} />
-        ) : (
-          <div
-            data-ui="ft-scroll"
-            data-bounded={server?.maxBlockSize ? 'true' : null}
-            style={server?.maxBlockSize ? `max-block-size: ${server.maxBlockSize}` : undefined}
-            tabindex="0"
-            role="region"
-            aria-label={labels.region ?? 'Results'}
-          >
-            <table data-ui="ft-grid">
-              {server?.caption && <caption data-ui="ft-caption">{server.caption}</caption>}
-              {fixedColumns ? (
-                <colgroup data-ui="ft-colgroup">
-                  {config.selection ? <col data-ui="ft-select-col" /> : null}
-                  {columns.map((column) => {
-                    // Plain percentages: table layout treats a width that mixes a percentage with
-                    // a length as auto, which shares the width equally. The browser fits these
-                    // shares beside the fixed selection column.
-                    const share = (columnWeight(column) / columnUnits) * 100
-                    return <col data-col={column.key} style={`width: ${share}%`} />
-                  })}
-                </colgroup>
-              ) : null}
-              <thead>
-                <tr>
-                  {config.selection ? (
-                    <th data-ui="ft-select-col" scope="col">
-                      <label data-ui="ft-selection-target">
-                        <input
-                          data-ui="ft-select-all"
-                          form={server ? config.selection?.formId : undefined}
-                          disabled={server?.loading}
-                          type="checkbox"
-                          autocomplete="off"
-                          checked={allVisibleSelected()}
-                          aria-label={labels.selectAll}
-                          onChange={toggleSelectAllVisible}
-                        />
-                      </label>
-                    </th>
-                  ) : null}
-                  {each(columns, (column) => column.key, columnHeader)}
-                </tr>
-              </thead>
-              <tbody>
-                {isGrouped()
-                  ? each(
-                      groups(),
-                      (node) => node.id,
-                      (node) => groupRowView(node, [node.id], 0),
-                    )
-                  : each(rows(), idOf, tableRow)}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {!isGrouped() && (config.pager || (!standalone && config.pager !== false)) ? pagerView() : null}
-      </div>
-    ),
+    view: () =>
+      syncAfterRender(
+        <div
+          data-ui="faifo-table"
+          data-server={server ? 'true' : null}
+          data-responsive={server?.responsive}
+          data-has-sort={
+            columns.some((column) => column.sortHref || (column.sortable && !isGrouped())) ? 'true' : null
+          }
+          data-gutter={server?.gutter}
+          data-layout={fixedColumns ? 'fixed' : null}
+          style={
+            fixedColumns
+              ? `--kt-column-units: ${columnUnits}; --kt-selection-width: ${selectionRem}rem`
+              : undefined
+          }
+          data-busy={loading() || server?.busy ? 'true' : null}
+          aria-busy={server?.loading || server?.busy ? 'true' : null}
+          data-loading={server?.loading ? 'true' : null}
+        >
+          {server?.tools !== undefined && <div data-ui="ft-tools">{server.tools}</div>}
+          {error() ? (
+            <Notice
+              tone="danger"
+              title={labels.loadError}
+              message={error()}
+              actions={
+                <button type="button" onClick={() => void (isGrouped() ? undefined : fetchFlat())}>
+                  {labels.retry}
+                </button>
+              }
+            />
+          ) : null}
+          {persistedInputs()}
+          {(isGrouped() ? groups().length === 0 : rows().length === 0) ? (
+            <EmptyState title={labels.empty} message={labels.emptyHint} />
+          ) : (
+            <div
+              data-ui="ft-scroll"
+              data-bounded={server?.maxBlockSize ? 'true' : null}
+              style={server?.maxBlockSize ? `max-block-size: ${server.maxBlockSize}` : undefined}
+              tabindex="0"
+              role="region"
+              aria-label={labels.region ?? 'Results'}
+            >
+              <table data-ui="ft-grid">
+                {server?.caption && <caption data-ui="ft-caption">{server.caption}</caption>}
+                {fixedColumns ? (
+                  <colgroup data-ui="ft-colgroup">
+                    {config.selection ? <col data-ui="ft-select-col" /> : null}
+                    {columns.map((column) => {
+                      // Plain percentages: table layout treats a width that mixes a percentage with
+                      // a length as auto, which shares the width equally. The browser fits these
+                      // shares beside the fixed selection column.
+                      const share = (columnWeight(column) / columnUnits) * 100
+                      return <col data-col={column.key} style={`width: ${share}%`} />
+                    })}
+                  </colgroup>
+                ) : null}
+                <thead>
+                  <tr>
+                    {config.selection ? (
+                      <th data-ui="ft-select-col" scope="col">
+                        <label data-ui="ft-selection-target">
+                          <input
+                            data-ui="ft-select-all"
+                            form={server ? config.selection?.formId : undefined}
+                            disabled={server?.loading}
+                            type="checkbox"
+                            autocomplete="off"
+                            checked={allVisibleSelected()}
+                            aria-label={labels.selectAll}
+                            onChange={(event: Event) => {
+                              watchSelection(event)
+                              toggleSelectAllVisible()
+                            }}
+                          />
+                        </label>
+                      </th>
+                    ) : null}
+                    {each(columns, (column) => column.key, columnHeader)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {isGrouped()
+                    ? each(
+                        groups(),
+                        (node) => node.id,
+                        (node) => groupRowView(node, [node.id], 0),
+                      )
+                    : each(rows(), idOf, tableRow)}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {!isGrouped() && (config.pager || (!standalone && config.pager !== false)) ? pagerView() : null}
+        </div>,
+      ),
     mount: ({ root, lifetime }) => {
-      const stop = effect(() => {
-        const visible = visibleRows()
-        const selected = visible.filter(isSelected).length
-        const checkbox = (root as unknown as HTMLElement).querySelector<HTMLInputElement>(
-          '[data-ui="ft-select-all"]',
-        )
-        if (checkbox) checkbox.indeterminate = selected > 0 && selected < visible.length
-      })
+      const stop = effect(() => syncSelectionBoxes(root as unknown as HTMLElement))
       lifetime.addEventListener('abort', stop, { once: true })
       // "Clear selection" in the bulk bar is a command addressed to the form this
       // table selects into. Clearing the signal re-renders every checkbox, and a
