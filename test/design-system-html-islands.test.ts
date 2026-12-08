@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { setImmediate } from 'node:timers/promises'
+import { createRoot, domHost, signal } from '@ketvietlab/ketjs-view'
+import { FaifoTable } from 'faifo-design'
 import * as html from 'faifo-design/html'
 import { parseHTML } from 'linkedom'
 import { htmlExclusions } from '../packages/faifo-design/src/html-exclusions.ts'
@@ -321,6 +323,42 @@ test('FaifoTable writes the checked property of its selection boxes from the sel
     )
     assert.equal(selectAll()?.checked, false)
     handle.destroy()
+  } finally {
+    dom.restore()
+  }
+})
+
+test('a render-pure FaifoTable with selectionState clears a hand-ticked box when the selection empties', async () => {
+  const dom = browser()
+  try {
+    const host = dom.host()
+    const rows = [{ id: 'A' }, { id: 'B' }]
+    const ids = signal<string[]>([])
+    const root = createRoot(domHost(dom.document as never), host as never)
+    root.render(
+      FaifoTable({
+        rows,
+        id: (row: { id: string }) => row.id,
+        selection: { formId: 'bulk' },
+        selectionState: { ids: ids(), onChange: (next: string[]) => ids.set(next) },
+        columns: [{ key: 'id', label: 'Id', cell: (row: { id: string }) => row.id }],
+        labels: tableConfig.labels,
+      }) as never,
+    )
+    const boxes = () => [...host.querySelectorAll<HTMLInputElement>('[data-ui="ft-row-select"]')]
+    // A user tick toggles the live property, then the click reaches the table.
+    boxes()[0].checked = true
+    boxes()[0].dispatchEvent(new dom.window.Event('click', { bubbles: true }))
+    await setImmediate()
+    assert.deepEqual(ids(), ['A'])
+    ids.set([])
+    await setImmediate()
+    assert.equal(boxes().length, 2, 'the rows are still there')
+    assert.deepEqual(
+      boxes().map((box) => box.checked),
+      [false, false],
+    )
+    root.unmount?.()
   } finally {
     dom.restore()
   }

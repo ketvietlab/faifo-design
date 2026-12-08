@@ -670,6 +670,49 @@ export function createFaifoTableView(
     return emphasis === 'group' || emphasis === 'total' ? emphasis : null
   }
 
+  // The `checked` binding writes the attribute, which stops driving a box once the user has
+  // ticked it. Write the live property (and the select-all state) from the selection so a
+  // selection cleared elsewhere (sort, search, history) cannot leave a ticked box behind.
+  const syncSelectionBoxes = (element: HTMLElement): void => {
+    const visible = visibleRows()
+    const ids = selected()
+    const apply = (): void => {
+      const all = element.querySelector<HTMLInputElement>('[data-ui="ft-select-all"]')
+      if (all) {
+        const count = visible.filter(isSelected).length
+        all.checked = visible.length > 0 && count === visible.length
+        all.indeterminate = count > 0 && count < visible.length
+      }
+      for (const box of element.querySelectorAll<HTMLInputElement>('[data-ui="ft-row-select"]')) {
+        const id = box.closest('tr')?.getAttribute('data-row')
+        if (id != null) box.checked = ids.has(id)
+      }
+    }
+    apply()
+    // Rows patched after this runs are covered by the next microtask.
+    queueMicrotask(apply)
+  }
+  // A render-pure table has no `mount`, so it finds its element the first time the user
+  // touches a box (the only way a box can drift) and follows the selection from then on.
+  let watching = false
+  const watchSelection = (event: Event): void => {
+    if (watching) return
+    const origin =
+      event.currentTarget instanceof Element ? event.currentTarget : (event.target as Element | null)
+    const element = origin?.closest?.<HTMLElement>('[data-ui="faifo-table"]')
+    if (!element) return
+    watching = true
+    let stop: (() => void) | undefined
+    stop = effect(() => {
+      if (!element.isConnected) {
+        stop?.()
+        watching = false
+        return
+      }
+      syncSelectionBoxes(element)
+    })
+  }
+
   const tableRow = (row: FaifoTableRow): TemplateResult => (
     <tr
       data-ui="ft-row"
@@ -701,7 +744,10 @@ export function createFaifoTableView(
               form={server ? config.selection.formId : undefined}
               checked={isSelected(row)}
               aria-label={`${labels.selectRow}: ${rowNameOf(row)}`}
-              onClick={(event: Event) => toggleSelect(row, (event as MouseEvent).shiftKey)}
+              onClick={(event: Event) => {
+                watchSelection(event)
+                toggleSelect(row, (event as MouseEvent).shiftKey)
+              }}
             />
           </label>
         </td>
@@ -1011,7 +1057,10 @@ export function createFaifoTableView(
                           autocomplete="off"
                           checked={allVisibleSelected()}
                           aria-label={labels.selectAll}
-                          onChange={toggleSelectAllVisible}
+                          onChange={(event: Event) => {
+                            watchSelection(event)
+                            toggleSelectAllVisible()
+                          }}
                         />
                       </label>
                     </th>
@@ -1035,31 +1084,7 @@ export function createFaifoTableView(
       </div>
     ),
     mount: ({ root, lifetime }) => {
-      const stop = effect(() => {
-        const visible = visibleRows()
-        const selectedCount = visible.filter(isSelected).length
-        const checkbox = (root as unknown as HTMLElement).querySelector<HTMLInputElement>(
-          '[data-ui="ft-select-all"]',
-        )
-        if (checkbox) checkbox.indeterminate = selectedCount > 0 && selectedCount < visible.length
-        // The `checked` binding writes the attribute, which stops driving a box once the
-        // user has toggled it. Write the live property from the selection on every change,
-        // for the select-all box and each row box, so a selection cleared elsewhere
-        // (sort, search, history) cannot leave a ticked box behind.
-        const selectedNow = selected()
-        const syncBoxes = (): void => {
-          const element = root as unknown as HTMLElement
-          const all = element.querySelector<HTMLInputElement>('[data-ui="ft-select-all"]')
-          if (all) all.checked = visible.length > 0 && visible.every(isSelected)
-          for (const box of element.querySelectorAll<HTMLInputElement>('[data-ui="ft-row-select"]')) {
-            const id = box.closest('tr')?.getAttribute('data-row')
-            if (id != null) box.checked = selectedNow.has(id)
-          }
-        }
-        syncBoxes()
-        // Rows patched after this effect runs are covered by the next microtask.
-        queueMicrotask(syncBoxes)
-      })
+      const stop = effect(() => syncSelectionBoxes(root as unknown as HTMLElement))
       lifetime.addEventListener('abort', stop, { once: true })
       // "Clear selection" in the bulk bar is a command addressed to the form this
       // table selects into. Clearing the signal re-renders every checkbox, and a
