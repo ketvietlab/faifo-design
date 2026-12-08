@@ -358,7 +358,7 @@ test('a render-pure FaifoTable with selectionState clears a hand-ticked box when
       boxes().map((box) => box.checked),
       [false, false],
     )
-    root.unmount?.()
+    root.dispose()
   } finally {
     dom.restore()
   }
