@@ -26,3 +26,7 @@ In React, use `FaifoTableIsland` to [mount the standalone island](/develop/react
 - Selection posts through a named form field, so a bulk action is an ordinary form submission.
 - Each row has one keyboard link; the row the reader came back to is restored by the row anchor
   helpers.
+
+When a client view renders `FaifoTable` with `selectionState`, the row checkboxes follow its IDs
+even if the view keeps the same row elements. The header checkbox reflects the visible rows:
+checked when all are selected, mixed when some are selected, and unchecked when none are selected.

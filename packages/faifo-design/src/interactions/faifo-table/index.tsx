@@ -364,22 +364,41 @@ const updateNodeAt = (
   })
 }
 
-// Tables whose boxes the user has touched without a `mount` to follow them; see watchSelection.
+const tableSelector = '[data-ui="faifo-table"]'
+// Render-pure tables need property writes once a checkbox is clicked or the header is mixed.
 const watchedTables = new Set<HTMLElement>()
-const syncWatchedTables = (): void => {
+const pendingSelectionSync = new WeakSet<Document>()
+const syncWatchedTables = (document: Document): void => {
+  for (const all of document.querySelectorAll('[data-ui="ft-select-all"][aria-checked="mixed"]')) {
+    const table = all.closest<HTMLElement>(tableSelector)
+    if (table?.hasAttribute('data-server')) watchedTables.add(table)
+  }
   for (const element of watchedTables) {
     if (!element.isConnected) {
       watchedTables.delete(element)
       continue
     }
-    for (const box of element.querySelectorAll<HTMLInputElement>('[data-ui="ft-row-select"]'))
-      box.checked = box.closest('tr')?.getAttribute('data-selected') === 'true'
+    if (element.ownerDocument !== document) continue
+    for (const box of element.querySelectorAll<HTMLInputElement>('[data-ui="ft-row-select"]')) {
+      if (box.closest(tableSelector) === element) box.checked = box.hasAttribute('checked')
+    }
     const all = element.querySelector<HTMLInputElement>('[data-ui="ft-select-all"]')
-    if (all) all.checked = all.hasAttribute('checked')
+    if (all) {
+      all.checked = all.hasAttribute('checked')
+      all.indeterminate = all.getAttribute('aria-checked') === 'mixed'
+    }
   }
 }
-const syncAfterRender = (template: TemplateResult): TemplateResult => {
-  if (watchedTables.size > 0) queueMicrotask(syncWatchedTables)
+const syncAfterRender = (template: TemplateResult, controlled: boolean): TemplateResult => {
+  if (!controlled || typeof document === 'undefined') return template
+  const owner = document
+  if (!pendingSelectionSync.has(owner)) {
+    pendingSelectionSync.add(owner)
+    queueMicrotask(() => {
+      pendingSelectionSync.delete(owner)
+      syncWatchedTables(owner)
+    })
+  }
   return template
 }
 
@@ -477,9 +496,9 @@ export function createFaifoTableView(
       return [...(node.rows ?? []), ...flattenVisibleRows(node.children ?? [], [...path, node.id])]
     })
 
-  const allVisibleSelected = (): boolean => {
-    const visible = visibleRows()
-    return visible.length > 0 && visible.every(isSelected)
+  const visibleSelection = (visible: FaifoTableRow[], ids: ReadonlySet<string>): 'none' | 'mixed' | 'all' => {
+    const count = visible.filter((row) => ids.has(idOf(row))).length
+    return count === 0 ? 'none' : count === visible.length ? 'all' : 'mixed'
   }
 
   const toggleSelectAllVisible = (): void => {
@@ -693,14 +712,13 @@ export function createFaifoTableView(
   // ticked it. Write the live property (and the select-all state) from the selection so a
   // selection cleared elsewhere (sort, search, history) cannot leave a ticked box behind.
   const syncSelectionBoxes = (element: HTMLElement): void => {
-    const visible = visibleRows()
     const ids = selected()
+    const state = visibleSelection(visibleRows(), ids)
     const apply = (): void => {
       const all = element.querySelector<HTMLInputElement>('[data-ui="ft-select-all"]')
       if (all) {
-        const count = visible.filter(isSelected).length
-        all.checked = visible.length > 0 && count === visible.length
-        all.indeterminate = count > 0 && count < visible.length
+        all.checked = state === 'all'
+        all.indeterminate = state === 'mixed'
       }
       for (const box of element.querySelectorAll<HTMLInputElement>('[data-ui="ft-row-select"]')) {
         const id = box.closest('tr')?.getAttribute('data-row')
@@ -711,15 +729,38 @@ export function createFaifoTableView(
     // Rows patched after this runs are covered by the next microtask.
     queueMicrotask(apply)
   }
-  // A render-pure table has no `mount`, and every render builds a new view, so no effect can
-  // follow its selection. It registers its element the first time the user touches a box (the
-  // only way a box can drift); each later render of any table reads the applied selection back
-  // from the patched `data-selected` / `checked` attributes and writes it to the properties.
+  // The render-pure table has no mount hook. Register clicked boxes so later renders can
+  // restore their live properties from the rendered selection even when the nodes stay put.
   const watchSelection = (event: Event): void => {
+    if (!server?.selectionState) return
     const origin =
       event.currentTarget instanceof Element ? event.currentTarget : (event.target as Element | null)
-    const element = origin?.closest?.<HTMLElement>('[data-ui="faifo-table"]')
+    const element = origin?.closest?.<HTMLElement>(tableSelector)
     if (element) watchedTables.add(element)
+  }
+
+  const selectAllView = (): TemplateResult => {
+    const state = visibleSelection(visibleRows(), selected())
+    return (
+      <th data-ui="ft-select-col" scope="col">
+        <label data-ui="ft-selection-target">
+          <input
+            data-ui="ft-select-all"
+            form={server ? config.selection?.formId : undefined}
+            disabled={server?.loading}
+            type="checkbox"
+            autocomplete="off"
+            checked={state === 'all'}
+            aria-checked={state === 'mixed' ? 'mixed' : undefined}
+            aria-label={labels.selectAll}
+            onChange={(event: Event) => {
+              watchSelection(event)
+              toggleSelectAllVisible()
+            }}
+          />
+        </label>
+      </th>
+    )
   }
 
   const tableRow = (row: FaifoTableRow): TemplateResult => (
@@ -1056,25 +1097,7 @@ export function createFaifoTableView(
                 ) : null}
                 <thead>
                   <tr>
-                    {config.selection ? (
-                      <th data-ui="ft-select-col" scope="col">
-                        <label data-ui="ft-selection-target">
-                          <input
-                            data-ui="ft-select-all"
-                            form={server ? config.selection?.formId : undefined}
-                            disabled={server?.loading}
-                            type="checkbox"
-                            autocomplete="off"
-                            checked={allVisibleSelected()}
-                            aria-label={labels.selectAll}
-                            onChange={(event: Event) => {
-                              watchSelection(event)
-                              toggleSelectAllVisible()
-                            }}
-                          />
-                        </label>
-                      </th>
-                    ) : null}
+                    {config.selection ? selectAllView() : null}
                     {each(columns, (column) => column.key, columnHeader)}
                   </tr>
                 </thead>
@@ -1092,6 +1115,7 @@ export function createFaifoTableView(
           )}
           {!isGrouped() && (config.pager || (!standalone && config.pager !== false)) ? pagerView() : null}
         </div>,
+        Boolean(config.selection && server?.selectionState),
       ),
     mount: ({ root, lifetime }) => {
       const stop = effect(() => syncSelectionBoxes(root as unknown as HTMLElement))
