@@ -14,13 +14,17 @@ import {
   gridPicker,
   movedPictureIds,
   openPicturePreview,
-  pictureSelectionError,
   rightToLeft,
   settleMovedPicture,
-  showPictureSelectionError,
   steppedPictureIndex,
   updatePictureWithFocus,
 } from './picture-grid-runtime.ts'
+import { forwardDroppedFiles, takeUploadFiles, uploadPickerHandlers } from './upload-picker.ts'
+import type { DropZoneRejectedFile } from './upload-picker.ts'
+
+export type { UploadRejection, UploadSelectionRules } from './picture-grid-runtime.ts'
+export { sortUploadFiles } from './picture-grid-runtime.ts'
+export type { DropZoneRejectedFile } from './upload-picker.ts'
 
 export type DropZonePictureAction = 'preview' | 'move' | 'replace' | 'remove' | 'retry'
 
@@ -40,6 +44,12 @@ export type DropZonePictureLabels = {
   full: string
   limit: string
   invalidType: string
+  /** Shown when a file is larger than `maxFileSize`. */
+  tooLarge?: string
+  /**
+   * Shown by a `partial` upload without `onRejected` when it left files out; accepts `{count}`.
+   */
+  skipped?: string
   /** Item labels accept a `{name}` placeholder. */
   preview: string
   move: string
@@ -55,11 +65,26 @@ export type DropZonePictureLabels = {
   close: string
 }
 
-const defaultLabels: DropZonePictureLabels = {
+/** The labels of an upload, with the default for every label the host leaves out or sets to undefined. */
+export const uploadLabels = (
+  labels: Partial<DropZonePictureLabels> | undefined,
+): Required<DropZonePictureLabels> => {
+  const merged = { ...defaultUploadLabels }
+  for (const [key, value] of Object.entries(labels ?? {}) as [
+    keyof DropZonePictureLabels,
+    string | undefined,
+  ][])
+    if (value !== undefined) merged[key] = value
+  return merged
+}
+
+export const defaultUploadLabels: Required<DropZonePictureLabels> = {
   add: 'Add images',
   full: 'Image limit reached',
   limit: 'Choose fewer images to stay within the limit.',
   invalidType: 'Choose a supported image format.',
+  tooLarge: 'Choose smaller images.',
+  skipped: '{count} files were not added.',
   preview: 'Preview {name}',
   move: 'Move {name}',
   moved: '{name} moved to position {position} of {count}',
@@ -76,6 +101,22 @@ const defaultLabels: DropZonePictureLabels = {
 export type DropZonePictureGridProps = {
   items?: readonly DropZonePictureItem[]
   maxItems?: number
+  /** The largest file size in bytes that a selection or drop may hold. */
+  maxFileSize?: number
+  /**
+   * Takes the valid files of a selection or drop, in the order given, and leaves out each file of
+   * a type `accept` does not list, larger than `maxFileSize` or beyond `maxItems`, instead of
+   * refusing the whole batch. `accept` still filters the system file picker. A plain DropZone
+   * then counts `maxItems` per selection or drop.
+   */
+  partial?: boolean
+  /**
+   * Called by a `partial` upload once for every selection or drop, before `onFiles`, with the files
+   * it left out and why, in the order given; the array is empty when it took every file. The host
+   * reports them, such as in a Notice that names each file. Without it the grid shows the
+   * `skipped` label.
+   */
+  onRejected?: (rejected: DropZoneRejectedFile[]) => void
   labels?: Partial<DropZonePictureLabels>
   onFiles?: (files: File[]) => void
   onPreview?: (item: DropZonePictureItem, trigger: HTMLButtonElement) => void
@@ -110,7 +151,6 @@ const actionIcons: Record<DropZonePictureAction, IconName> = {
 }
 
 const itemActions: readonly DropZonePictureAction[] = ['preview', 'move', 'replace', 'remove', 'retry']
-const rejectedPickerInputs = new WeakSet<HTMLInputElement>()
 
 const previewSource = (item: DropZonePictureItem): string => item.previewSrc || item.thumbnailSrc || ''
 
@@ -152,7 +192,7 @@ const pictureStatus = (item: DropZonePictureItem, labels: DropZonePictureLabels)
 
 export function pictureGridControl(props: PictureGridProps, fieldError: string | null): TemplateResult {
   const items = props.items ?? []
-  const labels = { ...defaultLabels, ...props.labels }
+  const labels = uploadLabels(props.labels)
   const maximum =
     props.maxItems !== undefined && Number.isFinite(props.maxItems)
       ? Math.max(0, Math.floor(props.maxItems))
@@ -211,14 +251,20 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
     return { grid, row, button, item }
   }
 
-  const validate = (input: HTMLInputElement, files: File[]): boolean => {
-    const error = pictureSelectionError(files, accept, remaining, multiple)
-    showPictureSelectionError(
-      input,
-      error === 'limit' ? labels.limit : error === 'type' ? labels.invalidType : '',
-    )
-    return error === null
-  }
+  /** The files of a selection or drop the grid takes, or null when it takes none. */
+  const take = (input: HTMLInputElement, files: File[]): File[] | null =>
+    takeUploadFiles(input, files, {
+      accept,
+      remaining,
+      multiple,
+      maxFileSize: props.maxFileSize,
+      partial: props.partial === true,
+      labels,
+      onRejected: props.onRejected,
+    })
+  const picker = uploadPickerHandlers(take, props.onFiles)
+  // A partial grid takes a drop even when full, so it can name each file it leaves out.
+  const refusesDrop = props.disabled === true || (full && props.partial !== true)
 
   return (
     // The click delegate answers only native, keyboard-operable buttons; the key delegate moves a
@@ -295,7 +341,7 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
           if (event.dataTransfer) event.dataTransfer.dropEffect = 'none'
           return
         }
-        if (event.dataTransfer) event.dataTransfer.dropEffect = props.disabled || full ? 'none' : 'copy'
+        if (event.dataTransfer) event.dataTransfer.dropEffect = refusesDrop ? 'none' : 'copy'
         if (!props.disabled && !full) grid.setAttribute('data-drag', 'true')
       }}
       onDragLeave={(event: DragEvent) => {
@@ -311,13 +357,10 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
         const fileList = event.dataTransfer?.files
         if (!input || input.disabled || !fileList?.length) return
         const files = Array.from(fileList)
-        if (!validate(input, files)) return
-        if (props.onFiles) props.onFiles(files)
-        else {
-          input.files = fileList
-          input.dispatchEvent(new Event('input', { bubbles: true }))
-          input.dispatchEvent(new Event('change', { bubbles: true }))
-        }
+        const accepted = take(input, files)
+        if (!accepted) return
+        if (props.onFiles) props.onFiles(accepted)
+        else forwardDroppedFiles(input, accepted, fileList)
       }}
     >
       {/* biome-ignore lint/a11y/noRedundantRoles: Preserve the list role when Safari drops it for list-style: none. */}
@@ -393,35 +436,8 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
               onClick={(event: Event) => {
                 if (full) event.preventDefault()
               }}
-              onInput={(event: Event) => {
-                const input = event.currentTarget as HTMLInputElement
-                rejectedPickerInputs.delete(input)
-                const files = Array.from(input.files ?? [])
-                if (!files.length || input.disabled) return
-                // The browser dispatches input before change. Validate before form listeners see the batch.
-                if (!validate(input, files)) {
-                  rejectedPickerInputs.add(input)
-                  input.value = ''
-                  event.stopPropagation()
-                } else if (props.onFiles) event.stopPropagation()
-              }}
-              onChange={(event: Event) => {
-                const input = event.currentTarget as HTMLInputElement
-                const files = Array.from(input.files ?? [])
-                if (rejectedPickerInputs.delete(input) && !files.length) {
-                  event.stopPropagation()
-                  return
-                }
-                if (!files.length || input.disabled) return
-                if (!validate(input, files)) {
-                  input.value = ''
-                  event.stopPropagation()
-                } else if (props.onFiles) {
-                  input.value = ''
-                  event.stopPropagation()
-                  props.onFiles(files)
-                }
-              }}
+              onInput={picker.onInput}
+              onChange={picker.onChange}
             />
           </li>
         )}

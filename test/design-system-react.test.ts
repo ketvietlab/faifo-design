@@ -222,7 +222,7 @@ test('React SSR matches markup catalogue specimens without warnings', async (t) 
     pathToFileURL(join(temp, 'entry.mjs')).href
   )) as typeof import('../packages/faifo-design/src/react/index.ts')
   await t.test('matches the HTML markup and standalone island exports', () => {
-    const htmlHelpers = new Set(['htmlFragment', 'qrSvg', 'searchFilterRuleLabel'])
+    const htmlHelpers = new Set(['htmlFragment', 'qrSvg', 'searchFilterRuleLabel', 'sortUploadFiles'])
     assert.deepEqual(
       Object.keys(react).sort(),
       Object.keys(html)

@@ -8,6 +8,43 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## 0.5.5
+
+### FaifoTable selection boxes follow the selection
+
+The row boxes and the select-all box of a `FaifoTable` with `selection` now get their `checked`
+property from the current selection on every change. The `checked` binding only wrote the
+attribute, which stops driving a box once the user has ticked it, so a selection cleared while its
+rows stayed (a new sort, a search, history navigation) left the boxes ticked. This holds for the
+island mounts and for the render-pure `FaifoTable` with `selectionState`; the latter, after the user
+touches a box, writes the applied selection back to the box properties on every later render.
+
+### FaifoTable shows partial selection in its header
+
+A client view rendering `FaifoTable` with `selectionState` shows a mixed select-all state whenever
+only some visible rows are selected. The header updates from the initial selection and as the
+visible rows or selection change.
+
+### DropZone picture grid takes part of a batch
+
+`<DropZone variant="picture-grid" partial />` keeps the valid files of a selection or drop in the
+order chosen and leaves out each file that fails `accept`, is larger than the new `maxFileSize` or
+does not fit under `maxItems`, instead of rejecting the whole batch. A file of the wrong type or
+size is reported as `type` or `size` even when no place is left; only a valid file without a place
+is `limit`. `onRejected(rejected)` runs
+once per batch, before `onFiles`, with `{ file, reason }` for each file left out (`type`, `size` or
+`limit`), or an empty array; without it the grid announces the new `skipped` label. `accept` still
+reaches the native input, so the system file picker keeps its filter, and in native form mode the
+input keeps only the taken files. `maxFileSize` also applies without `partial`, rejecting the batch
+with the new `tooLarge` label. `sortUploadFiles` exports the same file-by-file check, with the types
+`DropZoneRejectedFile`, `UploadRejection` and `UploadSelectionRules`. A full `partial` grid
+still accepts a drop so it can report each file. A plain `DropZone` takes the same `partial`,
+`maxFileSize`, `onRejected` and `onFiles`; with `partial` its frame handles drops itself, so a drop
+of several files on a picker without `multiple` keeps the first valid one. `maxItems` counts per
+batch and the new hook `upload-validation` holds the `skipped` message. The new labels `tooLarge`
+and `skipped` are optional, and one set to `undefined` uses its default, so existing
+`DropZonePictureLabels` objects still compile. Uploads without `partial` and `maxFileSize` behave as before.
+
 ## 0.5.4
 
 ### Depends on ketjs-view 1.0.0-rc.2

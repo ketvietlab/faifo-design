@@ -249,6 +249,7 @@ export const componentRegistry: readonly ComponentRegistration[] = [
   entry('FileUpload', 'Forms', 'forms/upload', 'form-controls', 'uploads'),
   entry('DropZone', 'Forms', 'forms/upload', 'form-controls', 'uploads'),
   entry('ImageDropZone', 'Forms', 'forms/upload', 'form-controls', 'uploads'),
+  entry('sortUploadFiles', 'Forms', 'forms/upload', 'form-controls', 'uploads'),
   entry('RelationPicker', 'Forms', 'forms/relation-picker', 'form-controls', 'relation-picker'),
   entry(
     'SearchBar',
