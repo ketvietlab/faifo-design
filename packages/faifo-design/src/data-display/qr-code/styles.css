@@ -31,6 +31,16 @@
     fill: currentColor;
   }
 
+  /* A symbol drawn elsewhere has no quiet zone we can count on, so the plate adds one: four modules
+     of a version 3 symbol (29 modules plus 8 of margin) on each side. A margin already in the
+     image only widens it. Modules stay square-edged when the image is scaled. */
+  :where([data-faifo-design]) [data-ui="qr-code-symbol"][data-source="image"] {
+    box-sizing: border-box;
+    padding: calc(min(var(--faifo-qr-code-size), 100%) * 4 / 37);
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+
   /* An account number is read whole: the caption takes the figure's width and breaks a word only
      when nothing else fits. */
   :where([data-faifo-design]) [data-ui="qr-code-caption"] {

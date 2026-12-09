@@ -8,6 +8,17 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## 0.5.6
+
+### QrCode shows a QR image drawn elsewhere
+
+`QrCode` takes `image: { src, alt }` in place of `value` and `label`, for a service that returns a QR
+picture but not the text it encodes. The image sits in the same `qr-code` figure, on the same white
+plate with a quiet zone, in the same sizes and with the same caption. `src` must be a
+`data:image/png;base64,` or `data:image/jpeg;base64,` URL or a same-origin path; any other source,
+`javascript:` and remote URLs among them, throws a `TypeError`, as does a blank `alt`. The new
+`QrCodeImage` type is exported from the root and React entries.
+
 ## 0.5.5
 
 ### FaifoTable selection boxes follow the selection
