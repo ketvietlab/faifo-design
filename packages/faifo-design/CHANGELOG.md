@@ -8,6 +8,14 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## 0.5.4
+
+### Depends on ketjs-view 1.0.0-rc.2
+
+The `@ketvietlab/ketjs-view` dependency moves from 1.0.0-rc.1 to exactly 1.0.0-rc.2, so an
+application on rc.2 resolves one copy of ketjs-view and `TemplateResult` is no longer split
+between two. No API or behaviour of the package changes.
+
 ## 0.5.3
 
 ### FullScreenPage holds an application's own screen
