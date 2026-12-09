@@ -19,6 +19,12 @@ rows stayed (a new sort, a search, history navigation) left the boxes ticked. Th
 island mounts and for the render-pure `FaifoTable` with `selectionState`; the latter, after the user
 touches a box, writes the applied selection back to the box properties on every later render.
 
+### FaifoTable shows partial selection in its header
+
+A client view rendering `FaifoTable` with `selectionState` shows a mixed select-all state whenever
+only some visible rows are selected. The header updates from the initial selection and as the
+visible rows or selection change.
+
 ### DropZone picture grid takes part of a batch
 
 `<DropZone variant="picture-grid" partial />` keeps the valid files of a selection or drop in the

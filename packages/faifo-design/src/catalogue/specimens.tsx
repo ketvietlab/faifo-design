@@ -3411,7 +3411,7 @@ export const componentGroups: readonly ComponentGroup[] = [
                 currentRow="R-1042"
                 selection={{ formId: 'catalogue-current-selection', fieldName: 'selected' }}
                 selectionState={{ ids: ['R-1041'], onChange: () => undefined }}
-                caption="The row the reader came back to from its record page, beside a selected row"
+                caption="One selected reservation out of three, with the last viewed row marked separately"
                 labels={faifoTableDemoConfig.labels}
               />,
               <FaifoTable
