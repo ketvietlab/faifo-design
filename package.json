@@ -34,7 +34,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.9",
-    "@ketvietlab/ketjs-view": "1.0.0-rc.1",
+    "@ketvietlab/ketjs-view": "1.0.0-rc.2",
     "@types/css-tree": "^2.3.11",
     "@types/jsdom": "^27.0.0",
     "@types/node": "^26.2.0",

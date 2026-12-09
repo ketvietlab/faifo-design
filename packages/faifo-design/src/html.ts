@@ -148,6 +148,7 @@ export const ColumnChart = render(columnChart.ColumnChart)
 export const QrCode = render(qrCode.QrCode)
 export { qrSvg } from './data-display/qr-code/index.tsx'
 export { searchFilterRuleLabel } from './interactions/search-filter/index.tsx'
+export { sortUploadFiles } from './forms/upload/index.tsx'
 export const SignatureBlock = render(signatureBlock.SignatureBlock)
 export const TimeframeFilter = render(timeframeFilter.TimeframeFilter)
 export const AvatarGroup = render(display.AvatarGroup)

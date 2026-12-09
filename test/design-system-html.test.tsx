@@ -39,7 +39,7 @@ test('catalogue specimens keep their exact markup through the HTML entry', async
   // The JSX around those calls still renders the specimen's surrounding markup. The bridge
   // treats each returned string as a fragment so it can also occupy a slot in another component.
   // The island demos keep their original views and hydration markers.
-  const helpers = new Set(['qrSvg', 'searchFilterRuleLabel'])
+  const helpers = new Set(['qrSvg', 'searchFilterRuleLabel', 'sortUploadFiles'])
   const source = fileURLToPath(new URL('../packages/faifo-design/src', import.meta.url))
   const { outputFiles } = await build({
     stdin: {
