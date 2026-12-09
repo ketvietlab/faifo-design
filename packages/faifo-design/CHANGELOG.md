@@ -39,6 +39,14 @@ batch and the new hook `upload-validation` holds the `skipped` message. The new 
 and `skipped` are optional, and one set to `undefined` uses its default, so existing
 `DropZonePictureLabels` objects still compile. Uploads without `partial` and `maxFileSize` behave as before.
 
+## 0.5.4
+
+### Depends on ketjs-view 1.0.0-rc.2
+
+The `@ketvietlab/ketjs-view` dependency moves from 1.0.0-rc.1 to exactly 1.0.0-rc.2, so an
+application on rc.2 resolves one copy of ketjs-view and `TemplateResult` is no longer split
+between two. No API or behaviour of the package changes.
+
 ## 0.5.3
 
 ### FullScreenPage holds an application's own screen
