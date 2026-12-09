@@ -365,3 +365,71 @@ test('qr code: the symbol stays black on white in both themes and prints that wa
   assert.match(caption, /max-inline-size: 100%/)
   assert.match(caption, /overflow-wrap: break-word/)
 })
+
+const PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQAAAAA3bvkkAAAACklEQVR4AWNgAAAAAgABc3UBGAAAAABJRU5ErkJggg=='
+
+test('qr code: an image drawn elsewhere sits in the same figure, plate, size and caption', () => {
+  const html = renderToString(
+    <QrCode
+      image={{ src: PNG, alt: 'Scan with the messaging app to add Example Shop' }}
+      caption="Example Shop"
+      size="large"
+    />,
+  ).replace(/<!--.*?-->/gs, '')
+  assert.match(html, /^<figure data-ui="qr-code" data-size="large">/)
+  assert.match(
+    html,
+    /<img data-ui="qr-code-symbol" data-source="image" src="data:image\/png;base64,[^"]+" alt="Scan with the messaging app to add Example Shop"/,
+  )
+  assert.match(html, /<figcaption data-ui="qr-code-caption">Example Shop<\/figcaption><\/figure>$/)
+  assert.doesNotMatch(html, /<svg/)
+  const bare = renderToString(<QrCode image={{ src: '/files/qr/shop.png', alt: 'Add Example Shop' }} />)
+  assert.match(bare, /data-size="default"/)
+  assert.match(bare, /src="\/files\/qr\/shop\.png"/)
+  assert.doesNotMatch(bare, /figcaption/)
+  // The plate the symbol rule paints is shared, and the image gets the quiet zone it may lack.
+  const image = rule('[data-ui="qr-code-symbol"][data-source="image"]')
+  assert.match(image, /padding: calc\(min\(var\(--faifo-qr-code-size\), 100%\) \* 4 \/ 37\)/)
+  assert.match(image, /box-sizing: border-box/)
+  assert.match(image, /object-fit: contain/)
+})
+
+test('qr code: an image source is an inline PNG or JPEG or a same-origin path, nothing else', () => {
+  const accepted = [
+    PNG,
+    'data:image/jpeg;base64,/9j/4AAQSkZJRg==',
+    '/qr.png',
+    '/api/channels/zalo/qr?session=abc-123&size=2',
+  ]
+  for (const src of accepted)
+    assert.doesNotThrow(() => renderToString(<QrCode image={{ src, alt: 'Add' }} />), src)
+  const refused = [
+    'javascript:alert(1)',
+    'JavaScript:alert(1)',
+    ' javascript:alert(1)',
+    'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
+    'data:text/html;base64,PGgxPg==',
+    'data:image/png,raw',
+    'data:image/png;base64,abc"onerror="x',
+    'data:image/gif;base64,R0lGODlh',
+    'https://example.com/qr.png',
+    'http://example.com/qr.png',
+    '//example.com/qr.png',
+    '/\\example.com/qr.png',
+    'qr.png',
+    './qr.png',
+    '/qr png',
+    '/qr.png\n',
+    '',
+    'blob:https://example.com/1',
+  ]
+  for (const src of refused)
+    assert.throws(
+      () => renderToString(<QrCode image={{ src, alt: 'Add' }} />),
+      TypeError,
+      JSON.stringify(src),
+    )
+  for (const alt of ['', '   '])
+    assert.throws(() => renderToString(<QrCode image={{ src: PNG, alt }} />), TypeError, 'alt is required')
+})
