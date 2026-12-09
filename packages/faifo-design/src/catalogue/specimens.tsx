@@ -114,6 +114,10 @@ import { createLightboxView } from '../interactions/lightbox/index.tsx'
 import { relationSelectDemoConfig } from '../interactions/relation-select/demo.ts'
 import { createRelationSelectView } from '../interactions/relation-select/index.tsx'
 
+/** A QR image as a service draws it (one pixel per module, no margin), for the `image` variant. */
+const EXAMPLE_QR_PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB0AAAAdAQAAAAB+6FqiAAAAnElEQVR42gGRAG7/AAGxTAAAfWAd8ABFAxUQAEWIbRAARXgdEAB9KA3wAAFVVAAA/zWf+AAs3nxIAOJNNbAAIR/uCABGfNpIAI32IaAAIofL+ACR15MAACdxoqgAdMkz6ACPX3iwAHyb2WAA2uqEYAB0xGBYAP8D50AAAWF1aAB9olcIAEWNMGAARQmBCABFiR8QAH1OJegAARK0KHkUMGNYPa5ZAAAAAElFTkSuQmCC'
+
 export type ComponentExample = {
   id: string
   name: string
@@ -4479,7 +4483,7 @@ export const componentGroups: readonly ComponentGroup[] = [
         id: 'qr-code',
         name: 'QR code',
         description:
-          'A code a phone scans, drawn on the server: black on a white plate in either theme, named for what scanning does, with what a person must read printed beside it.',
+          'A code a phone scans, drawn on the server or passed in as an image another service drew: black on a white plate in either theme, named for what scanning does, with what a person must read printed beside it.',
         render: () => (
           <Inline
             items={[
@@ -4500,6 +4504,11 @@ export const componentGroups: readonly ComponentGroup[] = [
               <QrCode
                 value="WIFI:S:Example;T:WPA;P:example-pass;;"
                 label="Join the shop's Wi-Fi"
+                size="small"
+              />,
+              <QrCode
+                image={{ src: EXAMPLE_QR_PNG, alt: 'Scan to add Example Shop as a contact' }}
+                caption="Example Shop · drawn by the messaging service"
                 size="small"
               />,
             ]}

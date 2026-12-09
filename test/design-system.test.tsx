@@ -2901,7 +2901,7 @@ test('design system: density, layer, focus, motion and container tokens are cont
 })
 
 test('design system: inventory classifies every public export', () => {
-  assert.equal(designSystemInventory.summary.publicExports, 414)
+  assert.equal(designSystemInventory.summary.publicExports, 415)
   assert.equal(designSystemInventory.summary.runtimeExports, 187)
   assert.equal(designSystemInventory.summary.plannedComponents, 0)
   // A consumer inventories its own compatibility layer; this repository holds only the public package.

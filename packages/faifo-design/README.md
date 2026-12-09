@@ -1932,6 +1932,13 @@ component does not interpret it. Specimen: `qr-code`; test: `test/design-system-
 symbols back from the standard's tables. `qrSvg(value, { label })` returns the same symbol as a standalone SVG file, its
 white plate and black modules drawn in and `label` as its `<title>`, for an `<img>`, a download or a
 document without the stylesheet; show it inside the same `qr-code` figure so the caption rule holds.
+When only a drawn image exists, such as the picture a messaging service returns for a login or a
+contact without the text it encodes, pass `image: { src, alt }` instead of `value` and `label`. It
+renders an `<img data-source="image">` on the same white plate, in the same figure, size and caption,
+and the plate adds a quiet zone of four version-3 modules in case the image has none. `src` must be a
+`data:image/png;base64,` or `data:image/jpeg;base64,` URL or a same-origin path that starts with one
+`/`; anything else (`javascript:`, SVG or HTML data URLs, `//host`, remote URLs) throws a `TypeError`,
+as does a blank `alt`. `alt` says what scanning does, as `label` does for a drawn symbol.
 
 `SignatureBlock` is where one person signs a printed document (a delivery or receipt voucher, a
 handover): `label` (who signs), an optional `hint` (how to sign, such as "(Signature, full name)"), then

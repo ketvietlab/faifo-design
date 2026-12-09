@@ -282,7 +282,7 @@ export type {
 export { QrCode, qrSvg } from './data-display/qr-code/index.tsx'
 export { SignatureBlock } from './data-display/signature-block/index.tsx'
 export type { SignatureBlockProps } from './data-display/signature-block/index.tsx'
-export type { QrCodeProps, QrErrorCorrection } from './data-display/qr-code/index.tsx'
+export type { QrCodeImage, QrCodeProps, QrErrorCorrection } from './data-display/qr-code/index.tsx'
 export { TimeframeFilter } from './data-operations/timeframe-filter/index.tsx'
 export type { TimeframeFilterProps, TimeframeOption } from './data-operations/timeframe-filter/index.tsx'
 
