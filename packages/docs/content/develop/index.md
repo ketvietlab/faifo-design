@@ -65,5 +65,5 @@ reference generated from the source of version {{version}}.
 ## Requirements
 
 - Node.js 24.22.3 or later on 24.x, or 26.13.1 or later.
-- `@ketvietlab/ketjs-view` 1.0.0-rc.1.
+- `@ketvietlab/ketjs-view` 1.0.0-rc.2.
 - Browsers that support `light-dark()`, cascade layers, `:has()` and container queries.
