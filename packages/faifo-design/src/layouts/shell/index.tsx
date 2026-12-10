@@ -6,6 +6,7 @@ import { NavigationHeader, NavigationTrigger, type NavigationToolsProps } from '
 import { NavigationLayer } from '../app-navigation/layer.tsx'
 import { ModalSheet } from '../../patterns/modal-sheet/index.tsx'
 import { pageIdentity, pageIdentityContent, type PageIdentityProps } from '../page-identity/index.tsx'
+import type { BodySlot } from '../body-slot.ts'
 
 export const HOOKS = [
   'app-shell',
@@ -417,12 +418,12 @@ export type PageProps = Omit<PageIdentityProps, 'description'> & {
   body: JSXChild
 }
 
-export const Page = (props: PageProps): TemplateResult => {
-  const { body, ...identity } = props
+export const Page = (props: Omit<PageProps, 'body'> & BodySlot): TemplateResult => {
+  const { body, children, ...identity } = props
   return (
     <section data-ui="page">
       {pageIdentity('page', identity)}
-      <div data-ui="page-body">{body}</div>
+      <div data-ui="page-body">{body !== undefined ? body : children}</div>
     </section>
   )
 }

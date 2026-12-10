@@ -13,12 +13,19 @@ only:
   - PageHeaderProps
   - PageProps
 specimens:
+  - layouts/jsx-children-dashboard
   - record-workspace/canonical-recipes
   - record-workspace/canvas-recipes
+wide:
+  - layouts/jsx-children-dashboard
 ---
 `Page` is the content column inside the shell; `PageHeader` names the screen and holds its primary
 actions. `RecordCanvas` and `RecordSection` are the neutral canvas and grouped region that record
 screens build on.
+
+Supply the page body with either the `body` prop or JSX children. Both render in the same page
+body slot. Keep `actions`, `meta`, and the other identity content in their named props. Code that
+builds page props with an explicit `body` can keep using `PageProps`.
 
 ## When to use
 

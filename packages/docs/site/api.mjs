@@ -144,7 +144,10 @@ export function collectApi(project) {
       checker.getPropertiesOfType(type).map((property) => {
         const declaration = /** @type {any} */ (declarationOf(property))
         const written =
-          declaration?.kind === SyntaxKind.PropertySignature && declaration.type
+          // A prop shared by union branches can have a different type in each branch.
+          property.declarations.length === 1 &&
+          declaration?.kind === SyntaxKind.PropertySignature &&
+          declaration.type
             ? collapse(declaration.type.getText())
             : withoutUndefined(
                 checker.typeToString(checker.getTypeOfSymbol(property) ?? checker.getAnyType()),

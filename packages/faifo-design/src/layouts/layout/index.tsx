@@ -2,6 +2,7 @@ import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult
 import { Icon } from '../../primitives/icon/index.tsx'
 import { Text } from '../../primitives/status/index.tsx'
 import type { Tone } from '../../primitives/status.tsx'
+import type { BodySlot } from '../body-slot.ts'
 
 export const HOOKS = [
   'stack',
@@ -69,6 +70,13 @@ const Items = (props: { items: readonly JSXChild[] }): TemplateResult => (
   </>
 )
 
+type LayoutItems =
+  | { items: readonly JSXChild[]; children?: undefined }
+  | { items?: undefined; children: JSXChild }
+
+const childrenToItems = (children: JSXChild): readonly JSXChild[] =>
+  Array.isArray(children) ? Array.from(children, childrenToItems).flat() : [children]
+
 export type LayoutGap = 'none' | 'tight' | 'compact' | 'column' | 'default' | 'loose'
 export type ResponsiveGap = LayoutGap | { desktop: LayoutGap; mobile: LayoutGap }
 const gapAttributes = (gap: ResponsiveGap | undefined, fallback: LayoutGap) => ({
@@ -81,17 +89,18 @@ const gapAttributes = (gap: ResponsiveGap | undefined, fallback: LayoutGap) => (
  * L3 (a form with several groups, a list of sections in a modal). It never frames
  * an item. `print` says how the stack behaves on a printed page.
  */
-export const Stack = (props: {
-  items: readonly JSXChild[]
-  gap?: ResponsiveGap
-  inlineAlign?: 'start' | 'center' | 'end' | 'stretch'
-  divided?: boolean
-  /**
-   * On paper: `keep` moves the whole stack to the next page rather than splitting it, while it fits
-   * on one; `omit` leaves out what only serves the screen, such as a way back or a printing hint.
-   */
-  print?: 'keep' | 'omit'
-}): TemplateResult => (
+export const Stack = (
+  props: LayoutItems & {
+    gap?: ResponsiveGap
+    inlineAlign?: 'start' | 'center' | 'end' | 'stretch'
+    divided?: boolean
+    /**
+     * On paper: `keep` moves the whole stack to the next page rather than splitting it, while it fits
+     * on one; `omit` leaves out what only serves the screen, such as a way back or a printing hint.
+     */
+    print?: 'keep' | 'omit'
+  },
+): TemplateResult => (
   <div
     data-ui="stack"
     data-pattern="stack"
@@ -100,7 +109,7 @@ export const Stack = (props: {
     data-divided={props.divided === true ? 'true' : null}
     data-print={props.print ?? null}
   >
-    <Items items={props.items} />
+    <Items items={props.items ?? childrenToItems(props.children)} />
   </div>
 )
 
@@ -129,14 +138,15 @@ export const Inline = (props: {
  * at most `columns` but drops one whenever a column would be narrower, so the grid
  * follows the room it has (beside an open sidebar) rather than the viewport.
  */
-export const Grid = (props: {
-  items: readonly JSXChild[]
-  columns?: 2 | 3 | 4
-  mobileColumns?: 1 | 2
-  gap?: ResponsiveGap
-  align?: 'start' | 'stretch'
-  minimum?: 'compact' | 'default' | 'wide'
-}): TemplateResult => (
+export const Grid = (
+  props: LayoutItems & {
+    columns?: 2 | 3 | 4
+    mobileColumns?: 1 | 2
+    gap?: ResponsiveGap
+    align?: 'start' | 'stretch'
+    minimum?: 'compact' | 'default' | 'wide'
+  },
+): TemplateResult => (
   <div
     data-ui="grid"
     data-columns={String(props.columns ?? 3)}
@@ -145,7 +155,7 @@ export const Grid = (props: {
     {...gapAttributes(props.gap, 'default')}
     data-mobile-columns={props.mobileColumns ? String(props.mobileColumns) : null}
   >
-    <Items items={props.items} />
+    <Items items={props.items ?? childrenToItems(props.children)} />
   </div>
 )
 
@@ -163,17 +173,18 @@ export const CardGrid = <T,>(props: CardGridProps<T>): TemplateResult => (
   </div>
 )
 
-export const Surface = (props: {
-  body: JSXChild
-  title?: string
-  /** One line under the title. A dashboard block keeps its heading, context and content in one card. */
-  description?: string | null
-  actions?: JSXChild
-  tone?: 'default' | 'subtle' | 'raised'
-  padding?: 'none' | 'compact' | 'default'
-  /** The card's anchor, for a link elsewhere on the page that points at it (`#id`). */
-  id?: string
-}): TemplateResult => (
+export const Surface = (
+  props: BodySlot & {
+    title?: string
+    /** One line under the title. A dashboard block keeps its heading, context and content in one card. */
+    description?: string | null
+    actions?: JSXChild
+    tone?: 'default' | 'subtle' | 'raised'
+    padding?: 'none' | 'compact' | 'default'
+    /** The card's anchor, for a link elsewhere on the page that points at it (`#id`). */
+    id?: string
+  },
+): TemplateResult => (
   <div
     data-ui="surface"
     id={props.id}
@@ -198,7 +209,7 @@ export const Surface = (props: {
         {props.actions !== undefined && <div data-ui="surface-actions">{props.actions}</div>}
       </header>
     )}
-    {props.body}
+    {props.body !== undefined ? props.body : props.children}
   </div>
 )
 
@@ -232,18 +243,19 @@ export const Disclosure = (props: {
   </details>
 )
 
-export const Section = (props: {
-  title: string
-  body: JSXChild
-  description?: string | null
-  eyebrow?: string | null
-  actions?: JSXChild
-  /**
-   * Names the section by its title. Give one when sections repeat the same fields (one per guest, one per
-   * line): a field's label alone ("Name") then does not say whose it is.
-   */
-  id?: string | null
-}): TemplateResult => (
+export const Section = (
+  props: BodySlot & {
+    title: string
+    description?: string | null
+    eyebrow?: string | null
+    actions?: JSXChild
+    /**
+     * Names the section by its title. Give one when sections repeat the same fields (one per guest, one per
+     * line): a field's label alone ("Name") then does not say whose it is.
+     */
+    id?: string | null
+  },
+): TemplateResult => (
   <section
     data-ui="section"
     id={props.id ?? undefined}
@@ -259,7 +271,7 @@ export const Section = (props: {
       </div>
       {props.actions !== undefined && <div data-ui="section-actions">{props.actions}</div>}
     </header>
-    <div data-ui="section-body">{props.body}</div>
+    <div data-ui="section-body">{props.body !== undefined ? props.body : props.children}</div>
   </section>
 )
 
