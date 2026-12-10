@@ -8,6 +8,15 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## 0.5.8
+
+### Compose page and layout content with JSX children
+
+`Page`, `Section`, and `Surface` accept children in the existing `body` slot. `Stack` and `Grid`
+accept a single child, siblings, or mapped arrays in the existing item layout. Supply one source
+of content per component. Existing `body` and `items` calls remain supported in the KetJS, HTML,
+and React entries.
+
 ## 0.5.7
 
 ### Use @faifoapp/ketjs-view 1.0.0-rc.4

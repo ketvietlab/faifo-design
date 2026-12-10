@@ -102,6 +102,27 @@ const mounts = {
     html.mountSearchFilter(host, { id, config: searchConfig, onApply() {} }),
 }
 
+test('an HTML grid mounts in a page composed with children', () => {
+  const dom = browser()
+  try {
+    const page = dom.host()
+    const gridHost = html.htmlFragment('<div id="dashboard-grid"></div>')
+    const stack = html.Stack({ children: gridHost })
+    page.innerHTML = html.Page({ title: 'Daily overview', children: html.htmlFragment(stack) })
+    const host = page.querySelector<HTMLElement>('[data-ui="page-body"] [data-ui="stack"] > #dashboard-grid')
+    assert.ok(host)
+    const island = mounts.mountFaifoGrid(host, 'dashboard-grid')
+    try {
+      assert.ok(host.querySelector('[data-ui="faifo-grid-island"]'))
+      assert.equal(page.querySelector('#dashboard-grid'), host)
+    } finally {
+      island.destroy()
+    }
+  } finally {
+    dom.restore()
+  }
+})
+
 test('HTML island exports match the documented support and exclusions', () => {
   const docs = readFileSync(new URL('../packages/docs/content/develop/vanilla.md', import.meta.url), 'utf8')
   const policy = JSON.parse(
