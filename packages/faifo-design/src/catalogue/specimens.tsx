@@ -1063,6 +1063,28 @@ export const componentGroups: readonly ComponentGroup[] = [
     description: 'Quiet hierarchy for dense application screens.',
     examples: [
       {
+        id: 'jsx-children-dashboard',
+        name: 'Dashboard composed with JSX children',
+        description: 'Page, Surface and Section take the same content slots when composed with JSX children.',
+        render: () => (
+          <Page title="Dispatch overview" actions={<LinkButton label="View schedule" href="#schedule" />}>
+            <Surface title="Daily activity">
+              <Stack divided>
+                <Section title="Dispatch status">
+                  <Grid columns={2}>
+                    <Metric label="Scheduled" value="24" />
+                    <Metric label="Dispatched" value="18" />
+                  </Grid>
+                </Section>
+                <Section title="Next pickup">
+                  <Text>North terminal at 14:30</Text>
+                </Section>
+              </Stack>
+            </Surface>
+          </Page>
+        ),
+      },
+      {
         id: 'stack-scroll-boundary',
         name: 'Stack with a scrolling child',
         description:

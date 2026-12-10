@@ -10,13 +10,20 @@ only:
   - Section
   - Disclosure
 specimens:
+  - layouts/jsx-children-dashboard
   - layouts/surface-section
   - layouts/disclosure
   - patterns/peer-section-dividers
+wide:
+  - layouts/jsx-children-dashboard
 ---
 `Surface` is a working region on the page canvas: one panel with one border level. `Section` is a
 titled group inside it. `Disclosure` keeps secondary detail behind one line that still says
 something at a glance.
+
+`Surface` and `Section` take their content through either `body` or JSX children, using their existing
+body slot. Pass heading actions through `actions`. In JavaScript, a defined `body` takes precedence
+over `children`, including `null`, `false`, `0`, and an empty string.
 
 ## When to use
 
