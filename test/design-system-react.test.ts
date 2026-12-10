@@ -4,8 +4,8 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
-import { Fragment } from '@ketvietlab/ketjs-view/jsx-runtime'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
+import { Fragment } from '@faifoapp/ketjs-view/jsx-runtime'
 import { parse } from 'css-tree'
 import { build } from 'esbuild'
 import { JSDOM } from 'jsdom'
@@ -71,7 +71,7 @@ test('built consumer bundles include ketjs-view only when importing a React isla
   const includesKetjsView = bundles.map(({ metafile }) =>
     Object.values(metafile.outputs).some(({ inputs }) =>
       Object.entries(inputs).some(
-        ([path, { bytesInOutput }]) => path.includes('/@ketvietlab/ketjs-view/') && bytesInOutput > 0,
+        ([path, { bytesInOutput }]) => path.includes('/@faifoapp/ketjs-view/') && bytesInOutput > 0,
       ),
     ),
   )
@@ -206,8 +206,8 @@ test('React SSR matches markup catalogue specimens without warnings', async (t) 
     bundle: true,
     format: 'esm',
     jsx: 'automatic',
-    jsxImportSource: '@ketvietlab/ketjs-view',
-    external: ['react', 'react/*', '@ketvietlab/ketjs-view'],
+    jsxImportSource: '@faifoapp/ketjs-view',
+    external: ['react', 'react/*', '@faifoapp/ketjs-view'],
     outExtension: { '.js': '.mjs' },
     plugins: [reactMarkup, externalReactIslands(islandsSource.href)],
   } as const

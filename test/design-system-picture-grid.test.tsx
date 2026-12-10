@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createRoot, domHost, renderToStaticString } from '@ketvietlab/ketjs-view'
+import { createRoot, domHost, renderToStaticString } from '@faifoapp/ketjs-view'
 import { DropZone, FileUpload, ImageDropZone, sortUploadFiles } from 'faifo-design'
 import type {
   DropZonePictureItem,

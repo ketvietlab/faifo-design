@@ -114,6 +114,6 @@ test('example sources import render types from ketjs-view', () => {
   const typedExamples = [...demos.values()].filter(({ code }) => code.includes(': TemplateResult'))
   assert.ok(typedExamples.length > 0)
   for (const { code } of typedExamples) {
-    assert.match(code, /^import \{ [^}]*\bTemplateResult\b[^}]* \} from '@ketvietlab\/ketjs-view'/u)
+    assert.match(code, /^import \{ [^}]*\bTemplateResult\b[^}]* \} from '@faifoapp\/ketjs-view'/u)
   }
 })

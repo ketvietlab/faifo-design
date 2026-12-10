@@ -59,7 +59,7 @@ built. Under **Build variables and secrets**, set:
 
 | Variable | Value |
 | --- | --- |
-| `NODE_VERSION` | `26.13.1` |
+| `NODE_VERSION` | `26.15.0` |
 | `SKIP_DEPENDENCY_INSTALL` | `true` (the build command installs) |
 | `FAIFO_DOCS_ORIGIN` | The public address, such as `https://docs.example.com`, once the site has one |
 

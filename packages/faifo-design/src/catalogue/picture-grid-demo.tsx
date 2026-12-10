@@ -1,5 +1,5 @@
-import { signal } from '@ketvietlab/ketjs-view'
-import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
+import type { IslandController, IslandProps } from '@faifoapp/ketjs-view'
 import { DropZone } from '../forms/upload/index.tsx'
 import type { DropZonePictureItem, DropZoneRejectedFile } from '../forms/upload/index.tsx'
 import { lightboxDemoConfig } from '../interactions/lightbox/demo.ts'

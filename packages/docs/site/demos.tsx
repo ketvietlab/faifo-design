@@ -1,6 +1,6 @@
 // Renders catalogue specimens for the Examples of a component page. The specimen is the
 // same function the package's own catalogue and tests render.
-import { ISLAND_TAG, renderToStaticString } from '@ketvietlab/ketjs-view'
+import { ISLAND_TAG, renderToStaticString } from '@faifoapp/ketjs-view'
 import { type ComponentExample, componentGroups } from 'faifo-design/catalogue'
 import { DEFERRED_ISLAND_TAG } from './islands.ts'
 

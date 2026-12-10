@@ -1,8 +1,8 @@
 // A small sales application built only from the public package: the application the
 // home page shows in a frame. It is static like the rest of the site, so every link
 // leads to a page that was built, and the list filters are pages of their own.
-import type { JSXChild, TemplateResult } from '@ketvietlab/ketjs-view'
-import { definePage, island, type PageDefinition } from '@ketvietlab/ketjs-view-tools'
+import type { JSXChild, TemplateResult } from '@faifoapp/ketjs-view'
+import { definePage, island, type PageDefinition } from '@faifoapp/ketjs-view-tools'
 import {
   ActionGroup,
   ActivityTimeline,

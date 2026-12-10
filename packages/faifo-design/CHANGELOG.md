@@ -8,7 +8,13 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
-## 0.5.6
+## Unreleased
+
+### Use @faifoapp/ketjs-view 1.0.0-rc.4
+
+Faifo Design pins the same renderer as `@faifoapp/ketjs@1.0.0-rc.4`, so a host can share one
+installation of ketjs-view with Faifo Design. Update renderer imports and `jsxImportSource` to
+`@faifoapp/ketjs-view`. The renderer requires Node.js 24.24.0 or later on 24.x, or 26.15.0 or later.
 
 ### AppShell can omit its sidebar
 
@@ -18,6 +24,8 @@ outside the inert main region and reuses the same app links. `mobileApplications
 the drawer ID and its open and close labels. The viewport launcher stays visible while scrolling,
 and can open and close the application list without JavaScript. Shells with a sidebar keep their
 existing navigation.
+
+## 0.5.6
 
 ### QrCode shows a QR image drawn elsewhere
 

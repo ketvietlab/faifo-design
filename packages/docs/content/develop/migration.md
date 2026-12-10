@@ -32,10 +32,17 @@ a component behaves changed with the rename.
 
 These are defined by another project and keep its spelling:
 
-- the package `@ketvietlab/ketjs-view` and its island host, `ket-island` and `data-ket-island`;
+- the renderer's island host, `ket-island` and `data-ket-island`;
 - the protocol of a KetJS host that some components speak to: the fragment attributes
   `data-ket-slot`, `data-ket-reload` and `data-ket-preserve-context`, the events
   `ket:navigation-start` and `ket:navigation-complete`, and the `_ket/fn` route.
+
+## Upgrade the renderer to rc.4
+
+Use `@faifoapp/ketjs-view@1.0.0-rc.4` in host dependencies, imports and `jsxImportSource`.
+If the host uses KetJS, use `@faifoapp/ketjs@1.0.0-rc.4` to share the same renderer installation.
+Static sites that use `ket-view` should use `@faifoapp/ketjs-view-tools@1.0.0-rc.4`.
+The new scope replaces `@ketvietlab/ketjs-view` in those configurations.
 
 ## Apply the rename
 

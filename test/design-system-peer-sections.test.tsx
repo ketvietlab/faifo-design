@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { Disclosure, Section, Stack, Surface } from '../packages/faifo-design/src/layouts/layout/index.tsx'
 
 test('peer sections: native composition gives the parent one divider contract and preserves disclosure semantics', () => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { Switch } from '../packages/faifo-design/src/forms/scalar-fields/index.tsx'
 
 test('inline Switch keeps native label, checked state and responsive toolbar geometry', () => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 import { Grid, SignatureBlock } from 'faifo-design'
 
 const sheet = readFileSync('packages/faifo-design/src/data-display/signature-block/styles.css', 'utf8')

@@ -1,5 +1,5 @@
 // The API reference of a component page: one block per export, generated from source.
-import { trustedMarkup, type TemplateResult } from '@ketvietlab/ketjs-view'
+import { trustedMarkup, type TemplateResult } from '@faifoapp/ketjs-view'
 import { Badge } from 'faifo-design'
 import { escapeHtml, highlight, inline } from './markdown.mjs'
 import type { ApiEntry, ApiMember } from './api.mjs'

@@ -1,4 +1,4 @@
-import { domHost, type IslandElement, mount } from '@ketvietlab/ketjs-view'
+import { domHost, type IslandElement, mount } from '@faifoapp/ketjs-view'
 import { start, stop } from 'faifo-design/api/runtime'
 import 'faifo-design/styles.css'
 import 'faifo-design/api.css'

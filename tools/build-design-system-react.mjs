@@ -18,7 +18,7 @@ export const reactMarkup = {
       }
     })
     context.onResolve(
-      { filter: /^@ketvietlab\/ketjs-view\/jsx-runtime$|^\.\.?\/(?:\.\.\/)*renderer\.(?:js|ts)$/ },
+      { filter: /^@faifoapp\/ketjs-view\/jsx-runtime$|^\.\.?\/(?:\.\.\/)*renderer\.(?:js|ts)$/ },
       () => ({
         path: join(sourceRoot, 'react/renderer.ts'),
       }),
@@ -65,7 +65,7 @@ function writeReactDeclarations(stage) {
         return `${quote}${mirrored}.js${quote}`
       },
     )
-    if (/^(?!import type )[^\n]*['"]@ketvietlab\/ketjs-view/mu.test(declaration)) {
+    if (/^(?!import type )[^\n]*['"]@faifoapp\/ketjs-view/mu.test(declaration)) {
       throw new Error(`React declaration ${relativePath} references ketjs-view`)
     }
     const path = join(output, relativePath)
@@ -85,7 +85,7 @@ export async function buildDesignSystemReact(stage) {
     platform: 'browser',
     target: 'es2022',
     jsx: 'automatic',
-    jsxImportSource: '@ketvietlab/ketjs-view',
+    jsxImportSource: '@faifoapp/ketjs-view',
     external: ['react', 'react/*'],
     minify: true,
     outfile: entry,
@@ -93,7 +93,7 @@ export async function buildDesignSystemReact(stage) {
     write: false,
     plugins: [reactMarkup, externalReactIslands('./islands.js')],
   })
-  const ketjs = Object.keys(metafile.inputs).filter((path) => path.includes('/@ketvietlab/ketjs-view/'))
+  const ketjs = Object.keys(metafile.inputs).filter((path) => path.includes('/@faifoapp/ketjs-view/'))
   if (ketjs.length) throw new Error(`React entry includes ketjs-view: ${ketjs.join(', ')}`)
   // The bundle replaces the JavaScript emitted by TypeScript for this entry.
   for (const file of readdirSync(dirname(entry))) {

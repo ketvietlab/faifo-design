@@ -1,4 +1,4 @@
-import { domHost, type IslandController, type IslandElement, mount, signal } from '@ketvietlab/ketjs-view'
+import { domHost, type IslandController, type IslandElement, mount, signal } from '@faifoapp/ketjs-view'
 import { type FaifoGridIslandConfig, faifoGrid } from './interactions/faifo-grid/index.tsx'
 import type { FaifoGridOptions } from './interactions/faifo-grid/runtime.ts'
 import { createFaifoTableView, type FaifoTableConfig } from './interactions/faifo-table/index.tsx'

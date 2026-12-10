@@ -6,7 +6,7 @@
   "type": "module",
   "license": "MIT",
   "engines": {
-    "node": "^24.22.3 || >=26.13.1"
+    "node": "^24.24.0 || >=26.15.0"
   },
   "scripts": {
     "dev": "ket-view dev",
@@ -16,11 +16,11 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@ketvietlab/ketjs-view": "1.0.0-rc.2",
+    "@faifoapp/ketjs-view": "1.0.0-rc.4",
     "faifo-design": "*"
   },
   "devDependencies": {
-    "@ketvietlab/ketjs-view-tools": "1.0.0-rc.2",
+    "@faifoapp/ketjs-view-tools": "1.0.0-rc.4",
     "@types/node": "^26.2.0",
     "esbuild": "0.28.2",
     "marked": "18.1.0",

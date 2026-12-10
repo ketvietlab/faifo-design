@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { setImmediate } from 'node:timers/promises'
-import { createRoot, domHost, effect, renderToStaticString, signal } from '@ketvietlab/ketjs-view'
+import { createRoot, domHost, effect, renderToStaticString, signal } from '@faifoapp/ketjs-view'
 import { FaifoTable } from 'faifo-design'
 import { JSDOM } from 'jsdom'
 import { faifoTableDemoConfig } from '../packages/faifo-design/src/interactions/faifo-table/demo.ts'
