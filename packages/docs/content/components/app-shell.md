@@ -40,10 +40,12 @@ Pass `sidebar={false}` for a workspace that owns its own layout inside `main`. T
 placement, and supplying `applications` keeps the desktop app rail.
 
 Below 768px, `applications` gives the sidebarless shell its own **Switch applications**
-disclosure. It sits beside the top bar when supplied and above main otherwise. The shared runtime
-puts the same server-rendered app rail inside its drawer, makes main and the top bar inert while it
-is open, and restores them when it closes. Escape and the close button return focus to the launcher.
-App destinations remain native links. Pass `mobileApplications` with `openLabel` and `closeLabel`
+disclosure. It sits beside the top bar when supplied and above main otherwise. In viewport mode
+the launcher stays at the top when the document scrolls. The shared runtime puts the same
+server-rendered app rail inside its drawer, makes main and the top bar inert while it is open, and
+restores them when it closes. Escape and the close button return focus to the launcher. Without
+JavaScript, tap the launcher again to close the non-modal app list without navigating. App
+destinations remain native links. Pass `mobileApplications` with `openLabel` and `closeLabel`
 to localize the controls, and `id` to set the drawer's document-unique ID when rendering multiple
 shells, such as embedded previews. Omitting `applications` leaves no mobile app launcher.
 

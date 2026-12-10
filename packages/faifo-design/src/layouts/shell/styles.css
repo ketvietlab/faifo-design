@@ -898,6 +898,20 @@
     }
 
     :where([data-faifo-design])
+      [data-ui="app-shell"][data-mode="viewport"]
+      > [data-ui="app-navigation"][data-variant="applications"] {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: var(--faifo-layer-sticky);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-mode="viewport"]
+      > [data-ui="app-navigation"][data-variant="applications"][open] {
+      z-index: var(--faifo-layer-dialog);
+    }
+
+    :where([data-faifo-design])
       [data-ui="app-navigation"][data-variant="applications"]
       > [data-ui="navigation-trigger"] {
       display: grid;
@@ -935,7 +949,46 @@
       inline-size: 100%;
     }
 
-    /* Without the runtime, native details and the same server-rendered links still work. */
+    /* Without the runtime, the native summary toggles a non-modal app list. Do not cover
+       it with a dialog or show close/backdrop buttons that need JavaScript. */
+    :where([data-faifo-design])
+      [data-ui="app-navigation"][data-variant="applications"]
+      > [data-ui="navigation-layer"]:not(:has(> [data-ui="navigation-drawer"] > [data-ui="app-switcher"])) {
+      display: none;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-navigation"][data-variant="applications"][open]
+      > [data-ui="navigation-trigger"]
+      [data-ui="navigation-trigger-icon"]
+      > span {
+      grid-area: 1 / 1;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-navigation"][data-variant="applications"][open]
+      > [data-ui="navigation-trigger"]
+      [data-ui="navigation-trigger-icon"]
+      > span:first-child {
+      rotate: 45deg;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-navigation"][data-variant="applications"][open]
+      > [data-ui="navigation-trigger"]
+      [data-ui="navigation-trigger-icon"]
+      > span:nth-child(2) {
+      display: none;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-navigation"][data-variant="applications"][open]
+      > [data-ui="navigation-trigger"]
+      [data-ui="navigation-trigger-icon"]
+      > span:last-child {
+      rotate: -45deg;
+    }
+
     :where([data-faifo-design])
       [data-ui="app-shell"][data-has-sidebar="false"]:has(> [data-ui="app-navigation"][open])
       > [data-ui="app-switcher"] {
@@ -944,6 +997,7 @@
         env(safe-area-inset-left);
       block-size: auto;
       inline-size: calc(min(20rem, 86vw) - env(safe-area-inset-left) - env(safe-area-inset-right));
+      box-shadow: var(--faifo-shadow-float);
     }
 
     :where([data-faifo-design]) [data-ui="app-shell"][data-has-sidebar="false"][data-mode="embedded"] {

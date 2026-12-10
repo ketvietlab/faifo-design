@@ -15,6 +15,7 @@
     const params = new URLSearchParams(location.search)
     const sidebarless = params.get('shell') === 'sidebarless'
     const noRuntime = sidebarless && params.get('runtime') === 'off'
+    const viewportShell = sidebarless && params.get('mode') === 'viewport'
     const tabletWidth = Number(params.get('width'))
     const tablet = tabletWidth === 768 || tabletWidth === 880
     const assert = (condition, message) => {
@@ -80,6 +81,20 @@
       const shown = (element) => element.checkVisibility({ contentVisibilityAuto: true })
       const bounds = (element) => element.getBoundingClientRect()
       const near = (first, second) => Math.abs(first - second) < 1
+      if (viewportShell) {
+        // Isolate the specimen from the docs stage, which clips embedded demos.
+        const scope = doc.createElement('div')
+        scope.setAttribute('data-faifo-design', '')
+        doc.body.append(scope)
+        scope.append(shell)
+        for (const sibling of doc.body.children) {
+          if (sibling !== scope) sibling.style.setProperty('display', 'none', 'important')
+        }
+        shell.dataset.mode = 'viewport'
+        const filler = doc.createElement('div')
+        filler.style.minBlockSize = '150dvh'
+        main.append(filler)
+      }
       assert(doc.defaultView.innerWidth === width, 'Wrong sidebarless viewport')
       assert(!shell.querySelector('[data-ui="app-sidebar"]'), 'A sidebarless shell emitted a sidebar')
       assert(shell.querySelectorAll('[data-ui="app-switcher"]').length === 1, 'Expected one app rail')
@@ -98,27 +113,48 @@
       assert(bounds(trigger).width >= 44 && bounds(trigger).height >= 44, 'Launcher must be a touch target')
       assert(near(bounds(main).left, bounds(shell).left), 'Mobile main must fill the shell')
       assert(near(bounds(trigger).top, bounds(topbar).top), 'Launcher should share the host top bar row')
+      const tap = (element, message) => {
+        const box = bounds(element)
+        const target = doc.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+        assert(element.contains(target), message)
+        target.click()
+      }
+      if (viewportShell) {
+        doc.defaultView.scrollTo(0, 500)
+        await nextPaint()
+        assert(doc.scrollingElement.scrollTop >= 500, 'Viewport fixture must scroll past the first header row')
+        assert(near(bounds(topbar).top, 0) && near(bounds(trigger).top, bounds(topbar).top),
+          `Viewport launcher must stay pinned beside the top bar after scrolling (launcher ${bounds(trigger).top}px, top bar ${bounds(topbar).top}px, row position ${doc.defaultView.getComputedStyle(disclosure).position})`)
+      } else {
+        trigger.scrollIntoView({ block: 'center' })
+      }
       if (noRuntime) {
-        trigger.click()
+        tap(trigger, 'The launcher must be tappable with scripts disabled')
         assert(disclosure.open && shown(rail), 'The native mobile disclosure must reveal the SSR app rail')
         assert(rail.parentElement === shell, 'The visible rail should be usable without runtime DOM changes')
+        tap(trigger, 'The native launcher must remain tappable to close the drawer without JavaScript')
+        assert(!disclosure.open && !shown(rail), 'A second tap must close the drawer without navigating')
+        assert(!doc.defaultView.location.hash, 'Closing the native drawer must leave the URL unchanged')
+        tap(trigger, 'The native launcher must reopen the drawer')
         reports.scrollIntoView({ block: 'center' })
-        const linkBounds = bounds(reports)
-        const hit = doc.elementFromPoint(linkBounds.left + 22, linkBounds.top + 22)
-        assert(reports.contains(hit), 'The server-rendered app link must be tappable')
-        reports.click()
+        tap(reports, 'The server-rendered app link must be tappable')
         await until(() => doc.defaultView.location.hash === '#sidebarless-reports')
-        return `PASS: sidebarless mobile SSR at ${width}px, native disclosure and app links work without JavaScript`
+        return `PASS: sidebarless mobile SSR at ${width}px, tap opens and closes the drawer and links navigate without JavaScript`
       }
       const open = async () => {
-        trigger.focus()
-        trigger.click()
+        trigger.focus({ preventScroll: true })
+        tap(trigger, 'The launcher must be tappable')
         await until(() => disclosure.open && doc.activeElement === current)
         assert(main.inert && topbar.inert, 'The drawer must lock main and top bar')
         assert(rail.parentElement === drawer && !rail.closest('[inert]'), 'The same rail must be operable in the drawer')
         assert(drawer.getAttribute('role') === 'dialog' && drawer.getAttribute('aria-modal') === 'true', 'Drawer semantics missing')
-        assert(near(bounds(drawer).top, bounds(shell).top) && near(bounds(drawer).bottom, bounds(shell).bottom),
-          'An embedded drawer must stay inside its shell')
+        if (viewportShell) {
+          assert(near(bounds(drawer).top, 0) && near(bounds(drawer).height, doc.defaultView.innerHeight),
+            'A viewport drawer must cover the viewport after scrolling')
+        } else {
+          assert(near(bounds(drawer).top, bounds(shell).top) && near(bounds(drawer).bottom, bounds(shell).bottom),
+            'An embedded drawer must stay inside its shell')
+        }
       }
       const key = (target, key, shiftKey = false) => target.dispatchEvent(new doc.defaultView.KeyboardEvent(
         'keydown', { key, shiftKey, bubbles: true, cancelable: true },
@@ -142,7 +178,7 @@
       reports.click()
       await until(() => doc.defaultView.location.hash === '#sidebarless-reports')
       assert(!disclosure.open && !main.inert && !topbar.inert, 'Native app navigation must unlock the shell')
-      return `PASS: sidebarless mobile at ${width}px, full main, focus loop, Escape, Close and native app navigation`
+      return `PASS: sidebarless mobile ${viewportShell ? 'viewport after scrolling' : 'embedded'} at ${width}px, full main, focus loop, Escape, Close and native app navigation`
     }
 
     try {

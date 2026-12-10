@@ -1586,8 +1586,10 @@ Pass `sidebar={false}` when the workspace owns its navigation or needs the entir
 The shell renders no sidebar element or desktop sidebar track, with or without `applications`.
 The host's `topbar`, `location` and `rightRail` keep their regular placement. With `applications`,
 the shell provides a native mobile app disclosure outside main, independent of `AppNavigation`
-in a sidebar. The shared runtime moves the same server-rendered app links into the drawer and
-owns focus, Escape and background inertness. Use `mobileApplications: { id?, openLabel?, closeLabel? }`
+in a sidebar. In viewport mode, its launcher stays at the top as the document scrolls. The shared
+runtime moves the same server-rendered app links into the drawer and owns focus, Escape and
+background inertness. Without JavaScript, the launcher opens and closes a non-modal list of the
+same native links. Use `mobileApplications: { id?, openLabel?, closeLabel? }`
 for a document-unique drawer ID and localized controls. See the Shell without a sidebar specimen.
 
 With an app switcher, hosts provide the translated navigation
