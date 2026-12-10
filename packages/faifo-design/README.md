@@ -1582,6 +1582,16 @@ The drawer uses its full width for navigation, and the sidebar's desktop Collaps
 control is hidden because the app switcher normally supplies its reopen control.
 See the catalogue's Single-app shell specimen.
 
+Pass `sidebar={false}` when the workspace owns its navigation or needs the entire main column.
+The shell renders no sidebar element or desktop sidebar track, with or without `applications`.
+The host's `topbar`, `location` and `rightRail` keep their regular placement. With `applications`,
+the shell provides a native mobile app disclosure outside main, independent of `AppNavigation`
+in a sidebar. In viewport mode, its launcher stays at the top as the document scrolls. The shared
+runtime moves the same server-rendered app links into the drawer and owns focus, Escape and
+background inertness. Without JavaScript, the launcher opens and closes a non-modal list of the
+same native links. Use `mobileApplications: { id?, openLabel?, closeLabel? }`
+for a document-unique drawer ID and localized controls. See the Shell without a sidebar specimen.
+
 With an app switcher, hosts provide the translated navigation
 label, optional screen-help label, optional `settings: { id, label, items }` or `settings: { id, label, href, current? }` (see Settings directory), active app ID, and `{ id, label, icon, href?, sameTab?, unavailableLabel? }` items. Omit a destination for a coming-soon or unavailable app: the icon stays focusable for its name/status, with `aria-disabled` and no link action. The public
 component owns the 48px graphite rail, 18px Porto Faifo icons, hover/focus names, active
