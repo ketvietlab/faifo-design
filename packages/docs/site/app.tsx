@@ -9,7 +9,7 @@ import {
   ISLAND_TAG,
   type IslandElement,
   type IslandFactory,
-} from '@ketvietlab/ketjs-view'
+} from '@faifoapp/ketjs-view'
 import { Badge, Icon, IconButton, NavigationToggle, Text } from 'faifo-design'
 import { attachDesignSystemInteractions, configureMermaidLoader } from 'faifo-design/runtime'
 import { DEFERRED_ISLAND_TAG, exampleIslands } from './islands.ts'

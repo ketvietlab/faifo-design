@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, mock, test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { FilterBar, RecordForm, Select, Switch } from 'faifo-design'
 import { attachApplyOnInput } from '../packages/faifo-design/src/runtime/apply-on-input.js'
 

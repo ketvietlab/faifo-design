@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { AppShell, SettingsDirectory } from '../packages/faifo-design/src/index.ts'
 import { filterSettingsDirectory } from '../packages/faifo-design/src/runtime/navigation-tools.js'
 

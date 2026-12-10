@@ -2,7 +2,7 @@ import { exampleApplications } from '../packages/faifo-design/src/catalogue/appl
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import {
   Avatar,
   AppShell,

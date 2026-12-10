@@ -10,7 +10,7 @@ import {
 // client code; `faifoGrid` is the same grid as a ketjs-view island whose server view is only a
 // loading placeholder. Reading a collection is FaifoTable's job; FaifoGrid is for editing rows in place.
 
-import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
+import type { IslandController, IslandProps } from '@faifoapp/ketjs-view'
 import { FaifoGridPlaceholder } from './placeholder.tsx'
 import type { FaifoGridColumn, FaifoGridRow } from './columns.ts'
 import type { FaifoGridApi, FaifoGridLabels, FaifoGridOptions, FaifoGridPosted } from './runtime.ts'

@@ -1,4 +1,4 @@
-import { renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
+import { renderIsland, trustedMarkup } from '@faifoapp/ketjs-view'
 import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../renderer.ts'
 import { faifoGrid, FaifoGridPlaceholder } from '../interactions/faifo-grid/index.tsx'
 import { faifoGridDemoConfig, faifoGridStockDemoConfig } from '../interactions/faifo-grid/demo.ts'

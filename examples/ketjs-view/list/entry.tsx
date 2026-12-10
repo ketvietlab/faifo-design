@@ -1,7 +1,7 @@
 // A store owns filters, rows and selection. Its computed values feed the mounted
 // table and result count, and each store action batches its changes.
-import { domHost, type IslandElement, mount, signal } from '@ketvietlab/ketjs-view'
-import { defineStore } from '@ketvietlab/ketjs-view/store'
+import { domHost, type IslandElement, mount, signal } from '@faifoapp/ketjs-view'
+import { defineStore } from '@faifoapp/ketjs-view/store'
 import { Button, createSearchFilterView, FaifoTable, Stack, ToastRegion } from 'faifo-design'
 import 'faifo-design/styles.css'
 import { projects, searchConfig, tableLabels } from './fixtures.ts'

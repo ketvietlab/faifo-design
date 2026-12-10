@@ -15,7 +15,7 @@ renders the same markup components as React elements and wraps the same five isl
 Standalone mounts and React wrappers are uncontrolled. All three entries share the
 CSS and DOM interaction runtime.
 
-The only runtime dependency is `@ketvietlab/ketjs-view`. React and React DOM
+The only runtime dependency is `@faifoapp/ketjs-view`. React and React DOM
 (`^19.2.0`) are optional peers. Vue and Svelte are currently unsupported.
 
 Faifo Design does not know about
@@ -1326,7 +1326,7 @@ When used inside `Field`, pass its ID as `config.triggerId`, its validation stat
 island, unlike the rest of the package's progressively enhanced controls: it owns
 its own state and calls `/_ket/fn/<name>` itself through `RelationSelectConfig.manager`
 (`listFunction`, optional `saveFunction`/`removeFunction`). A consuming app mounts
-it through its own island runtime (`defineIsland` in `@ketvietlab/ketjs-view`) and
+it through its own island runtime (`defineIsland` in `@faifoapp/ketjs-view`) and
 supplies a JSON-serializable config; nothing about it depends on server-rendered
 markup, so it may be cold-mounted anywhere the host places a matching island
 element — including inside a view that is itself already client-rendered, such as

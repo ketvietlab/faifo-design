@@ -1,5 +1,5 @@
-import { renderToStaticString, trustedMarkup } from '@ketvietlab/ketjs-view'
-import { Fragment } from '@ketvietlab/ketjs-view/jsx-runtime'
+import { renderToStaticString, trustedMarkup } from '@faifoapp/ketjs-view'
+import { Fragment } from '@faifoapp/ketjs-view/jsx-runtime'
 import type { RenderResult } from './renderer.ts'
 import * as icon from './primitives/icon/index.tsx'
 import * as actions from './primitives/actions/index.tsx'

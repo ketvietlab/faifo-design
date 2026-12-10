@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 import { Stack, Text } from 'faifo-design'
 
 // The page break behaviour itself is checked on A4 paper by e2e/commerce_supply/count-minutes-a4.spec.ts;

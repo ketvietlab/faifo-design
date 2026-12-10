@@ -14,7 +14,7 @@ Render a view to a string on the server and send it. The components produce comp
 HTML, so the page is usable as it arrives:
 
 ```tsx
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { DataTable, ListPage } from 'faifo-design'
 
 type Order = { id: string; customer: string; total: string }
@@ -46,12 +46,12 @@ control does not own.
 
 ## Static sites
 
-A static site is the same views rendered at build time by `@ketvietlab/ketjs-view-tools`. This
+A static site is the same views rendered at build time by `@faifoapp/ketjs-view-tools`. This
 documentation is built that way:
 
 ```ts
 // File: ket-view.config.ts
-import { defineConfig } from '@ketvietlab/ketjs-view-tools'
+import { defineConfig } from '@faifoapp/ketjs-view-tools'
 
 export default defineConfig({
   pages: 'pages',
@@ -63,7 +63,7 @@ export default defineConfig({
 
 ```tsx
 // File: pages/index.tsx
-import { definePage } from '@ketvietlab/ketjs-view-tools'
+import { definePage } from '@faifoapp/ketjs-view-tools'
 import { EmptyState } from 'faifo-design'
 
 export default definePage({
@@ -97,7 +97,7 @@ render it with the matching `create…View` function or the component of the sam
 ket-view static site that is an entry in `islands` and a call to `island()`:
 
 ```tsx
-import { island } from '@ketvietlab/ketjs-view-tools'
+import { island } from '@faifoapp/ketjs-view-tools'
 import { faifoGrid, type FaifoGridIslandConfig } from 'faifo-design'
 
 export const Lines = (props: { config: FaifoGridIslandConfig }) =>

@@ -1,7 +1,7 @@
 // Bundled by tools/build-design-system-atlas-runtime.mjs into island-runtime.mjs, a
 // self-contained script with no imports or exports of its own — KetAtlas mocks are
 // self-contained HTML with no bundler and no package install, so the real
-// @ketvietlab/ketjs-view runtime this pulls in has to be inlined rather than resolved
+// @faifoapp/ketjs-view runtime this pulls in has to be inlined rather than resolved
 // as a bare specifier the way a real ketjs app's islands do (those instead point the
 // specifier at the framework's own /_ket/view/index.js, which does not exist here).
 // apps/design-system's own demo pages serve this same bundle from the asset mount
@@ -19,8 +19,8 @@
 // call. That is the honest limit of a self-contained document, not a bug; the demo
 // app pages that seed real options accept the same limit for consistency.
 
-import { domHost, createIslandManager } from '@ketvietlab/ketjs-view'
-import type { IslandElement, IslandRegistry } from '@ketvietlab/ketjs-view'
+import { domHost, createIslandManager } from '@faifoapp/ketjs-view'
+import type { IslandElement, IslandRegistry } from '@faifoapp/ketjs-view'
 import { pictureGridDemo } from '../catalogue/picture-grid-demo.tsx'
 import { faifoGrid } from '../interactions/faifo-grid/index.tsx'
 import { createRelationSelectView } from '../interactions/relation-select/index.tsx'

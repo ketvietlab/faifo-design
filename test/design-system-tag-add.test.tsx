@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { TagAdd } from '../packages/faifo-design/src/index.ts'
 import { TagAdd as htmlTagAdd } from '../packages/faifo-design/src/html.ts'
 

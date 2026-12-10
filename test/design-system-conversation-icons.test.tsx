@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { Icon, type IconName } from '../packages/faifo-design/src/primitives/icon/index.js'
 
 // The commands of a message thread, its composer and its header, named as Lucide names them.

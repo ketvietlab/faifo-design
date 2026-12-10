@@ -201,7 +201,7 @@ export function buildExample(example, platform, title, publicDirectory) {
     format: 'esm',
     target: 'es2022',
     jsx: 'automatic',
-    jsxImportSource: platform === 'react' ? 'react' : '@ketvietlab/ketjs-view',
+    jsxImportSource: platform === 'react' ? 'react' : '@faifoapp/ketjs-view',
     assetNames: 'assets/[hash]',
     loader: { '.woff2': 'file', '.png': 'file', '.jpg': 'file', '.svg': 'file', '.webp': 'file' },
   })
