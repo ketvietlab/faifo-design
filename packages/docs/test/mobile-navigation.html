@@ -2,6 +2,7 @@
 <html lang="en">
   <meta charset="utf-8">
   <title>Docs mobile navigation browser test</title>
+  <link rel="icon" href="data:,">
   <style>
     iframe { display: block; width: 390px; height: 844px; border: 0; }
   </style>
@@ -11,7 +12,10 @@
   <script type="module">
     const frame = document.querySelector('iframe')
     const result = document.querySelector('#result')
-    const tabletWidth = Number(new URLSearchParams(location.search).get('width'))
+    const params = new URLSearchParams(location.search)
+    const sidebarless = params.get('shell') === 'sidebarless'
+    const noRuntime = sidebarless && params.get('runtime') === 'off'
+    const tabletWidth = Number(params.get('width'))
     const tablet = tabletWidth === 768 || tabletWidth === 880
     const assert = (condition, message) => {
       if (!condition) throw new Error(message)
@@ -60,11 +64,97 @@
         `${route}: main starts at ${main.left} and is ${main.width}px wide; body is ${body.width}px wide`)
     }
 
+    const checkSidebarless = async (doc, width) => {
+      await until(() => doc.querySelector('#sidebarless-applications'))
+      const drawer = doc.querySelector('#sidebarless-applications')
+      const shell = drawer.closest('[data-ui="app-shell"]')
+      const rail = shell.querySelector('[data-ui="app-switcher"]')
+      const main = shell.querySelector(':scope > [data-ui="app-main"]')
+      const topbar = shell.querySelector(':scope > [data-ui="app-shell-topbar"]')
+      const disclosure = drawer.closest('details')
+      const trigger = disclosure.querySelector('summary')
+      const close = drawer.querySelector('[data-ui="navigation-close"]')
+      const current = rail.querySelector('[aria-current="page"]')
+      const unavailable = rail.querySelector('[aria-disabled="true"]')
+      const reports = rail.querySelector('a[href="#sidebarless-reports"]')
+      const shown = (element) => element.checkVisibility({ contentVisibilityAuto: true })
+      const bounds = (element) => element.getBoundingClientRect()
+      const near = (first, second) => Math.abs(first - second) < 1
+      assert(doc.defaultView.innerWidth === width, 'Wrong sidebarless viewport')
+      assert(!shell.querySelector('[data-ui="app-sidebar"]'), 'A sidebarless shell emitted a sidebar')
+      assert(shell.querySelectorAll('[data-ui="app-switcher"]').length === 1, 'Expected one app rail')
+      assert(near(bounds(main).right, bounds(shell).right), 'Main must reach the shell edge')
+      assert(bounds(main).top >= bounds(topbar).bottom, 'Main must sit below the top bar')
+      if (width >= 768) {
+        assert(!shown(trigger) && shown(rail), 'Desktop needs the rail, not the mobile launcher')
+        assert(rail.parentElement === shell, 'Desktop rail must be a direct shell child')
+        assert(near(bounds(rail).width, 48), 'Desktop rail must remain 48px wide')
+        assert(near(bounds(main).left, bounds(rail).right), 'Main must touch the desktop rail')
+        assert(near(bounds(topbar).left, bounds(main).left), 'Top bar and main must share the content track')
+        return `PASS: sidebarless desktop at ${width}px, rail ${bounds(rail).width}px, no sidebar gap`
+      }
+
+      assert(shown(trigger) && !shown(rail), 'Mobile must start with the launcher, not the rail')
+      assert(bounds(trigger).width >= 44 && bounds(trigger).height >= 44, 'Launcher must be a touch target')
+      assert(near(bounds(main).left, bounds(shell).left), 'Mobile main must fill the shell')
+      assert(near(bounds(trigger).top, bounds(topbar).top), 'Launcher should share the host top bar row')
+      if (noRuntime) {
+        trigger.click()
+        assert(disclosure.open && shown(rail), 'The native mobile disclosure must reveal the SSR app rail')
+        assert(rail.parentElement === shell, 'The visible rail should be usable without runtime DOM changes')
+        reports.scrollIntoView({ block: 'center' })
+        const linkBounds = bounds(reports)
+        const hit = doc.elementFromPoint(linkBounds.left + 22, linkBounds.top + 22)
+        assert(reports.contains(hit), 'The server-rendered app link must be tappable')
+        reports.click()
+        await until(() => doc.defaultView.location.hash === '#sidebarless-reports')
+        return `PASS: sidebarless mobile SSR at ${width}px, native disclosure and app links work without JavaScript`
+      }
+      const open = async () => {
+        trigger.focus()
+        trigger.click()
+        await until(() => disclosure.open && doc.activeElement === current)
+        assert(main.inert && topbar.inert, 'The drawer must lock main and top bar')
+        assert(rail.parentElement === drawer && !rail.closest('[inert]'), 'The same rail must be operable in the drawer')
+        assert(drawer.getAttribute('role') === 'dialog' && drawer.getAttribute('aria-modal') === 'true', 'Drawer semantics missing')
+        assert(near(bounds(drawer).top, bounds(shell).top) && near(bounds(drawer).bottom, bounds(shell).bottom),
+          'An embedded drawer must stay inside its shell')
+      }
+      const key = (target, key, shiftKey = false) => target.dispatchEvent(new doc.defaultView.KeyboardEvent(
+        'keydown', { key, shiftKey, bubbles: true, cancelable: true },
+      ))
+      const closed = () => {
+        assert(!disclosure.open && !main.inert && !topbar.inert, 'Closing must unlock the shell')
+        assert(doc.activeElement === trigger, 'Focus must return to the launcher')
+      }
+      await open()
+      close.focus()
+      assert(!key(close, 'Tab', true) && doc.activeElement === unavailable, 'Shift+Tab must wrap inside the drawer')
+      assert(!key(unavailable, 'Tab') && doc.activeElement === close, 'Tab must wrap inside the drawer')
+      key(close, 'Escape')
+      closed()
+      await open()
+      close.click()
+      closed()
+      await open()
+      unavailable.click()
+      assert(disclosure.open, 'An unavailable app must not close the drawer')
+      reports.click()
+      await until(() => doc.defaultView.location.hash === '#sidebarless-reports')
+      assert(!disclosure.open && !main.inert && !topbar.inert, 'Native app navigation must unlock the shell')
+      return `PASS: sidebarless mobile at ${width}px, full main, focus loop, Escape, Close and native app navigation`
+    }
+
     try {
-      if (tablet) frame.style.width = `${tabletWidth}px`
-      frame.src = '/'
-      await until(() => frame.contentDocument.documentElement.dataset.faifoInteractions === 'attached')
-      if (tablet) result.textContent = await checkTablet(frame.contentDocument)
+      const width = sidebarless ? tabletWidth || 390 : tablet ? tabletWidth : 390
+      frame.style.width = `${width}px`
+      frame.title = `Docs at ${width} × 844`
+      if (noRuntime) frame.setAttribute('sandbox', 'allow-same-origin')
+      frame.src = sidebarless ? '/components/app-shell/' : '/'
+      await until(() => noRuntime ? frame.contentDocument.querySelector('#sidebarless-applications') :
+        frame.contentDocument.documentElement.dataset.faifoInteractions === 'attached')
+      if (sidebarless) result.textContent = await checkSidebarless(frame.contentDocument, width)
+      else if (tablet) result.textContent = await checkTablet(frame.contentDocument)
       else {
         checkSearchShortcut(frame.contentDocument)
         for (const path of ['/components/', '/components/button/']) {

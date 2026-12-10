@@ -16,9 +16,11 @@ only:
 specimens:
   - application-structure/app-shell
   - application-structure/standalone-app-shell
+  - application-structure/sidebarless-app-shell
 wide:
   - application-structure/app-shell
   - application-structure/standalone-app-shell
+  - application-structure/sidebarless-app-shell
 ---
 `AppShell` places the application switcher, the top bar, the navigation and the main column, and
 keeps them in place while a screen changes. `AppTopbar` carries the application identity and the
@@ -30,6 +32,20 @@ search launcher, `AppBrand` the mark, and `AppSwitcher` the persistent rail betw
 - The host supplies destinations and translated names; the shell performs no permission check of its
   own.
 - A single application without a suite rail uses the same shell with a full-width top bar.
+
+## Shell without a sidebar
+
+Pass `sidebar={false}` for a workspace that owns its own layout inside `main`. There is no
+`aside` or reserved sidebar width. `topbar`, `location`, and `rightRail` keep their normal
+placement, and supplying `applications` keeps the desktop app rail.
+
+Below 768px, `applications` gives the sidebarless shell its own **Switch applications**
+disclosure. It sits beside the top bar when supplied and above main otherwise. The shared runtime
+puts the same server-rendered app rail inside its drawer, makes main and the top bar inert while it
+is open, and restores them when it closes. Escape and the close button return focus to the launcher.
+App destinations remain native links. Pass `mobileApplications` with `openLabel` and `closeLabel`
+to localize the controls, and `id` to set the drawer's document-unique ID when rendering multiple
+shells, such as embedded previews. Omitting `applications` leaves no mobile app launcher.
 
 ## Right context panel
 

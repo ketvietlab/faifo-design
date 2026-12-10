@@ -43,6 +43,42 @@ test('a location-only header fills the standalone shell and stays in main when t
   }
 })
 
+test('sidebarless AppShell renders one SSR app rail and a separate native mobile disclosure', () => {
+  const markup = renderToString(
+    <AppShell
+      applications={exampleApplications}
+      sidebar={false}
+      topbar="Global header"
+      location="Workspace context"
+      main="Main content"
+      rightRail="Context rail"
+      mobileApplications={{
+        id: 'demo-app-picker',
+        openLabel: 'Choose application',
+        closeLabel: 'Close picker',
+      }}
+    />,
+  )
+  assert.match(markup, /data-has-sidebar="false"/)
+  assert.doesNotMatch(markup, /data-ui="app-sidebar"/)
+  assert.equal((markup.match(/data-ui="app-switcher"/g) ?? []).length, 1)
+  assert.equal((markup.match(/<main\b/g) ?? []).length, 1)
+  assert.match(markup, /data-ui="app-shell-topbar"[^>]*>[\s\S]*?Global header/)
+  assert.match(markup, /<main[\s\S]*Workspace context[\s\S]*Main content[\s\S]*Context rail/)
+  assert.match(
+    markup,
+    /<details data-ui="app-navigation"[^>]*>[\s\S]*?<summary[^>]*aria-controls="demo-app-picker"/,
+  )
+  assert.match(markup, /Choose application[\s\S]*id="demo-app-picker"[\s\S]*aria-label="Close picker"/)
+  assert.match(
+    markup,
+    /<\/details>[\s\S]*<nav data-ui="app-switcher"[\s\S]*href="#app-phone" data-ket-reload=""/,
+  )
+  const standalone = renderToString(<AppShell sidebar={false} location="Header" main="Workspace" />)
+  assert.doesNotMatch(standalone, /app-sidebar|app-switcher|app-navigation/)
+  assert.match(standalone, /data-ui="app-shell-topbar"[\s\S]*Header[\s\S]*<main data-ui="app-main"/)
+})
+
 test('the standalone shell uses its own desktop tracks and reserves no drawer inset for the app switcher', () => {
   const css = readFileSync('packages/faifo-design/src/layouts/shell/styles.css', 'utf8')
   assert.match(

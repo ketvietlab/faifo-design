@@ -841,3 +841,192 @@
     }
   }
 }
+
+@layer faifo.app {
+  @media (width >= 48rem) {
+    :where([data-faifo-design]) [data-ui="app-shell"][data-has-sidebar="false"] {
+      grid-template-columns: var(--faifo-app-switcher-width) minmax(0, 1fr);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-has-sidebar="false"][data-has-applications="false"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    :where([data-faifo-design]) [data-ui="app-shell"][data-has-sidebar="false"] > [data-ui="app-main"] {
+      grid-column: -2 / -1;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-has-sidebar="false"]
+      > [data-ui="app-navigation"][data-variant="applications"] {
+      display: none;
+    }
+  }
+
+  @media (width < 48rem) {
+    :where([data-faifo-design]) [data-ui="app-shell"][data-has-sidebar="false"][data-has-topbar="true"],
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-has-sidebar="false"]:not([data-has-applications="false"]) {
+      grid-template-rows: var(--faifo-app-topbar-height) minmax(0, 1fr);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-has-sidebar="false"]:not([data-has-applications="false"]) {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-has-sidebar="false"]:not([data-has-applications="false"])
+      > [data-ui="app-shell-topbar"] {
+      grid-column: 2;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-has-sidebar="false"]:is(
+        [data-has-topbar="true"],
+        :not([data-has-applications="false"])
+      )
+      > [data-ui="app-main"] {
+      grid-area: 2 / 1 / 3 / -1;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-has-sidebar="false"]
+      > [data-ui="app-navigation"][data-variant="applications"] {
+      grid-area: 1 / 1;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-navigation"][data-variant="applications"]
+      > [data-ui="navigation-trigger"] {
+      display: grid;
+      place-items: center;
+      block-size: var(--faifo-app-topbar-height);
+      min-block-size: var(--faifo-touch-target);
+      inline-size: var(--faifo-touch-target);
+      padding: 0;
+      background: var(--faifo-app-topbar-bg);
+      color: var(--faifo-app-topbar-text);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-navigation"][data-variant="applications"]
+      [data-ui="navigation-drawer"] {
+      padding-inline-start: env(safe-area-inset-left);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-navigation"][data-variant="applications"]
+      [data-ui="navigation-header"] {
+      min-block-size: var(--faifo-app-topbar-height);
+      flex-shrink: 0;
+      padding: 0 var(--faifo-space-2);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-navigation"][data-variant="applications"]
+      [data-ui="navigation-drawer"]
+      > [data-ui="app-switcher"] {
+      position: static;
+      flex: 1;
+      min-block-size: 0;
+      block-size: auto;
+      inline-size: 100%;
+    }
+
+    /* Without the runtime, native details and the same server-rendered links still work. */
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-has-sidebar="false"]:has(> [data-ui="app-navigation"][open])
+      > [data-ui="app-switcher"] {
+      position: fixed;
+      inset: calc(env(safe-area-inset-top) + var(--faifo-app-topbar-height)) auto env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
+      block-size: auto;
+      inline-size: calc(min(20rem, 86vw) - env(safe-area-inset-left) - env(safe-area-inset-right));
+    }
+
+    :where([data-faifo-design]) [data-ui="app-shell"][data-has-sidebar="false"][data-mode="embedded"] {
+      position: relative;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-mode="embedded"]
+      > [data-ui="app-navigation"][data-variant="applications"] {
+      position: static;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-mode="embedded"]
+      > [data-ui="app-navigation"][data-variant="applications"]
+      > [data-ui="navigation-layer"] {
+      position: absolute;
+      grid-template-columns: min(20rem, 86%) minmax(0, 1fr);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-mode="embedded"]
+      > [data-ui="app-navigation"][data-variant="applications"]
+      [data-ui="navigation-drawer"] {
+      block-size: 100%;
+      min-block-size: 0;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-has-sidebar="false"][data-mode="embedded"]:has(
+        > [data-ui="app-navigation"][open]
+      )
+      > [data-ui="app-switcher"] {
+      position: absolute;
+      inline-size: calc(min(20rem, 86%) - env(safe-area-inset-left) - env(safe-area-inset-right));
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-has-sidebar="false"]
+      [data-ui="app-switcher-list"] {
+      min-block-size: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: var(--faifo-space-1);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-has-sidebar="false"]
+      [data-ui="app-switcher-item"] {
+      grid-template-columns: var(--faifo-touch-target) minmax(0, 1fr);
+      justify-items: center;
+      inline-size: 100%;
+      block-size: auto;
+      min-block-size: var(--faifo-touch-target);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-has-sidebar="false"]
+      [data-ui="app-switcher-item"]
+      > [data-ui="app-switcher-tooltip"] {
+      display: block;
+      position: static;
+      justify-self: start;
+      inline-size: auto;
+      max-inline-size: none;
+      padding: var(--faifo-space-2) var(--faifo-space-2) var(--faifo-space-2) 0;
+      transform: none;
+      background: transparent;
+      color: inherit;
+      box-shadow: none;
+      overflow-wrap: anywhere;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-has-sidebar="false"]
+      [data-ui="app-switcher-item"][data-active="true"]::before {
+      inset-inline-start: 0;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="app-shell"][data-has-sidebar="false"]
+      [data-ui="app-switcher-footer"] {
+      flex-direction: row;
+    }
+  }
+}

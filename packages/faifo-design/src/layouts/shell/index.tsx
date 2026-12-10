@@ -2,7 +2,8 @@ import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '..
 import { Button } from '../../primitives/actions/index.tsx'
 import { Icon, type IconName } from '../../primitives/icon/index.tsx'
 import { Menu, type MenuEntry } from '../../interactions/menu/index.tsx'
-import type { NavigationToolsProps } from '../app-navigation/index.tsx'
+import { NavigationHeader, NavigationTrigger, type NavigationToolsProps } from '../app-navigation/index.tsx'
+import { NavigationLayer } from '../app-navigation/layer.tsx'
 import { ModalSheet } from '../../patterns/modal-sheet/index.tsx'
 import { pageIdentity, pageIdentityContent, type PageIdentityProps } from '../page-identity/index.tsx'
 
@@ -200,7 +201,10 @@ export const AppShell = (props: {
   applications?: AppSwitcherProps
   topbar?: JSXChild
   location?: JSXChild
-  sidebar: JSXChild
+  /** Pass false to omit the sidebar and its layout track. */
+  sidebar: JSXChild | false
+  /** Drawer options for sidebar: false with applications. The default ID assumes one shell per document. */
+  mobileApplications?: { id?: string; openLabel?: string; closeLabel?: string }
   main: JSXChild
   rightRail?: JSXChild
   /** A document-unique ID for the context panel and its overlay toggle. */
@@ -210,6 +214,9 @@ export const AppShell = (props: {
   mode?: 'viewport' | 'embedded'
 }): TemplateResult => {
   const standalone = props.applications === undefined
+  const hasSidebar = props.sidebar !== false
+  const mobileDrawerId = props.mobileApplications?.id ?? 'app-shell-applications'
+  const closeApplications = props.mobileApplications?.closeLabel ?? 'Close applications'
   const useLocationAsTopbar = standalone && props.topbar === undefined
   const topbar = useLocationAsTopbar ? props.location : props.topbar
   const location = useLocationAsTopbar ? undefined : props.location
@@ -238,14 +245,30 @@ export const AppShell = (props: {
     <div
       data-ui="app-shell"
       data-has-applications={standalone ? 'false' : null}
+      data-has-sidebar={hasSidebar ? null : 'false'}
       data-has-right-rail={String(props.rightRail !== undefined)}
       data-has-location={props.location !== undefined ? 'true' : null}
       data-has-topbar={topbar !== undefined ? 'true' : null}
       data-mode={props.mode ?? 'viewport'}
     >
+      {!hasSidebar && props.applications && (
+        <details data-ui="app-navigation" data-variant="applications">
+          <NavigationTrigger
+            controls={mobileDrawerId}
+            label={props.mobileApplications?.openLabel ?? 'Switch applications'}
+          />
+          <NavigationLayer
+            id={mobileDrawerId}
+            label={props.applications.label}
+            closeLabel={closeApplications}
+          >
+            <NavigationHeader identity={props.applications.label} closeLabel={closeApplications} />
+          </NavigationLayer>
+        </details>
+      )}
       {props.applications && <AppSwitcher {...props.applications} />}
       {topbar !== undefined && <div data-ui="app-shell-topbar">{topbar}</div>}
-      <aside data-ui="app-sidebar">{props.sidebar}</aside>
+      {hasSidebar && <aside data-ui="app-sidebar">{props.sidebar}</aside>}
       {props.mode === 'embedded' ? (
         <div data-ui="app-main">{content}</div>
       ) : (

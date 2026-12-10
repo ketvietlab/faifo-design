@@ -10,6 +10,13 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### AppShell can omit its sidebar
+
+Pass `sidebar={false}` to reclaim the sidebar track without losing the host's top bar, location
+or desktop application rail. When `applications` is present, the shell provides a mobile app drawer
+outside the inert main region and reuses the same app links. `mobileApplications` can customize
+the drawer ID and its open and close labels. Shells with a sidebar keep their existing navigation.
+
 ### QrCode shows a QR image drawn elsewhere
 
 `QrCode` takes `image: { src, alt }` in place of `value` and `label`, for a service that returns a QR
