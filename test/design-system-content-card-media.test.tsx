@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { ContentCard, Thumbnail } from 'faifo-design'
 
 /** Hydration markers are not part of the structure under test. */

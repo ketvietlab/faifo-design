@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 import * as DS from 'faifo-design'
 
 test('Thumbnail renders product media with stable geometry and a non-person fallback', () => {

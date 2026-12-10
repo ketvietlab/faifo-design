@@ -356,6 +356,86 @@ test('mobile shell keeps the same SSR app rail inside the drawer focus loop and 
   }, true)
 })
 
+test('the sidebarless mobile app drawer contains focus and closes on Escape or a native app link', (context) => {
+  context.mock.method(globalThis, 'queueMicrotask', (callback: VoidFunction) => callback())
+  browser((document, cleanup) => {
+    const shell = new Element('div')
+    const rail = new Element('nav')
+    const current = new Element('a')
+    const link = new Element('a')
+    const unavailable = new Element('a')
+    rail.append(current, link, unavailable)
+    const main = new Element('main')
+    const topbar = new Element('header')
+    topbar.inert = true
+    const trigger = new Element('summary')
+    const drawer = new Element('div')
+    const close = new Element('button')
+    const navigation = Reflect.construct(globalThis.HTMLDetailsElement, ['details']) as Element & {
+      open: boolean
+    }
+    navigation.dataset.variant = 'applications'
+    navigation.setAttribute('data-variant', 'applications')
+    navigation.open = false
+    drawer.append(close)
+    navigation.append(trigger, drawer)
+    shell.append(topbar, navigation, rail, main)
+    document.append(shell)
+    document.queries.set('[data-ui="app-shell"] > [data-ui="app-switcher"]', [rail])
+    document.queries.set('[data-ui="app-navigation"]', [navigation])
+    shell.queries.set('[data-ui="navigation-drawer"]', [drawer])
+    shell.queries.set(
+      ':scope > [data-ui="app-main"], :scope > [data-ui="main"], :scope > [data-ui="app-shell-topbar"]',
+      [main, topbar],
+    )
+    navigation.queries.set('[data-ui="navigation-trigger"]', [trigger])
+    navigation.queries.set('[data-ui="navigation-drawer"]', [drawer])
+    navigation.ancestors.set('[data-ui="app-shell"], [data-ui="shell"]', shell)
+    drawer.ancestors.set('[data-ui="app-navigation"]', navigation)
+    drawer.queries.set('[data-ui="app-switcher-item"][aria-current="page"][href]', [current])
+    link.ancestors.set(
+      '[data-ui="app-switcher-item"][href], [data-ui="app-switcher-settings-link"][href], [data-ui="app-switcher-settings"] [data-ui="menu-item"][href]:not([aria-disabled="true"])',
+      link,
+    )
+    cleanup.push(attachDesignSystemInteractions(document as unknown as Document))
+    const open = () => {
+      trigger.focus()
+      navigation.open = true
+      navigation.dispatchEvent(new Event('toggle'))
+    }
+    const click = (target: Element) => {
+      const event = new Event('click', { cancelable: true })
+      Object.defineProperty(event, 'target', { value: target })
+      navigation.dispatchEvent(event)
+      assert.equal(event.defaultPrevented, false)
+    }
+    open()
+    assert.equal(main.inert, true)
+    assert.equal(rail.parentElement, drawer)
+    assert.equal(drawer.children[0], close)
+    assert.equal(document.activeElement, current)
+    close.focus()
+    assert.equal(press(document, 'Tab', true).defaultPrevented, true)
+    assert.equal(document.activeElement, unavailable)
+    press(document, 'Escape')
+    assert.equal(main.inert, false)
+    assert.equal(topbar.inert, true)
+    assert.equal(document.activeElement, trigger)
+    open()
+    click(unavailable)
+    assert.equal(navigation.open, true)
+    click(link)
+    assert.equal(navigation.open, false)
+    assert.equal(main.inert, false)
+    assert.equal(document.activeElement, trigger)
+    open()
+    cleanup.pop()?.()
+    assert.equal(main.inert, false)
+    assert.equal(topbar.inert, true)
+    assert.equal(rail.parentElement, shell)
+  }, true)
+})
+
 function standaloneNavigation(document: BrowserDocument, cleanup: (() => void)[]) {
   const scope = new Element('div')
   const header = new Element('header')

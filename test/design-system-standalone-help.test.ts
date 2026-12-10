@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 import { AppSwitcher, AppSwitcherHelp } from 'faifo-design'
 
 test('standalone help uses the same named native control and shared runtime hook as the rail', () => {

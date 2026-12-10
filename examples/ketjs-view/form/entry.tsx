@@ -11,7 +11,7 @@ import {
   validateForm,
   validationIssue,
   type ValidationIssue,
-} from '@ketvietlab/ketjs-view'
+} from '@faifoapp/ketjs-view'
 import { RecordForm, Stack } from 'faifo-design'
 import 'faifo-design/styles.css'
 

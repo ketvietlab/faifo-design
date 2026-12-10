@@ -2,11 +2,11 @@
 // (`signal`) and fetches its own data (`/_ket/fn/...`, a ketjs runtime contract, not
 // an application-specific one) rather than being a static, server-rendered control
 // wired up by the shared `attachDesignSystemInteractions` delegator. A consuming app
-// mounts it through its own island runtime (see `defineIsland` in `@ketvietlab/ketjs-view`)
+// mounts it through its own island runtime (see `defineIsland` in `@faifoapp/ketjs-view`)
 // and supplies the `manager` config that names which functions to call.
 
-import { effect, signal } from '@ketvietlab/ketjs-view'
-import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
+import { effect, signal } from '@faifoapp/ketjs-view'
+import type { IslandController, IslandProps } from '@faifoapp/ketjs-view'
 import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { relationMenuPlacement } from './placement.ts'
 import { searchText } from '../faifo-grid/values.ts'

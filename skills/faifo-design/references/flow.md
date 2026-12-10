@@ -8,7 +8,7 @@ document and measure each changed contract. The dimensions below are the current
 baseline, not an immutable limit on Flow UI development.
 Keep its JavaScript/JSDoc and public dependency constraints in the package AGENTS.md.
 
-- Render through `@ketvietlab/ketjs-view` and share primitives only through supported exports.
+- Render through `@faifoapp/ketjs-view` and share primitives only through supported exports.
 
 - Load `faifo-design/tokens.css`. Colors, typography, spacing, radius, shadow, focus and motion MUST use `--faifo-*` tokens, directly or through `--flow-*` aliases. Do not create a Flow palette, font stack, type scale or alternate dark palette. Only explicitly documented density dimensions may differ.
 

@@ -6,7 +6,7 @@
   "type": "module",
   "license": "MIT",
   "engines": {
-    "node": "^24.22.3 || >=26.13.1"
+    "node": "^24.24.0 || >=26.15.0"
   },
   "workspaces": [
     "packages/*"
@@ -34,7 +34,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.9",
-    "@ketvietlab/ketjs-view": "1.0.0-rc.2",
+    "@faifoapp/ketjs-view": "1.0.0-rc.4",
     "@types/css-tree": "^2.3.11",
     "@types/jsdom": "^27.0.0",
     "@types/node": "^26.2.0",

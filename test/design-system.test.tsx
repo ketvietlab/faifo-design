@@ -2,7 +2,7 @@ import { exampleApplications } from '../packages/faifo-design/src/catalogue/appl
 import assert from 'node:assert/strict'
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { createRoot, domHost, renderToString } from '@ketvietlab/ketjs-view'
+import { createRoot, domHost, renderToString } from '@faifoapp/ketjs-view'
 import { document as testDocument } from './helpers/dom.ts'
 import {
   faifoTableDemoConfig,

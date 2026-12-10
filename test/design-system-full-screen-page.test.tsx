@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { AppShell, FullScreenPage } from 'faifo-design'
 import { FullScreenPage as HtmlFullScreenPage } from 'faifo-design/html'
 import { exampleApplications } from '../packages/faifo-design/src/catalogue/application-switcher.ts'

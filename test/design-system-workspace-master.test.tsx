@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { HOOKS, OWNERS, ResourceList, WorkspacePage } from 'faifo-design'
 
 // Selectors are compared with their whitespace collapsed: the formatter may wrap a long one.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { setImmediate } from 'node:timers/promises'
-import { domHost, mount } from '@ketvietlab/ketjs-view'
+import { domHost, mount } from '@faifoapp/ketjs-view'
 import { relationSelect } from 'faifo-design'
 import * as html from 'faifo-design/html'
 import { JSDOM } from 'jsdom'

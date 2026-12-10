@@ -1,1 +1,1 @@
-export { effect, signal } from '@ketvietlab/ketjs-view'
+export { effect, signal } from '@faifoapp/ketjs-view'

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { Button, DataTable, Field } from 'faifo-design'
 
 // An entry row (the last row of a document's line table) names its inputs by the column headers. A

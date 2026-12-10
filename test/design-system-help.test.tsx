@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { marked } from 'marked'
 import mermaid from 'mermaid'
 import { configureMermaidLoader, fitDiagram } from '../packages/faifo-design/src/runtime/mermaid.js'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { HelpDrawer, MarkdownContent } from 'faifo-design'
 import { safeMarkdownHref } from '../packages/faifo-design/src/content/markdown/index.tsx'
 import {

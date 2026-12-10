@@ -10,6 +10,23 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Use @faifoapp/ketjs-view 1.0.0-rc.4
+
+Faifo Design pins the same renderer as `@faifoapp/ketjs@1.0.0-rc.4`, so a host can share one
+installation of ketjs-view with Faifo Design. Update renderer imports and `jsxImportSource` to
+`@faifoapp/ketjs-view`. The renderer requires Node.js 24.24.0 or later on 24.x, or 26.15.0 or later.
+
+### AppShell can omit its sidebar
+
+Pass `sidebar={false}` to reclaim the sidebar track without losing the host's top bar, location
+or desktop application rail. When `applications` is present, the shell provides a mobile app drawer
+outside the inert main region and reuses the same app links. `mobileApplications` can customize
+the drawer ID and its open and close labels. The viewport launcher stays visible while scrolling,
+and can open and close the application list without JavaScript. Shells with a sidebar keep their
+existing navigation.
+
+## 0.5.6
+
 ### QrCode shows a QR image drawn elsewhere
 
 `QrCode` takes `image: { src, alt }` in place of `value` and `label`, for a service that returns a QR

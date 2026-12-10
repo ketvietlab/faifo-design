@@ -15,7 +15,7 @@ renders the same markup components as React elements and wraps the same five isl
 Standalone mounts and React wrappers are uncontrolled. All three entries share the
 CSS and DOM interaction runtime.
 
-The only runtime dependency is `@ketvietlab/ketjs-view`. React and React DOM
+The only runtime dependency is `@faifoapp/ketjs-view`. React and React DOM
 (`^19.2.0`) are optional peers. Vue and Svelte are currently unsupported.
 
 Faifo Design does not know about
@@ -1326,7 +1326,7 @@ When used inside `Field`, pass its ID as `config.triggerId`, its validation stat
 island, unlike the rest of the package's progressively enhanced controls: it owns
 its own state and calls `/_ket/fn/<name>` itself through `RelationSelectConfig.manager`
 (`listFunction`, optional `saveFunction`/`removeFunction`). A consuming app mounts
-it through its own island runtime (`defineIsland` in `@ketvietlab/ketjs-view`) and
+it through its own island runtime (`defineIsland` in `@faifoapp/ketjs-view`) and
 supplies a JSON-serializable config; nothing about it depends on server-rendered
 markup, so it may be cold-mounted anywhere the host places a matching island
 element — including inside a view that is itself already client-rendered, such as
@@ -1581,6 +1581,16 @@ to the drawer ID and set `externalTrigger` on `AppNavigation`.
 The drawer uses its full width for navigation, and the sidebar's desktop Collapse
 control is hidden because the app switcher normally supplies its reopen control.
 See the catalogue's Single-app shell specimen.
+
+Pass `sidebar={false}` when the workspace owns its navigation or needs the entire main column.
+The shell renders no sidebar element or desktop sidebar track, with or without `applications`.
+The host's `topbar`, `location` and `rightRail` keep their regular placement. With `applications`,
+the shell provides a native mobile app disclosure outside main, independent of `AppNavigation`
+in a sidebar. In viewport mode, its launcher stays at the top as the document scrolls. The shared
+runtime moves the same server-rendered app links into the drawer and owns focus, Escape and
+background inertness. Without JavaScript, the launcher opens and closes a non-modal list of the
+same native links. Use `mobileApplications: { id?, openLabel?, closeLabel? }`
+for a document-unique drawer ID and localized controls. See the Shell without a sidebar specimen.
 
 With an app switcher, hosts provide the translated navigation
 label, optional screen-help label, optional `settings: { id, label, items }` or `settings: { id, label, href, current? }` (see Settings directory), active app ID, and `{ id, label, icon, href?, sameTab?, unavailableLabel? }` items. Omit a destination for a coming-soon or unavailable app: the icon stays focusable for its name/status, with `aria-disabled` and no link action. The public

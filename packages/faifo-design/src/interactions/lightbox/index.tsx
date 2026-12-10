@@ -10,8 +10,8 @@ import { Icon } from '../../primitives/icon/index.tsx'
 // change on every pointer move. A consuming app mounts it through its own island
 // runtime; everything it needs (the images, the labels) arrives as JSON props.
 
-import { signal } from '@ketvietlab/ketjs-view'
-import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
+import { signal } from '@faifoapp/ketjs-view'
+import type { IslandController, IslandProps } from '@faifoapp/ketjs-view'
 
 export const HOOKS = [
   'lightbox',

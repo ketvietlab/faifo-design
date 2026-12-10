@@ -6,8 +6,8 @@ import {
   mount,
   signal,
   validateForm,
-} from '@ketvietlab/ketjs-view'
-import { defineStore } from '@ketvietlab/ketjs-view/store'
+} from '@faifoapp/ketjs-view'
+import { defineStore } from '@faifoapp/ketjs-view/store'
 import { ActionGroup, Button, Checkbox, EmptyState, Field, Inline, Stack, Text } from 'faifo-design'
 import 'faifo-design/styles.css'
 

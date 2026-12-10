@@ -1,6 +1,6 @@
 // Bundles the KetAtlas island runtime (atlas/island-hydration.ts) into a single,
 // self-contained script with zero imports or exports — unlike the other client
-// builders here, @ketvietlab/ketjs-view is bundled IN rather than resolved to the
+// builders here, @faifoapp/ketjs-view is bundled IN rather than resolved to the
 // framework's /_ket/view/index.js, because a KetAtlas mock is a self-contained HTML
 // document with no ketjs server behind it to serve that URL.
 //

@@ -1,7 +1,7 @@
 import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 import { effect, signal } from './table-state.ts'
-import type { IslandController, IslandProps } from '@ketvietlab/ketjs-view'
+import type { IslandController, IslandProps } from '@faifoapp/ketjs-view'
 import { Avatar, Badge, Code } from '../../primitives/status/index.tsx'
 import type { Tone } from '../../primitives/status/index.tsx'
 import { EmptyState, Notice } from '../../primitives/feedback/index.tsx'

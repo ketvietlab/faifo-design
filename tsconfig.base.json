@@ -24,6 +24,6 @@
       "faifo-design/date-picker/runtime": ["./packages/faifo-design/src/forms/date-time/runtime.js"]
     },
     "jsx": "react-jsx",
-    "jsxImportSource": "@ketvietlab/ketjs-view"
+    "jsxImportSource": "@faifoapp/ketjs-view"
   }
 }

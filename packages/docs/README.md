@@ -59,7 +59,7 @@ built. Under **Build variables and secrets**, set:
 
 | Variable | Value |
 | --- | --- |
-| `NODE_VERSION` | `26.13.1` |
+| `NODE_VERSION` | `26.15.0` |
 | `SKIP_DEPENDENCY_INSTALL` | `true` (the build command installs) |
 | `FAIFO_DOCS_ORIGIN` | The public address, such as `https://docs.example.com`, once the site has one |
 
@@ -152,7 +152,11 @@ nothing when pressed.
   open `/mobile-navigation.html`. The fixture runs the Components → Button flow and checks that
   Ctrl+K moves focus from the drawer to search at 390 × 844. Use `?width=768` or `?width=880` to
   check the header navigation and overflow at tablet widths. The fixture is outside the
-  production build.
+  production build. Use `?shell=sidebarless&width=390` to exercise the AppShell application drawer,
+  including focus, Escape, and a native app link. The same mode at 767, 768 and 1440px checks the
+  breakpoint and the desktop tracks. Add `&mode=viewport` at a phone width to verify the launcher
+  stays beside the top bar after scrolling. Add `&runtime=off` to check tap-to-open, tap-to-close,
+  and native app links with scripts disabled in the frame.
 - `site/navigation.ts` moves between pages without a document load: a click on a link of the
   site fetches the next document and replaces the title, the description and the body of the
   site in place, so the stylesheet, the fonts and the scripts stay loaded. Every page remains a

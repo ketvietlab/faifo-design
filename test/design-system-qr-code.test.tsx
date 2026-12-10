@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { QrCode, qrSvg } from 'faifo-design'
 // The encoder stays internal to the package: the public contract is the drawn symbol.
 import {
