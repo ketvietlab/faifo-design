@@ -18,6 +18,7 @@ import { each, jsx as faifoJsx, jsxs as faifoJsxs } from '../packages/faifo-desi
 import { Checkbox } from '../packages/faifo-design/src/forms/scalar-fields/index.tsx'
 import { attachDesignSystemInteractions } from '../packages/faifo-design/src/runtime/index.js'
 import { externalReactIslands, reactMarkup } from '../tools/build-design-system-react.mjs'
+import { dashboardWithChildren } from './fixtures/jsx-children-dashboard.tsx'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const specimenSource = 'packages/faifo-design/src/catalogue/specimens.tsx'
@@ -215,7 +216,11 @@ test('React SSR matches markup catalogue specimens without warnings', async (t) 
     ...common,
     external: [...common.external],
     plugins: [...common.plugins],
-    entryPoints: { specimens: specimenSource, entry: entrySource },
+    entryPoints: {
+      specimens: specimenSource,
+      entry: entrySource,
+      dashboard: 'test/fixtures/jsx-children-dashboard.tsx',
+    },
     outdir: temp,
   })
   const react = (await import(
@@ -261,15 +266,24 @@ test('React SSR matches markup catalogue specimens without warnings', async (t) 
   }
   t.diagnostic(`Verified ${count} catalogue specimens`)
 
-  await t.test('hydrates a mixed checkbox and attaches data-ui behavior', async () => {
+  await t.test('hydrates a dashboard composed with JSX children over legacy React SSR', async () => {
+    const { dashboardWithChildren: reactDashboard } = (await import(
+      pathToFileURL(join(temp, 'dashboard.mjs')).href
+    )) as { dashboardWithChildren: (legacy: boolean, control: ReactNode) => ReactNode }
     const props = { id: 'react-test', name: 'choice', label: 'Choice', checked: 'indeterminate' } as const
-    const view = createElement(react.Checkbox as unknown as (checkboxProps: typeof props) => ReactNode, props)
+    const checkbox = createElement(
+      react.Checkbox as unknown as (checkboxProps: typeof props) => ReactNode,
+      props,
+    )
+    const view = reactDashboard(false, checkbox)
     const host = document.createElement('div')
-    host.innerHTML = renderToString(view)
+    const serverMarkup = renderToString(reactDashboard(true, checkbox))
+    assert.equal(renderToString(view), serverMarkup)
+    host.innerHTML = serverMarkup
     document.body.append(host)
     assert.deepEqual(
       markup(document, host.innerHTML, true),
-      markup(document, renderToStaticString(Checkbox(props))),
+      markup(document, renderToStaticString(dashboardWithChildren(true, Checkbox(props)))),
     )
 
     Object.defineProperty(dom.window, 'matchMedia', {

@@ -74,6 +74,19 @@ test('every component has properties to show, or takes none', () => {
   assert.ok(entry('DataTable').members.some((member) => member.name === 'columns' && member.required))
 })
 
+test('layout API tables show both exclusive content sources with their usable types', () => {
+  for (const name of ['Page', 'Section', 'Surface', 'Stack', 'Grid']) {
+    const props = entry(name).members
+    const prop = props.find((member) => member.name === 'children')
+    assert.equal(prop?.type, 'JSXChild', name)
+    assert.equal(prop?.required, false, name)
+    const legacy = props.find((member) => member.name === 'body' || member.name === 'items')
+    assert.equal(legacy?.type, name === 'Stack' || name === 'Grid' ? 'readonly JSXChild[]' : 'JSXChild', name)
+    assert.equal(legacy?.required, false, name)
+  }
+  assert.equal(entry('PageProps').members.find((member) => member.name === 'body')?.required, true)
+})
+
 test('functions, constants, types and deprecations keep what the source says', () => {
   const grid = entry('createFaifoGrid')
   assert.equal(grid.kind, 'function')

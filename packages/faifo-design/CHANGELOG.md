@@ -10,6 +10,15 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Compose page and layout content with JSX children
+
+`Page`, `Section`, and `Surface` accept children in the existing `body` slot. `Stack` and `Grid`
+accept a single child, siblings, or mapped arrays in the existing item layout. Supply one source
+of content per component. Existing `body` and `items` calls remain supported in the KetJS, HTML,
+and React entries.
+
+## 0.5.7
+
 ### Use @faifoapp/ketjs-view 1.0.0-rc.4
 
 Faifo Design pins the same renderer as `@faifoapp/ketjs@1.0.0-rc.4`, so a host can share one
