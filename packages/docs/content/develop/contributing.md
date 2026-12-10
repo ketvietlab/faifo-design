@@ -17,7 +17,7 @@ npm test            # every design-system test, from source
 npm run docs:dev    # this site, with live reload
 ```
 
-Node.js 24.22.3 or later on 24.x, or 26.13.1 or later.
+Node.js 24.24.0 or later on 24.x, or 26.15.0 or later.
 
 ## Branches
 

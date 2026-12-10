@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { Button, IconButton, LinkButton } from '../packages/faifo-design/src/primitives/actions/index.tsx'
 import { TextField, Switch } from '../packages/faifo-design/src/forms/scalar-fields/index.tsx'
 test('icon-only links keep native navigation, accessible names and square action geometry', () => {

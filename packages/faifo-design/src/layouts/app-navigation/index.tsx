@@ -1,5 +1,6 @@
 import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
+import { NavigationLayer } from './layer.tsx'
 
 export const HOOKS = [
   'app-navigation',
@@ -260,52 +261,43 @@ export const NavigationDrawer = (props: {
   closeLabel: string
   tools?: NavigationToolsProps
 }): TemplateResult => (
-  <div data-ui="navigation-layer">
-    <button
-      data-ui="navigation-backdrop"
-      type="button"
-      aria-label={props.closeLabel}
-      aria-hidden="true"
-      tabIndex={-1}
+  <NavigationLayer id={props.id} label={props.label} closeLabel={props.closeLabel}>
+    <NavigationHeader
+      identity={props.identity}
+      context={props.context}
+      closeLabel={props.closeLabel}
+      tools={props.tools}
+      searchId={`${props.id}-search`}
+      controls={props.id}
     />
-    <div data-ui="navigation-drawer" id={props.id} data-navigation-label={props.label} tabIndex={-1}>
-      <NavigationHeader
-        identity={props.identity}
-        context={props.context}
-        closeLabel={props.closeLabel}
-        tools={props.tools}
-        searchId={`${props.id}-search`}
-        controls={props.id}
-      />
-      {props.tools && (
-        <div data-ui="navigation-search" id={`${props.id}-search`} hidden>
-          <input
-            type="search"
-            data-ui="navigation-search-input"
-            aria-label={props.tools.searchLabel}
-            placeholder={props.tools.searchPlaceholder}
-            autocomplete="off"
-          />
-          <p data-ui="navigation-search-empty" role="status" aria-live="polite" hidden>
-            {props.tools.emptyLabel}
-          </p>
-        </div>
+    {props.tools && (
+      <div data-ui="navigation-search" id={`${props.id}-search`} hidden>
+        <input
+          type="search"
+          data-ui="navigation-search-input"
+          aria-label={props.tools.searchLabel}
+          placeholder={props.tools.searchPlaceholder}
+          autocomplete="off"
+        />
+        <p data-ui="navigation-search-empty" role="status" aria-live="polite" hidden>
+          {props.tools.emptyLabel}
+        </p>
+      </div>
+    )}
+    <nav data-ui="navigation-groups" aria-label={props.label} data-ket-slot={props.navigationSlot}>
+      {each(
+        props.groups,
+        (group) => group.id,
+        (group) => (
+          <NavigationGroup {...group} id={`${props.id}-${group.id}`} branchGroup={`${props.id}-branches`} />
+        ),
       )}
-      <nav data-ui="navigation-groups" aria-label={props.label} data-ket-slot={props.navigationSlot}>
-        {each(
-          props.groups,
-          (group) => group.id,
-          (group) => (
-            <NavigationGroup {...group} id={`${props.id}-${group.id}`} branchGroup={`${props.id}-branches`} />
-          ),
-        )}
-        {props.supplementary !== undefined && (
-          <div data-ui="navigation-supplementary">{props.supplementary}</div>
-        )}
-      </nav>
-      {props.footer !== undefined && <footer data-ui="navigation-footer">{props.footer}</footer>}
-    </div>
-  </div>
+      {props.supplementary !== undefined && (
+        <div data-ui="navigation-supplementary">{props.supplementary}</div>
+      )}
+    </nav>
+    {props.footer !== undefined && <footer data-ui="navigation-footer">{props.footer}</footer>}
+  </NavigationLayer>
 )
 
 export const AppNavigation = (props: AppNavigationProps): TemplateResult => {

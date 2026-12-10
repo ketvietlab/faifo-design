@@ -74,7 +74,7 @@ export function collectDemoSources(project, publicNames) {
     if (statement.kind === SyntaxKind.ImportDeclaration) {
       const module = stringValue(statement.moduleSpecifier)
       // The renderer bridge uses ketjs-view names in specimens. Published examples import them directly.
-      const from = module === '../renderer.ts' ? '@ketvietlab/ketjs-view' : module
+      const from = module === '../renderer.ts' ? '@faifoapp/ketjs-view' : module
       for (const element of statement.importClause?.namedBindings?.elements ?? [])
         imports.set(element.name.getText(), from)
     } else if (statement.kind === SyntaxKind.VariableStatement) {
@@ -127,15 +127,15 @@ export function collectDemoSources(project, publicNames) {
       }
 
       const fromPackage = [...names].filter((name) => publicNames.has(name) && imports.has(name)).sort()
-      const fromView = [...names].filter((name) => imports.get(name) === '@ketvietlab/ketjs-view').sort()
+      const fromView = [...names].filter((name) => imports.get(name) === '@faifoapp/ketjs-view').sort()
       const fromCatalogue = [...names]
         .filter(
           (name) =>
-            imports.has(name) && !publicNames.has(name) && imports.get(name) !== '@ketvietlab/ketjs-view',
+            imports.has(name) && !publicNames.has(name) && imports.get(name) !== '@faifoapp/ketjs-view',
         )
         .sort()
       const lines = []
-      if (fromView.length) lines.push(`import { ${fromView.join(', ')} } from '@ketvietlab/ketjs-view'`)
+      if (fromView.length) lines.push(`import { ${fromView.join(', ')} } from '@faifoapp/ketjs-view'`)
       if (fromPackage.length) lines.push(`import { ${fromPackage.join(', ')} } from 'faifo-design'`)
       for (const name of fromCatalogue)
         lines.push(

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { Button, LinkButton } from 'faifo-design'
 
 test('record-value actions truncate without losing their accessible label or full-value tooltip', () => {

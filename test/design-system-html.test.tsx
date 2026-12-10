@@ -4,8 +4,8 @@ import { dirname } from 'node:path'
 import { test } from 'node:test'
 import { setImmediate } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
-import { Fragment } from '@ketvietlab/ketjs-view/jsx-runtime'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
+import { Fragment } from '@faifoapp/ketjs-view/jsx-runtime'
 import { build } from 'esbuild'
 import * as html from 'faifo-design/html'
 import { attachDesignSystemInteractions } from 'faifo-design/runtime'
@@ -44,8 +44,8 @@ test('catalogue specimens keep their exact markup through the HTML entry', async
   const { outputFiles } = await build({
     stdin: {
       contents: `
-        import { renderToStaticString } from '@ketvietlab/ketjs-view'
-        import { Fragment } from '@ketvietlab/ketjs-view/jsx-runtime'
+        import { renderToStaticString } from '@faifoapp/ketjs-view'
+        import { Fragment } from '@faifoapp/ketjs-view/jsx-runtime'
         import { componentGroups } from './catalogue/specimens.tsx'
         export const groups = componentGroups.map(({ id, examples }) => ({
           id,

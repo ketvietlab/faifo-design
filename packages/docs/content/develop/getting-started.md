@@ -8,7 +8,7 @@ order: 2
 ## Install
 
 ```bash
-npm install faifo-design @ketvietlab/ketjs-view
+npm install faifo-design @faifoapp/ketjs-view
 ```
 
 Configure TypeScript to compile JSX for ketjs-view:
@@ -17,7 +17,7 @@ Configure TypeScript to compile JSX for ketjs-view:
 {
   "compilerOptions": {
     "jsx": "react-jsx",
-    "jsxImportSource": "@ketvietlab/ketjs-view"
+    "jsxImportSource": "@faifoapp/ketjs-view"
   }
 }
 ```

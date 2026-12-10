@@ -112,11 +112,13 @@ test('design system: every converted stacking site keeps its former computed lay
     'patterns/peek/styles.css': [50],
     'record/stage-path/styles.css': [-1],
   }
+  // The sidebarless viewport launcher adds sticky at rest and dialog while open.
+  const appended: Record<string, number[]> = { 'layouts/shell/styles.css': [10, 100] }
   for (const [path, values] of Object.entries(before)) {
     const now = [...withoutComments(read(path)).matchAll(/z-index: ([^;]+);/gu)].map((match) =>
       layer(match[1]!),
     )
-    assert.deepEqual(now, values, path)
+    assert.deepEqual(now, [...values, ...(appended[path] ?? [])], path)
   }
 })
 

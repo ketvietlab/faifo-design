@@ -1,12 +1,7 @@
 // Every route of the site as a ket-view page. Views are pure: they render the data
 // site-data.mjs read. The application island (site/app.tsx) is what runs in the browser.
-import {
-  type JSXChild,
-  renderToStaticString,
-  trustedMarkup,
-  type TemplateResult,
-} from '@ketvietlab/ketjs-view'
-import { definePage, island, type PageDefinition } from '@ketvietlab/ketjs-view-tools'
+import { type JSXChild, renderToStaticString, trustedMarkup, type TemplateResult } from '@faifoapp/ketjs-view'
+import { definePage, island, type PageDefinition } from '@faifoapp/ketjs-view-tools'
 import { AppNavigation, Badge, Icon, type IconName, LinkButton, Text } from 'faifo-design'
 import { ApiReference, type TypeLinks } from './api-view.tsx'
 import { DEMO_START } from './demo-app.tsx'
@@ -677,7 +672,7 @@ export function homePage(site: Site): PageDefinition {
         <section class="home-install" aria-labelledby="home-install-title">
           <h2 id="home-install-title">Three lines to a styled page</h2>
           <div class="home-install-steps">
-            {trustedMarkup(highlight('npm install faifo-design @ketvietlab/ketjs-view', 'bash'))}
+            {trustedMarkup(highlight('npm install faifo-design @faifoapp/ketjs-view', 'bash'))}
             {trustedMarkup(highlight('@import "faifo-design/styles.css";', 'css'))}
             {trustedMarkup(
               highlight(

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { AppShell } from 'faifo-design'
 import { attachRightRails } from '../packages/faifo-design/src/runtime/right-rail.js'
 

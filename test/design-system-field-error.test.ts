@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { Field } from 'faifo-design'
 import { clearFieldError, showFieldError } from '../packages/faifo-design/src/runtime/field-error.js'
 

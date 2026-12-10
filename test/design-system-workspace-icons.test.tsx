@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { Icon, type IconName } from '../packages/faifo-design/src/primitives/icon/index.js'
 
 test('workspace, company, application and theme icons preserve public accessible/decorative contracts', () => {

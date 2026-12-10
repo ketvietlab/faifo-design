@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToStaticString as renderToString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString as renderToString } from '@faifoapp/ketjs-view'
 import { CodeBlock } from '../packages/faifo-design/src/index.ts'
 import { componentRegistry } from '../packages/faifo-design/src/catalogue/registry.ts'
 

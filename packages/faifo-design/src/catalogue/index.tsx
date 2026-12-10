@@ -1,4 +1,4 @@
-import { html } from '@ketvietlab/ketjs-view'
+import { html } from '@faifoapp/ketjs-view'
 import { each, type RenderResult as TemplateResult } from '../renderer.ts'
 import { LinkButton } from '../primitives/actions/index.tsx'
 import { Code } from '../primitives/status/index.tsx'

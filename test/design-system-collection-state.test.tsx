@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { FaifoTable } from '../packages/faifo-design/src/interactions/faifo-table/index.tsx'
 import { BulkActions, ListChrome } from '../packages/faifo-design/src/patterns/list-chrome/index.tsx'
 import { faifoTableDemoConfig } from '../packages/faifo-design/src/interactions/faifo-table/demo.ts'

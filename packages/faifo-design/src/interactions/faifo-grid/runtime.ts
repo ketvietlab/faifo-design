@@ -2,7 +2,7 @@
 // a container, draws only the rows in view, and owns focus, editing, the clipboard and drag
 // interactions. Data rules live in model.ts; this file turns them into a keyboard-first grid.
 
-import { renderToStaticString } from '@ketvietlab/ketjs-view'
+import { renderToStaticString } from '@faifoapp/ketjs-view'
 import { Button, IconButton } from '../../primitives/actions/index.tsx'
 import { Icon } from '../../primitives/icon/index.tsx'
 import type { IconName } from '../../primitives/icon/index.tsx'

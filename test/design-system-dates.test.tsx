@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { DatePicker, DateRangePicker, Field } from 'faifo-design'
 import type { DatePickerProps, DatePickerLabels, DateRangePreset } from 'faifo-design'
 import { DatePickerExamples, componentRegistry } from 'faifo-design/catalogue'

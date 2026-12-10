@@ -351,7 +351,11 @@ export const attachDesignSystemInteractions = (root = document) => {
     }
     for (const { rail, parent } of appRails) {
       const drawer = parent?.querySelector('[data-ui="navigation-drawer"]')
-      if (drawer && rail.parentNode !== drawer) drawer.prepend(rail)
+      if (drawer && rail.parentNode !== drawer) {
+        if (drawer.closest('[data-ui="app-navigation"]')?.getAttribute('data-variant') === 'applications')
+          drawer.append(rail)
+        else drawer.prepend(rail)
+      }
     }
   }
   syncAppRails()
@@ -404,6 +408,7 @@ export const attachDesignSystemInteractions = (root = document) => {
       return
     }
     const state = navigationStates.get(navigation) ?? {}
+    const applicationsOnly = navigation.dataset.variant === 'applications'
     if (!state.targets) {
       const shell = navigation.closest('[data-ui="app-shell"], [data-ui="shell"]')
       const targets = shell
@@ -423,7 +428,8 @@ export const attachDesignSystemInteractions = (root = document) => {
           branch = parent
         }
       }
-      state.returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : trigger
+      state.returnFocus =
+        !applicationsOnly && document.activeElement instanceof HTMLElement ? document.activeElement : trigger
       state.targets = targets
         .filter((element) => element instanceof HTMLElement)
         .map((element) => ({ element, inert: element.inert }))
@@ -431,10 +437,16 @@ export const attachDesignSystemInteractions = (root = document) => {
       navigationStates.set(navigation, state)
       queueMicrotask(() => {
         if (!navigation.open || !navigationMedia.matches) return
-        const activeItem = drawer.querySelector('[data-ui="navigation-item"][aria-current="page"]')
+        const activeItem = drawer.querySelector(
+          applicationsOnly
+            ? '[data-ui="app-switcher-item"][aria-current="page"][href]'
+            : '[data-ui="navigation-item"][aria-current="page"]',
+        )
         const focusTarget = activeItem ?? focusables(drawer)[0]
         ;(focusTarget instanceof HTMLElement ? focusTarget : drawer).focus({ preventScroll: true })
-        const scrollArea = drawer.querySelector('[data-ui="navigation-groups"]')
+        const scrollArea = drawer.querySelector(
+          applicationsOnly ? '[data-ui="app-switcher-list"]' : '[data-ui="navigation-groups"]',
+        )
         if (activeItem instanceof HTMLElement && scrollArea instanceof HTMLElement) {
           const link = activeItem.getBoundingClientRect()
           const area = scrollArea.getBoundingClientRect()
@@ -472,7 +484,11 @@ export const attachDesignSystemInteractions = (root = document) => {
       if (
         target.closest('[data-ui="navigation-close"]') ||
         target.closest('[data-ui="navigation-backdrop"]') ||
-        target.closest('[data-ui="navigation-item"]')
+        target.closest('[data-ui="navigation-item"]') ||
+        (navigation.dataset.variant === 'applications' &&
+          target.closest(
+            '[data-ui="app-switcher-item"][href], [data-ui="app-switcher-settings-link"][href], [data-ui="app-switcher-settings"] [data-ui="menu-item"][href]:not([aria-disabled="true"])',
+          ))
       )
         closeNavigation(navigation)
     }

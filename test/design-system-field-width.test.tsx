@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { Combobox, DatePicker, Field, MoneyField } from 'faifo-design'
 
 test('a field states how long its value is; without it the control fills its column', () => {

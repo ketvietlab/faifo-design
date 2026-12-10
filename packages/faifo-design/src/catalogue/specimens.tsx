@@ -1,4 +1,4 @@
-import { renderIsland, trustedMarkup } from '@ketvietlab/ketjs-view'
+import { renderIsland, trustedMarkup } from '@faifoapp/ketjs-view'
 import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../renderer.ts'
 import { faifoGrid, FaifoGridPlaceholder } from '../interactions/faifo-grid/index.tsx'
 import { faifoGridDemoConfig, faifoGridStockDemoConfig } from '../interactions/faifo-grid/demo.ts'
@@ -1415,6 +1415,54 @@ export const componentGroups: readonly ComponentGroup[] = [
             main={<Page title="Projects" body={<OrdersTable title="Project activity" />} />}
             rightRailId="standalone-app-shell-context"
             rightRail={<DemoRail title="Project targets" detail="Three milestones are due this week." />}
+          />
+        ),
+      },
+      {
+        id: 'sidebarless-app-shell',
+        name: 'Shell without a sidebar',
+        description:
+          'A full-width workspace keeps the application rail and host context without a primary sidebar.',
+        render: () => (
+          <AppShell
+            mode="embedded"
+            applications={{
+              label: 'Workspace applications',
+              activeId: 'projects',
+              items: [
+                { id: 'projects', label: 'Projects', icon: 'bookmark', href: '#sidebarless-projects' },
+                { id: 'reports', label: 'Reports', icon: 'file-text', href: '#sidebarless-reports' },
+                { id: 'directory', label: 'Directory', icon: 'users', unavailableLabel: 'Coming soon' },
+              ],
+            }}
+            sidebar={false}
+            mobileApplications={{ id: 'sidebarless-applications' }}
+            topbar={
+              <AppTopbar
+                brand={{ label: 'Projects', href: '#sidebarless-projects' }}
+                context="Workspace overview"
+                search={{
+                  mode: 'link',
+                  action: '#sidebarless-reports',
+                  label: 'Find reports',
+                  placeholder: 'Find reports',
+                  submitLabel: 'Search',
+                }}
+              />
+            }
+            main={
+              <Page
+                title="Projects"
+                body={
+                  <div id="sidebarless-projects">
+                    <Surface
+                      title="Project activity"
+                      body={<p id="sidebarless-reports">The latest project reports are ready.</p>}
+                    />
+                  </div>
+                }
+              />
+            }
           />
         ),
       },

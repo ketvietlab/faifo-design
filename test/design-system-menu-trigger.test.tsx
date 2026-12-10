@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderToString } from '@ketvietlab/ketjs-view'
+import { renderToString } from '@faifoapp/ketjs-view'
 import { Menu } from 'faifo-design'
 
 const css = readFileSync('packages/faifo-design/src/interactions/menu/styles.css', 'utf8')

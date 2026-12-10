@@ -1,5 +1,5 @@
 // File: packages/docs/pages/index.tsx
-import { definePages } from '@ketvietlab/ketjs-view-tools'
+import { definePages } from '@faifoapp/ketjs-view-tools'
 import { prepareAssets } from '../site/assets.mjs'
 import { loadExamples } from '../site/examples.mjs'
 import { demoPages } from '../site/demo-app.tsx'

@@ -12,7 +12,7 @@ order: 1
 3. **A small runtime** that binds the interactions HTML cannot express: menus, dialogs, date
    pickers, dependent fields, number entry.
 
-The package depends only on `@ketvietlab/ketjs-view`. It knows nothing about routes,
+The package depends only on `@faifoapp/ketjs-view`. It knows nothing about routes,
 translators, models, sessions or deployments: an application supplies data and translated
 labels, and the components own markup, spacing and behaviour.
 
@@ -64,6 +64,6 @@ reference generated from the source of version {{version}}.
 
 ## Requirements
 
-- Node.js 24.22.3 or later on 24.x, or 26.13.1 or later.
-- `@ketvietlab/ketjs-view` 1.0.0-rc.2.
+- Node.js 24.24.0 or later on 24.x, or 26.15.0 or later.
+- `@faifoapp/ketjs-view` 1.0.0-rc.4.
 - Browsers that support `light-dark()`, cascade layers, `:has()` and container queries.

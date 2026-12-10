@@ -5,7 +5,7 @@ lists, records, forms, grids and the shell around them. Components render plain 
 `data-ui` hooks, one stylesheet carries the tokens and every component rule, and a small runtime
 adds the interactions that HTML cannot express.
 
-The standard `faifo-design` entry returns [ketjs-view](https://www.npmjs.com/package/@ketvietlab/ketjs-view)
+The standard `faifo-design` entry returns [ketjs-view](https://www.npmjs.com/package/@faifoapp/ketjs-view)
 templates and includes the native ketjs-view islands. For vanilla apps, `faifo-design/html`
 renders static components to HTML strings and provides five standalone island mounts.
 `faifo-design/react` renders the same markup components as React elements and provides five
@@ -36,7 +36,7 @@ Put `data-faifo-design` on the application root and the components are styled.
 
 ## Develop
 
-Node.js 24.22.3 or later on 24.x, or 26.13.1 or later.
+Node.js 24.24.0 or later on 24.x, or 26.15.0 or later.
 
 ```bash
 # Run from: repository root

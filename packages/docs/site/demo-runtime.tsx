@@ -3,7 +3,7 @@
 // does not reach them: this one attaches the design-system runtime, follows the theme
 // the reader chose on the site, and answers the search forms, which a static host
 // cannot.
-import { type IslandFactory, signal } from '@ketvietlab/ketjs-view'
+import { type IslandFactory, signal } from '@faifoapp/ketjs-view'
 import { ToastRegion, type ToastProps } from 'faifo-design'
 import { attachDesignSystemInteractions } from 'faifo-design/runtime'
 

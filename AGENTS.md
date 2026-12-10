@@ -7,7 +7,7 @@ This file is the canonical guide for coding agents and contributors. `AGENT.md` 
 This repository holds Faifo Design only:
 
 - `packages/faifo-design`: the public package `faifo-design` (components, tokens, `data-ui` contract,
-  runtime, catalogue). Its only runtime dependency is `@ketvietlab/ketjs-view`. The root entry
+  runtime, catalogue). Its only runtime dependency is `@faifoapp/ketjs-view`. The root entry
   is the standard entry for ketjs-view templates and islands. Use `faifo-design/html` for HTML
   strings and five standalone island mounts. Use `faifo-design/react` for the same markup
   components as React elements and five island wrappers. Standalone mounts and React wrappers
@@ -30,7 +30,7 @@ attribute all say `faifo`: `faifo-design`, `faifo-design-atlas`, `faifo-design-l
 `faifo.reset|theme|app|api|user` cascade layers. Do not reintroduce the former names.
 
 A name another project defines keeps that project's spelling, and only such a name does. Before
-keeping a `ket` spelling, find where it is defined: the package `@ketvietlab/ketjs-view` and its
+keeping a `ket` spelling, find where it is defined: the package `@faifoapp/ketjs-view` and its
 island host (`ket-island`, `data-ket-island`) come from the dependency; `data-ket-slot`,
 `data-ket-reload`, `data-ket-preserve-context`, `ket-fragments`, `ket:navigation-*` and `_ket/fn`
 are the protocol of a KetJS host that some components speak to.

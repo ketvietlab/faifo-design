@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { renderIsland, renderToString } from '@ketvietlab/ketjs-view'
+import { renderIsland, renderToString } from '@faifoapp/ketjs-view'
 import {
   AppShell,
   ListPage,
