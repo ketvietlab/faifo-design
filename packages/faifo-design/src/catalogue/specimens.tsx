@@ -3698,7 +3698,11 @@ export const componentGroups: readonly ComponentGroup[] = [
         description:
           'Each button opens the second image, then removes images after eight seconds. Try Zoom in and drag before the update. Removing the first image preserves the view, removing the current image resets it, and removing every image closes the viewer.',
         render: () =>
-          renderIsland('design-system.lightbox-update-demo', lightboxUpdateDemo, { id: 'demo-live-gallery' }),
+          trustedMarkup(
+            renderIsland('design-system.lightbox-update-demo', lightboxUpdateDemo, {
+              id: 'demo-live-gallery',
+            }),
+          ),
       },
     ],
   },
