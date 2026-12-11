@@ -21,6 +21,7 @@
 
 import { domHost, createIslandManager } from '@faifoapp/ketjs-view'
 import type { IslandElement, IslandRegistry } from '@faifoapp/ketjs-view'
+import { lightboxUpdateDemo } from '../catalogue/lightbox-update-demo.tsx'
 import { pictureGridDemo } from '../catalogue/picture-grid-demo.tsx'
 import { faifoGrid } from '../interactions/faifo-grid/index.tsx'
 import { createRelationSelectView } from '../interactions/relation-select/index.tsx'
@@ -34,6 +35,7 @@ const registry: IslandRegistry = {
     createRelationSelectView(props as Parameters<typeof createRelationSelectView>[0]),
   // FaifoGrid draws itself in the browser: its server view is the loading placeholder.
   'design-system.faifo-grid': faifoGrid,
+  'design-system.lightbox-update-demo': lightboxUpdateDemo,
   'design-system.picture-grid-demo': pictureGridDemo,
 }
 

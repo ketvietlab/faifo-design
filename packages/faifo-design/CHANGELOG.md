@@ -8,6 +8,15 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## 0.5.9
+
+### Update a Lightbox gallery without reopening it
+
+`createLightbox` controllers can call `update(items)` to replace an open gallery. The viewer
+keeps the selected image by URL, its zoom and pan, and focus on a control that still exists.
+If the image disappears, the viewer selects a surviving neighbor and resets the view. An empty
+gallery closes the viewer and restores focus to the original trigger.
+
 ## 0.5.8
 
 ### Compose page and layout content with JSX children
