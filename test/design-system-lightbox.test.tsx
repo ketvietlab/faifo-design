@@ -42,15 +42,14 @@ function lightbox(t: TestContext) {
   const tool = (name: string) => get<HTMLButtonElement>(`[data-tool="${name}"]`)
   const press = (key: string) =>
     document.dispatchEvent(new window.KeyboardEvent('keydown', { key, cancelable: true }))
+  const pointer = (type: string, clientX: number, clientY: number) =>
+    get('[data-ui="lightbox-stage"]').dispatchEvent(
+      new window.PointerEvent(type, { pointerId: 1, clientX, clientY, bubbles: true }),
+    )
   const drag = () => {
-    const stage = get('[data-ui="lightbox-stage"]')
-    for (const [type, clientX, clientY] of [
-      ['pointerdown', 100, 100],
-      ['pointermove', 125, 115],
-      ['pointerup', 125, 115],
-    ] as const) {
-      stage.dispatchEvent(new window.PointerEvent(type, { pointerId: 1, clientX, clientY, bubbles: true }))
-    }
+    pointer('pointerdown', 100, 100)
+    pointer('pointermove', 125, 115)
+    pointer('pointerup', 125, 115)
   }
   const open = async (items: readonly LightboxItem[], index: number) => {
     opener.focus()
@@ -58,7 +57,7 @@ function lightbox(t: TestContext) {
     await Promise.resolve()
     assert.equal(document.activeElement, tool('close'))
   }
-  return { viewer, document, host, opener, events, image, tool, press, drag, open, get }
+  return { viewer, document, host, opener, events, image, tool, press, pointer, drag, open, get }
 }
 
 test('removing a background image keeps the active image, zoom, pan, focus and overlay', async (t) => {
@@ -136,6 +135,37 @@ test('falling back to a previous image or a new set notifies only changed select
   viewer.update([detail])
   assert.equal(image().src, detail.src)
   assert.deepEqual(events, [2, 0, 0])
+})
+
+test('removing the current image mid-drag does not turn the release into a swipe or backdrop click', async (t) => {
+  const { viewer, document, opener, events, image, tool, pointer, open, get } = lightbox(t)
+  await open([front, back, detail], 1)
+  const dialog = get('[role="dialog"]')
+  const stage = get('[data-ui="lightbox-stage"]')
+  tool('zoom-in').click()
+  pointer('pointerdown', 100, 100)
+  pointer('pointermove', 125, 115)
+  assert.equal(image().style.transform, 'translate(25px, 15px) scale(1.5)')
+
+  viewer.update([detail, front])
+  assert.equal(image().src, detail.src)
+  assert.equal(image().style.transform, 'translate(0px, 0px) scale(1)')
+  pointer('pointermove', 200, 115)
+  pointer('pointerup', 200, 115)
+  // A captured pointer's generated click can target the stage itself.
+  stage.click()
+  assert.equal(viewer.isOpen(), true)
+  assert.equal(get('[role="dialog"]'), dialog)
+  assert.equal(image().src, detail.src)
+  assert.deepEqual(events, [1, 0])
+
+  // A separate click on the empty stage must still close normally.
+  pointer('pointerdown', 200, 115)
+  pointer('pointerup', 200, 115)
+  stage.click()
+  assert.equal(viewer.isOpen(), false)
+  assert.equal(document.activeElement, opener)
+  assert.deepEqual(events, [1, 0, null])
 })
 
 test('an empty update closes once and restores the opener without reopening', async (t) => {

@@ -33,7 +33,8 @@ pass the replacement list to `viewer.update(items)`.
   keeps its zoom and pan, even if its position, caption or alternative text changes.
 - If the selected URL is gone, the viewer selects the next surviving image in the old order, or
   the closest surviving previous image. If no old URLs survive, it uses the old index clamped to
-  the new list. A different image starts at fit size with no pan.
+  the new list. A different image starts at fit size with no pan. Any gesture on the old image
+  ends without changing or closing the new image.
 - Focus stays on its current control if it remains available. If that control disappears or
   becomes disabled, focus moves to Close. Escape, Close and an empty update all return focus to
   the original trigger if it is still present. Updating a closed viewer does nothing.

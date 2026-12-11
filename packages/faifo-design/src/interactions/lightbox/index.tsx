@@ -105,6 +105,7 @@ export function createLightbox(
     zoom: number
     distance: number | null
     moved: boolean
+    cancelled?: true
   } | null = null
 
   const resetView = (): void => {
@@ -183,8 +184,12 @@ export function createLightbox(
       index.set(next)
       if (changed) {
         resetView()
-        pointers.clear()
-        gesture = null
+        // Finish releasing any captured pointers without applying the old gesture
+        // to the new image or treating its trailing click as a stage click.
+        if (gesture && pointers.size) {
+          gesture.cancelled = true
+          gesture.moved = true
+        }
       }
     })
     if (changed || next !== at) onChange?.(next)
@@ -221,7 +226,14 @@ export function createLightbox(
 
   const endPointer = (event: PointerEvent, completed: boolean): void => {
     // At fit size a horizontal swipe with one finger moves to the neighbouring image.
-    if (completed && gesture && pointers.size === 1 && zoom() === MIN_ZOOM && gesture.distance === null) {
+    if (
+      completed &&
+      gesture &&
+      !gesture.cancelled &&
+      pointers.size === 1 &&
+      zoom() === MIN_ZOOM &&
+      gesture.distance === null
+    ) {
       const dx = event.clientX - gesture.start.x
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(event.clientY - gesture.start.y)) step(dx < 0 ? 1 : -1)
     }
@@ -235,7 +247,9 @@ export function createLightbox(
       return
     }
     // One finger lifted from a pinch: carry on as a pan from where things are now.
-    if (gesture) gesture = { ...gesture, start: centerOf(), origin: pan(), zoom: zoom(), distance: null }
+    if (gesture && !gesture.cancelled) {
+      gesture = { ...gesture, start: centerOf(), origin: pan(), zoom: zoom(), distance: null }
+    }
   }
 
   const layer = (): TemplateResult | null => {
@@ -308,6 +322,7 @@ export function createLightbox(
           onPointerDown={(event: PointerEvent) => {
             pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
             ;(event.currentTarget as Element).setPointerCapture?.(event.pointerId)
+            if (pointers.size > 1 && gesture?.cancelled) return
             gesture = {
               start: centerOf(),
               origin: pan(),
@@ -317,7 +332,7 @@ export function createLightbox(
             }
           }}
           onPointerMove={(event: PointerEvent) => {
-            if (!gesture || !pointers.has(event.pointerId)) return
+            if (!gesture || gesture.cancelled || !pointers.has(event.pointerId)) return
             pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
             const center = centerOf()
             const dx = center.x - gesture.start.x
