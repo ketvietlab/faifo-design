@@ -3,6 +3,7 @@ import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '..
 import { faifoGrid, FaifoGridPlaceholder } from '../interactions/faifo-grid/index.tsx'
 import { faifoGridDemoConfig, faifoGridStockDemoConfig } from '../interactions/faifo-grid/demo.ts'
 import { exampleApplications } from './application-switcher.ts'
+import { lightboxUpdateDemo } from './lightbox-update-demo.tsx'
 import { disabledPictureGridDemo, pictureGridDemo } from './picture-grid-demo.tsx'
 import { Icon } from '../primitives/icon/index.tsx'
 import { ReorderList } from '../interactions/reorder-list/index.tsx'
@@ -3690,6 +3691,14 @@ export const componentGroups: readonly ComponentGroup[] = [
         description:
           'A Fancybox-style image viewer, also an island: thumbnails open a full-screen stage with zoom (buttons, wheel, click to toggle 2×), drag to pan, pinch on a touch screen, previous/next and a counter; Escape closes and returns focus to the thumbnail. `createLightbox` is the same viewer without thumbnails, for a view that renders its own.',
         render: () => createLightboxView({ id: 'demo-lightbox', config: lightboxDemoConfig }).view(),
+      },
+      {
+        id: 'lightbox-update',
+        name: 'Update an open gallery',
+        description:
+          'Each button opens the second image, then removes images after eight seconds. Try Zoom in and drag before the update. Removing the first image preserves the view, removing the current image resets it, and removing every image closes the viewer.',
+        render: () =>
+          renderIsland('design-system.lightbox-update-demo', lightboxUpdateDemo, { id: 'demo-live-gallery' }),
       },
     ],
   },
