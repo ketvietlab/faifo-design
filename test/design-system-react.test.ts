@@ -34,6 +34,7 @@ const islandExamples = new Set([
   'faifo-table-island',
   'relation-select',
   'lightbox',
+  'lightbox-update',
   'upload-picture-islands',
   'faifo-grid',
 ])

@@ -10,7 +10,7 @@ import { Icon } from '../../primitives/icon/index.tsx'
 // change on every pointer move. A consuming app mounts it through its own island
 // runtime; everything it needs (the images, the labels) arrives as JSON props.
 
-import { signal } from '@faifoapp/ketjs-view'
+import { batch, signal } from '@faifoapp/ketjs-view'
 import type { IslandController, IslandProps } from '@faifoapp/ketjs-view'
 
 export const HOOKS = [
@@ -78,6 +78,8 @@ const clamp = (value: number, min: number, max: number): number => Math.min(max,
  */
 export type LightboxController = {
   open: (items: readonly LightboxItem[], at: number, trigger: EventTarget | null) => void
+  /** Replace an open gallery, keeping the current image by `src` when possible. */
+  update: (items: readonly LightboxItem[]) => void
   close: () => void
   isOpen: () => boolean
   layer: () => TemplateResult | null
@@ -103,6 +105,7 @@ export function createLightbox(
     zoom: number
     distance: number | null
     moved: boolean
+    cancelled?: true
   } | null = null
 
   const resetView = (): void => {
@@ -133,6 +136,63 @@ export function createLightbox(
     returnFocus?.focus()
     returnFocus = null
     onChange?.(null)
+  }
+
+  const update = (set: readonly LightboxItem[]): void => {
+    if (!open()) return
+    if (!set.length) {
+      hide()
+      return
+    }
+
+    const previous = items()
+    const at = index()
+    const src = previous[at].src
+    let next = set.findIndex((item) => item.src === src)
+    if (next === -1) {
+      // In a filtered gallery, follow the old order rather than the old numeric slot.
+      const positions = new Map<string, number>()
+      set.forEach((item, position) => {
+        if (!positions.has(item.src)) positions.set(item.src, position)
+      })
+      for (let i = at + 1; i < previous.length && next === -1; i++) {
+        next = positions.get(previous[i].src) ?? -1
+      }
+      for (let i = at - 1; i >= 0 && next === -1; i--) {
+        next = positions.get(previous[i].src) ?? -1
+      }
+      if (next === -1) next = Math.min(at, set.length - 1)
+    }
+    const changed = set[next].src !== src
+
+    // Move focus only when updating would remove or disable the focused control.
+    if (typeof document !== 'undefined') {
+      const active = document.activeElement
+      const dialog = document.getElementById(`${id}-lightbox`)
+      if (
+        active &&
+        dialog?.contains(active) &&
+        ((set.length === 1 && active.matches('[data-ui="lightbox-nav"]')) ||
+          (changed && active.matches('[data-tool="zoom-out"]')))
+      ) {
+        document.getElementById(`${id}-lightbox-close`)?.focus()
+      }
+    }
+
+    batch(() => {
+      items.set(set)
+      index.set(next)
+      if (changed) {
+        resetView()
+        // Finish releasing any captured pointers without applying the old gesture
+        // to the new image or treating its trailing click as a stage click.
+        if (gesture && pointers.size) {
+          gesture.cancelled = true
+          gesture.moved = true
+        }
+      }
+    })
+    if (changed || next !== at) onChange?.(next)
   }
 
   const step = (delta: number): void => {
@@ -166,7 +226,14 @@ export function createLightbox(
 
   const endPointer = (event: PointerEvent, completed: boolean): void => {
     // At fit size a horizontal swipe with one finger moves to the neighbouring image.
-    if (completed && gesture && pointers.size === 1 && zoom() === MIN_ZOOM && gesture.distance === null) {
+    if (
+      completed &&
+      gesture &&
+      !gesture.cancelled &&
+      pointers.size === 1 &&
+      zoom() === MIN_ZOOM &&
+      gesture.distance === null
+    ) {
       const dx = event.clientX - gesture.start.x
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(event.clientY - gesture.start.y)) step(dx < 0 ? 1 : -1)
     }
@@ -180,7 +247,9 @@ export function createLightbox(
       return
     }
     // One finger lifted from a pinch: carry on as a pan from where things are now.
-    if (gesture) gesture = { ...gesture, start: centerOf(), origin: pan(), zoom: zoom(), distance: null }
+    if (gesture && !gesture.cancelled) {
+      gesture = { ...gesture, start: centerOf(), origin: pan(), zoom: zoom(), distance: null }
+    }
   }
 
   const layer = (): TemplateResult | null => {
@@ -253,6 +322,7 @@ export function createLightbox(
           onPointerDown={(event: PointerEvent) => {
             pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
             ;(event.currentTarget as Element).setPointerCapture?.(event.pointerId)
+            if (pointers.size > 1 && gesture?.cancelled) return
             gesture = {
               start: centerOf(),
               origin: pan(),
@@ -262,7 +332,7 @@ export function createLightbox(
             }
           }}
           onPointerMove={(event: PointerEvent) => {
-            if (!gesture || !pointers.has(event.pointerId)) return
+            if (!gesture || gesture.cancelled || !pointers.has(event.pointerId)) return
             pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
             const center = centerOf()
             const dx = center.x - gesture.start.x
@@ -345,7 +415,7 @@ export function createLightbox(
     })
   }
 
-  return { open: show, close: hide, isOpen: () => open(), layer, attach }
+  return { open: show, update, close: hide, isOpen: () => open(), layer, attach }
 }
 
 /** A thumbnail — or one per item — that opens the whole set in the viewer. */
