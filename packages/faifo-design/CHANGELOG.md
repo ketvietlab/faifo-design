@@ -10,6 +10,15 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Update a Lightbox gallery without reopening it
+
+`createLightbox` controllers can call `update(items)` to replace an open gallery. The viewer
+keeps the selected image by URL, its zoom and pan, and focus on a control that still exists.
+If the image disappears, the viewer selects a surviving neighbor and resets the view. An empty
+gallery closes the viewer and restores focus to the original trigger.
+
+## 0.5.8
+
 ### Compose page and layout content with JSX children
 
 `Page`, `Section`, and `Surface` accept children in the existing `body` slot. `Stack` and `Grid`
