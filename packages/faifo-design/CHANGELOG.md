@@ -8,7 +8,7 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
-## 0.5.9
+## 0.5.10
 
 ### Page-wide `:has()` rules no longer restyle the whole page on every change
 
@@ -47,6 +47,8 @@ shows the shell again unchanged, without a reload. While its launcher is hidden,
 (⌘ K or Ctrl K) opens nothing and leaves the key to the page. The host sets the attribute and owns
 the control that toggles it; the shell's markup and its existing CSS hooks and slots are unchanged.
 The rules hang on the root's own attribute and use no `:has()`.
+
+## 0.5.9
 
 ### Update a Lightbox gallery without reopening it
 
