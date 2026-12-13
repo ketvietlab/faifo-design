@@ -22,12 +22,22 @@
 
   /* A form that saves as its one control changes, with every label hidden (a card's switch), is sized
      by that control like an action-only form: as a container it would measure nothing in a row of
-     actions and collapse to zero, and the grid's second column would leave a gap beside the control. */
+     actions and collapse to zero, and the grid's second column would leave a gap beside the control.
+     The grid tests itself and its siblings, not the form its whole subtree, so a change inside the
+     form restyles the form alone. */
   :where([data-faifo-design])
   [data-ui="record-form"][data-apply="input"]:not(:has([data-ui="field"]:not([data-label-hidden="true"]))),
   :where([data-faifo-design])
-    [data-ui="record-form"][data-apply="input"]:not(:has([data-ui="field"]:not([data-label-hidden="true"])))
-    > [data-ui="form-grid"] {
+    [data-ui="record-form"][data-apply="input"]
+    > [data-ui="form-grid"]:not(
+      :has([data-ui="field"]:not([data-label-hidden="true"])),
+      :has(
+        ~ [data-ui="field"]:not([data-label-hidden="true"]),
+        ~ * [data-ui="field"]:not([data-label-hidden="true"])
+      ),
+      [data-ui="field"]:not([data-label-hidden="true"]) ~ *,
+      :has([data-ui="field"]:not([data-label-hidden="true"])) ~ *
+    ) {
     container-type: normal;
     flex: 0 0 auto;
     grid-template-columns: max-content;

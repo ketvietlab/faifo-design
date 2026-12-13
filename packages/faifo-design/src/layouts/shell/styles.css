@@ -794,9 +794,20 @@
       > [data-ui="app-main"] {
       grid-row: 3;
     }
+    /* An open navigation drawer anywhere in the shell shows the switcher beside it. The switcher tests its
+       siblings instead of the shell testing its whole tree, so a change inside the page does not restyle
+       the shell. */
     :where([data-faifo-design])
-      [data-ui="app-shell"]:has([data-ui="app-navigation"][open])
-      > [data-ui="app-switcher"] {
+      [data-ui="app-shell"]
+      > :is(
+        [data-ui="app-switcher"]:has(
+          [data-ui="app-navigation"][open],
+          ~ [data-ui="app-navigation"][open],
+          ~ * [data-ui="app-navigation"][open]
+        ),
+        :is([data-ui="app-navigation"][open], :has([data-ui="app-navigation"][open]))
+          ~ [data-ui="app-switcher"]
+      ) {
       display: flex;
       position: fixed;
       z-index: var(--faifo-layer-dialog);
@@ -990,8 +1001,11 @@
     }
 
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-sidebar="false"]:has(> [data-ui="app-navigation"][open])
-      > [data-ui="app-switcher"] {
+      [data-ui="app-shell"][data-has-sidebar="false"]
+      > :is(
+        [data-ui="app-navigation"][open] ~ [data-ui="app-switcher"],
+        [data-ui="app-switcher"]:has(~ [data-ui="app-navigation"][open])
+      ) {
       position: fixed;
       inset: calc(env(safe-area-inset-top) + var(--faifo-app-topbar-height)) auto env(safe-area-inset-bottom)
         env(safe-area-inset-left);
@@ -1027,10 +1041,11 @@
     }
 
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-sidebar="false"][data-mode="embedded"]:has(
-        > [data-ui="app-navigation"][open]
-      )
-      > [data-ui="app-switcher"] {
+      [data-ui="app-shell"][data-has-sidebar="false"][data-mode="embedded"]
+      > :is(
+        [data-ui="app-navigation"][open] ~ [data-ui="app-switcher"],
+        [data-ui="app-switcher"]:has(~ [data-ui="app-navigation"][open])
+      ) {
       position: absolute;
       inline-size: calc(min(20rem, 86%) - env(safe-area-inset-left) - env(safe-area-inset-right));
     }
@@ -1081,6 +1096,52 @@
       [data-ui="app-shell"][data-has-sidebar="false"]
       [data-ui="app-switcher-footer"] {
       flex-direction: row;
+    }
+  }
+}
+
+/*
+ * Content only. A host gives the main column the whole window, for example while one application
+ * has the screen to itself, by setting `data-faifo-shell="content"` on the root element. The
+ * shell's own regions (the application rail and its phone launcher, the top bar, the sidebar and
+ * the location bar) are not displayed, so they take no focus and leave the accessibility tree;
+ * removing the attribute shows them again as they were, without a reload. The rules hang on the
+ * root's own attribute, so toggling it restyles the shell once and nothing else is matched against
+ * it. They stay last in this file: at equal specificity they win over the layout rules above.
+ */
+@layer faifo.app {
+  :root[data-faifo-shell="content"] [data-ui="app-shell"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  :root[data-faifo-shell="content"]
+    [data-ui="app-shell"]
+    > :is(
+      [data-ui="app-switcher"],
+      [data-ui="app-navigation"],
+      [data-ui="app-shell-topbar"],
+      [data-ui="app-sidebar"]
+    ) {
+    display: none;
+  }
+
+  :root[data-faifo-shell="content"] [data-ui="app-shell"] > [data-ui="app-main"] {
+    grid-area: 1 / 1 / -1 / -1;
+  }
+
+  /* The location bar sits in the main column, directly or inside a host's slot. */
+  :root[data-faifo-shell="content"] [data-ui="app-main"] [data-ui="app-location-bar"] {
+    display: none;
+  }
+
+  /* With the top bar gone, a beside-main context panel starts at the top of the window again. */
+  @container faifo-app-main (width >= 58rem) {
+    :root[data-faifo-shell="content"]
+      [data-ui="app-shell"][data-has-topbar="true"][data-mode="viewport"]
+      [data-ui="app-right-rail"] {
+      inset-block-start: 0;
+      block-size: 100dvh;
     }
   }
 }

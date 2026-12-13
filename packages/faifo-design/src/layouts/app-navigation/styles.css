@@ -292,12 +292,15 @@
   }
 
   /* A branch without a leading icon has no icon column to indent into: the guide sits
-     under the parent's label and the children start one item inset after it. */
+     under the parent's label and the children start one item inset after it. The children test the
+     trigger before them, not the branch its whole subtree, so a change among the children does not
+     restyle the branch. */
   :where([data-faifo-design])
-    [data-ui="navigation-branch"]:not(
-      :has(> [data-ui="navigation-branch-trigger"] > [data-ui="navigation-item-leading"])
-    )
-    > [data-ui="navigation-children"] {
+    [data-ui="navigation-branch"]
+    > [data-ui="navigation-children"]:not(
+      [data-ui="navigation-branch-trigger"]:has(> [data-ui="navigation-item-leading"]) ~ *,
+      :has(~ [data-ui="navigation-branch-trigger"] > [data-ui="navigation-item-leading"])
+    ) {
     padding-left: 0;
     margin-left: var(--faifo-space-2);
   }
@@ -305,10 +308,14 @@
   /* Centre the 1px guide on the parent's icon slot (including its row border).
      Reduce child inset by the same amount so label alignment does not move. */
   :where([data-faifo-design])
-    [data-ui="navigation-branch"]:has(
-      > [data-ui="navigation-branch-trigger"] > [data-ui="navigation-item-leading"]
-    )
-    > [data-ui="navigation-children"] {
+    [data-ui="navigation-branch"]
+    > :is(
+      [data-ui="navigation-branch-trigger"]:has(> [data-ui="navigation-item-leading"])
+        ~ [data-ui="navigation-children"],
+      [data-ui="navigation-children"]:has(
+        ~ [data-ui="navigation-branch-trigger"] > [data-ui="navigation-item-leading"]
+      )
+    ) {
     margin-left: calc(var(--faifo-space-2) + var(--faifo-sidebar-icon-size) / 2 + 0.5px);
     padding-left: calc(
       var(--faifo-sidebar-icon-size) /

@@ -707,10 +707,11 @@
   }
 
   /* The figures are pinned to the text column: auto-placement would wrap them
-     back under the tile as soon as a card carried a third line. */
+     back under the tile as soon as a card carried a third line. Each figure tests
+     its siblings for the glyph, so a change inside the card does not restyle all of it. */
   :where([data-faifo-design])
-    [data-ui="metric"]:has(> [data-ui="metric-icon"])
-    > :not([data-ui="metric-icon"]) {
+    [data-ui="metric"]
+    > :not([data-ui="metric-icon"]):is([data-ui="metric-icon"] ~ *, :has(~ [data-ui="metric-icon"])) {
     grid-column: 2;
   }
 
