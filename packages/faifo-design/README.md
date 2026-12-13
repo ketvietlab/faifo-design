@@ -1094,7 +1094,9 @@ newest dock is last, at the end edge, and older ones line up before it.
   under its last row. Toasts move to the top end, under the topbar, whatever the size or number of
   docks. The region shows only while it holds a dock, so an island can keep an empty region in the
   page. A dialog's focus loop stays inside the dialog: a keyboard user reaches the dock once it
-  closes.
+  closes. These adjustments use a container style query; in Firefox before 151 and Safari before 18,
+  `attachDesignSystemInteractions` sets `data-faifo-dock-presence="fixed"` on the scope instead,
+  so a page there needs the runtime for the dock to make room.
 - **Phone.** Below 48rem the region spans the bottom edge as a sheet, capped at 70% of the
   viewport, with docks one above the other. The owner keeps one of them expanded at a time.
 - **Owner.** Calls, timers, media and network belong to the product's island. The dock only

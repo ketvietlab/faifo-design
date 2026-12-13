@@ -347,12 +347,23 @@
       grid-row: auto;
     }
 
+    /* A narrow form grid, or a two-column grid of fields, puts each child on its own row. In the grid,
+       each child tests its siblings for a field, not the grid its whole subtree, so a change inside a
+       field restyles that field only. The form grid's hook is named twice so both rules keep the weight
+       of the one rule they replace. Kept as two rules: one selector list for both made every
+       form-state change restyle more in Chromium. */
+    :where([data-faifo-design]) [data-ui="form-grid"][data-ui="form-grid"]:not([data-columns="3"]) > * {
+      grid-column: 1 / -1;
+    }
+
     :where([data-faifo-design])
-      :is(
-        [data-ui="grid"][data-columns="2"]:has(> :is([data-ui="field"], [data-ui="date-picker"])),
-        [data-ui="form-grid"]:not([data-columns="3"])
-      )
-      > * {
+      [data-ui="grid"][data-columns="2"]
+      > :is(
+        [data-ui="field"],
+        [data-ui="date-picker"],
+        :where([data-ui="field"], [data-ui="date-picker"]) ~ *,
+        :has(~ :is([data-ui="field"], [data-ui="date-picker"]))
+      ) {
       grid-column: 1 / -1;
     }
   }
