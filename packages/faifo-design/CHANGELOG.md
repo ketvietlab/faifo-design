@@ -37,6 +37,16 @@ costs under 1 ms, with the same look.
 A test now fails when a `:has()` outside the selector's subject sits on the scope or on any
 element larger than a row, a cell, a toast or a navigation trigger.
 
+### Give the main column the whole window with a root attribute
+
+`data-faifo-shell="content"` on the root element hides an `AppShell`'s own regions: the application
+rail and its phone launcher, the top bar, the sidebar and the location bar. They take no focus and
+leave the accessibility tree, and main fills the single remaining grid track. Removing the attribute
+shows the shell again unchanged, without a reload. While its launcher is hidden, the search shortcut
+(⌘ K or Ctrl K) opens nothing and leaves the key to the page. The host sets the attribute and owns
+the control that toggles it; the shell's markup and its existing CSS hooks and slots are unchanged.
+The rules hang on the root's own attribute and use no `:has()`.
+
 ### Update a Lightbox gallery without reopening it
 
 `createLightbox` controllers can call `update(items)` to replace an open gallery. The viewer
