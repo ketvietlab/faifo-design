@@ -54,7 +54,9 @@ shells, such as embedded previews. Omitting `applications` leaves no mobile app 
 Set `data-faifo-shell="content"` on the root element to give main the whole window, for example
 while one application has the screen to itself. The application rail, its phone launcher, the top
 bar, the sidebar and the location bar are not displayed, so they take no focus and leave the
-accessibility tree; main fills the single remaining track.
+accessibility tree; main fills the single remaining track. The global search shortcut (⌘ K or
+Ctrl K) opens search only while its launcher is on screen, so in this mode it leaves the key to the
+page.
 
 ```js
 document.documentElement.setAttribute('data-faifo-shell', 'content') // main only

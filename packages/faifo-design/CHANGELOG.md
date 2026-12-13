@@ -15,9 +15,10 @@ with today's identifiers, so a name below can be searched for in the current sou
 `data-faifo-shell="content"` on the root element hides an `AppShell`'s own regions: the application
 rail and its phone launcher, the top bar, the sidebar and the location bar. They take no focus and
 leave the accessibility tree, and main fills the single remaining grid track. Removing the attribute
-shows the shell again unchanged, without a reload. The host sets the attribute and owns the control
-that toggles it; the shell's markup and its existing CSS hooks and slots are unchanged. The rules hang
-on the root's own attribute and use no `:has()`.
+shows the shell again unchanged, without a reload. While its launcher is hidden, the search shortcut
+(⌘ K or Ctrl K) opens nothing and leaves the key to the page. The host sets the attribute and owns
+the control that toggles it; the shell's markup and its existing CSS hooks and slots are unchanged.
+The rules hang on the root's own attribute and use no `:has()`.
 
 ### Update a Lightbox gallery without reopening it
 

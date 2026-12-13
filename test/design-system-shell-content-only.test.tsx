@@ -6,6 +6,7 @@ import { generate, parse, walk } from 'css-tree'
 import { JSDOM } from 'jsdom'
 import { AppShell, AppTopbar, FullScreenPage } from 'faifo-design'
 import { exampleApplications } from '../packages/faifo-design/src/catalogue/application-switcher.ts'
+import { attachDesignSystemInteractions } from '../packages/faifo-design/src/runtime/index.js'
 
 const STYLES = 'packages/faifo-design/src/layouts/shell/styles.css'
 const ANCHOR = ':root[data-faifo-shell="content"]'
@@ -170,4 +171,106 @@ test('content only: the right rail returns to the top of the window when the top
 
 test('content only: the shell markup is the same; the host sets the attribute on the root', () => {
   for (const shell of Object.values(shells)) assert.doesNotMatch(renderToString(shell), /data-faifo-shell/u)
+})
+
+/** Rendered as the browser would with the shell stylesheet: no element on its path is display: none. */
+function shown(element: Element) {
+  return contentStyle(element).get('display') !== 'none' && !hiddenAncestor(element)
+}
+
+/**
+ * Runs `body` against a live shell with the design-system runtime attached. jsdom has no layout, so
+ * `checkVisibility` answers from the content-only rules and `showModal`/`close` toggle `open`.
+ */
+function withRuntime(shell: JSXChild, body: (document: Document) => void) {
+  const html = renderToString(<div data-faifo-design>{shell}</div>)
+  const dom = new JSDOM(`<!doctype html><html><body>${html}</body></html>`, { pretendToBeVisual: true })
+  const { window } = dom
+  Object.defineProperty(window, 'matchMedia', {
+    value: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+  })
+  Object.defineProperty(window.HTMLElement.prototype, 'checkVisibility', {
+    configurable: true,
+    value(this: Element) {
+      return shown(this)
+    },
+  })
+  Object.defineProperty(window.HTMLDialogElement.prototype, 'showModal', {
+    configurable: true,
+    value(this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    },
+  })
+  Object.defineProperty(window.HTMLDialogElement.prototype, 'close', {
+    configurable: true,
+    value(this: HTMLDialogElement) {
+      this.removeAttribute('open')
+      this.dispatchEvent(new window.Event('close'))
+    },
+  })
+  const names = Object.getOwnPropertyNames(window).filter(
+    (name) =>
+      /^[A-Z]\w*(?:Element|Event|Observer)$/u.test(name) ||
+      ['Element', 'Node', 'Document', 'DocumentFragment', 'ShadowRoot'].includes(name),
+  )
+  const globals: Record<string, unknown> = { window, document: window.document, navigator: window.navigator }
+  for (const name of names) globals[name] = Reflect.get(window, name)
+  const previous = new Map(
+    Object.keys(globals).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]),
+  )
+  for (const [name, value] of Object.entries(globals))
+    Object.defineProperty(globalThis, name, { configurable: true, writable: true, value })
+  let dispose: (() => void) | undefined
+  try {
+    dispose = attachDesignSystemInteractions(window.document)
+    body(window.document)
+  } finally {
+    dispose?.()
+    for (const [name, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, name, descriptor)
+      else Reflect.deleteProperty(globalThis, name)
+    }
+    window.close()
+  }
+}
+
+function pressSearchShortcut(document: Document) {
+  const event = new document.defaultView!.KeyboardEvent('keydown', {
+    key: 'k',
+    ctrlKey: true,
+    bubbles: true,
+    cancelable: true,
+  })
+  document.body.dispatchEvent(event)
+  return event
+}
+
+test('content only: the search shortcut opens nothing while its launcher is hidden, and opens again after', () => {
+  for (const name of ['single', 'suite'] as const)
+    withRuntime(shells[name], (document) => {
+      const dialog = document.querySelector('[data-ui="global-search-dialog"]')
+      const launcher = document.querySelector('[data-ui="global-search-trigger"]')
+      assert.ok(dialog instanceof document.defaultView!.HTMLDialogElement, `${name}: search dialog`)
+      assert.ok(launcher, `${name}: search launcher`)
+      const root = document.documentElement
+
+      root.setAttribute('data-faifo-shell', 'content')
+      assert.equal(shown(launcher), false, `${name}: the launcher is still rendered in content mode`)
+      const before = document.activeElement
+      const hidden = pressSearchShortcut(document)
+      assert.equal(dialog.open, false, `${name}: search opened under a hidden launcher`)
+      assert.equal(hidden.defaultPrevented, false, `${name}: the shortcut was taken from the page`)
+      assert.equal(document.activeElement, before, `${name}: focus moved into a hidden region`)
+      assert.equal(launcher.getAttribute('aria-expanded'), 'false', `${name}: launcher expanded`)
+
+      root.removeAttribute('data-faifo-shell')
+      const restored = pressSearchShortcut(document)
+      assert.equal(dialog.open, true, `${name}: search did not open once the shell came back`)
+      assert.equal(restored.defaultPrevented, true, name)
+      assert.equal(
+        document.activeElement?.getAttribute('data-ui'),
+        'global-search-input',
+        `${name}: focus is not in search`,
+      )
+    })
 })
