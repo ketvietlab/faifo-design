@@ -967,6 +967,26 @@ between them gets the flex sizing from the design system, and the host drops tha
 for it, as it does for an embedded page. A shell with a right rail is not supported. Specimen
 `full-screen-page`.
 
+### Content-only shell
+
+A host can give an `AppShell`'s main column the whole window, for example while one application
+has the screen to itself, by setting `data-faifo-shell="content"` on the root element
+(`document.documentElement`). The shell's own regions are then not displayed: the application rail
+(`app-switcher`) and its phone launcher (`app-navigation`), the top bar (`app-shell-topbar`), the
+sidebar (`app-sidebar`) and the location bar (`app-location-bar`, in the main column directly or
+inside a host slot). Not displayed means they take no focus and leave the accessibility tree. The
+grid keeps a single track that the main column fills, and a beside-main right rail starts at the top
+of the window again. A full-screen page inside still takes exactly one viewport.
+
+Removing the attribute, or giving it another value, shows the shell again as it was, without a reload
+or a change to its markup, so drafts, scroll positions and focus inside main survive the switch.
+The shell renders no such attribute itself: the host owns the decision and the control that makes it,
+usually a toggle button in the application's own header with `aria-pressed`. Put that control inside
+main, because nothing outside main remains to hold it. The rules hang on the root's own attribute and
+use no `:has()`, so toggling restyles the shell once and nothing is matched against it afterwards.
+Set the attribute before first paint (an inline script in the document) when a screen opens in
+this mode, so the shell does not flash on load.
+
 ### Peek beside a spatial view
 
 `Peek` is a non-modal summary of one record docked beside the view it came from, inside a
@@ -1074,7 +1094,9 @@ newest dock is last, at the end edge, and older ones line up before it.
   under its last row. Toasts move to the top end, under the topbar, whatever the size or number of
   docks. The region shows only while it holds a dock, so an island can keep an empty region in the
   page. A dialog's focus loop stays inside the dialog: a keyboard user reaches the dock once it
-  closes.
+  closes. These adjustments use a container style query; in Firefox before 151 and Safari before 18,
+  `attachDesignSystemInteractions` sets `data-faifo-dock-presence="fixed"` on the scope instead,
+  so a page there needs the runtime for the dock to make room.
 - **Phone.** Below 48rem the region spans the bottom edge as a sheet, capped at 70% of the
   viewport, with docks one above the other. The owner keeps one of them expanded at a time.
 - **Owner.** Calls, timers, media and network belong to the product's island. The dock only

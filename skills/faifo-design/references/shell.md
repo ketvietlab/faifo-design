@@ -65,6 +65,13 @@ Các đường dẫn trong bảng tương đối với `ketsuite/`; đường d�
   Website và native Flow ở rail; bỏ các link trùng và Kế toán khỏi menu chính, giữ menu Flow
   cũ ở deployment chưa thay thế. Cài đặt lấy
   các liên kết quản trị đã có quyền, mở bằng click/chạm/bàn phím.
+- Chế độ chỉ hiện nội dung: host đặt `data-faifo-shell="content"` trên phần tử gốc
+  (`document.documentElement`) để main chiếm cả cửa sổ. Rail, nút mở rail trên phone, top bar,
+  sidebar và location bar không hiển thị (không nhận focus, không nằm trong cây truy cập); gỡ
+  attribute thì shell hiện lại y như cũ, không tải lại. Shell không tự đặt attribute: nút bật tắt
+  (`aria-pressed`) nằm trong header của app, bên trong main. Màn mở sẵn ở chế độ này đặt attribute
+  bằng script inline trước lần vẽ đầu để shell không nháy. Không tự ẩn hook shell bằng CSS ở consumer.
+  README mục "Content-only shell".
 - Sidebar chính có header cố định 44px, tên app, Search và Collapse; không hairline
   ở header. Hairline phân cấp canh tâm ô icon, giữ nhãn cha/con thẳng cột.
   Search chỉ lọc menu được phép, hỗ trợ không dấu và khôi phục nhánh khi xóa.

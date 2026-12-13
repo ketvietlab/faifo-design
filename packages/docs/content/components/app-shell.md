@@ -49,6 +49,26 @@ destinations remain native links. Pass `mobileApplications` with `openLabel` and
 to localize the controls, and `id` to set the drawer's document-unique ID when rendering multiple
 shells, such as embedded previews. Omitting `applications` leaves no mobile app launcher.
 
+## Content only
+
+Set `data-faifo-shell="content"` on the root element to give main the whole window, for example
+while one application has the screen to itself. The application rail, its phone launcher, the top
+bar, the sidebar and the location bar are not displayed, so they take no focus and leave the
+accessibility tree; main fills the single remaining track. The global search shortcut (⌘ K or
+Ctrl K) opens search only while its launcher is on screen, so in this mode it leaves the key to the
+page.
+
+```js
+document.documentElement.setAttribute('data-faifo-shell', 'content') // main only
+document.documentElement.removeAttribute('data-faifo-shell') // the whole shell again
+```
+
+Removing the attribute shows the shell again as it was, without a reload, so drafts, scroll
+positions and focus inside main survive. The shell never sets the attribute itself: the host
+decides, usually with a toggle button carrying `aria-pressed` in the application's own header.
+Keep that control inside main, since nothing else stays on screen. Set the attribute in an inline
+script before first paint when a screen opens in this mode, so the shell does not flash on load.
+
 ## Right context panel
 
 Use `rightRail` for supplemental content. The shell reserves an 18rem column when the main region has

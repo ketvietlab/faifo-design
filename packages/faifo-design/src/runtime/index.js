@@ -1,6 +1,7 @@
 // @ts-check
 import { attachPrimitives } from './primitives.js'
 import { attachDatePickers } from '../forms/date-time/runtime.js'
+import { attachDockPresence } from './dock-presence.js'
 import { attachFieldDependencies } from './field-dependencies.js'
 import { attachApplyOnInput } from './apply-on-input.js'
 import { attachHelpDrawers } from './help.js'
@@ -122,8 +123,12 @@ const attachGlobalSearch = (root) => {
       shortcut.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'
       shortcut.hidden = false
     }
+    // A launcher the page does not render, such as one in a shell region hidden by
+    // :root[data-faifo-shell="content"], opens nothing: its modal would have no box yet make
+    // the page inert, and closing it would return focus to a control nobody can see.
+    const rendered = () => typeof launcher.checkVisibility !== 'function' || launcher.checkVisibility()
     const open = () => {
-      if (launcher.closest('[inert]')) return false
+      if (launcher.closest('[inert]') || !rendered()) return false
       if (!dialog.open) {
         if (root.querySelector('dialog[open], [data-ui="modal-layer"][data-route-modal="true"]')) return false
         dialog.append(layer)
@@ -207,6 +212,7 @@ export const attachDesignSystemInteractions = (root = document) => {
   const cleanupGlobalSearch = attachGlobalSearch(root)
   const cleanupApplyOnInput = attachApplyOnInput(document)
   const cleanupNumberEntry = attachNumberEntry(document)
+  const cleanupDockPresence = attachDockPresence(root)
   const activeBeforeOpen = document.activeElement instanceof HTMLElement ? document.activeElement : null
   const modal = root.querySelector('[data-ui="modal-layer"][data-route-modal="true"] [role="dialog"]')
   const appShell = root.querySelector('[data-ui="app-shell"], [data-ui="shell"]')
@@ -879,6 +885,7 @@ export const attachDesignSystemInteractions = (root = document) => {
     cleanupGlobalSearch()
     cleanupApplyOnInput()
     cleanupNumberEntry()
+    cleanupDockPresence()
     cleanupPrimitives()
     cleanupDatePickers()
     cleanupFieldDependencies()

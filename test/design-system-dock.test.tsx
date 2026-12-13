@@ -91,18 +91,23 @@ test('dock region stacks over dialogs, keeps page and dialog room and sends toas
   assert.match(fixed, /pointer-events: none;/)
   // The panel itself never positions itself: an embedded region and a lone dock stay in the flow.
   assert.doesNotMatch(rule(':where([data-faifo-design]) [data-ui="dock"]'), /position:/)
+  // The scope states that it holds a fixed dock; the page's regions read it with a style query. No
+  // ancestor `:has()` sits before a descendant selector, so a change in the page restyles the scope only.
   assert.match(
     sheet,
-    /:has\(\[data-ui="dock-region"\]\[data-placement="fixed"\] > \[data-ui="dock"\]\)\s*\[data-ui="app-main"\] \{\s*padding-block-end: var\(--faifo-dock-reserve\);/,
+    /:where\(\[data-faifo-design\]\):has\(\[data-ui="dock-region"\]\[data-placement="fixed"\] > \[data-ui="dock"\]\) \{\s*--faifo-dock-presence: fixed;\s*\}/,
   )
+  assert.doesNotMatch(sheet, /:has\([^{]*\)\s+\[data-ui="(app-main|modal-layer|modal-sheet|toast-region)"\]/)
+  const docked = sheet.slice(sheet.indexOf('@container style(--faifo-dock-presence: fixed)'))
+  assert.match(docked, /\[data-ui="app-main"\] \{\s*padding-block-end: var\(--faifo-dock-reserve\);/)
   assert.match(
-    sheet,
-    /:has\(\[data-ui="dock-region"\]\[data-placement="fixed"\] > \[data-ui="dock"\]\)\s*\[data-ui="toast-region"\] \{\s*top: calc\(var\(--faifo-app-topbar-height\) \+ var\(--faifo-space-3\)\);\s*bottom: auto;/,
+    docked,
+    /\[data-ui="toast-region"\] \{\s*top: calc\(var\(--faifo-app-topbar-height\) \+ var\(--faifo-space-3\)\);\s*bottom: auto;/,
   )
   // A dialog keeps the collapsed dock's room free, so its actions stay clear of the call.
   assert.match(
-    sheet,
-    /:has\(\[data-ui="dock-region"\]\[data-placement="fixed"\] > \[data-ui="dock"\]\)\s*\[data-ui="modal-layer"\]:not\(\[data-mode="embedded"\]\) \{\s*padding-block-end: var\(--faifo-dock-reserve\);/,
+    docked,
+    /\[data-ui="modal-layer"\]:not\(\[data-mode="embedded"\]\) \{\s*padding-block-end: var\(--faifo-dock-reserve\);/,
   )
   // On a phone the docks span the bottom edge, one above the other.
   const phone = sheet.slice(sheet.indexOf('@media (max-width: 47.9375rem)'))
