@@ -591,7 +591,7 @@ test('design system: a label sits above its control at every width and in every 
   const narrow = css.slice(css.indexOf('@container (max-width: 28rem)'))
   assert.match(
     narrow,
-    /:is\(\s*\[data-ui="grid"\]\[data-columns="2"\]:has\(> :is\(\[data-ui="field"\], \[data-ui="date-picker"\]\)\),\s*\[data-ui="form-grid"\]:not\(\[data-columns="3"\]\)\s*\)\s+> \* \{\s+grid-column: 1 \/ -1;\s+\}/u,
+    /\[data-ui="form-grid"\]\[data-ui="form-grid"\]:not\(\[data-columns="3"\]\) > \* \{\s+grid-column: 1 \/ -1;\s+\}\s+:where\(\[data-faifo-design\]\)\s+\[data-ui="grid"\]\[data-columns="2"\]\s+> :is\(\s*\[data-ui="field"\],\s*\[data-ui="date-picker"\],\s*:where\(\[data-ui="field"\], \[data-ui="date-picker"\]\) ~ \*,\s*:has\(~ :is\(\[data-ui="field"\], \[data-ui="date-picker"\]\)\)\s*\) \{\s+grid-column: 1 \/ -1;\s+\}/u,
   )
   // Form columns no longer give a full-row field a label track.
   const recordForm = readFileSync('packages/faifo-design/src/patterns/record-form/styles.css', 'utf8')
@@ -992,7 +992,7 @@ test('design system: application navigation stays dense enough for operational m
   // Without a leading icon the children do not indent past an icon column that is not there.
   const iconlessChildren =
     navigationCss.match(
-      /\[data-ui="navigation-branch"\]:not\(\s*:has\(> \[data-ui="navigation-branch-trigger"\] > \[data-ui="navigation-item-leading"\]\)\s*\)\s*> \[data-ui="navigation-children"\] \{(?<body>[^}]+)\}/,
+      /\[data-ui="navigation-branch"\]\s*> \[data-ui="navigation-children"\]:not\(\s*\[data-ui="navigation-branch-trigger"\]:has\(> \[data-ui="navigation-item-leading"\]\) ~ \*,\s*:has\(~ \[data-ui="navigation-branch-trigger"\] > \[data-ui="navigation-item-leading"\]\)\s*\) \{(?<body>[^}]+)\}/,
     )?.groups?.body ?? ''
   assert.match(iconlessChildren, /padding-left: 0/)
   assert.match(iconlessChildren, /margin-left: var\(--faifo-space-2\)/)
@@ -3112,57 +3112,78 @@ test('design system: a record holding a FaifoGrid keeps the wide measure and sta
   assert.match(tokens, /--faifo-right-rail-width: 21\.25rem;/u)
   assert.match(tokens, /--faifo-layout-gap: 0\.75rem;/u)
   assert.match(tokens, /--faifo-page-padding-x: var\(--faifo-layout-gap\);/u)
-  // A grid in the record, or a page that asks for the wide measure (`asideBreakpoint="wide"`).
-  const page =
-    '\\[data-ui="record-page"\\]\\[data-has-aside="true"\\]:is\\( ?\\[data-aside-breakpoint="wide"\\], :has\\( ?\\[data-ui="record-page-body"\\] \\[data-ui="faifo-grid-island"\\] ?\\) ?\\)'
-  const query =
-    css.match(/@container record-page \(max-width: 91\.5rem\) \{(?<body>.*?\}) \}/u)?.groups?.body ?? ''
-  // Only such a page with a rail: other records narrow to 40rem as before.
+  // A page that asks for the wide measure (`asideBreakpoint="wide"`), or a grid in the record. The grid
+  // sets `--faifo-record-page-measure` on the page itself (`:has()` in the subject) and a style query
+  // reads it, so no ancestor `:has()` makes a change in the record restyle all of it.
   assert.match(
-    query,
-    new RegExp(
-      `^ :where\\(\\[data-faifo-design\\]\\) ${page} \\[data-ui="record-page-layout"\\] \\{ grid-template-columns: minmax\\(0, calc\\(68\\.75rem \\+ var\\(--faifo-page-padding-x\\) \\* 2\\)\\); row-gap: var\\(--faifo-space-5\\); \\}`,
-      'u',
-    ),
+    css,
+    /:where\(\[data-faifo-design\]\) \[data-ui="record-page"\]\[data-has-aside="true"\]:has\( ?\[data-ui="record-page-body"\] \[data-ui="faifo-grid-island"\] ?\) \{ --faifo-record-page-measure: wide; \}/u,
   )
-  assert.match(
-    query,
-    new RegExp(
-      `${page} \\[data-ui="record-page-aside"\\] \\{ position: static; max-height: none; padding-top: var\\(--faifo-space-5\\); overflow: visible; border-top: 1px solid var\\(--faifo-panel-divider\\); border-left: 0; \\}`,
-      'u',
-    ),
-  )
-  // A leading rail still leads, closed by its hairline below.
-  assert.match(
-    query,
-    new RegExp(
-      `${page}\\[data-aside-stacked="before"\\] \\[data-ui="record-page-layout"\\] \\{ row-gap: 0; \\}`,
-      'u',
-    ),
-  )
-  assert.match(
-    query,
-    new RegExp(
-      `${page}\\[data-aside-stacked="before"\\] \\[data-ui="record-page-aside"\\] \\{ padding-bottom: var\\(--faifo-space-5\\); border-top: 0; border-bottom: 1px solid var\\(--faifo-panel-divider\\); \\}`,
-      'u',
-    ),
-  )
-  // On a grouped canvas the stacked rail stays a card: its rule outranks the card's, so the card restates it.
-  const grouped = read('packages/faifo-design/src/layouts/grouped/styles.css')
-  assert.match(
-    grouped,
-    new RegExp(
-      `@container record-page \\(max-width: 91\\.5rem\\) \\{ \\[data-faifo-design\\]\\[data-presentation="grouped"\\] ${page} \\[data-ui="record-page-aside"\\] \\{ margin: 0 var\\(--faifo-page-padding-x\\) var\\(--faifo-gap-section\\); padding: var\\(--faifo-surface-inset\\); border: 1px solid var\\(--faifo-panel-border\\); \\}`,
-      'u',
-    ),
-  )
-  assert.match(
-    grouped,
-    new RegExp(
-      `${page}\\[data-aside-stacked="before"\\] \\[data-ui="record-page-aside"\\] \\{ margin: var\\(--faifo-gap-section\\) var\\(--faifo-page-padding-x\\) 0; padding: var\\(--faifo-surface-inset\\); border: 1px solid var\\(--faifo-panel-border\\); \\}`,
-      'u',
-    ),
-  )
+  const paths = [
+    {
+      page: '\\[data-ui="record-page"\\]\\[data-has-aside="true"\\]\\[data-aside-breakpoint="wide"\\]\\[data-aside-breakpoint="wide"\\]',
+      condition: '',
+    },
+    {
+      page: '\\[data-ui="record-page"\\]\\[data-has-aside="true"\\]\\[data-has-aside="true"\\]\\[data-has-aside="true"\\]',
+      condition: ' and style\\(--faifo-record-page-measure: wide\\)',
+    },
+  ]
+  for (const { page, condition } of paths) {
+    const query =
+      css.match(
+        new RegExp(
+          `@container record-page \\(max-width: 91\\.5rem\\)${condition} \\{(?<body>.*?\\}) \\}`,
+          'u',
+        ),
+      )?.groups?.body ?? ''
+    // Only such a page with a rail: other records narrow to 40rem as before.
+    assert.match(
+      query,
+      new RegExp(
+        `^ :where\\(\\[data-faifo-design\\]\\) ${page} \\[data-ui="record-page-layout"\\] \\{ grid-template-columns: minmax\\(0, calc\\(68\\.75rem \\+ var\\(--faifo-page-padding-x\\) \\* 2\\)\\); row-gap: var\\(--faifo-space-5\\); \\}`,
+        'u',
+      ),
+    )
+    assert.match(
+      query,
+      new RegExp(
+        `${page} \\[data-ui="record-page-aside"\\] \\{ position: static; max-height: none; padding-top: var\\(--faifo-space-5\\); overflow: visible; border-top: 1px solid var\\(--faifo-panel-divider\\); border-left: 0; \\}`,
+        'u',
+      ),
+    )
+    // A leading rail still leads, closed by its hairline below.
+    assert.match(
+      query,
+      new RegExp(
+        `${page}\\[data-aside-stacked="before"\\] \\[data-ui="record-page-layout"\\] \\{ row-gap: 0; \\}`,
+        'u',
+      ),
+    )
+    assert.match(
+      query,
+      new RegExp(
+        `${page}\\[data-aside-stacked="before"\\] \\[data-ui="record-page-aside"\\] \\{ padding-bottom: var\\(--faifo-space-5\\); border-top: 0; border-bottom: 1px solid var\\(--faifo-panel-divider\\); \\}`,
+        'u',
+      ),
+    )
+    // On a grouped canvas the stacked rail stays a card: its rule outranks the card's, so the card restates it.
+    const grouped = read('packages/faifo-design/src/layouts/grouped/styles.css')
+    assert.match(
+      grouped,
+      new RegExp(
+        `@container record-page \\(max-width: 91\\.5rem\\)${condition} \\{ \\[data-faifo-design\\]\\[data-presentation="grouped"\\] ${page} \\[data-ui="record-page-aside"\\] \\{ margin: 0 var\\(--faifo-page-padding-x\\) var\\(--faifo-gap-section\\); padding: var\\(--faifo-surface-inset\\); border: 1px solid var\\(--faifo-panel-border\\); \\}`,
+        'u',
+      ),
+    )
+    assert.match(
+      grouped,
+      new RegExp(
+        `${page}\\[data-aside-stacked="before"\\] \\[data-ui="record-page-aside"\\] \\{ margin: var\\(--faifo-gap-section\\) var\\(--faifo-page-padding-x\\) 0; padding: var\\(--faifo-surface-inset\\); border: 1px solid var\\(--faifo-panel-border\\); \\}`,
+        'u',
+      ),
+    )
+  }
 })
 
 test('design system: a stacked record rail lays the cards of its Stack in 16rem columns', () => {
@@ -3179,12 +3200,22 @@ test('design system: a stacked record rail lays the cards of its Stack in 16rem 
       ?.groups?.body ?? ''
   // The ordinary stacked rail.
   assert.match(body('61\\.25rem'), new RegExp(`:where\\(\\[data-faifo-design\\]\\) ${stack} ${columns}`, 'u'))
-  // A record that keeps the wide measure stacks its rail earlier, with the same columns.
+  // A record that keeps the wide measure stacks its rail earlier, with the same columns, whether the
+  // page asks for it or holds a FaifoGrid.
+  const wide =
+    '\\[data-ui="record-page"\\]\\[data-has-aside="true"\\]\\[data-aside-breakpoint="wide"\\]\\[data-aside-breakpoint="wide"\\]'
+  assert.match(body('91\\.5rem'), new RegExp(`${wide} ${stack} ${columns}`, 'u'))
+  const grid = css.match(
+    /@container record-page \(max-width: 91\.5rem\) and style\(--faifo-record-page-measure: wide\) \{(?<body>.*?\}) \}/u,
+  )?.groups?.body
   const page =
-    '\\[data-ui="record-page"\\]\\[data-has-aside="true"\\]:is\\( ?\\[data-aside-breakpoint="wide"\\], :has\\( ?\\[data-ui="record-page-body"\\] \\[data-ui="faifo-grid-island"\\] ?\\) ?\\)'
-  assert.match(body('91\\.5rem'), new RegExp(`${page} ${stack} ${columns}`, 'u'))
+    '\\[data-ui="record-page"\\]\\[data-has-aside="true"\\]\\[data-has-aside="true"\\]\\[data-has-aside="true"\\]'
+  assert.match(grid ?? '', new RegExp(`${page} ${stack} ${columns}`, 'u'))
   // A rail beside the record keeps its single column: the rule lives only in the stacked queries.
-  const outside = css.replace(/@container record-page \(max-width: [\d.]+rem\) \{.*?\} \}/gu, '')
+  const outside = css.replace(
+    /@container record-page \(max-width: [\d.]+rem\)( and style\([^)]*\))? \{.*?\} \}/gu,
+    '',
+  )
   assert.doesNotMatch(outside, /\[data-ui="record-page-aside"\] > \[data-ui="stack"\]/u)
 })
 
@@ -3341,11 +3372,13 @@ test('design system: grouped page bodies preserve explicit Stack spacing', () =>
     const styles = readFileSync(`packages/faifo-design/src/patterns/${kind}-page/styles.css`, 'utf8')
     const css = styles.replace(/\/\*.*?\*\//gsu, '').replace(/\s+/gu, ' ')
     const rules = [...css.matchAll(/([^{}]*>\s*\[data-ui="?stack"?\][^{}]*)\{([^}]*)\}/gu)]
-    // Only the two stacked record rails lay their Stack in columns, each rule naming exactly one of
-    // them; no page changes the Stack's own gap.
+    // Only the stacked record rails lay their Stack in columns (the ordinary one, and the wide-measure
+    // one asked for by the attribute or by a FaifoGrid), each rule naming exactly one of them; no page
+    // changes the Stack's own gap.
     const rails = [
       ':where([data-faifo-design]) [data-ui="record-page-aside"] > [data-ui="stack"][data-pattern="stack"]',
-      ':where([data-faifo-design]) [data-ui="record-page"][data-has-aside="true"]:is( [data-aside-breakpoint="wide"], :has([data-ui="record-page-body"] [data-ui="faifo-grid-island"]) ) [data-ui="record-page-aside"] > [data-ui="stack"][data-pattern="stack"]',
+      ':where([data-faifo-design]) [data-ui="record-page"][data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"] [data-ui="record-page-aside"] > [data-ui="stack"][data-pattern="stack"]',
+      ':where([data-faifo-design]) [data-ui="record-page"][data-has-aside="true"][data-has-aside="true"][data-has-aside="true"] [data-ui="record-page-aside"] > [data-ui="stack"][data-pattern="stack"]',
     ]
     for (const [, selector = '', body = ''] of rules) {
       assert.equal(kind, 'record', selector)
@@ -3587,7 +3620,7 @@ test('design system: a section of a larger form takes four columns only from a 6
   // The narrow rule excludes only data-columns="3": a 4-column group is not an exception.
   assert.match(
     field.replace(/\s+/gu, ' '),
-    /@container \(max-width: 28rem\) \{[^@]*\[data-ui="form-grid"\]:not\(\[data-columns="3"\]\) \) > \* \{ grid-column: 1 \/ -1; \}/u,
+    /@container \(max-width: 28rem\) \{[^@]*\[data-ui="form-grid"\]\[data-ui="form-grid"\]:not\(\[data-columns="3"\]\) > \* \{ grid-column: 1 \/ -1; \}/u,
   )
 })
 

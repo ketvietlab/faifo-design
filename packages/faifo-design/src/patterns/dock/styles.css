@@ -77,8 +77,8 @@
 
   /* Collapsed, the head is a bar: no rule under it unless the actions follow. */
   :where([data-faifo-design])
-    [data-ui="dock"][data-collapsed="true"]:not(:has(> [data-ui="dock-foot"]))
-    > [data-ui="dock-head"] {
+    [data-ui="dock"][data-collapsed="true"]
+    > [data-ui="dock-head"]:not(:has(~ [data-ui="dock-foot"]), [data-ui="dock-foot"] ~ *) {
     border-bottom: 0;
   }
 
@@ -160,39 +160,51 @@
     gap: var(--faifo-space-2);
   }
 
-  /* The page keeps room to scroll its last row (a pager, a form's actions) above a collapsed dock. */
-  :where([data-faifo-design]):has([data-ui="dock-region"][data-placement="fixed"] > [data-ui="dock"])
-  [data-ui="app-main"] {
-    padding-block-end: var(--faifo-dock-reserve);
-  }
-
   /*
-   * A dialog leaves the collapsed dock's room free at the bottom, so its own actions stay clear of a call that
-   * runs over it; the dock region is not made inert by the dialog.
+   * While the scope holds a fixed dock, the page's regions make room for it. The scope states that in
+   * `--faifo-dock-presence` and the regions read it with a style query: `:has()` stays on the scope
+   * itself, so a change anywhere in the page restyles the scope alone and not the page under it (an
+   * ancestor `:has()` before a descendant selector made browsers restyle the whole page on every DOM
+   * change). The scope is named three times so the rules keep the weight of the condition they
+   * replace and win over the same rules as before.
    */
-  :where([data-faifo-design]):has([data-ui="dock-region"][data-placement="fixed"] > [data-ui="dock"])
-  [data-ui="modal-layer"]:not([data-mode="embedded"]) {
-    padding-block-end: var(--faifo-dock-reserve);
+  :where([data-faifo-design]):has([data-ui="dock-region"][data-placement="fixed"] > [data-ui="dock"]) {
+    --faifo-dock-presence: fixed;
   }
 
-  :where([data-faifo-design]):has([data-ui="dock-region"][data-placement="fixed"] > [data-ui="dock"])
-    [data-ui="modal-layer"]:not([data-mode="embedded"])
-    [data-ui="modal-sheet"] {
-    height: calc(100dvh - var(--faifo-dock-reserve));
-  }
+  @container style(--faifo-dock-presence: fixed) {
+    /* The page keeps room to scroll its last row (a pager, a form's actions) above a collapsed dock. */
+    [data-faifo-design][data-faifo-design][data-faifo-design] [data-ui="app-main"] {
+      padding-block-end: var(--faifo-dock-reserve);
+    }
 
-  :where([data-faifo-design]):has([data-ui="dock-region"][data-placement="fixed"] > [data-ui="dock"])
-    [data-ui="modal-layer"][data-presentation="dialog"]:not([data-mode="embedded"])
-    [data-ui="modal-sheet"] {
-    height: auto;
-    max-height: calc(100dvh - var(--faifo-space-6) - var(--faifo-dock-reserve));
-  }
+    /*
+     * A dialog leaves the collapsed dock's room free at the bottom, so its own actions stay clear of a call that
+     * runs over it; the dock region is not made inert by the dialog.
+     */
+    [data-faifo-design][data-faifo-design][data-faifo-design]
+      [data-ui="modal-layer"]:not([data-mode="embedded"]) {
+      padding-block-end: var(--faifo-dock-reserve);
+    }
 
-  /* Toasts leave the docks' corner for the top end, under the topbar, whatever the docks' size. */
-  :where([data-faifo-design]):has([data-ui="dock-region"][data-placement="fixed"] > [data-ui="dock"])
-  [data-ui="toast-region"] {
-    top: calc(var(--faifo-app-topbar-height) + var(--faifo-space-3));
-    bottom: auto;
+    [data-faifo-design][data-faifo-design][data-faifo-design]
+      [data-ui="modal-layer"]:not([data-mode="embedded"])
+      [data-ui="modal-sheet"] {
+      height: calc(100dvh - var(--faifo-dock-reserve));
+    }
+
+    [data-faifo-design][data-faifo-design][data-faifo-design]
+      [data-ui="modal-layer"][data-presentation="dialog"]:not([data-mode="embedded"])
+      [data-ui="modal-sheet"] {
+      height: auto;
+      max-height: calc(100dvh - var(--faifo-space-6) - var(--faifo-dock-reserve));
+    }
+
+    /* Toasts leave the docks' corner for the top end, under the topbar, whatever the docks' size. */
+    [data-faifo-design][data-faifo-design][data-faifo-design] [data-ui="toast-region"] {
+      top: calc(var(--faifo-app-topbar-height) + var(--faifo-space-3));
+      bottom: auto;
+    }
   }
 
   /*
@@ -239,21 +251,24 @@
       > [data-ui="dock"][data-tone="attention"] {
       box-shadow: inset 3px 0 0 var(--faifo-info);
     }
+  }
 
-    :where([data-faifo-design]):has([data-ui="dock-region"][data-placement="fixed"] > [data-ui="dock"])
-      [data-ui="toast-region"] {
-      top: max(var(--faifo-space-4), env(safe-area-inset-top));
-    }
+  @media (max-width: 47.9375rem) {
+    @container style(--faifo-dock-presence: fixed) {
+      [data-faifo-design][data-faifo-design][data-faifo-design] [data-ui="toast-region"] {
+        top: max(var(--faifo-space-4), env(safe-area-inset-top));
+      }
 
-    /* A full-screen dialog ends above the collapsed docks. */
-    :where([data-faifo-design]):has([data-ui="dock-region"][data-placement="fixed"] > [data-ui="dock"])
-      [data-ui="modal-layer"]:not([data-mode="embedded"])
-      [data-ui="modal-sheet"],
-    :where([data-faifo-design]):has([data-ui="dock-region"][data-placement="fixed"] > [data-ui="dock"])
-      [data-ui="modal-layer"][data-presentation="dialog"]:not([data-mode="embedded"])
-      [data-ui="modal-sheet"] {
-      height: calc(100dvh - var(--faifo-dock-reserve));
-      max-height: calc(100dvh - var(--faifo-dock-reserve));
+      /* A full-screen dialog ends above the collapsed docks. */
+      [data-faifo-design][data-faifo-design][data-faifo-design]
+        [data-ui="modal-layer"]:not([data-mode="embedded"])
+        [data-ui="modal-sheet"],
+      [data-faifo-design][data-faifo-design][data-faifo-design]
+        [data-ui="modal-layer"][data-presentation="dialog"]:not([data-mode="embedded"])
+        [data-ui="modal-sheet"] {
+        height: calc(100dvh - var(--faifo-dock-reserve));
+        max-height: calc(100dvh - var(--faifo-dock-reserve));
+      }
     }
   }
 }

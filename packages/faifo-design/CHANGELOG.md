@@ -10,6 +10,30 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Page-wide `:has()` rules no longer restyle the whole page on every change
+
+Some layout rules put `:has()` on a large element before the element they styled, such as
+`[data-faifo-design]:has(dock-region …) [data-ui="app-main"]`. Chromium then restyled every
+element under that ancestor on any change its argument could match: on a 2,457-element page,
+toggling `hidden` or inserting a node deep in the main column cost about 67 ms per change. It now
+costs under 1 ms, with the same look.
+
+- A fixed `DockRegion` holding a dock sets `--faifo-dock-presence: fixed` on the scope, and the
+  scroll room of `app-main`, the modal layer and sheet heights, and the toast offset come from
+  `@container style(--faifo-dock-presence: fixed)`. Browsers without container style queries
+  (Firefox before 151, Safari before 18) show the dock without reserving that room.
+- A `RecordPage` with a rail and a `FaifoGrid` in its body sets
+  `--faifo-record-page-measure: wide`, read by the same style query. In browsers without style
+  queries the rail stacks at the default width; pass `asideBreakpoint="wide"` to stack it at the
+  wide width everywhere. Grouped pages follow the same rule.
+- The app switcher, navigation branches without icons, a metric with its icon after the value, a
+  full-width FaifoGrid row with a drag handle, label-less `RecordForm` grids, the narrow `Field`
+  grid and a collapsed `Dock` without a footer now find their sibling with a sibling combinator
+  or a `:has()` on the styled element itself.
+
+A test now fails when a `:has()` outside the selector's subject sits on the scope or on any
+element larger than a row, a cell, a toast or a navigation trigger.
+
 ### Update a Lightbox gallery without reopening it
 
 `createLightbox` controllers can call `update(items)` to replace an open gallery. The viewer

@@ -251,6 +251,11 @@ A rule may mention a component as long as what it styles is yours:
 }
 ```
 
+Put a `:has()` on the element the rule styles, as `.order-row:has(…)` does. A `:has()` on an
+ancestor before another selector, such as `main:has([hidden]) .total`, makes Chromium restyle
+that ancestor's whole subtree whenever anything its argument could match changes; on the page
+scope that is every element, on every change.
+
 ## What not to override
 
 A rule whose subject is a design-system element, and that declares anything but a token on it,

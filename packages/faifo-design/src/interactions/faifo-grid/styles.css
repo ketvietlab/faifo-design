@@ -377,9 +377,14 @@
     max-width: calc(var(--kg-viewport-width, 100%) - var(--kg-pin-start, 0px) - 2 * var(--kg-cell-padding));
   }
 
+  /* A full-width cell starts after the row's handle. It tests its siblings for the handle, so a change
+     inside a row does not restyle the whole row. */
   :where([data-faifo-design])
-    [data-ui="fg-row"]:has(> [data-ui="fg-handle"])
-    > [data-ui="fg-cell"][data-full-width] {
+    [data-ui="fg-row"]
+    > :is(
+      [data-ui="fg-handle"] ~ [data-ui="fg-cell"][data-full-width],
+      [data-ui="fg-cell"][data-full-width]:has(~ [data-ui="fg-handle"])
+    ) {
     grid-column: 2 / -1;
   }
 
