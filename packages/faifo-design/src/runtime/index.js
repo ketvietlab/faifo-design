@@ -1,6 +1,7 @@
 // @ts-check
 import { attachPrimitives } from './primitives.js'
 import { attachDatePickers } from '../forms/date-time/runtime.js'
+import { attachDockPresence } from './dock-presence.js'
 import { attachFieldDependencies } from './field-dependencies.js'
 import { attachApplyOnInput } from './apply-on-input.js'
 import { attachHelpDrawers } from './help.js'
@@ -211,6 +212,7 @@ export const attachDesignSystemInteractions = (root = document) => {
   const cleanupGlobalSearch = attachGlobalSearch(root)
   const cleanupApplyOnInput = attachApplyOnInput(document)
   const cleanupNumberEntry = attachNumberEntry(document)
+  const cleanupDockPresence = attachDockPresence(root)
   const activeBeforeOpen = document.activeElement instanceof HTMLElement ? document.activeElement : null
   const modal = root.querySelector('[data-ui="modal-layer"][data-route-modal="true"] [role="dialog"]')
   const appShell = root.querySelector('[data-ui="app-shell"], [data-ui="shell"]')
@@ -883,6 +885,7 @@ export const attachDesignSystemInteractions = (root = document) => {
     cleanupGlobalSearch()
     cleanupApplyOnInput()
     cleanupNumberEntry()
+    cleanupDockPresence()
     cleanupPrimitives()
     cleanupDatePickers()
     cleanupFieldDependencies()

@@ -203,7 +203,7 @@ const renderRuntime = (): string => {
   )
   const interactions = moduleSource
     .replace(
-      /^import \{ (?:attachPrimitives|attachApplyOnInput|attachDatePickers|attachFieldDependencies|attachHelpDrawers|attachMermaidDiagrams|attachNavigationTools|attachNumberEntry|attachRightRails) \} from '[^']+';?\r?\n/gmu,
+      /^import \{ (?:attachPrimitives|attachApplyOnInput|attachDatePickers|attachFieldDependencies|attachHelpDrawers|attachMermaidDiagrams|attachNavigationTools|attachNumberEntry|attachRightRails|attachDockPresence) \} from '[^']+';?\r?\n/gmu,
       '',
     )
     .replace(/^export \{[^}]*\} from '[^']+';?\r?\n/gmu, '')
@@ -244,7 +244,12 @@ const renderRuntime = (): string => {
     'const attachRightRails',
   )
   const sharedRightRail = `const attachRightRails = (() => {${rightRailRuntime}\nreturn attachRightRails;})();`
-  const classicSource = `${sharedHelp}\n${sharedNavigation}\n${sharedApply}\n${sharedDependencies}\n${sharedNumber}\n${sharedRightRail}\n${primitiveRuntime}\nconst attachDatePickers = (() => {\n${dateMath}\n${dateRuntime}\nreturn attachDatePickers;\n})();\n${interactions}`
+  const dockPresenceRuntime = readFileSync(
+    join(sourceDirectory, 'runtime/dock-presence.js'),
+    'utf8',
+  ).replaceAll('export const ', 'const ')
+  const sharedDockPresence = `const attachDockPresence = (() => {${dockPresenceRuntime}\nreturn attachDockPresence;})();`
+  const classicSource = `${sharedHelp}\n${sharedNavigation}\n${sharedApply}\n${sharedDependencies}\n${sharedNumber}\n${sharedRightRail}\n${sharedDockPresence}\n${primitiveRuntime}\nconst attachDatePickers = (() => {\n${dateMath}\n${dateRuntime}\nreturn attachDatePickers;\n})();\n${interactions}`
   if (/\bexport\s/u.test(classicSource) || /^import\s/mu.test(classicSource))
     throw new Error('Design-system runtime can no longer be converted to a classic KetAtlas script')
   // Built by tools/build-design-system-atlas-runtime.mjs: a self-contained bundle

@@ -16,9 +16,11 @@ place for docks, at the bottom end of the viewport; it shows only while it holds
 scroll room so the dock never covers the last row. While it holds a dock, toasts move to the top
 end and a modal sheet or dialog ends above the dock.
 
-These adjustments come from a container style query. Firefox before 151 and Safari before 18 show
-the dock without them: the last row can sit under the dock, toasts share its bottom end corner, and
-a dialog's actions can sit under it.
+These adjustments come from a container style query. In Firefox before 151 and Safari before 18,
+which do not have one, the design-system runtime (`attachDesignSystemInteractions`) marks the scope
+with `data-faifo-dock-presence="fixed"` while it holds a fixed dock, and the same adjustments apply
+on that attribute. The mark follows docks as they open, close or change placement. A page that does
+not run the runtime shows the dock without these adjustments in those browsers.
 
 ## When to use
 
