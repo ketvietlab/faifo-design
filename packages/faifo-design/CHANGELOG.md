@@ -8,6 +8,14 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## Unreleased
+
+### Use KetJS View 1.1.0-rc.3
+
+Faifo Design pins `@faifoapp/ketjs-view` to `1.1.0-rc.3`. Hosts on the matching KetJS version
+can share one renderer installation with Faifo Design. Static sites can use the matching
+`@faifoapp/ketjs-view-tools` version.
+
 ## 0.5.9
 
 ### Page-wide `:has()` rules no longer restyle the whole page on every change
