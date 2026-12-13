@@ -166,7 +166,9 @@
    * itself, so a change anywhere in the page restyles the scope alone and not the page under it (an
    * ancestor `:has()` before a descendant selector made browsers restyle the whole page on every DOM
    * change). The scope is named three times so the rules keep the weight of the condition they
-   * replace and win over the same rules as before.
+   * replace and win over the same rules as before. A browser without container style queries
+   * (Firefox before 151, Safari before 18) makes none of this room: the dock then covers the last
+   * row, the toasts' corner and a dialog's actions.
    */
   :where([data-faifo-design]):has([data-ui="dock-region"][data-placement="fixed"] > [data-ui="dock"]) {
     --faifo-dock-presence: fixed;

@@ -13,8 +13,12 @@ readme:
 A `Dock` holds a task that continues while the reader works on the page under it: a phone call, a
 chat conversation. It takes no focus and does not block the page. `DockRegion` is the page's one
 place for docks, at the bottom end of the viewport; it shows only while it holds one and reserves
-scroll room so the dock never covers the last row. That room comes from a container style query,
-so Firefox before 151 and Safari before 18 show the dock without reserving it.
+scroll room so the dock never covers the last row. While it holds a dock, toasts move to the top
+end and a modal sheet or dialog ends above the dock.
+
+These adjustments come from a container style query. Firefox before 151 and Safari before 18 show
+the dock without them: the last row can sit under the dock, toasts share its bottom end corner, and
+a dialog's actions can sit under it.
 
 ## When to use
 

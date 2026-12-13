@@ -21,7 +21,10 @@ costs under 1 ms, with the same look.
 - A fixed `DockRegion` holding a dock sets `--faifo-dock-presence: fixed` on the scope, and the
   scroll room of `app-main`, the modal layer and sheet heights, and the toast offset come from
   `@container style(--faifo-dock-presence: fixed)`. Browsers without container style queries
-  (Firefox before 151, Safari before 18) show the dock without reserving that room.
+  (Firefox before 151, Safari before 18) show the dock but no longer make room for it, which
+  0.5.9 did: the page keeps no scroll room under its last row, toasts stay in the bottom end
+  corner over the dock instead of moving to the top, and a modal sheet or dialog keeps its full
+  height, so its actions can sit under the dock.
 - A `RecordPage` with a rail and a `FaifoGrid` in its body sets
   `--faifo-record-page-measure: wide`, read by the same style query. In browsers without style
   queries the rail stacks at the default width; pass `asideBreakpoint="wide"` to stack it at the
