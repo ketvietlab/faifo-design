@@ -39,10 +39,10 @@ These are defined by another project and keep its spelling:
 
 ## Upgrade the renderer to 1.1.0-rc.4
 
-Use `@faifoapp/ketjs-view@1.1.0-rc.4` in host dependencies, imports and `jsxImportSource`.
+Pin `@faifoapp/ketjs-view` to `1.1.0-rc.4` in the host's `package.json`. Use
+`@faifoapp/ketjs-view` in source imports and as the `jsxImportSource` in `tsconfig.json`.
 If the host uses KetJS, use `@faifoapp/ketjs@1.1.0-rc.4` to share the same renderer installation.
 Static sites that use `ket-view` should use `@faifoapp/ketjs-view-tools@1.1.0-rc.4`.
-The new scope replaces `@ketvietlab/ketjs-view` in those configurations.
 
 ## Apply the rename
 
