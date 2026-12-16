@@ -14,6 +14,13 @@ import { firstInvalidControl, restoreRelationSelectionFocus } from './focus.ts'
 import { Notice } from '../../primitives/feedback/index.tsx'
 import { Field } from '../../primitives/field/index.tsx'
 import { Icon } from '../../primitives/icon/index.tsx'
+import {
+  iconCheck,
+  iconChevronDown,
+  iconPlus,
+  iconSearch,
+  iconX,
+} from '../../primitives/icon/symbols.generated.ts'
 
 export const HOOKS = [
   'relation-select',
@@ -776,7 +783,7 @@ export function createRelationSelectView(
           onClick={() => choose(id, rowLabel(row), description)}
         >
           <strong>
-            {rowLabel(row)} {isChosen(id) && <Icon name="check" size="small" tone="muted" />}
+            {rowLabel(row)} {isChosen(id) && <Icon icon={iconCheck} size="small" tone="muted" />}
           </strong>
           {description ? <small data-ui="relation-dialog-meta">{description}</small> : null}
         </button>
@@ -863,7 +870,7 @@ export function createRelationSelectView(
             title={labels.close}
             onClick={closeDialog}
           >
-            <Icon name="x" size="small" />
+            <Icon icon={iconX} size="small" />
           </button>
         </header>
         <div data-ui="modal-body">
@@ -871,7 +878,7 @@ export function createRelationSelectView(
             <div data-ui="relation-dialog-toolbar">
               <div data-ui="relation-search-field">
                 <span data-ui="relation-search-icon" aria-hidden="true">
-                  <Icon name="search" size="small" />
+                  <Icon icon={iconSearch} size="small" />
                 </span>
                 <input
                   data-ui="field-control"
@@ -890,7 +897,7 @@ export function createRelationSelectView(
                   type="button"
                   onClick={() => edit({ id: '', row: manager.saveDefaults ?? {} })}
                 >
-                  <Icon name="plus" size="small" />
+                  <Icon icon={iconPlus} size="small" />
                   {labels.create}
                 </button>
               ) : null}
@@ -1123,7 +1130,7 @@ export function createRelationSelectView(
                     disabled={disabled()}
                     onClick={() => unchoose(value)}
                   >
-                    <Icon name="x" size="small" />
+                    <Icon icon={iconX} size="small" />
                   </button>
                 </li>
               ),
@@ -1162,11 +1169,11 @@ export function createRelationSelectView(
               focusInput()
             }}
           >
-            <Icon name="x" size="small" />
+            <Icon icon={iconX} size="small" />
           </button>
         ) : null}
         <span data-ui="relation-caret" aria-hidden="true">
-          <Icon name="chevron-down" size="small" />
+          <Icon icon={iconChevronDown} size="small" />
         </span>
       </div>
       {open() ? (
@@ -1312,7 +1319,7 @@ export function createRelationSelectView(
           >
             <span data-ui="relation-value">{multiple ? labels.choose : selectedLabel()}</span>
             <span data-ui="relation-caret" aria-hidden="true">
-              <Icon name="chevron-down" size="small" />
+              <Icon icon={iconChevronDown} size="small" />
             </span>
           </button>
           {/* A select-only combobox and its listbox are named by the field; the combobox text is the value a screen reader announces. */}
@@ -1337,7 +1344,7 @@ export function createRelationSelectView(
                       disabled={disabled()}
                       onClick={() => unchoose(value)}
                     >
-                      <Icon name="x" size="small" />
+                      <Icon icon={iconX} size="small" />
                     </button>
                   </li>
                 ),
@@ -1353,7 +1360,7 @@ export function createRelationSelectView(
             >
               <div data-ui="relation-search-field">
                 <span data-ui="relation-search-icon" aria-hidden="true">
-                  <Icon name="search" size="small" />
+                  <Icon icon={iconSearch} size="small" />
                 </span>
                 <input
                   data-ui="relation-search"
@@ -1415,7 +1422,7 @@ export function createRelationSelectView(
                       >
                         <span>{entry.label}</span>
                         {entry.description ? <small>{entry.description}</small> : null}
-                        {isChosen(entry.value) && <Icon name="check" size="small" tone="muted" />}
+                        {isChosen(entry.value) && <Icon icon={iconCheck} size="small" tone="muted" />}
                       </button>
                     ),
                   )

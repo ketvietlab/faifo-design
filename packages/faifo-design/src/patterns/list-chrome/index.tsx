@@ -2,6 +2,11 @@ import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult
 import { Button, LinkButton } from '../../primitives/actions.tsx'
 import type { ActionVariant } from '../../primitives/actions.tsx'
 import { Icon } from '../../primitives/icon/index.tsx'
+import {
+  iconChevronDown,
+  iconChevronLeft,
+  iconChevronRight,
+} from '../../primitives/icon/symbols.generated.ts'
 
 export type ListFacet = {
   id: string
@@ -233,7 +238,7 @@ const SortControl = (props: ListSort): TemplateResult => (
         ),
       )}
     </select>
-    <Icon name="chevron-down" size="small" />
+    <Icon icon={iconChevronDown} size="small" />
     <Button type="submit" label={props.submitLabel ?? 'Apply'} variant="tertiary" />
   </form>
 )
@@ -342,7 +347,7 @@ const pagerStep = (href: string | null | undefined, rel: 'prev' | 'next', label:
     tabindex={href ? null : '-1'}
     aria-label={label}
   >
-    <Icon name={rel === 'prev' ? 'chevron-left' : 'chevron-right'} size="small" />
+    <Icon icon={rel === 'prev' ? iconChevronLeft : iconChevronRight} size="small" />
   </a>
 )
 

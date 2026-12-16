@@ -1,5 +1,6 @@
 import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
+import { iconX } from '../../primitives/icon/symbols.generated.ts'
 import { Button } from '../../primitives/actions/index.tsx'
 import { Menu } from '../../interactions/menu/index.tsx'
 
@@ -113,7 +114,7 @@ export const AppliedFilters = (props: {
           href={filter.removeHref}
           aria-label={`Remove ${filter.label}: ${filter.value}`}
         >
-          <strong>{filter.label}</strong> {filter.value} <Icon name="x" size="small" />
+          <strong>{filter.label}</strong> {filter.value} <Icon icon={iconX} size="small" />
         </a>
       ),
     )}

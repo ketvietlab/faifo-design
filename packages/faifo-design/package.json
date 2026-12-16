@@ -1,11 +1,21 @@
 {
   "name": "faifo-design",
-  "version": "0.6.0-rc.0",
+  "version": "0.7.0",
   "description": "Faifo Design: a public, server-rendered operational design system for ketjs-view.",
   "type": "module",
   "license": "MIT AND ISC AND OFL-1.1",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "sideEffects": [
+    "*.css",
+    "./dist/runtime/auto.js",
+    "./dist/icons/legacy.js",
+    "./dist/atlas/island-hydration.js",
+    "./dist/atlas/island-runtime.mjs",
+    "./dist/api-cli.js",
+    "./dist/atlas-cli.js",
+    "./dist/layout-audit-cli.js"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ketvietlab/faifo-design.git",
@@ -45,6 +55,14 @@
     "./html": {
       "types": "./dist/html.d.ts",
       "default": "./dist/html.js"
+    },
+    "./icons": {
+      "types": "./dist/icons/index.d.ts",
+      "default": "./dist/icons/index.js"
+    },
+    "./icons/legacy": {
+      "types": "./dist/icons/legacy.d.ts",
+      "default": "./dist/icons/legacy.js"
     },
     "./contract": {
       "types": "./dist/contract/index.d.ts",

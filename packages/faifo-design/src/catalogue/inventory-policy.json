@@ -34,6 +34,14 @@
         "mountRelationSelect",
         "mountSearchFilter"
       ]
+    },
+    "./icons": {
+      "owner": "Icons",
+      "decision": "Export each Porto Faifo icon on its own, so a bundle keeps only the icons it imports."
+    },
+    "./icons/legacy": {
+      "owner": "Icons",
+      "decision": "Register every icon name for name-based icon props; puts every icon in the bundle."
     }
   },
   "publicModules": {

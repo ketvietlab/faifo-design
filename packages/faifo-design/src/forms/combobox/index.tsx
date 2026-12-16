@@ -1,5 +1,6 @@
 import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
+import { iconChevronDown, iconX } from '../../primitives/icon/symbols.generated.ts'
 import { describedBy, FieldFrame, issueFor } from '../shared.tsx'
 import type { FieldIssue } from '../shared.tsx'
 
@@ -79,7 +80,7 @@ const ComboControl = (
         href={props.open ? props.closeHref : props.openHref}
         aria-label={props.open ? (props.closeLabel ?? 'Close options') : (props.openLabel ?? 'Open options')}
       >
-        <Icon name="chevron-down" size="small" />
+        <Icon icon={iconChevronDown} size="small" />
       </a>
     </div>
     {props.open && (
@@ -155,7 +156,7 @@ export const MultiCombobox = (props: MultiComboboxProps): TemplateResult => (
             aria-label={`Remove ${props.options.find((option) => option.value === value)?.label ?? value}`}
           >
             {props.options.find((option) => option.value === value)?.label ?? value}{' '}
-            <Icon name="x" size="small" />
+            <Icon icon={iconX} size="small" />
           </a>
         </>
       ),

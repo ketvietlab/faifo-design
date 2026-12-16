@@ -4,10 +4,11 @@ import { readFileSync } from 'node:fs'
 import { renderToString } from '@faifoapp/ketjs-view'
 import { Button, IconButton, LinkButton } from '../packages/faifo-design/src/primitives/actions/index.tsx'
 import { TextField, Switch } from '../packages/faifo-design/src/forms/scalar-fields/index.tsx'
+import { iconPackage } from '../packages/faifo-design/src/icons/index.ts'
 test('icon-only links keep native navigation, accessible names and square action geometry', () => {
   for (const state of [{}, { disabled: true }, { loading: true }]) {
     const html = renderToString(
-      <LinkButton label="Open record" href="/record" icon="package" iconOnly {...state} />,
+      <LinkButton label="Open record" href="/record" icon={iconPackage} iconOnly {...state} />,
     )
     assert.match(html, /data-icon-only="true"/)
     assert.match(html, /aria-label="Open record"/)

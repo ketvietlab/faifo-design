@@ -1,5 +1,6 @@
 import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
+import { iconCircleHelp, iconX } from '../../primitives/icon/symbols.generated.ts'
 
 export const HOOKS = [
   'help-drawer',
@@ -22,7 +23,7 @@ export type HelpDrawerProps = {
 export const HelpDrawer = (props: HelpDrawerProps): TemplateResult => (
   <dialog data-ui="help-drawer" id={props.id} aria-labelledby={`${props.id}-title`}>
     <header data-ui="help-head">
-      <Icon name="circle-help" />
+      <Icon icon={iconCircleHelp} />
       <div data-ui="help-heading">
         <p data-ui="help-label">{props.label}</p>
         <h2 data-ui="help-title" id={`${props.id}-title`}>
@@ -30,7 +31,7 @@ export const HelpDrawer = (props: HelpDrawerProps): TemplateResult => (
         </h2>
       </div>
       <button data-ui="help-close" type="button" aria-label={props.closeLabel} title={props.closeLabel}>
-        <Icon name="x" />
+        <Icon icon={iconX} />
       </button>
     </header>
     <div data-ui="help-body">{props.body}</div>

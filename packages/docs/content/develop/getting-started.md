@@ -40,12 +40,13 @@ application root:
 
 ```tsx
 import { Button, Stack, Surface, Text } from 'faifo-design'
+import { iconPlus } from 'faifo-design/icons'
 
 export const view = () => (
   <main data-faifo-design>
     <Surface
       title="Orders"
-      actions={<Button label="Create order" variant="primary" icon="plus" />}
+      actions={<Button label="Create order" variant="primary" icon={iconPlus} />}
       body={
         <Stack
           items={[

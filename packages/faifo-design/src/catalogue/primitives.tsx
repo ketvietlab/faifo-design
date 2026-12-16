@@ -42,6 +42,34 @@ import {
   TagAdd,
   Text,
 } from '../index.ts'
+import {
+  iconArrowUpRight,
+  iconCheck,
+  iconCheckCheck,
+  iconCircleCheck,
+  iconEllipsis,
+  iconHistory,
+  iconLayoutDashboard,
+  iconMail,
+  iconMegaphone,
+  iconPanelRight,
+  iconPaperclip,
+  iconPin,
+  iconPlus,
+  iconRadio,
+  iconReply,
+  iconSearch,
+  iconSend,
+  iconSmile,
+  iconSparkles,
+  iconSticker,
+  iconSunMoon,
+  iconTag,
+  iconTrendingUp,
+  iconTriangleAlert,
+  iconUserRound,
+  iconX,
+} from '../primitives/icon/symbols.generated.ts'
 
 export const primitiveSections = [
   { id: 'foundations', label: 'Typography & icons', components: ['Icon'] },
@@ -75,7 +103,7 @@ const Row = (props: { label: string; detail: string; children: JSXChild }): Temp
   </div>
 )
 
-const Plus = (): TemplateResult => <Icon name="plus" />
+const Plus = (): TemplateResult => <Icon icon={iconPlus} />
 
 export type PrimitiveHarnessProps = {
   theme?: 'light' | 'dark' | 'system'
@@ -121,14 +149,14 @@ export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): TemplateRes
           <Inline
             gap="column"
             items={[
-              <Icon name="plus" label="Add" />,
-              <Icon name="search" label="Search" />,
-              <Icon name="megaphone" label="Advertising" />,
-              <Icon name="sparkles" label="AI recommendation" />,
-              <Icon name="trending-up" label="Increase" />,
-              <Icon name="circle-check" tone="positive" label="Complete" />,
-              <Icon name="triangle-alert" tone="warning" label="Warning" />,
-              <Icon name="x" label="Close" />,
+              <Icon icon={iconPlus} label="Add" />,
+              <Icon icon={iconSearch} label="Search" />,
+              <Icon icon={iconMegaphone} label="Advertising" />,
+              <Icon icon={iconSparkles} label="AI recommendation" />,
+              <Icon icon={iconTrendingUp} label="Increase" />,
+              <Icon icon={iconCircleCheck} tone="positive" label="Complete" />,
+              <Icon icon={iconTriangleAlert} tone="warning" label="Warning" />,
+              <Icon icon={iconX} label="Close" />,
             ]}
           />
         </Row>
@@ -139,20 +167,20 @@ export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): TemplateRes
           <Inline
             gap="column"
             items={[
-              <Icon name="send" size="small" label="Send" />,
-              <Icon name="reply" size="small" label="Reply" />,
-              <Icon name="paperclip" size="small" label="Attach a file" />,
-              <Icon name="smile" size="small" label="Emoji" />,
-              <Icon name="sticker" size="small" label="Sticker" />,
-              <Icon name="check-check" size="small" label="Read" />,
-              <Icon name="pin" size="small" label="Pin" />,
-              <Icon name="tag" size="small" label="Labels" />,
-              <Icon name="mail" size="small" label="Email" />,
-              <Icon name="panel-right" size="small" label="Details panel" />,
-              <Icon name="ellipsis" size="small" label="More actions" />,
-              <Icon name="radio" size="small" label="Channel" />,
-              <Icon name="user-round" size="small" label="Assignee" />,
-              <Icon name="sun-moon" size="small" label="Colour scheme" />,
+              <Icon icon={iconSend} size="small" label="Send" />,
+              <Icon icon={iconReply} size="small" label="Reply" />,
+              <Icon icon={iconPaperclip} size="small" label="Attach a file" />,
+              <Icon icon={iconSmile} size="small" label="Emoji" />,
+              <Icon icon={iconSticker} size="small" label="Sticker" />,
+              <Icon icon={iconCheckCheck} size="small" label="Read" />,
+              <Icon icon={iconPin} size="small" label="Pin" />,
+              <Icon icon={iconTag} size="small" label="Labels" />,
+              <Icon icon={iconMail} size="small" label="Email" />,
+              <Icon icon={iconPanelRight} size="small" label="Details panel" />,
+              <Icon icon={iconEllipsis} size="small" label="More actions" />,
+              <Icon icon={iconRadio} size="small" label="Channel" />,
+              <Icon icon={iconUserRound} size="small" label="Assignee" />,
+              <Icon icon={iconSunMoon} size="small" label="Colour scheme" />,
             ]}
           />
         </Row>
@@ -226,11 +254,11 @@ export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): TemplateRes
         <Row label="Stable loading" detail="The same label and icon retain width while progress is shown.">
           <ActionGroup
             actions={[
-              <Button id="primitive-action-rest" label="Save record" icon="check" variant="primary" />,
+              <Button id="primitive-action-rest" label="Save record" icon={iconCheck} variant="primary" />,
               <Button
                 id="primitive-action-loading"
                 label="Save record"
-                icon="check"
+                icon={iconCheck}
                 variant="primary"
                 loading
               />,
@@ -238,7 +266,11 @@ export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): TemplateRes
                 id="primitive-action-tip"
                 text="Create a new project"
                 trigger={({ describedBy }) => (
-                  <IconButton label="Create project" icon={<Icon name="plus" />} describedBy={describedBy} />
+                  <IconButton
+                    label="Create project"
+                    icon={<Icon icon={iconPlus} />}
+                    describedBy={describedBy}
+                  />
                 )}
               />,
             ]}
@@ -282,7 +314,7 @@ export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): TemplateRes
                 label="Browse components"
                 href="/components"
                 variant="tertiary"
-                icon="arrow-up-right"
+                icon={iconArrowUpRight}
               />,
             ]}
           />
@@ -297,7 +329,7 @@ export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): TemplateRes
         >
           <Inline
             items={[
-              <Badge label="Paid" tone="positive" icon="check" />,
+              <Badge label="Paid" tone="positive" icon={iconCheck} />,
               <Badge label="Fulfilment" progress="partiallyComplete" progressLabel="Partially complete" />,
               <Badge label="Draft" size="small" />,
               <CountBadge count={24} label="24 records" />,
@@ -400,7 +432,7 @@ export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): TemplateRes
                 name="q"
                 label="Search"
                 value="Regional stock"
-                prefix={<Icon name="search" />}
+                prefix={<Icon icon={iconSearch} />}
                 clearable
               />,
               <TextField
@@ -657,13 +689,13 @@ export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): TemplateRes
                 label: 'Overview',
                 href: href('overview'),
                 active: tab === 'overview',
-                leading: <Icon name="layout-dashboard" />,
+                leading: <Icon icon={iconLayoutDashboard} />,
               },
               {
                 label: 'Activity',
                 href: href('activity'),
                 active: tab === 'activity',
-                leading: <Icon name="history" />,
+                leading: <Icon icon={iconHistory} />,
                 count: 12,
               },
             ]}

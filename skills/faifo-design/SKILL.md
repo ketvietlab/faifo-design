@@ -106,6 +106,11 @@ A new role may differ where function requires it; document that scoped decision 
 preserve standard roles elsewhere. Do not replace the Faifo palette, typefaces or icon set,
 or change global dense defaults as an incidental workaround.
 
+Import each icon from `faifo-design/icons` and pass the data (`icon={iconPlus}`), to `Icon` and
+to component `icon` props alike. A name (`name="plus"`, `icon="plus"`) draws only after
+`import 'faifo-design/icons/legacy'` or `registerIcons`, and the legacy import puts every icon in
+the bundle; do not add it to new code.
+
 ## Compose one complete contract
 
 For each affected component, determine:

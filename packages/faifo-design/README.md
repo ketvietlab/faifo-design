@@ -176,6 +176,13 @@ the KetAtlas island runtime, compiled modules with their declarations, copied as
 bundled stylesheet. The build stages its output before replacing `dist`, so an unsuccessful
 compile keeps the prior package.
 
+The package is ES modules, one file per source module, and `package.json` lists in
+`sideEffects` only the stylesheets and the modules that act when imported (`runtime/auto.js`,
+`icons/legacy.js`, the KetAtlas island runtime and the CLIs). A bundler therefore drops every
+module an application does not use, and with code splitting (esbuild `splitting`, Rollup or Vite
+chunks) it puts the components several entries share in one chunk instead of copying them into
+each entry. `test/design-system-icons.test.tsx` bundles fixtures with esbuild to keep it so.
+
 ### Empty states and long content
 
 `EmptyState` has one frame and one size in every context: a dashed placeholder panel
@@ -299,7 +306,7 @@ The component APIs and compatibility notes below describe the implementation.
 | Family | Public component API | Verification |
 | --- | --- | --- |
 | Typography | Text: visual variant independent of semantic element, tone, weight and numeric treatment | Render + browser dimensions |
-| Icon | Icon: stable icon names and informative/decorative semantics | Render + catalogue |
+| Icon | Icon: per-icon exports, registered names and informative/decorative semantics | Render + catalogue + bundle fixture |
 | Inline links | Link: native navigation, target and disabled treatment | Render |
 | Actions | Button / LinkButton / IconButton: independent variant and tone, loading, pressed and width | Render + browser loading geometry |
 | Action composition | ActionGroup: shared alignment and sibling spacing | Catalogue + CSS |
@@ -315,17 +322,40 @@ The component APIs and compatibility notes below describe the implementation.
 | Feedback | Notice / Tooltip: announcements, associations and shared interaction runtime | Render + browser keyboard/Escape |
 | Progress | Progress / Spinner / Skeleton / LoadingState: determinate or loading semantics | Render + catalogue |
 
-`Icon name="megaphone"` identifies advertising, including the Ads application rail entry. It uses the shared icon size, currentColor and accessibility contract.
-Existing `IconName` values select Porto Faifo Symbols. The regular glyphs use
-16, 20, and 24px optical sizes for `small`, `default`, and `large`. Inline SVG
-inherits `currentColor` and works in both server and client rendering. A supplied
+### Icons are imported one by one
+
+Each Porto Faifo symbol is its own export of `faifo-design/icons` (`iconPlus`,
+`iconArrowDown`, …: `icon` and the name in PascalCase). `Icon` and every component `icon` prop
+(`Button`, `LinkButton`, `EmptyState`, `Badge`, `MediaLabel.placeholder`, `AppSwitcher` items)
+take that data, so a bundle holds only the symbols it imports; components draw their own
+glyphs (Notice tones, the Select chevron, the Modal close) from single exports too.
+
+```tsx
+import { Button, Icon } from 'faifo-design'
+import { iconMegaphone, iconPlus } from 'faifo-design/icons'
+
+<Icon icon={iconMegaphone} label="Advertising" />
+<Button label="Create order" icon={iconPlus} />
+```
+
+A name (`IconName`, such as `name="megaphone"` or `icon="plus"`) draws only once it is
+registered: `import 'faifo-design/icons/legacy'` once in the application entry registers every
+name and puts every symbol in that bundle (about 160 kB minified), while
+`registerIcons({ plus: iconPlus })` registers just the names listed. An unregistered name throws
+when it renders, naming the export to use. The registry lives on `globalThis`, so the HTML and
+React entries and a second copy of the package share it.
+
+The regular glyphs use 16, 20, and 24px optical sizes for `small`, `default`, and `large`.
+Inline SVG inherits `currentColor` and works in both server and client rendering. A supplied
 `label` gives the icon its own accessible name. Omit it when the control owns the label.
+`iconMegaphone` identifies advertising, including the Ads application rail entry.
 
 The [name mapping](../../tools/design/porto-faifo-symbols.json) pins symbols from
 [Porto Faifo at fff107b](https://github.com/ketvietlab/porto-faifo/tree/fff107bff9b9e024c3f22eed01a6d89ef240c5af)
 under [SIL OFL 1.1](src/foundations/fonts/PortoFaifo-OFL.txt). Regenerate geometry
 with `python3 tools/design/generate-porto-faifo-symbols.py <porto-faifo-checkout>`
-from the repository root after `npm ci`. An application that needs a glyph the pinned
+from the repository root after `npm ci`; it writes the per-icon exports
+(`symbols.generated.ts`) and the name table over them (`porto-faifo.generated.ts`). An application that needs a glyph the pinned
 manifest lacks keeps its own under that glyph's licence. Legacy sort icon names
 continue to render chevrons.
 
