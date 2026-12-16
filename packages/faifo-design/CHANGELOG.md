@@ -24,7 +24,7 @@ sites must explicitly link stylesheets from `public/assets/` in `head.links`. Se
 [KetJS rc.4 upgrade guide](https://ketjs.dev/docs/upgrading/#changes-in-1-1-0-rc-4) for the full
 set of host changes.
 
-## 0.5.9
+## 0.5.10
 
 ### Page-wide `:has()` rules no longer restyle the whole page on every change
 
@@ -63,6 +63,8 @@ shows the shell again unchanged, without a reload. While its launcher is hidden,
 (⌘ K or Ctrl K) opens nothing and leaves the key to the page. The host sets the attribute and owns
 the control that toggles it; the shell's markup and its existing CSS hooks and slots are unchanged.
 The rules hang on the root's own attribute and use no `:has()`.
+
+## 0.5.9
 
 ### Update a Lightbox gallery without reopening it
 
