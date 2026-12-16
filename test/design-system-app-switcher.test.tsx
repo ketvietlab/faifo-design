@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { renderToString } from '@faifoapp/ketjs-view'
 import { AppShell, AppSwitcher } from 'faifo-design'
 import { exampleApplications } from '../packages/faifo-design/src/catalogue/application-switcher.ts'
+import { iconGlobe, iconPhone } from '../packages/faifo-design/src/icons/index.ts'
 
 test('application switcher is SSR chrome with one active app and native same-tab links', () => {
   const html = renderToString(
@@ -40,7 +41,7 @@ test('application switcher is SSR chrome with one active app and native same-tab
   const escaped = renderToString(
     <AppSwitcher
       {...exampleApplications}
-      items={[{ id: 'x', label: '<unsafe>', href: '/?x=1&y=2', icon: 'globe' }]}
+      items={[{ id: 'x', label: '<unsafe>', href: '/?x=1&y=2', icon: iconGlobe }]}
     />,
   )
   assert.doesNotMatch(escaped, /<unsafe>/)
@@ -63,7 +64,7 @@ test('hosts can hide help/settings and expose coming-soon apps without a navigat
       {...exampleApplications}
       helpLabel={undefined}
       settings={undefined}
-      items={[{ id: 'phone', label: 'Phone', icon: 'phone', unavailableLabel: 'Sắp ra mắt' }]}
+      items={[{ id: 'phone', label: 'Phone', icon: iconPhone, unavailableLabel: 'Sắp ra mắt' }]}
     />,
   )
   assert.doesNotMatch(html, /app-switcher-help|app-switcher-settings|href=|target=/)

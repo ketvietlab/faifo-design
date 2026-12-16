@@ -13,6 +13,11 @@ specimens:
 20 and 24 pixels, so a small icon is not a scaled-down large one. An icon takes the colour of the
 text around it unless a `tone` says otherwise.
 
+Pass the symbol's own export from `faifo-design/icons`: `<Icon icon={iconPlus} />`. A bundle then
+holds only the symbols you import. The older `name="plus"` draws only once the name is registered,
+with `import 'faifo-design/icons/legacy'` (every symbol, in every bundle) or `registerIcons`; see
+[Icons](/design/icons/#names).
+
 ## When to use
 
 - Pass a `label` only when the icon stands alone and carries meaning. Inside a button or beside a

@@ -155,7 +155,10 @@ export function parseTokens(css) {
 }
 
 /** Blocks a page can ask for with `{{name}}` on a line of its own. */
-const generatedBlocks = (/** @type {Token[]} */ tokens, /** @type {string[]} */ icons) => ({
+const generatedBlocks = (
+  /** @type {Token[]} */ tokens,
+  /** @type {{ name: string, exported: string }[]} */ icons,
+) => ({
   /** @param {string} argument a group name, or empty for every token */
   tokens(argument) {
     const wanted = argument
@@ -171,17 +174,17 @@ const generatedBlocks = (/** @type {Token[]} */ tokens, /** @type {string[]} */ 
     return `<div class="table-scroll" tabindex="0" role="region" aria-label="Design tokens"><table class="token-table"><thead><tr><th>Token</th><th></th><th>Value</th><th>Group</th></tr></thead><tbody>${rows}</tbody></table></div>`
   },
   icons() {
-    return `<div class="icon-gallery" data-icon-gallery>${icons.map((name) => `<span class="icon-tile" data-icon="${name}"><span class="icon-tile-name">${name}</span></span>`).join('')}</div>`
+    return `<div class="icon-gallery" data-icon-gallery>${icons.map(({ name, exported }) => `<span class="icon-tile" data-icon="${name}" data-export="${exported}"><span class="icon-tile-name">${name}</span><code class="icon-tile-export">${exported}</code></span>`).join('')}</div>`
   },
 })
 
-/** @returns {{ version: string, design: ArticlePage[], develop: ArticlePage[], components: ComponentPage[], changelog: { html: string, toc: TocItem[], text: string }, entries: ApiEntry[], tokens: Token[], icons: string[], problems: string[] }} */
+/** @returns {{ version: string, design: ArticlePage[], develop: ArticlePage[], components: ComponentPage[], changelog: { html: string, toc: TocItem[], text: string }, entries: ApiEntry[], tokens: Token[], icons: { name: string, exported: string }[], problems: string[] }} */
 export function loadSite() {
   const readme = read(join(packageRoot, 'README.md'))
   const tokens = parseTokens(read(join(packageRoot, 'src/foundations/tokens.css')))
   const iconSource = read(join(packageRoot, 'src/primitives/icon/porto-faifo.generated.ts'))
-  const icons = [...iconSource.matchAll(/^ {2}(?:'([a-z0-9-]+)'|([a-z0-9]+)): \{/gmu)].map(
-    (match) => /** @type {string} */ (match[1] ?? match[2]),
+  const icons = [...iconSource.matchAll(/^ {2}(?:'([a-z0-9-]+)'|([a-z0-9]+)): (icon[A-Za-z0-9]+),$/gmu)].map(
+    (match) => ({ name: /** @type {string} */ (match[1] ?? match[2]), exported: match[3] }),
   )
   const blocks = generatedBlocks(tokens, icons)
   /** @type {string[]} */

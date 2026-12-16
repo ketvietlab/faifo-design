@@ -5,7 +5,18 @@
 import { renderToStaticString } from '@faifoapp/ketjs-view'
 import { Button, IconButton } from '../../primitives/actions/index.tsx'
 import { Icon } from '../../primitives/icon/index.tsx'
-import type { IconName } from '../../primitives/icon/index.tsx'
+import type { IconData } from '../../primitives/icon/index.tsx'
+import {
+  iconArrowDown,
+  iconArrowUp,
+  iconCircleAlert,
+  iconGripVertical,
+  iconPlus,
+  iconRedo2,
+  iconTrash2,
+  iconTriangleAlert,
+  iconUndo2,
+} from '../../primitives/icon/symbols.generated.ts'
 import { gridLoadingLabel } from './labels.ts'
 import { fromTsv, toTsv } from './clipboard.ts'
 import type { FaifoGridColumn, FaifoGridRow, ResolvedColumn } from './columns.ts'
@@ -266,8 +277,8 @@ const fill = (template: string, values: Record<string, string | number>): string
 
 const markup = (template: Parameters<typeof renderToStaticString>[0]): string =>
   renderToStaticString(template)
-const iconMarkup = (name: IconName, size: 'small' | 'default' = 'small'): string =>
-  markup(Icon({ name, size }))
+const iconMarkup = (icon: IconData, size: 'small' | 'default' = 'small'): string =>
+  markup(Icon({ icon, size }))
 
 const make = <Tag extends keyof HTMLElementTagNameMap>(
   tag: Tag,
@@ -422,12 +433,12 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
   if (hidden) root.append(hidden)
   if (!editableGrid) tools.hidden = true
 
-  const toolButton = (command: string, label: string, icon: IconName, iconOnly = false): string =>
+  const toolButton = (command: string, label: string, icon: IconData, iconOnly = false): string =>
     iconOnly
       ? markup(
           IconButton({
             label,
-            icon: Icon({ name: icon }),
+            icon: Icon({ icon }),
             variant: 'tertiary',
             name: 'fg-command',
             value: command,
@@ -438,10 +449,10 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
     typeof navigator !== 'undefined' &&
     /Mac|iPhone|iPad|iPod/u.test(navigator.platform || navigator.userAgent)
   tools.innerHTML = [
-    ...kinds.map((kind, at) => toolButton(`add-${at}`, kind.label, 'plus')),
-    removable !== undefined ? toolButton('remove', labels.removeRows, 'trash-2') : '',
-    toolButton('undo', `${labels.undo} (${mac ? '⌘Z' : 'Ctrl+Z'})`, 'undo-2', true),
-    toolButton('redo', `${labels.redo} (${mac ? '⇧⌘Z' : 'Ctrl+Shift+Z'})`, 'redo-2', true),
+    ...kinds.map((kind, at) => toolButton(`add-${at}`, kind.label, iconPlus)),
+    removable !== undefined ? toolButton('remove', labels.removeRows, iconTrash2) : '',
+    toolButton('undo', `${labels.undo} (${mac ? '⌘Z' : 'Ctrl+Z'})`, iconUndo2, true),
+    toolButton('redo', `${labels.redo} (${mac ? '⇧⌘Z' : 'Ctrl+Shift+Z'})`, iconRedo2, true),
   ].join('')
   tools.append(status)
   const toolFor = (command: string): HTMLButtonElement | null =>
@@ -620,8 +631,8 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
 
   // ---- Painting --------------------------------------------------------------------------------
 
-  const flagIcon = { danger: iconMarkup('circle-alert'), warning: iconMarkup('triangle-alert') }
-  const handleIcon = iconMarkup('grip-vertical')
+  const flagIcon = { danger: iconMarkup(iconCircleAlert), warning: iconMarkup(iconTriangleAlert) }
+  const handleIcon = iconMarkup(iconGripVertical)
 
   const makeRow = (entry: GridEntry<Row>): RowView => {
     const el = make('div', { 'data-ui': 'fg-row', role: 'row' })
@@ -765,7 +776,7 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
         const wanted = sorted ?? 'none'
         if (icon.dataset.direction !== wanted) {
           icon.dataset.direction = wanted
-          icon.innerHTML = sorted ? iconMarkup(sorted === 'asc' ? 'arrow-up' : 'arrow-down') : ''
+          icon.innerHTML = sorted ? iconMarkup(sorted === 'asc' ? iconArrowUp : iconArrowDown) : ''
         }
       }
       const isActive = active.id === HEADER && active.key === column.key

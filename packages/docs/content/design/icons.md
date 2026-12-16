@@ -18,11 +18,34 @@ Design bundles the Regular weight at 16, 20 and 24. The collection's site lets y
 symbol by name, alias or category, and the source is on
 [GitHub](https://github.com/ketvietlab/porto-faifo).
 
+Every symbol is its own export of `faifo-design/icons`. Import the ones you draw and pass them to
+`Icon`, or to a component's `icon` prop; a bundler then keeps only those symbols.
+
 ```tsx
 import { Icon } from 'faifo-design'
+import { iconPackage } from 'faifo-design/icons'
 
-export const Mark = () => <Icon name="package" size="small" tone="muted" />
+export const Mark = () => <Icon icon={iconPackage} size="small" tone="muted" />
 ```
+
+## Names
+
+Earlier versions gave icons by name: `<Icon name="package">` or `<Button icon="plus">`. A name is
+looked up in a table that holds every symbol at every size, about 170 kB of source, and no
+bundler can tell which entries a name will reach, so the whole table went into every bundle that
+drew one icon.
+
+Names still work once they are registered, and nothing registers them by default:
+
+- `import 'faifo-design/icons/legacy'` once, in the application entry, registers every name. It
+  puts every symbol in that bundle, as before.
+- `registerIcons({ plus: iconPlus, x: iconX })` registers only the names you list, so code that
+  still passes names keeps working at the size of the symbols it uses.
+
+A name that nothing registered fails when it renders, and the error names the export to import
+instead. To move to the new form, replace each name with its export: `name="arrow-down"` becomes
+`icon={iconArrowDown}`, and `icon="plus"` on a component becomes `icon={iconPlus}`. The export
+is `icon` followed by the name in PascalCase, as listed under each symbol below.
 
 ## Rules
 
@@ -35,7 +58,7 @@ export const Mark = () => <Icon name="package" size="small" tone="muted" />
 
 ## All symbols
 
-The name under each symbol is the `name` prop.
+Under each symbol is its name and, below it, the export to import from `faifo-design/icons`.
 
 A few names have no drawing of their own yet and borrow the nearest symbol by meaning: `radio`
 draws `radio-tower`, `user-round` draws `user` and `sun-moon` draws `contrast`. Their names stay,

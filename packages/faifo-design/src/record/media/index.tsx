@@ -1,5 +1,6 @@
 import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
+import { iconImage } from '../../primitives/icon/symbols.generated.ts'
 import { EmptyState, LoadingState, Notice } from '../../primitives/feedback/index.tsx'
 
 export const HOOKS = ['attachments', 'attachment', 'media-gallery', 'media-item', 'thumbnail'] as const
@@ -26,7 +27,7 @@ export const Thumbnail = (props: ThumbnailProps): TemplateResult => (
     {props.src ? (
       <img src={props.src} alt="" loading="lazy" decoding="async" />
     ) : (
-      <Icon name="image" tone="muted" />
+      <Icon icon={iconImage} tone="muted" />
     )}
   </span>
 )

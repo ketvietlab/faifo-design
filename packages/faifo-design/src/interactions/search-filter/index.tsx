@@ -1,5 +1,17 @@
 import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
+import {
+  iconArrowDown,
+  iconArrowUp,
+  iconBookmark,
+  iconCheck,
+  iconChevronDown,
+  iconFilter,
+  iconGroup,
+  iconPlus,
+  iconSearch,
+  iconX,
+} from '../../primitives/icon/symbols.generated.ts'
 import { ModalSheet } from '../../patterns/modal-sheet/index.tsx'
 import { signal } from '@faifoapp/ketjs-view'
 import type { IslandController, IslandElement, IslandProps } from '@faifoapp/ketjs-view'
@@ -894,7 +906,7 @@ export function createSearchFilterView(
         title={labels.clear}
         onClick={() => removeFacet(facet)}
       >
-        <Icon name="x" size="small" />
+        <Icon icon={iconX} size="small" />
       </button>
     </li>
   )
@@ -935,7 +947,7 @@ export function createSearchFilterView(
           onClick={() => toggleFilter(option)}
         >
           <span data-ui="menu-item-check" aria-hidden="true">
-            {active && <Icon name="check" size="small" />}
+            {active && <Icon icon={iconCheck} size="small" />}
           </span>
           <span data-ui="menu-item-copy">
             <span>{option.label}</span>
@@ -1018,7 +1030,7 @@ export function createSearchFilterView(
             title={labels.favoriteRemove}
             onClick={() => removeFavorite(favorite)}
           >
-            <Icon name="x" size="small" />
+            <Icon icon={iconX} size="small" />
           </button>
         )}
       </div>
@@ -1062,7 +1074,7 @@ export function createSearchFilterView(
                       title={`${labels.groupByMoveEarlier}: ${facet.label}`}
                       onClick={() => moveGroupBy(facet, -1)}
                     >
-                      <Icon name="arrow-up" size="small" />
+                      <Icon icon={iconArrowUp} size="small" />
                     </button>
                   )}
                   {index + 1 < grouped.length && (
@@ -1073,7 +1085,7 @@ export function createSearchFilterView(
                       title={`${labels.groupByMoveLater}: ${facet.label}`}
                       onClick={() => moveGroupBy(facet, 1)}
                     >
-                      <Icon name="arrow-down" size="small" />
+                      <Icon icon={iconArrowDown} size="small" />
                     </button>
                   )}
                   <button
@@ -1084,7 +1096,7 @@ export function createSearchFilterView(
                     title={`${labels.clear}: ${facet.label}`}
                     onClick={() => removeFacet(facet)}
                   >
-                    <Icon name="x" size="small" />
+                    <Icon icon={iconX} size="small" />
                   </button>
                 </span>
               </li>
@@ -1165,16 +1177,16 @@ export function createSearchFilterView(
       </>
     )
   }
-  const iconNames = {
-    filter: 'filter',
-    groupBy: 'group',
-    favorite: 'bookmark',
-    search: 'search',
-    expand: 'chevron-down',
+  const icons = {
+    filter: iconFilter,
+    groupBy: iconGroup,
+    favorite: iconBookmark,
+    search: iconSearch,
+    expand: iconChevronDown,
   } as const
-  const icon = (kind: keyof typeof iconNames): TemplateResult => (
+  const icon = (kind: keyof typeof icons): TemplateResult => (
     <span data-ui="search-filter-icon">
-      <Icon name={iconNames[kind]} size="small" />
+      <Icon icon={icons[kind]} size="small" />
     </span>
   )
   const sectionTrigger = (kind: 'groupBy' | 'favorite', label: string): TemplateResult => (
@@ -1677,7 +1689,7 @@ export function createSearchFilterView(
                       queueMicrotask(() => focusControl('[data-ui="search-filter-rule-editor"] select'))
                   }}
                 >
-                  <Icon name="plus" size="small" /> {labels.customFilterToggle ?? labels.customFilterAdd}
+                  <Icon icon={iconPlus} size="small" /> {labels.customFilterToggle ?? labels.customFilterAdd}
                 </button>
               ) : null}
               {facets().some((facet) => facet.type === 'filter' || facet.type === 'favorite') ? (

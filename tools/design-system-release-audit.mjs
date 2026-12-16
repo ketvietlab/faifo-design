@@ -90,6 +90,7 @@ const infrastructureAllowlist = new Set([
   'showFieldError',
   'takeRowAnchor',
   'withQueryState',
+  'registerIcons',
 ])
 const runtimeGaps = inventory.rows.filter(
   (row) =>

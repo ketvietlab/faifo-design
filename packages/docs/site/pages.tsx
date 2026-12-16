@@ -2,7 +2,7 @@
 // site-data.mjs read. The application island (site/app.tsx) is what runs in the browser.
 import { type JSXChild, renderToStaticString, trustedMarkup, type TemplateResult } from '@faifoapp/ketjs-view'
 import { definePage, island, type PageDefinition } from '@faifoapp/ketjs-view-tools'
-import { AppNavigation, Badge, Icon, type IconName, LinkButton, Text } from 'faifo-design'
+import { AppNavigation, Badge, Icon, type IconData, LinkButton, Text } from 'faifo-design'
 import { ApiReference, type TypeLinks } from './api-view.tsx'
 import { DEMO_START } from './demo-app.tsx'
 import { renderDemo } from './demos.tsx'
@@ -11,6 +11,8 @@ import { examplesIndex, type loadExamples } from './examples.mjs'
 import { highlight, slugify } from './markdown.mjs'
 import { categories, origin, repositoryUrl } from './site-data.mjs'
 import type { ArticlePage, ComponentPage, TocItem, loadSite } from './site-data.mjs'
+import * as icons from 'faifo-design/icons'
+import { iconArrowUpRight, iconBookmark, iconLayers3, iconLayoutGrid, iconPlug } from 'faifo-design/icons'
 
 export type Site = ReturnType<typeof loadSite>
 
@@ -228,11 +230,12 @@ const Pager = (props: {
     <></>
   )
 
-/** Draws each symbol into its gallery tile; the names came from the generated symbol set. */
+/** Draws each symbol into its gallery tile from its own export; the names came from the generated symbol set. */
 const withIcons = (html: string): string =>
   html.replace(
-    /<span class="icon-tile" data-icon="([a-z0-9-]+)">/gu,
-    (tile, name: string) => `${tile}${renderToStaticString(<Icon name={name as IconName} size="large" />)}`,
+    /<span class="icon-tile" data-icon="([a-z0-9-]+)" data-export="(icon[A-Za-z0-9]+)">/gu,
+    (tile, _name: string, exported: string) =>
+      `${tile}${renderToStaticString(<Icon icon={(icons as unknown as Record<string, IconData>)[exported]} size="large" />)}`,
   )
 
 export function articlePage(site: Site, page: ArticlePage): PageDefinition {
@@ -567,25 +570,25 @@ const homeSections = [
   {
     title: 'Design',
     href: '/design/',
-    icon: 'layers-3',
+    icon: iconLayers3,
     text: 'The values behind the system and its foundations: colour, type, spacing, elevation, icons and layout rules.',
   },
   {
     title: 'Develop',
     href: '/develop/',
-    icon: 'plug',
+    icon: iconPlug,
     text: 'Install the package, load one stylesheet, render on the server with ketjs-view and attach the runtime.',
   },
   {
     title: 'Components',
     href: '/components/',
-    icon: 'layout-grid',
+    icon: iconLayoutGrid,
     text: 'Every component with when to use it, live examples and an API reference generated from the source.',
   },
   {
     title: 'Examples',
     href: '/examples/',
-    icon: 'bookmark',
+    icon: iconBookmark,
     text: 'Run the same scenarios in ketjs-view, vanilla and React and read their source.',
   },
 ] as const
@@ -656,7 +659,7 @@ export function homePage(site: Site): PageDefinition {
             <h2 id="hero-demo-title">A sales application, built with the package</h2>
             <a href={DEMO_START} target="_blank" rel="noopener">
               Open it in its own tab
-              <Icon name="arrow-up-right" size="small" />
+              <Icon icon={iconArrowUpRight} size="small" />
             </a>
           </div>
           <div class="hero-demo-frame">
@@ -676,7 +679,16 @@ export function homePage(site: Site): PageDefinition {
             {trustedMarkup(highlight('@import "faifo-design/styles.css";', 'css'))}
             {trustedMarkup(
               highlight(
-                'import { Button } from \'faifo-design\'\n\nexport const view = () => (\n  <main data-faifo-design>\n    <Button label="Create order" variant="primary" icon="plus" />\n  </main>\n)',
+                [
+                  "import { Button } from 'faifo-design'",
+                  "import { iconPlus } from 'faifo-design/icons'",
+                  '',
+                  'export const view = () => (',
+                  '  <main data-faifo-design>',
+                  '    <Button label="Create order" variant="primary" icon={iconPlus} />',
+                  '  </main>',
+                  ')',
+                ].join('\n'),
                 'tsx',
               ),
             )}
@@ -688,7 +700,7 @@ export function homePage(site: Site): PageDefinition {
               <li>
                 <a class="overview-card" href={section.href}>
                   <span class="home-section-icon">
-                    <Icon name={section.icon} size="large" />
+                    <Icon icon={section.icon} size="large" />
                   </span>
                   <strong>{section.title}</strong>
                   <span>{section.text}</span>

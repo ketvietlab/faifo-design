@@ -30,6 +30,17 @@ import {
   Surface,
 } from 'faifo-design'
 import demoRuntime, { SAMPLE_COMMAND } from './demo-runtime.tsx'
+import {
+  iconCalculator,
+  iconFileText,
+  iconHotel,
+  iconInbox,
+  iconLayoutDashboard,
+  iconPlus,
+  iconReceipt,
+  iconShoppingBag,
+  iconUsers,
+} from 'faifo-design/icons'
 
 /** Where the application lives on the site. */
 export const DEMO_ROOT = '/demo/'
@@ -279,12 +290,12 @@ const Frame = (props: { screen: Screen; main: JSXChild }): TemplateResult => (
         label: 'Applications',
         activeId: 'sales',
         items: [
-          { id: 'sales', label: 'Sales', href: DEMO_ROOT, icon: 'shopping-bag' },
-          { id: 'stay', label: 'Stay', icon: 'hotel', unavailableLabel: 'Not part of this demo' },
+          { id: 'sales', label: 'Sales', href: DEMO_ROOT, icon: iconShoppingBag },
+          { id: 'stay', label: 'Stay', icon: iconHotel, unavailableLabel: 'Not part of this demo' },
           {
             id: 'accounting',
             label: 'Accounting',
-            icon: 'calculator',
+            icon: iconCalculator,
             unavailableLabel: 'Not part of this demo',
           },
         ],
@@ -328,14 +339,14 @@ const Frame = (props: { screen: Screen; main: JSXChild }): TemplateResult => (
                   id: 'demo-overview',
                   label: 'Overview',
                   href: DEMO_ROOT,
-                  leading: <Icon name="layout-dashboard" />,
+                  leading: <Icon icon={iconLayoutDashboard} />,
                   active: props.screen === 'overview',
                 },
                 {
                   id: 'demo-orders',
                   label: 'Sales orders',
                   href: DEMO_START,
-                  leading: <Icon name="receipt" />,
+                  leading: <Icon icon={iconReceipt} />,
                   active: props.screen === 'orders',
                   count: orders.length,
                 },
@@ -343,7 +354,7 @@ const Frame = (props: { screen: Screen; main: JSXChild }): TemplateResult => (
                   id: 'demo-customers',
                   label: 'Customers',
                   href: `${DEMO_ROOT}customers/`,
-                  leading: <Icon name="users" />,
+                  leading: <Icon icon={iconUsers} />,
                   active: props.screen === 'customers',
                   count: customers.length,
                 },
@@ -357,14 +368,14 @@ const Frame = (props: { screen: Screen; main: JSXChild }): TemplateResult => (
                   id: 'demo-review',
                   label: 'Waiting for review',
                   href: `${DEMO_ROOT}orders/review/`,
-                  leading: <Icon name="file-text" />,
+                  leading: <Icon icon={iconFileText} />,
                   count: ordersIn('Review').length,
                 },
                 {
                   id: 'demo-blocked',
                   label: 'Blocked',
                   href: `${DEMO_ROOT}orders/blocked/`,
-                  leading: <Icon name="inbox" />,
+                  leading: <Icon icon={iconInbox} />,
                   count: ordersIn('Blocked').length,
                 },
               ],
@@ -502,7 +513,7 @@ const ordersList = (facet: (typeof facets)[number]): TemplateResult => {
             <Button
               label="Create order"
               variant="primary"
-              icon="plus"
+              icon={iconPlus}
               name={SAMPLE_COMMAND}
               value="In an application, Create order opens a new order. Nothing is saved here."
             />
@@ -698,7 +709,7 @@ const customersList = (): TemplateResult => (
           <Button
             label="Add customer"
             variant="primary"
-            icon="plus"
+            icon={iconPlus}
             name={SAMPLE_COMMAND}
             value="In an application, Add customer opens a new customer record. Nothing is saved here."
           />

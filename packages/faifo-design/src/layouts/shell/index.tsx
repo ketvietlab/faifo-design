@@ -1,6 +1,12 @@
 import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Button } from '../../primitives/actions/index.tsx'
-import { Icon, type IconName } from '../../primitives/icon/index.tsx'
+import { Icon, type IconSource } from '../../primitives/icon/index.tsx'
+import {
+  iconChevronRight,
+  iconCircleHelp,
+  iconSearch,
+  iconSettings,
+} from '../../primitives/icon/symbols.generated.ts'
 import { Menu, type MenuEntry } from '../../interactions/menu/index.tsx'
 import { NavigationHeader, NavigationTrigger, type NavigationToolsProps } from '../app-navigation/index.tsx'
 import { NavigationLayer } from '../app-navigation/layer.tsx'
@@ -70,7 +76,8 @@ export type AppSwitcherItem = {
   sameTab?: boolean
   /** An app without a destination is informative and cannot be opened. */
   unavailableLabel?: string
-  icon: IconName
+  /** Icon data from `faifo-design/icons`, or a registered name. */
+  icon: IconSource
 }
 
 export type AppSwitcherProps = {
@@ -100,7 +107,7 @@ export type AppSwitcherProps = {
 /** The same screen-owned HelpDrawer trigger for Suite rails and standalone app navigation. */
 export const AppSwitcherHelp = (props: { label: string }): TemplateResult => (
   <button type="button" data-ui="app-switcher-help" aria-label={props.label}>
-    <Icon name="circle-help" />
+    <Icon icon={iconCircleHelp} />
     <span data-ui="app-switcher-tooltip" aria-hidden="true">
       {props.label}
     </span>
@@ -123,7 +130,7 @@ export const AppSwitcher = (props: AppSwitcherProps): TemplateResult => (
         aria-label={props.navigation.label}
         aria-expanded="true"
       >
-        <Icon name="chevron-right" />
+        <Icon icon={iconChevronRight} />
         <span data-ui="app-switcher-tooltip" aria-hidden="true">
           {props.navigation.label}
         </span>
@@ -144,7 +151,7 @@ export const AppSwitcher = (props: AppSwitcherProps): TemplateResult => (
           href={item.href}
           data-ket-reload={item.href && item.sameTab ? '' : null}
         >
-          <Icon name={item.icon} />
+          <Icon icon={item.icon} />
           <span data-ui="app-switcher-tooltip" aria-hidden="true">
             {item.href ? item.label : `${item.label} · ${item.unavailableLabel ?? item.label}`}
           </span>
@@ -169,7 +176,7 @@ export const AppSwitcher = (props: AppSwitcherProps): TemplateResult => (
             aria-current={props.settings.current ? 'page' : null}
             data-active={props.settings.current ? 'true' : null}
           >
-            <Icon name="settings" />
+            <Icon icon={iconSettings} />
             <span data-ui="app-switcher-tooltip" aria-hidden="true">
               {props.settings.label}
             </span>
@@ -185,7 +192,7 @@ export const AppSwitcher = (props: AppSwitcherProps): TemplateResult => (
             placement="right"
             trigger={
               <>
-                <Icon name="settings" />
+                <Icon icon={iconSettings} />
                 <span data-ui="app-switcher-tooltip" aria-hidden="true">
                   {props.settings.label}
                 </span>
@@ -353,7 +360,7 @@ export const AppTopbar = (props: {
         aria-label={props.search.submitLabel}
         title={props.search.submitLabel}
       >
-        <Icon name="search" />
+        <Icon icon={iconSearch} />
       </button>
     </form>
   )
@@ -377,7 +384,7 @@ export const AppTopbar = (props: {
           aria-expanded={props.search.mode === 'link' ? null : 'false'}
           title={props.search.label}
         >
-          <Icon name="search" />
+          <Icon icon={iconSearch} />
           <span data-ui="global-search-trigger-label">{props.search.triggerLabel ?? props.search.label}</span>
           <kbd data-ui="global-search-shortcut" hidden>
             Ctrl K

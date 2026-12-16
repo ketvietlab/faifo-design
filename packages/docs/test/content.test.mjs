@@ -70,7 +70,10 @@ test('tokens are read from the stylesheet with a family and a colour flag', () =
   )
   assert.equal(tokens[4]?.value, '0 1px 2px rgb(0 0 0 / 8%)')
   assert.ok(site.tokens.length > 300)
-  assert.ok(site.icons.includes('search') && site.icons.includes('arrow-up-right'))
+  const icons = new Map(site.icons.map(({ name, exported }) => [name, exported]))
+  assert.equal(icons.get('search'), 'iconSearch')
+  assert.equal(icons.get('arrow-up-right'), 'iconArrowUpRight')
+  assert.equal(icons.size, 94)
 })
 
 test('Markdown compiles to anchored headings, a table of contents, callouts and highlighted code', () => {

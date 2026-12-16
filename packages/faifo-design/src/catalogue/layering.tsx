@@ -20,6 +20,7 @@ import { DataTable } from '../patterns/data-table.tsx'
 import { ModalSheet } from '../patterns/modal-sheet.tsx'
 import { RecordForm } from '../patterns/record-form.tsx'
 import { DescriptionList } from '../record/display/index.tsx'
+import { iconPlus } from '../primitives/icon/symbols.generated.ts'
 
 export const layeringPresentations = ['default', 'grouped'] as const
 
@@ -148,7 +149,7 @@ export const LayeringPreview = (props: {
                                   <Button label="Đã khóa" disabled />,
                                   <Button label="Đang lưu" loading />,
                                   <Button label="Prominent" size="prominent" />,
-                                  <IconButton label="Thêm" icon={<Icon name="plus" />} />,
+                                  <IconButton label="Thêm" icon={<Icon icon={iconPlus} />} />,
                                 ]}
                               />,
                               <Inline items={[<Button label="Compact · dùng riêng" size="compact" />]} />,
