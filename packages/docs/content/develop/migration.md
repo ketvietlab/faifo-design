@@ -37,12 +37,12 @@ These are defined by another project and keep its spelling:
   `data-ket-slot`, `data-ket-reload` and `data-ket-preserve-context`, the events
   `ket:navigation-start` and `ket:navigation-complete`, and the `_ket/fn` route.
 
-## Upgrade the renderer to 1.1.0-rc.4
+## Upgrade the renderer to 1.1.0-rc.5
 
-Pin `@faifoapp/ketjs-view` to `1.1.0-rc.4` in the host's `package.json`. Use
+Pin `@faifoapp/ketjs-view` to `1.1.0-rc.5` in the host's `package.json`. Use
 `@faifoapp/ketjs-view` in source imports and as the `jsxImportSource` in `tsconfig.json`.
-If the host uses KetJS, use `@faifoapp/ketjs@1.1.0-rc.4` to share the same renderer installation.
-Static sites that use `ket-view` should use `@faifoapp/ketjs-view-tools@1.1.0-rc.4`.
+If the host uses KetJS, use `@faifoapp/ketjs@1.1.0-rc.5` to share the same renderer installation.
+Static sites that use `ket-view` should use `@faifoapp/ketjs-view-tools@1.1.0-rc.5`.
 
 ## Apply the rename
 

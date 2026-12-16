@@ -10,6 +10,15 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Use KetJS View 1.1.0-rc.5
+
+Faifo Design pins `@faifoapp/ketjs-view` to `1.1.0-rc.5`. Update host dependencies that pin
+KetJS or KetJS View to `1.1.0-rc.5` to share one renderer installation with Faifo Design.
+For Faifo Design consumers the renderer's only API change is the optional `load` field
+(`eager`, the default, or `idle`) on an island definition; components behave as in 0.7.0.
+
+## 0.7.0
+
 ### Icons are imported one by one, and names need registering
 
 Each Porto Faifo symbol is now its own export of the new `faifo-design/icons` entry

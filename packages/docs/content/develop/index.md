@@ -65,5 +65,5 @@ reference generated from the source of version {{version}}.
 ## Requirements
 
 - Node.js 24.24.0 or later on 24.x, or 26.15.0 or later.
-- `@faifoapp/ketjs-view` 1.1.0-rc.4.
+- `@faifoapp/ketjs-view` 1.1.0-rc.5.
 - Browsers that support `light-dark()`, cascade layers, `:has()` and container queries.
