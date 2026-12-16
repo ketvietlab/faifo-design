@@ -34,7 +34,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.9",
-    "@faifoapp/ketjs-view": "1.1.0-rc.4",
+    "@faifoapp/ketjs-view": "1.1.0-rc.5",
     "@types/css-tree": "^2.3.11",
     "@types/jsdom": "^27.0.0",
     "@types/node": "^26.2.0",
