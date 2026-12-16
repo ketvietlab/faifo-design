@@ -1,6 +1,12 @@
 import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { IconButton, LinkButton } from '../../primitives/actions/index.tsx'
-import { Icon } from '../../primitives/icon/index.tsx'
+import { Icon, type IconData } from '../../primitives/icon/index.tsx'
+import {
+  iconChevronLeft,
+  iconChevronRight,
+  iconMaximize2,
+  iconX,
+} from '../../primitives/icon/symbols.generated.ts'
 import { Skeleton } from '../../interactions/skeleton/index.tsx'
 
 export const HOOKS = [
@@ -56,17 +62,15 @@ export type PeekProps = {
   loading?: { label: string } | null
 }
 
-type ToolIcon = 'chevron-left' | 'chevron-right' | 'maximize-2' | 'x'
-
 /** Header tools keep the 32px target; the glyph is the small size, so the title leads. */
 const tool = (props: {
   label: string
-  icon: ToolIcon
+  icon: IconData
   href?: string | null
   id?: string
   disabled?: boolean
 }): TemplateResult => {
-  const glyph = <Icon name={props.icon} size="small" />
+  const glyph = <Icon icon={props.icon} size="small" />
   return props.href ? (
     <LinkButton
       id={props.id}
@@ -82,7 +86,7 @@ const tool = (props: {
 }
 
 /** A step to the previous or next record; `href: null` renders the end of the run disabled. */
-const step = (item: PeekStep, icon: ToolIcon): TemplateResult =>
+const step = (item: PeekStep, icon: IconData): TemplateResult =>
   tool({ label: item.label, icon, href: item.href, disabled: item.href === null })
 
 /**
@@ -107,11 +111,11 @@ export const Peek = (props: PeekProps): TemplateResult => (
         </h2>
       </div>
       <div data-ui="peek-tools">
-        {props.previous ? step(props.previous, 'chevron-left') : null}
-        {props.next ? step(props.next, 'chevron-right') : null}
-        {tool({ label: props.record.label, icon: 'maximize-2', href: props.record.href })}
+        {props.previous ? step(props.previous, iconChevronLeft) : null}
+        {props.next ? step(props.next, iconChevronRight) : null}
+        {tool({ label: props.record.label, icon: iconMaximize2, href: props.record.href })}
         {props.closeControl ??
-          tool({ id: `${props.id}-close`, label: props.closeLabel, icon: 'x', href: props.closeHref })}
+          tool({ id: `${props.id}-close`, label: props.closeLabel, icon: iconX, href: props.closeHref })}
       </div>
       {props.status !== undefined && !props.loading && <div data-ui="peek-status">{props.status}</div>}
     </header>

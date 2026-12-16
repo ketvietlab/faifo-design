@@ -1,6 +1,7 @@
 import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { IconButton } from '../../primitives/actions/index.tsx'
 import { Icon } from '../../primitives/icon/index.tsx'
+import { iconMaximize2, iconMinimize2 } from '../../primitives/icon/symbols.generated.ts'
 
 export const HOOKS = [
   'dock-region',
@@ -72,7 +73,7 @@ export const Dock = (props: DockProps): TemplateResult => {
               <IconButton
                 id={`${props.id}-toggle`}
                 label={collapsed ? props.toggle.expandLabel : props.toggle.collapseLabel}
-                icon={<Icon name={collapsed ? 'maximize-2' : 'minimize-2'} size="small" />}
+                icon={<Icon icon={collapsed ? iconMaximize2 : iconMinimize2} size="small" />}
                 expanded={!collapsed}
                 controls={`${props.id}-body`}
               />

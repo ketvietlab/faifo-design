@@ -15,6 +15,7 @@ import { attachDesignSystemInteractions, configureMermaidLoader } from 'faifo-de
 import { DEFERRED_ISLAND_TAG, exampleIslands } from './islands.ts'
 import { startNavigation } from './navigation.ts'
 import { searchItems, type SearchItem } from './search.ts'
+import { iconMoon, iconSearch, iconSun, iconX } from 'faifo-design/icons'
 
 export type AppProps = { active: string; version: string; repository: string }
 
@@ -63,7 +64,7 @@ const app: IslandFactory<AppProps> = (props) => ({
               aria-haspopup="dialog"
               aria-label="Search the documentation"
             >
-              <Icon name="search" size="small" />
+              <Icon icon={iconSearch} size="small" />
               <span class="search-trigger-label">Search</span>
               <kbd class="search-trigger-key">/</kbd>
             </button>
@@ -79,10 +80,10 @@ const app: IslandFactory<AppProps> = (props) => ({
               icon={
                 <>
                   <span class="theme-icon" data-shows-in="light">
-                    <Icon name="moon" />
+                    <Icon icon={iconMoon} />
                   </span>
                   <span class="theme-icon" data-shows-in="dark">
-                    <Icon name="sun" />
+                    <Icon icon={iconSun} />
                   </span>
                 </>
               }
@@ -96,10 +97,10 @@ const app: IslandFactory<AppProps> = (props) => ({
           <Text as="h2" id="site-search-title" variant="headingMd">
             Search the documentation
           </Text>
-          <IconButton label="Close search" icon={<Icon name="x" />} type="submit" size="compact" />
+          <IconButton label="Close search" icon={<Icon icon={iconX} />} type="submit" size="compact" />
         </form>
         <label class="site-search-field">
-          <Icon name="search" />
+          <Icon icon={iconSearch} />
           <span class="sr-only">Search pages, components and props</span>
           <input
             id="site-search-input"

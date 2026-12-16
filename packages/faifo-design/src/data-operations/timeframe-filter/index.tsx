@@ -1,5 +1,6 @@
 import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
+import { iconChevronDown } from '../../primitives/icon/symbols.generated.ts'
 
 export const HOOKS = [
   'timeframe',
@@ -56,7 +57,7 @@ export const TimeframeFilter = (props: TimeframeFilterProps): TemplateResult => 
         <summary data-ui="timeframe-trigger" aria-label={props.label} title={props.label}>
           <span data-ui="timeframe-label">{props.label}</span>
           <span data-ui="timeframe-value">{active?.label ?? ''}</span>
-          <Icon name="chevron-down" size="small" />
+          <Icon icon={iconChevronDown} size="small" />
         </summary>
         <div data-ui="timeframe-content" id={`${props.id}-options`}>
           {each(

@@ -1,5 +1,12 @@
 import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
+import {
+  iconArrowDown,
+  iconArrowUp,
+  iconChevronDown,
+  iconChevronLeft,
+  iconChevronRight,
+} from '../../primitives/icon/symbols.generated.ts'
 import { effect, signal } from './table-state.ts'
 import type { IslandController, IslandProps } from '@faifoapp/ketjs-view'
 import { Avatar, Badge, Code } from '../../primitives/status/index.tsx'
@@ -851,7 +858,7 @@ export function createFaifoTableView(
             {node.href ? (
               <a data-ui="ft-group-toggle" href={node.href} aria-expanded={String(open)}>
                 <span data-ui="ft-group-indent" style={`--kt-group-depth: ${depth}`} aria-hidden="true" />
-                <Icon name={open ? 'chevron-down' : 'chevron-right'} size="small" />
+                <Icon icon={open ? iconChevronDown : iconChevronRight} size="small" />
                 <span>{node.label}</span>
                 <span data-ui="ft-group-count">{String(node.count)}</span>
               </a>
@@ -863,7 +870,7 @@ export function createFaifoTableView(
                 onClick={() => toggleGroup(path)}
               >
                 <span data-ui="ft-group-indent" style={`--kt-group-depth: ${depth}`} aria-hidden="true" />
-                <Icon name={open ? 'chevron-down' : 'chevron-right'} size="small" />
+                <Icon icon={open ? iconChevronDown : iconChevronRight} size="small" />
                 <span>{node.label}</span>
                 <span data-ui="ft-group-count">{String(node.count)}</span>
               </button>
@@ -894,7 +901,7 @@ export function createFaifoTableView(
                     aria-label={labels.previousPage}
                     onClick={() => goToGroupPage(path, Math.max(0, offset - pageSize))}
                   >
-                    <Icon name="chevron-left" size="small" />
+                    <Icon icon={iconChevronLeft} size="small" />
                   </button>
                   <button
                     data-ui="ft-pager-button"
@@ -904,7 +911,7 @@ export function createFaifoTableView(
                     aria-label={labels.nextPage}
                     onClick={() => goToGroupPage(path, offset + pageSize)}
                   >
-                    <Icon name="chevron-right" size="small" />
+                    <Icon icon={iconChevronRight} size="small" />
                   </button>
                 </div>
               )}
@@ -935,7 +942,7 @@ export function createFaifoTableView(
             <span>{column.label}</span>
             {direction ? (
               <span data-ui="ft-sort-icon" aria-hidden="true">
-                <Icon name={direction === 'asc' ? 'arrow-up' : 'arrow-down'} size="small" />
+                <Icon icon={direction === 'asc' ? iconArrowUp : iconArrowDown} size="small" />
               </span>
             ) : null}
           </a>
@@ -948,7 +955,7 @@ export function createFaifoTableView(
                 aria-hidden="true"
                 title={direction === 'asc' ? labels.sortedAscending : labels.sortedDescending}
               >
-                <Icon name={direction === 'asc' ? 'arrow-up' : 'arrow-down'} size="small" />
+                <Icon icon={direction === 'asc' ? iconArrowUp : iconArrowDown} size="small" />
               </span>
             ) : null}
           </button>
@@ -964,12 +971,12 @@ export function createFaifoTableView(
       <span data-ui="ft-pager-label">{links.label}</span>
       {links.prev ? (
         <a data-ui="ft-pager-button" data-direction="prev" href={links.prev} aria-label={labels.previousPage}>
-          <Icon name="chevron-left" size="small" />
+          <Icon icon={iconChevronLeft} size="small" />
         </a>
       ) : null}
       {links.next ? (
         <a data-ui="ft-pager-button" data-direction="next" href={links.next} aria-label={labels.nextPage}>
-          <Icon name="chevron-right" size="small" />
+          <Icon icon={iconChevronRight} size="small" />
         </a>
       ) : null}
     </div>
@@ -992,7 +999,7 @@ export function createFaifoTableView(
           aria-label={labels.previousPage}
           onClick={() => goToPage(page() - 1)}
         >
-          <Icon name="chevron-left" size="small" />
+          <Icon icon={iconChevronLeft} size="small" />
         </button>
         <button
           data-ui="ft-pager-button"
@@ -1002,7 +1009,7 @@ export function createFaifoTableView(
           aria-label={labels.nextPage}
           onClick={() => goToPage(page() + 1)}
         >
-          <Icon name="chevron-right" size="small" />
+          <Icon icon={iconChevronRight} size="small" />
         </button>
       </div>
     )

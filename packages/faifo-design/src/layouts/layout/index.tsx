@@ -1,5 +1,11 @@
 import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
+import {
+  iconMinus,
+  iconPlus,
+  iconTrendingDown,
+  iconTrendingUp,
+} from '../../primitives/icon/symbols.generated.ts'
 import { Text } from '../../primitives/status/index.tsx'
 import type { Tone } from '../../primitives/status.tsx'
 import type { BodySlot } from '../body-slot.ts'
@@ -237,7 +243,7 @@ export const Disclosure = (props: {
           {props.meta !== undefined && <span data-ui="disclosure-meta">{props.meta}</span>}
         </>
       )}
-      <Icon name="plus" size="small" />
+      <Icon icon={iconPlus} size="small" />
     </summary>
     <div data-ui="disclosure-body">{props.body}</div>
   </details>
@@ -453,12 +459,12 @@ export const Metric = (props: {
           data-tone={props.change.tone ?? 'neutral'}
         >
           <Icon
-            name={
+            icon={
               props.change.direction === 'up'
-                ? 'trending-up'
+                ? iconTrendingUp
                 : props.change.direction === 'down'
-                  ? 'trending-down'
-                  : 'minus'
+                  ? iconTrendingDown
+                  : iconMinus
             }
             size="small"
           />

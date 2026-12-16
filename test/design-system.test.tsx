@@ -111,6 +111,7 @@ import {
   componentRegistry,
   designSystemInventory,
 } from 'faifo-design/catalogue'
+import { iconChevronRight, iconPackage } from '../packages/faifo-design/src/icons/index.ts'
 
 const css = globSync('packages/faifo-design/src/**/*.css')
   .map((path) => readFileSync(path, 'utf8'))
@@ -2901,8 +2902,8 @@ test('design system: density, layer, focus, motion and container tokens are cont
 })
 
 test('design system: inventory classifies every public export', () => {
-  assert.equal(designSystemInventory.summary.publicExports, 415)
-  assert.equal(designSystemInventory.summary.runtimeExports, 187)
+  assert.equal(designSystemInventory.summary.publicExports, 420)
+  assert.equal(designSystemInventory.summary.runtimeExports, 188)
   assert.equal(designSystemInventory.summary.plannedComponents, 0)
   // A consumer inventories its own compatibility layer; this repository holds only the public package.
   assert.equal(designSystemInventory.summary.compatibilityModules, 0)
@@ -3728,13 +3729,13 @@ test('design system: a caret navigation group marks branches without an icon and
     {
       id: 'stock',
       label: 'Stock',
-      leading: <Icon name="package" size="small" />,
+      leading: <Icon icon={iconPackage} size="small" />,
       children: [{ id: 'inventory', label: 'Inventory', href: '/stock' }],
     },
   ]
   const render = (view: Parameters<typeof renderToString>[0]) =>
     renderToString(view).replace(/<!--k[^>]*-->/g, '')
-  const expectedIcon = render(<Icon name="chevron-right" size="small" />)
+  const expectedIcon = render(<Icon icon={iconChevronRight} size="small" />)
   for (const expanded of [false, true]) {
     const caret = render(
       <AppNavigation

@@ -1,4 +1,12 @@
 import type { AppSwitcherProps } from '../layouts/shell/index.tsx'
+import {
+  iconCalculator,
+  iconGitBranch,
+  iconGlobe,
+  iconHotel,
+  iconPhone,
+  iconShoppingBag,
+} from '../primitives/icon/symbols.generated.ts'
 
 export const exampleApplications: AppSwitcherProps = {
   label: 'Applications',
@@ -14,12 +22,12 @@ export const exampleApplications: AppSwitcherProps = {
   },
   activeId: 'sales',
   items: [
-    { id: 'sales', label: 'Sales', href: '#app-sales', icon: 'shopping-bag' },
-    { id: 'stay', label: 'Stay', href: '#app-stay', icon: 'hotel' },
-    { id: 'website', label: 'Website', href: '#app-website', icon: 'globe' },
-    { id: 'flow', label: 'Flow', href: '#app-flow', icon: 'git-branch' },
-    { id: 'accounting', label: 'Accounting', href: '#app-accounting', icon: 'calculator' },
+    { id: 'sales', label: 'Sales', href: '#app-sales', icon: iconShoppingBag },
+    { id: 'stay', label: 'Stay', href: '#app-stay', icon: iconHotel },
+    { id: 'website', label: 'Website', href: '#app-website', icon: iconGlobe },
+    { id: 'flow', label: 'Flow', href: '#app-flow', icon: iconGitBranch },
+    { id: 'accounting', label: 'Accounting', href: '#app-accounting', icon: iconCalculator },
     // Switches the whole shell in hosts with fragment navigation.
-    { id: 'phone', label: 'Phone', href: '#app-phone', icon: 'phone', sameTab: true },
+    { id: 'phone', label: 'Phone', href: '#app-phone', icon: iconPhone, sameTab: true },
   ],
 }

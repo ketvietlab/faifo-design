@@ -18,6 +18,8 @@ test('the HTML entry covers the catalogue except for documented exclusions', () 
   const registered = new Set(componentRegistry.map(({ name }) => name))
   const exported = new Set<string>(Object.keys(html))
   assert.ok(exported.delete('htmlFragment'))
+  // Registers icon names for the components; not a component itself.
+  assert.ok(exported.delete('registerIcons'))
   for (const name of [
     'mountFaifoGrid',
     'mountFaifoTable',

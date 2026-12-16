@@ -1,7 +1,8 @@
 import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Spinner } from '../../interactions/spinner/index.tsx'
 import { Icon } from '../icon/index.tsx'
-import type { IconName } from '../icon/index.tsx'
+import { iconCheck } from '../icon/symbols.generated.ts'
+import type { IconSource } from '../icon/index.tsx'
 import { Text } from '../status/index.tsx'
 
 export const HOOKS = [
@@ -25,7 +26,8 @@ type ActionBase = {
   id?: string
   variant?: ActionVariant
   tone?: ActionTone
-  icon?: IconName
+  /** Leading icon: data from `faifo-design/icons`, or a registered name. */
+  icon?: IconSource
   fullWidth?: boolean
   pressed?: boolean
   size?: ActionSize
@@ -79,7 +81,7 @@ const ActionContent = (props: ActionBase & { iconOnly?: boolean }): TemplateResu
     )}
     {(props.leading !== undefined || props.icon !== undefined) && (
       <span data-ui="action-leading" aria-hidden="true">
-        {props.icon ? <Icon name={props.icon} /> : props.leading}
+        {props.icon ? <Icon icon={props.icon} /> : props.leading}
       </span>
     )}
     {!props.iconOnly && (
@@ -132,7 +134,7 @@ export const Button = (props: ButtonProps): TemplateResult => (
         )}
         <img data-ui="action-logo" src={props.logo.src} alt="" width="80" height="24" />
         <span data-ui="action-selection" aria-hidden="true">
-          <Icon name="check" />
+          <Icon icon={iconCheck} />
         </span>
       </>
     ) : (

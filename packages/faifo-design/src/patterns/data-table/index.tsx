@@ -1,5 +1,11 @@
 import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
+import {
+  iconArrowDown,
+  iconArrowUp,
+  iconChevronLeft,
+  iconChevronRight,
+} from '../../primitives/icon/symbols.generated.ts'
 import { EmptyState } from '../../primitives/feedback.tsx'
 import { Surface } from '../../layouts/index.tsx'
 
@@ -148,7 +154,7 @@ const columnHeader = <Row,>(
         <span>{column.label}</span>
         {!!column.sort.direction && (
           <span data-ui="sort-icon" aria-hidden="true" title={sortLabel(column, labels) ?? undefined}>
-            <Icon name={column.sort.direction === 'ascending' ? 'arrow-up' : 'arrow-down'} size="small" />
+            <Icon icon={column.sort.direction === 'ascending' ? iconArrowUp : iconArrowDown} size="small" />
           </span>
         )}
       </a>
@@ -244,12 +250,12 @@ const groupPager = <Row,>(
         <span data-ui="group-pager-actions">
           {pager.previousHref && (
             <a href={pager.previousHref} aria-label={props.labels?.previousPage ?? 'Previous page'}>
-              <Icon name="chevron-left" size="small" />
+              <Icon icon={iconChevronLeft} size="small" />
             </a>
           )}
           {pager.nextHref && (
             <a href={pager.nextHref} aria-label={props.labels?.nextPage ?? 'Next page'}>
-              <Icon name="chevron-right" size="small" />
+              <Icon icon={iconChevronRight} size="small" />
             </a>
           )}
         </span>

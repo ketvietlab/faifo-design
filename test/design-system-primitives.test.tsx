@@ -4,15 +4,16 @@ import { test } from 'node:test'
 import { Icon } from 'faifo-design'
 import { renderToString } from '@faifoapp/ketjs-view'
 import { CataloguePage, PrimitiveHarness, componentRegistry, primitiveSections } from 'faifo-design/catalogue'
+import { iconSearch } from '../packages/faifo-design/src/icons/index.ts'
 
 const render = (view: Parameters<typeof renderToString>[0]) =>
   renderToString(view).replace(/<!--.*?-->/gs, '')
 const sheet = (path: string) => readFileSync(`packages/faifo-design/src/${path}`, 'utf8')
 
 test('icon optical sizes preserve decorative and labelled SVG semantics', () => {
-  const small = render(<Icon name="search" size="small" />)
-  const standard = render(<Icon name="search" />)
-  const large = render(<Icon name="search" size="large" label="Search" tone="muted" />)
+  const small = render(<Icon icon={iconSearch} size="small" />)
+  const standard = render(<Icon icon={iconSearch} />)
+  const large = render(<Icon icon={iconSearch} size="large" label="Search" tone="muted" />)
   for (const [html, size] of [
     [small, 16],
     [standard, 20],
