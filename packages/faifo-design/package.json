@@ -82,7 +82,7 @@
     "./help/runtime": "./dist/runtime/help.js"
   },
   "dependencies": {
-    "@faifoapp/ketjs-view": "1.0.0-rc.4"
+    "@faifoapp/ketjs-view": "1.1.0-rc.4"
   },
   "peerDependencies": {
     "react": "^19.2.0",

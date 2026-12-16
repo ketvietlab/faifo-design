@@ -8,6 +8,22 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## Unreleased
+
+### Use KetJS View 1.1.0-rc.4
+
+Faifo Design pins `@faifoapp/ketjs-view` to `1.1.0-rc.4`. Update host dependencies that pin
+KetJS or KetJS View to `1.1.0-rc.4` to share one renderer installation with Faifo Design.
+Static sites that use `ket-view` should update `@faifoapp/ketjs-view-tools` to the same version.
+Build and deploy the server markup and browser islands together so they use the same renderer.
+Use Node.js 24.24.0 or later on 24.x, or 26.15.0 or later.
+
+In host templates, rc.4 rejects unknown character references and incomplete markup. Reactive
+`value`, `checked`, and `selected` bindings now update controls after users edit them. Static
+sites must explicitly link stylesheets from `public/assets/` in `head.links`. See the
+[KetJS rc.4 upgrade guide](https://ketjs.dev/docs/upgrading/#changes-in-1-1-0-rc-4) for the full
+set of host changes.
+
 ## 0.5.10
 
 ### Page-wide `:has()` rules no longer restyle the whole page on every change
