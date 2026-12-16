@@ -1,5 +1,6 @@
 import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
+import { iconCheck } from '../../primitives/icon/symbols.generated.ts'
 import { Text } from '../../primitives/status/index.tsx'
 
 export const HOOKS = [
@@ -50,7 +51,7 @@ export const StagePath = (props: {
           <>
             {!current && (
               <span data-ui="stage-path-marker" aria-hidden="true">
-                {step.state === 'complete' ? <Icon name="check" size="small" /> : String(index + 1)}
+                {step.state === 'complete' ? <Icon icon={iconCheck} size="small" /> : String(index + 1)}
               </span>
             )}
             <span data-ui="stage-path-text">{step.label}</span>

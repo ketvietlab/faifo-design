@@ -12,6 +12,7 @@ import {
   TextField,
   htmlFragment,
 } from 'faifo-design/html'
+import { iconTrash2 } from 'faifo-design/icons'
 import { attachDesignSystemInteractions } from 'faifo-design/runtime'
 
 let tasks = [
@@ -75,7 +76,7 @@ export function startExample(root) {
                 name: 'delete',
                 value: id,
                 variant: 'tertiary',
-                icon: htmlFragment(Icon({ name: 'trash-2' })),
+                icon: htmlFragment(Icon({ icon: iconTrash2 })),
               }),
             ),
           ],

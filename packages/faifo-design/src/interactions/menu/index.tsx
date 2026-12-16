@@ -1,5 +1,6 @@
 import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
+import { iconCheck } from '../../primitives/icon/symbols.generated.ts'
 
 export const HOOKS = [
   'menu',
@@ -110,7 +111,7 @@ const menuItem = (item: MenuItem, selectionMode: MenuProps['selectionMode']): Te
     <>
       {item.checked !== undefined && (
         <span data-ui="menu-item-check" aria-hidden="true">
-          {item.checked && <Icon name="check" size="small" />}
+          {item.checked && <Icon icon={iconCheck} size="small" />}
         </span>
       )}
       {item.leading !== undefined && (

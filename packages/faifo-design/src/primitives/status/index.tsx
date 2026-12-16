@@ -1,6 +1,7 @@
 import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../icon/index.tsx'
-import type { IconName } from '../icon/index.tsx'
+import { iconImage, iconPlus, iconX } from '../icon/symbols.generated.ts'
+import type { IconSource } from '../icon/index.tsx'
 
 export const HOOKS = [
   'badge',
@@ -78,8 +79,8 @@ export const MediaLabel = (props: {
   label: string
   src?: string
   reserveImage?: boolean
-  /** Glyph drawn in a reserved slot that has no image. */
-  placeholder?: IconName
+  /** Glyph drawn in a reserved slot that has no image: icon data, or a registered name. */
+  placeholder?: IconSource
 }): TemplateResult => (
   <span data-ui="media-label">
     {props.src || props.reserveImage ? (
@@ -87,7 +88,7 @@ export const MediaLabel = (props: {
         {props.src ? (
           <img src={props.src} alt="" loading="lazy" decoding="async" />
         ) : (
-          <Icon name={props.placeholder ?? 'image'} size="small" tone="muted" />
+          <Icon icon={props.placeholder ?? iconImage} size="small" tone="muted" />
         )}
       </span>
     ) : null}
@@ -103,7 +104,7 @@ export type BadgeProps = {
   value?: string
   size?: 'small' | 'default'
 } & (
-  | { icon?: IconName; progress?: never }
+  | { icon?: IconSource; progress?: never }
   | { icon?: never; progress?: 'incomplete' | 'partiallyComplete' | 'complete'; progressLabel?: string }
 )
 
@@ -115,7 +116,7 @@ export const Badge = (props: BadgeProps): TemplateResult => (
     data-size={props.size ?? 'default'}
     data-value={props.value ?? ''}
   >
-    {props.icon && <Icon name={props.icon} size="small" />}
+    {props.icon && <Icon icon={props.icon} size="small" />}
     {props.progress && <span data-ui="badge-pip" data-progress={props.progress} aria-hidden="true" />}
     {props.progress && (
       <span data-ui="visually-hidden">
@@ -183,7 +184,7 @@ export const Tag = (props: TagProps): TemplateResult => (
         disabled={props.disabled === true}
         aria-label={props.removeLabel ?? `Remove ${props.label}`}
       >
-        <Icon name="x" size="small" />
+        <Icon icon={iconX} size="small" />
       </button>
     ) : props.removeHref ? (
       props.disabled ? (
@@ -193,7 +194,7 @@ export const Tag = (props: TagProps): TemplateResult => (
           disabled
           aria-label={props.removeLabel ?? `Remove ${props.label}`}
         >
-          <Icon name="x" size="small" />
+          <Icon icon={iconX} size="small" />
         </button>
       ) : (
         <a
@@ -201,7 +202,7 @@ export const Tag = (props: TagProps): TemplateResult => (
           href={props.removeHref}
           aria-label={props.removeLabel ?? `Remove ${props.label}`}
         >
-          <Icon name="x" size="small" />
+          <Icon icon={iconX} size="small" />
         </a>
       )
     ) : null}
@@ -246,7 +247,7 @@ export type TagAddProps = {
 export const TagAdd = (props: TagAddProps): TemplateResult => {
   const content = (
     <>
-      <Icon name="plus" size="small" />
+      <Icon icon={iconPlus} size="small" />
       {props.showLabel ? <span data-ui="tag-add-label">{props.label}</span> : null}
     </>
   )

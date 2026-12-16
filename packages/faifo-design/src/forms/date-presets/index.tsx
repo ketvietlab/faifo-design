@@ -2,6 +2,7 @@ import type { RenderResult as TemplateResult } from '../../renderer.ts'
 import { Menu } from '../../interactions/menu/index.tsx'
 import { Inline } from '../../layouts/index.tsx'
 import { Icon } from '../../primitives/icon/index.tsx'
+import { iconChevronDown } from '../../primitives/icon/symbols.generated.ts'
 import { addDays, dateText, monthEnd, monthStart, moveMonth, parseDate } from '../date-time/date-math.js'
 
 /** Fixed choices, in display order. No arbitrary date or custom-range entry. */
@@ -104,7 +105,7 @@ export const DatePresetPicker = (props: DatePresetPickerProps): TemplateResult =
     trigger={
       <Inline
         gap="compact"
-        items={[datePresetLabel(props.value, props.locale), <Icon name="chevron-down" />]}
+        items={[datePresetLabel(props.value, props.locale), <Icon icon={iconChevronDown} />]}
       />
     }
     align={props.align ?? 'end'}

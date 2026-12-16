@@ -1,5 +1,12 @@
 import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
+import {
+  iconChevronLeft,
+  iconChevronRight,
+  iconMinus,
+  iconPlus,
+  iconX,
+} from '../../primitives/icon/symbols.generated.ts'
 // A Fancybox-style image viewer, as a ketjs-view island: a thumbnail (or a row of
 // them) that opens a full-screen stage over several images, with zoom (buttons,
 // wheel, keyboard, tap), pan (drag), pinch-to-zoom (two fingers), previous/next
@@ -281,7 +288,7 @@ export function createLightbox(
             disabled={scale <= MIN_ZOOM}
             onClick={() => zoomTo(scale - ZOOM_STEP)}
           >
-            <Icon name="minus" size="small" />
+            <Icon icon={iconMinus} size="small" />
           </button>
           <button
             type="button"
@@ -292,7 +299,7 @@ export function createLightbox(
             disabled={scale >= MAX_ZOOM}
             onClick={() => zoomTo(scale + ZOOM_STEP)}
           >
-            <Icon name="plus" size="small" />
+            <Icon icon={iconPlus} size="small" />
           </button>
           <button
             type="button"
@@ -303,7 +310,7 @@ export function createLightbox(
             title={labels.close}
             onClick={hide}
           >
-            <Icon name="x" size="small" />
+            <Icon icon={iconX} size="small" />
           </button>
         </div>
         {/* biome-ignore lint/a11y/noStaticElementInteractions: pointer gestures on the picture; the keyboard equivalents (+, -, arrows, Escape) are bound on the document while open */}
@@ -370,7 +377,7 @@ export function createLightbox(
             title={labels.previous}
             onClick={() => step(-1)}
           >
-            <Icon name="chevron-left" size="small" />
+            <Icon icon={iconChevronLeft} size="small" />
           </button>
         ) : null}
         {many ? (
@@ -382,7 +389,7 @@ export function createLightbox(
             title={labels.next}
             onClick={() => step(1)}
           >
-            <Icon name="chevron-right" size="small" />
+            <Icon icon={iconChevronRight} size="small" />
           </button>
         ) : null}
         {item.caption ? <p data-ui="lightbox-caption">{item.caption}</p> : null}

@@ -964,13 +964,19 @@ body {
   color: var(--faifo-text-main);
 }
 
-.icon-tile-name {
+.icon-tile-name,
+.icon-tile-export {
   color: var(--faifo-text-secondary);
   font-family: var(--faifo-font-mono);
   font-size: var(--faifo-text-2xs);
   line-height: var(--faifo-line-xs);
   text-align: center;
   overflow-wrap: anywhere;
+}
+
+/* The export an application imports; the name above it is the legacy name. */
+.icon-tile-export {
+  color: var(--faifo-text-main);
 }
 
 /* ---------------------------------------------------------------- Examples */

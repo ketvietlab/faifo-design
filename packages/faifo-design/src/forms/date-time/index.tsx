@@ -1,6 +1,12 @@
 import type { RenderResult as TemplateResult } from '../../renderer.ts'
 import { ActionGroup, Button, IconButton } from '../../primitives/actions/index.tsx'
 import { Icon } from '../../primitives/icon/index.tsx'
+import {
+  iconCalendar,
+  iconChevronLeft,
+  iconChevronRight,
+  iconX,
+} from '../../primitives/icon/symbols.generated.ts'
 import { Field } from '../../primitives/field/index.tsx'
 import type { FieldProps } from '../../primitives/field/index.tsx'
 import { describedBy, FieldFrame, issueFor } from '../shared.tsx'
@@ -230,14 +236,14 @@ const CalendarPanel = (props: {
         actions={[
           <IconButton
             label={props.labels.previous}
-            icon={<Icon name="chevron-left" size="small" />}
+            icon={<Icon icon={iconChevronLeft} size="small" />}
             name="faifo-date-command"
             value="previous"
             size="compact"
           />,
           <IconButton
             label={props.labels.next}
-            icon={<Icon name="chevron-right" size="small" />}
+            icon={<Icon icon={iconChevronRight} size="small" />}
             name="faifo-date-command"
             value="next"
             size="compact"
@@ -247,7 +253,7 @@ const CalendarPanel = (props: {
       {props.applyOnClose && (
         <IconButton
           label={props.labels.close}
-          icon={<Icon name="x" size="small" />}
+          icon={<Icon icon={iconX} size="small" />}
           name="faifo-date-command"
           value="close"
           size="compact"
@@ -320,7 +326,7 @@ export const DatePicker = (props: DatePickerProps): TemplateResult => {
                 <div data-ui="date-tools">
                   <IconButton
                     label={`${labels.open}: ${props.label}`}
-                    icon={<Icon name="calendar" size="small" />}
+                    icon={<Icon icon={iconCalendar} size="small" />}
                     name="faifo-date-open"
                     controls={`${props.id}-calendar`}
                     expanded={false}
@@ -417,7 +423,7 @@ export const DateRangePicker = (props: DateRangePickerProps): TemplateResult => 
                 <div data-ui="date-tools">
                   <IconButton
                     label={labels.open}
-                    icon={<Icon name="calendar" size="small" />}
+                    icon={<Icon icon={iconCalendar} size="small" />}
                     name="faifo-date-open"
                     controls={`${props.id}-calendar`}
                     expanded={false}

@@ -1,6 +1,17 @@
 import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../icon/index.tsx'
-import type { IconName } from '../icon/index.tsx'
+import {
+  iconCheck,
+  iconCircleAlert,
+  iconCircleCheck,
+  iconInbox,
+  iconInfo,
+  iconLock,
+  iconPlus,
+  iconSearch,
+  iconTriangleAlert,
+} from '../icon/symbols.generated.ts'
+import type { IconData, IconSource } from '../icon/index.tsx'
 import { Text } from '../status/index.tsx'
 import { Skeleton } from '../../interactions/skeleton/index.tsx'
 
@@ -24,11 +35,11 @@ export const HOOKS = [
 
 export type NoticeTone = 'info' | 'positive' | 'warning' | 'danger'
 
-const NOTICE_ICONS: Record<NoticeTone, IconName> = {
-  info: 'info',
-  positive: 'circle-check',
-  warning: 'triangle-alert',
-  danger: 'circle-alert',
+const NOTICE_ICONS: Record<NoticeTone, IconData> = {
+  info: iconInfo,
+  positive: iconCircleCheck,
+  warning: iconTriangleAlert,
+  danger: iconCircleAlert,
 }
 
 export const Notice = (props: {
@@ -51,7 +62,7 @@ export const Notice = (props: {
     }
   >
     <span data-ui="notice-mark" aria-hidden="true">
-      <Icon name={NOTICE_ICONS[props.tone ?? 'info']} size="small" />
+      <Icon icon={NOTICE_ICONS[props.tone ?? 'info']} size="small" />
     </span>
     <div data-ui="notice-copy">
       <p data-ui="notice-title">
@@ -72,12 +83,12 @@ export const Notice = (props: {
  */
 export type EmptyVisual = 'empty' | 'start' | 'search' | 'done' | 'locked'
 
-const EMPTY_BADGES: Record<EmptyVisual, IconName> = {
-  empty: 'inbox',
-  start: 'plus',
-  search: 'search',
-  done: 'check',
-  locked: 'lock',
+const EMPTY_BADGES: Record<EmptyVisual, IconData> = {
+  empty: iconInbox,
+  start: iconPlus,
+  search: iconSearch,
+  done: iconCheck,
+  locked: iconLock,
 }
 
 /**
@@ -90,8 +101,8 @@ export const EmptyState = (props: {
   message: string
   actions?: JSXChild
   visual?: EmptyVisual
-  /** Replaces the badge glyph of the chosen visual. */
-  icon?: IconName
+  /** Replaces the badge glyph of the chosen visual: icon data, or a registered name. */
+  icon?: IconSource
 }): TemplateResult => {
   const visual = props.visual ?? 'empty'
   return (
@@ -115,7 +126,7 @@ export const EmptyState = (props: {
           <rect data-part="text" x="47" y="59" width="16" height="4" rx="2" />
         </svg>
         <span data-ui="empty-mark">
-          <Icon name={props.icon ?? EMPTY_BADGES[visual]} size="small" />
+          <Icon icon={props.icon ?? EMPTY_BADGES[visual]} size="small" />
         </span>
       </span>
       <p data-ui="empty-title">

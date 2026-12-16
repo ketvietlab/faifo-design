@@ -1,5 +1,12 @@
-export { Icon } from './primitives/icon/index.tsx'
-export type { IconName, IconProps } from './primitives/icon/index.tsx'
+export { Icon, registerIcons } from './primitives/icon/index.tsx'
+export type {
+  IconData,
+  IconLook,
+  IconName,
+  IconPath,
+  IconProps,
+  IconSource,
+} from './primitives/icon/index.tsx'
 export { ActionGroup, Button, IconButton, LinkButton, Link } from './primitives/actions/index.tsx'
 export type {
   ActionSize,

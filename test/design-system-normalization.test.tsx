@@ -37,6 +37,14 @@ import {
   TextField,
   Tooltip,
 } from 'faifo-design'
+import {
+  iconArrowDownLeft,
+  iconArrowUpRight,
+  iconCheck,
+  iconPlus,
+  iconTriangleAlert,
+  iconX,
+} from '../packages/faifo-design/src/icons/index.ts'
 
 const render = (view: Parameters<typeof renderToString>[0]) =>
   renderToString(view).replace(/<!--.*?-->/gs, '')
@@ -81,18 +89,18 @@ test('typography separates visual role, semantic heading and numeric content', (
 })
 
 test('Porto Faifo icons have explicit decorative or informative semantics', () => {
-  const decorative = render(<Icon name="plus" />)
+  const decorative = render(<Icon icon={iconPlus} />)
   assert.match(decorative, /viewBox="0 0 20 20"/)
   assert.match(decorative, /fill="currentColor"/)
   assert.match(decorative, /aria-hidden="true"/)
-  const informative = render(<Icon name="triangle-alert" label="Needs review" tone="warning" />)
+  const informative = render(<Icon icon={iconTriangleAlert} label="Needs review" tone="warning" />)
   assert.match(informative, /role="img" aria-label="Needs review"/)
   assert.doesNotMatch(informative, /aria-hidden/)
 })
 
 test('money in and money out have distinct arrow glyphs', () => {
-  const moneyOut = render(<Icon name="arrow-down-left" />)
-  const moneyIn = render(<Icon name="arrow-up-right" />)
+  const moneyOut = render(<Icon icon={iconArrowDownLeft} />)
+  const moneyIn = render(<Icon icon={iconArrowUpRight} />)
   assert.match(moneyOut, /<path d="[^"]+"/)
   assert.match(moneyIn, /<path d="[^"]+"/)
   assert.notEqual(moneyOut, moneyIn)
@@ -100,7 +108,7 @@ test('money in and money out have distinct arrow glyphs', () => {
 
 test('action emphasis and tone are independent while legacy aliases still work', () => {
   const html = render(
-    <Button label="Delete" variant="primary" tone="danger" pressed fullWidth icon="x" loading />,
+    <Button label="Delete" variant="primary" tone="danger" pressed fullWidth icon={iconX} loading />,
   )
   assert.match(html, /data-tone="danger"/)
   assert.match(html, /data-variant="primary"/)
@@ -111,7 +119,7 @@ test('action emphasis and tone are independent while legacy aliases still work',
   assert.match(html, /data-ui="spinner"[^>]*aria-hidden="true"/)
   assert.doesNotMatch(html, /role="status"/)
   assert.match(render(<Button label="Remove" variant="destructive" size="prominent" />), /data-tone="danger"/)
-  assert.match(render(<IconButton label="Add" icon={<Icon name="plus" />} />), /aria-label="Add"/)
+  assert.match(render(<IconButton label="Add" icon={<Icon icon={iconPlus} />} />), /aria-label="Add"/)
   assert.match(render(<LinkButton label="Open" href="/record" />), /^<a /)
   assert.match(render(<LinkButton label="Open" href="/record" disabled />), /^<button /)
   assert.match(
@@ -215,7 +223,7 @@ test('choice state is independent from native submitted value, with legacy value
 test('status and tags separate information, live announcements and native commands', () => {
   assert.doesNotMatch(render(<CountBadge count={4} label="4 records" />), /role="status"/)
   assert.match(render(<CountBadge count={5} label="5 records" announce />), /role="status"/)
-  assert.match(render(<Badge label="Paid" icon="check" tone="positive" />), /data-ui="icon"/)
+  assert.match(render(<Badge label="Paid" icon={iconCheck} tone="positive" />), /data-ui="icon"/)
   assert.match(
     render(<Badge label="Order" progress="partiallyComplete" progressLabel="Partially fulfilled" />),
     /Partially fulfilled/,

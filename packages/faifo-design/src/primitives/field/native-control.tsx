@@ -1,5 +1,6 @@
 import { each, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../icon/index.tsx'
+import { iconChevronDown, iconX } from '../icon/symbols.generated.ts'
 import type { FieldProps } from './index.tsx'
 import { formatLocaleNumber } from '../../runtime/number-entry.js'
 
@@ -76,7 +77,7 @@ const NativeInput = (props: FieldProps, describedBy: string | null): TemplateRes
             ),
           )}
         </select>
-        <Icon name="chevron-down" size="small" />
+        <Icon icon={iconChevronDown} size="small" />
       </>
     )
   }
@@ -151,7 +152,7 @@ export const NativeFieldControl = (props: FieldProps, description: string | null
           aria-label={props.clearLabel ?? `Clear ${props.label}`}
           disabled={props.disabled === true || props.readOnly === true}
         >
-          <Icon name="x" size="small" />
+          <Icon icon={iconX} size="small" />
         </button>
       )}
     </span>

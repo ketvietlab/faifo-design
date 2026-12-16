@@ -63,7 +63,7 @@ test('a component lists its props with optionality, written types, defaults and 
   assert.equal(prop('variant')?.type, 'ActionVariant')
   assert.equal(prop('variant')?.required, false)
   assert.equal(prop('variant')?.defaultValue, "'secondary'")
-  assert.equal(prop('icon')?.type, 'IconName')
+  assert.equal(prop('icon')?.type, 'IconSource')
   assert.match(prop('truncateLabel')?.description ?? '', /tooltip/u)
 })
 

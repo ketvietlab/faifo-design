@@ -10,6 +10,35 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Icons are imported one by one, and names need registering
+
+Each Porto Faifo symbol is now its own export of the new `faifo-design/icons` entry
+(`iconPlus`, `iconArrowDown`, …: `icon` and the name in PascalCase). `Icon` takes it as
+`icon={iconPlus}`, and every component `icon` prop (`Button`, `LinkButton`, `EmptyState`,
+`Badge`, `MediaLabel.placeholder`, `AppSwitcher` items) takes the same data. A bundle now holds
+only the symbols it imports: a bundle that draws three icons went from about 178 kB to 5 kB
+minified, and one that renders `Button` and `Notice` from 181 kB to 12 kB. Components draw their
+own glyphs from single exports, and their markup is unchanged.
+
+**Breaking:** a name (`<Icon name="plus">`, `<Button icon="plus">`) draws only once it is
+registered, and nothing registers names by default. An unregistered name throws when it
+renders, and the message names the export to use. To keep code that passes names working:
+
+- `import 'faifo-design/icons/legacy'` once in the application entry registers every name and
+  puts every symbol in that bundle, as before; or
+- `registerIcons({ plus: iconPlus, x: iconX })` registers only the names listed.
+
+To move to the new form, replace `name="arrow-down"` with `icon={iconArrowDown}` and
+`icon="plus"` with `icon={iconPlus}`, importing each from `faifo-design/icons`. `name` is
+deprecated. New types: `IconData`, `IconPath`, `IconSource` (data or a name) and `IconLook`.
+
+`package.json` now declares `sideEffects` (the stylesheets, `runtime/auto.js`,
+`icons/legacy.js`, the KetAtlas island runtime and the CLIs), so bundlers drop unused modules
+and code splitting shares Faifo Design between entries in one chunk. The HTML entry's renderers
+are marked pure for the same reason. The React markup bundle shrinks from 349 kB to 217 kB.
+
+## 0.6.0-rc.0
+
 ### Use KetJS View 1.1.0-rc.4
 
 Faifo Design pins `@faifoapp/ketjs-view` to `1.1.0-rc.4`. Update host dependencies that pin

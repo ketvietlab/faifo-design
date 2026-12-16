@@ -3,7 +3,16 @@ import { Spinner } from '../../interactions/spinner/index.tsx'
 import { ModalSheet } from '../../patterns/modal-sheet/index.tsx'
 import { IconButton } from '../../primitives/actions/index.tsx'
 import { Icon } from '../../primitives/icon/index.tsx'
-import type { IconName } from '../../primitives/icon/index.tsx'
+import {
+  iconEye,
+  iconGripVertical,
+  iconImage,
+  iconPlus,
+  iconRedo2,
+  iconRefreshCw,
+  iconTrash2,
+} from '../../primitives/icon/symbols.generated.ts'
+import type { IconData } from '../../primitives/icon/index.tsx'
 import { Progress } from '../../primitives/progress/index.tsx'
 import { describedBy } from '../shared.tsx'
 import type { FileUploadProps } from './index.tsx'
@@ -142,12 +151,12 @@ type PictureGridProps = FileUploadProps & DropZonePictureGridProps & { dragging?
 const itemLabel = (template: string, name: string): string =>
   template.includes('{name}') ? template.replaceAll('{name}', () => name) : `${template} ${name}`
 
-const actionIcons: Record<DropZonePictureAction, IconName> = {
-  preview: 'eye',
-  move: 'grip-vertical',
-  replace: 'redo-2',
-  remove: 'trash-2',
-  retry: 'refresh-cw',
+const actionIcons: Record<DropZonePictureAction, IconData> = {
+  preview: iconEye,
+  move: iconGripVertical,
+  replace: iconRedo2,
+  remove: iconTrash2,
+  retry: iconRefreshCw,
 }
 
 const itemActions: readonly DropZonePictureAction[] = ['preview', 'move', 'replace', 'remove', 'retry']
@@ -385,7 +394,7 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
                     draggable="false"
                   />
                 ) : (
-                  <Icon name="image" size="large" />
+                  <Icon icon={iconImage} size="large" />
                 )}
               </div>
               <span data-ui="picture-grid-name" title={item.name}>
@@ -399,7 +408,7 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
                     .map((action) => (
                       <span data-picture-action={action}>
                         <IconButton
-                          icon={<Icon name={actionIcons[action]} size="small" />}
+                          icon={<Icon icon={actionIcons[action]} size="small" />}
                           label={itemLabel(labels[action], item.name)}
                           size="compact"
                           tone={action === 'remove' ? 'danger' : 'default'}
@@ -415,7 +424,7 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
         )}
         {adding && (
           <li data-ui="picture-grid-add" data-full={full ? 'true' : null}>
-            <Icon name="plus" size="large" />
+            <Icon icon={iconPlus} size="large" />
             <span aria-hidden="true">{labels.add}</span>
             {full && <small id={`${props.id}-limit`}>{labels.full}</small>}
             <input

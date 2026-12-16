@@ -55,6 +55,7 @@ const runtimeExports = [...publicIndex.matchAll(/export\s+\{([\s\S]*?)\}\s+from\
         'takeRowAnchor',
         'initials',
         'withQueryState',
+        'registerIcons',
         'datePresetIds',
         'datePresetLabel',
         'resolveDatePreset',
@@ -176,7 +177,8 @@ const sourceFiles = walk(root).filter(
 )
 // tokens.css is an existing public export for component kits that share only foundations;
 // runtime exports attachDesignSystemInteractions for applications that render on the client;
-// date-picker and help/runtime are the narrow entries for Flow and hosts with their own runtime.
+// date-picker and help/runtime are the narrow entries for Flow and hosts with their own runtime;
+// icons exports each icon on its own and icons/legacy registers every icon name.
 const publicEntries = [
   'api.css',
   'api/extract',
@@ -187,6 +189,8 @@ const publicEntries = [
   'date-picker/runtime',
   'help/runtime',
   'html',
+  'icons',
+  'icons/legacy',
   'react',
   'runtime',
   'styles.css',

@@ -114,6 +114,35 @@ import { lightboxDemoConfig } from '../interactions/lightbox/demo.ts'
 import { createLightboxView } from '../interactions/lightbox/index.tsx'
 import { relationSelectDemoConfig } from '../interactions/relation-select/demo.ts'
 import { createRelationSelectView } from '../interactions/relation-select/index.tsx'
+import {
+  iconArrowUpRight,
+  iconBookmark,
+  iconBuilding2,
+  iconCircleCheck,
+  iconFileText,
+  iconGitBranch,
+  iconInbox,
+  iconInfo,
+  iconLayers3,
+  iconLayoutDashboard,
+  iconLayoutGrid,
+  iconLock,
+  iconMessageCircle,
+  iconMicOff,
+  iconMoon,
+  iconPackage,
+  iconPause,
+  iconPhone,
+  iconPhoneOff,
+  iconPlus,
+  iconSettings,
+  iconShieldCheck,
+  iconShoppingBag,
+  iconSun,
+  iconTable,
+  iconUsers,
+  iconX,
+} from '../primitives/icon/symbols.generated.ts'
 
 /** A QR image as a service draws it (one pixel per module, no margin), for the `image` variant. */
 const EXAMPLE_QR_PNG =
@@ -155,22 +184,27 @@ const demoNavItems = (active: DemoLayout) => [
   {
     label: 'Collection',
     href: '#app-shell',
-    leading: <Icon name="table" />,
+    leading: <Icon icon={iconTable} />,
     active: active === 'collection',
     count: 148,
   },
-  { label: 'Record', href: '#record-page', leading: <Icon name="file-text" />, active: active === 'record' },
+  {
+    label: 'Record',
+    href: '#record-page',
+    leading: <Icon icon={iconFileText} />,
+    active: active === 'record',
+  },
   {
     label: 'Flow',
     href: '#workspace-flow',
-    leading: <Icon name="git-branch" />,
+    leading: <Icon icon={iconGitBranch} />,
     active: active === 'flow',
     count: 7,
   },
   {
     label: 'Canvas',
     href: '#workspace-canvas',
-    leading: <Icon name="layout-grid" />,
+    leading: <Icon icon={iconLayoutGrid} />,
     active: active === 'canvas',
   },
 ]
@@ -211,20 +245,20 @@ const DemoSidebar = (props: {
             id: `${props.active}-settings`,
             label: 'Settings',
             href: '#app-navigation',
-            leading: <Icon name="settings" />,
+            leading: <Icon icon={iconSettings} />,
           },
           {
             id: `${props.active}-reports`,
             label: 'Reports',
             expanded: true,
-            leading: <Icon name="layout-dashboard" />,
+            leading: <Icon icon={iconLayoutDashboard} />,
             children: [
               { id: `${props.active}-sales-report`, label: 'Sales', href: '#data-table', count: 7 },
               {
                 id: `${props.active}-stock-report`,
                 label: 'Inventory',
                 href: '#metric',
-                leading: <Icon name="inbox" />,
+                leading: <Icon icon={iconInbox} />,
               },
               {
                 id: `${props.active}-report-settings`,
@@ -281,8 +315,8 @@ const DemoShell = (props: {
         : {}),
       items: [
         ...exampleApplications.items,
-        { id: 'phone', label: 'Phone', icon: 'phone', unavailableLabel: 'Coming soon' },
-        { id: 'chat', label: 'Chat', icon: 'message-circle', unavailableLabel: 'Coming soon' },
+        { id: 'phone', label: 'Phone', icon: iconPhone, unavailableLabel: 'Coming soon' },
+        { id: 'chat', label: 'Chat', icon: iconMessageCircle, unavailableLabel: 'Coming soon' },
       ],
     }}
     mode="embedded"
@@ -426,7 +460,7 @@ export const componentGroups: readonly ComponentGroup[] = [
           <ActionGroup
             label="Button variants"
             actions={[
-              <Button label="Create order" variant="primary" icon="plus" />,
+              <Button label="Create order" variant="primary" icon={iconPlus} />,
               <Button label="Save draft" variant="secondary" />,
               <Button label="More details" variant="tertiary" />,
               <Button label="Terminate" variant="secondary" tone="danger" />,
@@ -434,8 +468,8 @@ export const componentGroups: readonly ComponentGroup[] = [
               <Button label="Saving" loading />,
               <Button label="Unavailable" disabled />,
               <LinkButton label="Opening record" href="#record-page" loading />,
-              <IconButton label="Toggle theme" icon={<Icon name="moon" />} />,
-              <LinkButton label="Open record" href="#record-page" icon="package" iconOnly />,
+              <IconButton label="Toggle theme" icon={<Icon icon={iconMoon} />} />,
+              <LinkButton label="Open record" href="#record-page" icon={iconPackage} iconOnly />,
               <Button label="Collapse details" variant="tertiary" expanded controls="button-details" />,
               <Button label="A very long customer name remains available in the tooltip" truncateLabel />,
               <Button
@@ -460,9 +494,14 @@ export const componentGroups: readonly ComponentGroup[] = [
               <Button label="Compact" size="compact" />,
               <Button label="Default" />,
               <Button label="Prominent decision" size="prominent" variant="primary" />,
-              <IconButton label="Compact theme toggle" icon={<Icon name="moon" />} size="compact" />,
-              <IconButton label="Prominent theme toggle" icon={<Icon name="moon" />} size="prominent" />,
-              <LinkButton label="Open record" href="#data-table" variant="tertiary" icon="arrow-up-right" />,
+              <IconButton label="Compact theme toggle" icon={<Icon icon={iconMoon} />} size="compact" />,
+              <IconButton label="Prominent theme toggle" icon={<Icon icon={iconMoon} />} size="prominent" />,
+              <LinkButton
+                label="Open record"
+                href="#data-table"
+                variant="tertiary"
+                icon={iconArrowUpRight}
+              />,
             ]}
           />
         ),
@@ -489,13 +528,13 @@ export const componentGroups: readonly ComponentGroup[] = [
               </Text>,
               <Inline
                 items={[
-                  <Icon name="layers-3" label="Workspace" />,
-                  <Icon name="building-2" label="Company" />,
-                  <Icon name="layout-grid" label="Applications" />,
-                  <Icon name="sun" label="Light theme" />,
-                  <Icon name="moon" label="Dark theme" />,
-                  <Icon name="info" label="Information" />,
-                  <Icon name="circle-check" tone="positive" label="Complete" />,
+                  <Icon icon={iconLayers3} label="Workspace" />,
+                  <Icon icon={iconBuilding2} label="Company" />,
+                  <Icon icon={iconLayoutGrid} label="Applications" />,
+                  <Icon icon={iconSun} label="Light theme" />,
+                  <Icon icon={iconMoon} label="Dark theme" />,
+                  <Icon icon={iconInfo} label="Information" />,
+                  <Icon icon={iconCircleCheck} tone="positive" label="Complete" />,
                   <Text numeric>1,284.00</Text>,
                 ]}
               />,
@@ -622,7 +661,7 @@ export const componentGroups: readonly ComponentGroup[] = [
               <Avatar name="Nguyễn Minh Châu" size="small" />,
               <MediaLabel label="Product without an image" />,
               <MediaLabel label="Product without a photo" reserveImage />,
-              <MediaLabel label="Product without a photo" reserveImage placeholder="package" />,
+              <MediaLabel label="Product without a photo" reserveImage placeholder={iconPackage} />,
               <Avatar name="Nguyễn Minh Châu" />,
               <Avatar name="Nguyễn Minh Châu" size="large" />,
               <Code value="tenant-vn-hn-0042" context="tenant" />,
@@ -1153,7 +1192,7 @@ export const componentGroups: readonly ComponentGroup[] = [
                     detail="+12 today"
                     tone="positive"
                     change={{ label: '+12.4% vs previous 7 days', direction: 'up', tone: 'positive' }}
-                    icon={<Icon name="shopping-bag" />}
+                    icon={<Icon icon={iconShoppingBag} />}
                   />,
                   <Metric
                     label="Review queue"
@@ -1453,9 +1492,9 @@ export const componentGroups: readonly ComponentGroup[] = [
               label: 'Workspace applications',
               activeId: 'projects',
               items: [
-                { id: 'projects', label: 'Projects', icon: 'bookmark', href: '#sidebarless-projects' },
-                { id: 'reports', label: 'Reports', icon: 'file-text', href: '#sidebarless-reports' },
-                { id: 'directory', label: 'Directory', icon: 'users', unavailableLabel: 'Coming soon' },
+                { id: 'projects', label: 'Projects', icon: iconBookmark, href: '#sidebarless-projects' },
+                { id: 'reports', label: 'Reports', icon: iconFileText, href: '#sidebarless-reports' },
+                { id: 'directory', label: 'Directory', icon: iconUsers, unavailableLabel: 'Coming soon' },
               ],
             }}
             sidebar={false}
@@ -1885,16 +1924,16 @@ export const componentGroups: readonly ComponentGroup[] = [
                   {
                     label: 'Details',
                     href: '#navigation-items',
-                    leading: <Icon name="file-text" />,
+                    leading: <Icon icon={iconFileText} />,
                     active: true,
                   },
                   {
                     label: 'Variants',
                     href: '#navigation-items',
-                    leading: <Icon name="layers-3" />,
+                    leading: <Icon icon={iconLayers3} />,
                     count: 12,
                   },
-                  { label: 'Inventory', href: '#navigation-items', leading: <Icon name="package" /> },
+                  { label: 'Inventory', href: '#navigation-items', leading: <Icon icon={iconPackage} /> },
                 ]}
               />,
               <TabbedView
@@ -2786,7 +2825,7 @@ export const componentGroups: readonly ComponentGroup[] = [
               <Metric
                 label="Posted revenue with a long translated label"
                 value={row.value}
-                icon={<Icon name="info" />}
+                icon={<Icon icon={iconInfo} />}
               />
             )}
           />
@@ -2851,7 +2890,7 @@ export const componentGroups: readonly ComponentGroup[] = [
                   {
                     id: 'crm',
                     label: 'CRM',
-                    icon: <Icon name="users" />,
+                    icon: <Icon icon={iconUsers} />,
                     links: [
                       { id: 'teams', label: 'Teams and assignment', href: '#teams', current: true },
                       { id: 'process', label: 'Sales process', href: '#process' },
@@ -2861,13 +2900,13 @@ export const componentGroups: readonly ComponentGroup[] = [
                   {
                     id: 'care',
                     label: 'Customer care',
-                    icon: <Icon name="message-circle" />,
+                    icon: <Icon icon={iconMessageCircle} />,
                     links: [
                       { id: 'programs', label: 'Programs', href: '#programs' },
                       { id: 'requests', label: 'Requests and complaints', href: '#requests' },
                     ],
                   },
-                  { id: 'hidden', label: 'Not permitted', icon: <Icon name="lock" />, links: [] },
+                  { id: 'hidden', label: 'Not permitted', icon: <Icon icon={iconLock} />, links: [] },
                 ],
               },
               {
@@ -2877,7 +2916,7 @@ export const componentGroups: readonly ComponentGroup[] = [
                   {
                     id: 'users',
                     label: 'Users',
-                    icon: <Icon name="shield-check" />,
+                    icon: <Icon icon={iconShieldCheck} />,
                     links: [
                       { id: 'users', label: 'Users', href: '#users' },
                       { id: 'roles', label: 'Roles', href: '#roles' },
@@ -3002,8 +3041,8 @@ export const componentGroups: readonly ComponentGroup[] = [
                 actions={
                   <ActionGroup
                     actions={[
-                      <Button label="Answer" variant="primary" icon="phone" />,
-                      <Button label="Decline" variant="secondary" icon="phone-off" />,
+                      <Button label="Answer" variant="primary" icon={iconPhone} />,
+                      <Button label="Decline" variant="secondary" icon={iconPhoneOff} />,
                     ]}
                   />
                 }
@@ -3030,9 +3069,9 @@ export const componentGroups: readonly ComponentGroup[] = [
                 actions={
                   <ActionGroup
                     actions={[
-                      <IconButton label="Mute" icon={<Icon name="mic-off" />} pressed={false} />,
-                      <IconButton label="Hold" icon={<Icon name="pause" />} pressed={false} />,
-                      <Button label="End call" variant="destructive" icon="phone-off" />,
+                      <IconButton label="Mute" icon={<Icon icon={iconMicOff} />} pressed={false} />,
+                      <IconButton label="Hold" icon={<Icon icon={iconPause} />} pressed={false} />,
+                      <Button label="End call" variant="destructive" icon={iconPhoneOff} />,
                     ]}
                   />
                 }
@@ -3679,7 +3718,7 @@ export const componentGroups: readonly ComponentGroup[] = [
                     },
                   },
                 }).view(),
-                action: IconButton({ label: 'Remove attribute: Volume', icon: Icon({ name: 'x' }) }),
+                action: IconButton({ label: 'Remove attribute: Volume', icon: Icon({ icon: iconX }) }),
               }),
             ]}
           />

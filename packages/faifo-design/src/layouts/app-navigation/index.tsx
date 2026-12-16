@@ -1,5 +1,12 @@
 import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
+import {
+  iconChevronLeft,
+  iconChevronRight,
+  iconMenu,
+  iconSearch,
+  iconX,
+} from '../../primitives/icon/symbols.generated.ts'
 import { NavigationLayer } from './layer.tsx'
 
 export const HOOKS = [
@@ -133,7 +140,7 @@ export const NavigationHeader = (props: {
           aria-controls={props.searchId}
           aria-expanded="false"
         >
-          <Icon name="search" />
+          <Icon icon={iconSearch} />
         </button>
         <button
           type="button"
@@ -142,12 +149,12 @@ export const NavigationHeader = (props: {
           aria-controls={props.controls}
           aria-expanded="true"
         >
-          <Icon name="chevron-left" />
+          <Icon icon={iconChevronLeft} />
         </button>
       </div>
     )}
     <button data-ui="navigation-close" type="button" aria-label={props.closeLabel}>
-      <Icon name="x" size="small" />
+      <Icon icon={iconX} size="small" />
     </button>
   </header>
 )
@@ -161,7 +168,7 @@ const NavigationItemContent = (props: { item: NavigationItemData; caret?: boolea
     ) : (
       props.caret === true && (
         <span data-ui="navigation-item-leading" data-caret="true" aria-hidden="true">
-          <Icon name="chevron-right" size="small" />
+          <Icon icon={iconChevronRight} size="small" />
         </span>
       )
     )}
@@ -341,6 +348,6 @@ export const NavigationToggle = (props: { controls: string; label: string }): Te
     aria-label={props.label}
     aria-expanded="false"
   >
-    <Icon name="menu" />
+    <Icon icon={iconMenu} />
   </button>
 )

@@ -1,5 +1,6 @@
 import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
+import { iconChevronRight, iconSearch } from '../../primitives/icon/symbols.generated.ts'
 import { EmptyState } from '../../primitives/feedback/index.tsx'
 
 export const HOOKS = [
@@ -68,7 +69,7 @@ export const SettingsDirectory = (props: SettingsDirectoryProps): TemplateResult
     <div data-ui="settings-directory" id={props.id} aria-label={props.label} role="region">
       {props.search && (
         <div data-ui="settings-directory-search" role="search">
-          <Icon name="search" />
+          <Icon icon={iconSearch} />
           <input
             data-ui="settings-directory-search-input"
             type="search"
@@ -115,7 +116,7 @@ export const SettingsDirectory = (props: SettingsDirectoryProps): TemplateResult
                         aria-current={link.current ? 'page' : null}
                       >
                         <span>{link.label}</span>
-                        <Icon name="chevron-right" />
+                        <Icon icon={iconChevronRight} />
                       </a>
                     </li>
                   ))}

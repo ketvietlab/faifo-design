@@ -1,5 +1,6 @@
 import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
+import { iconX } from '../../primitives/icon/symbols.generated.ts'
 
 export const HOOKS = ['popover', 'popover-trigger', 'popover-panel', 'popover-close'] as const
 
@@ -35,7 +36,7 @@ export const Popover = (props: PopoverProps): TemplateResult => (
         tabindex="-1"
       >
         <a data-ui="popover-close" href={props.closeHref} aria-label={props.closeLabel}>
-          <Icon name="x" size="small" />
+          <Icon icon={iconX} size="small" />
         </a>
         {props.body}
       </aside>
