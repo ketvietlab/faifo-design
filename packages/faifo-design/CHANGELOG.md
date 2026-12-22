@@ -20,6 +20,9 @@ flight and shows the last answered query again, so a list no longer listens to t
 mounts the bar anew. New types: `SearchFilterApplySource`, `SearchFilterApplyContext`,
 `SearchFilterController`, `SearchFilterHandle` and `SearchFilterIslandProps`.
 
+The cause is optional in the types, so existing code compiles unchanged. With a `manager`, a cancelled or
+superseded apply now aborts its request.
+
 A filter chosen during the typing pause now sends one request with the text. It used to send a second
 one when the pause ended.
 
@@ -46,7 +49,8 @@ component around a node, so a page script no longer looks for internal `data-ui`
 ### FaifoGrid reports the cell being edited
 
 The grid API gains `editing()`; `createFaifoGrid`, `mountFaifoGrid` and `FaifoGridIsland` take
-`onEditingChange`, and the grid dispatches `faifo:grid-editing`. Grid rows carry their ID in `data-row`.
+`onEditingChange`, and the grid dispatches `faifo:grid-editing`. A closing is
+reported after the grid holds the edit. Grid rows carry their ID in `data-row`.
 
 ### Rows of a busy FaifoTable take no commands
 
@@ -54,6 +58,8 @@ While `busy` is set, or a mounted table reads its next page, the retained rows i
 Space, their controls carry `aria-disabled`, and `labels.loading` is announced. Focus, headings, tools and
 the pager keep working. A page that already announces the wait beside a busy table should drop its own
 message. While one group is read the other rows stay usable.
+The announcement is an element of its own before the table. When sorts or pages overlap, only the latest
+answer changes the rows and ends the wait.
 
 ### RecordPage keeps its header height while loading
 

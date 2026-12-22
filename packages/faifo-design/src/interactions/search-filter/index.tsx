@@ -194,8 +194,8 @@ export type SearchFilterManager = {
 export type SearchFilterNavigateDetail = {
   id: string
   href: string
-  /** What the reader did to ask for this address. */
-  source: SearchFilterApplySource
+  /** What the reader did to ask for this address. The bar always sends it. */
+  source?: SearchFilterApplySource
   signal: AbortSignal
   respondWith(result: Promise<void>): void
 }
@@ -320,10 +320,11 @@ export type SearchFilterApplyInput = Record<string, unknown> & {
 export type SearchFilterApplySource = 'typing' | 'submit' | 'filter'
 export type SearchFilterApplyContext = { source: SearchFilterApplySource }
 export type SearchFilterIntegration = {
+  /** The bar always passes `context`; it is optional so that a call written before it existed compiles. */
   apply(
     input: SearchFilterApplyInput,
     signal: AbortSignal,
-    context: SearchFilterApplyContext,
+    context?: SearchFilterApplyContext,
   ): void | Promise<void>
 }
 /** The bar as its owner drives it, beside the island lifecycle. */
@@ -356,7 +357,7 @@ class ApiError extends Error {
   }
 }
 
-const callApi = async (name: string, input: unknown): Promise<unknown> => {
+const callApi = async (name: string, input: unknown, signal?: AbortSignal): Promise<unknown> => {
   let response: Response
   try {
     response = await fetch(`/_ket/fn/${encodeURIComponent(name)}`, {
@@ -364,6 +365,7 @@ const callApi = async (name: string, input: unknown): Promise<unknown> => {
       credentials: 'same-origin',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(input),
+      signal,
     })
   } catch (caught) {
     throw new ApiError(caught instanceof Error ? caught.message : 'network error', true)
@@ -609,7 +611,7 @@ export function createSearchFilterView(
       const value = (
         integration
           ? await integration.apply(applyPayload(), request.signal, { source })
-          : await callApi(manager!.applyFunction, applyPayload())
+          : await callApi(manager!.applyFunction, applyPayload(), request.signal)
       ) as { html?: unknown; href?: unknown } | undefined
       if (version !== applyVersion) return
       const body = !integration && manager?.bodyId ? document.getElementById(manager.bodyId) : null

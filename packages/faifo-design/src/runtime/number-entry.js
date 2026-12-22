@@ -217,8 +217,9 @@ export const attachNumberEntry = (doc = document) => {
   const reset = (event) => {
     const form = /** @type {HTMLFormElement | null} */ (event.target)
     if (!form?.elements) return
-    // The event comes before the fields take their first values again.
+    // The event comes before the fields take their first values again, and before the page can cancel it.
     setTimeout(() => {
+      if (event.defaultPrevented) return
       for (const control of form.elements) {
         if (!control.matches(INHERITING)) continue
         written.delete(control)

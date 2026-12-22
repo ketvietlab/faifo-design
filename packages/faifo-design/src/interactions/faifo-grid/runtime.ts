@@ -1241,17 +1241,27 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
     root.dispatchEvent(new CustomEvent('faifo:grid-editing', { bubbles: true, detail: { cell } }))
   }
 
-  const closeEditor = (): void => {
+  /** Takes the editor away without a report. False when none was open. */
+  const removeEditor = (): boolean => {
     const current = editing
-    if (!current) return
+    if (!current) return false
     editing = null
     editorError = null
     current.choices?.close()
     current.input.remove()
     delete current.cell.dataset.editing
     delete root.dataset.editing
-    reportEditing(null)
+    return true
   }
+
+  /**
+   * Reports that the editor closed. Call it once the model holds what the close leads to: a page that waited
+   * for the edit reads the rows and `dirty()` from the report.
+   */
+  const reportClosed = (closed: boolean): void => {
+    if (closed && !editing) reportEditing(null)
+  }
+  const closeEditor = (): void => reportClosed(removeEditor())
 
   const commitEdit = (move: {
     rows?: number
@@ -1301,13 +1311,14 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
     }
     if (label && value !== null) column.learned.set(String(value), label)
     if (move.quiet) park()
-    closeEditor()
+    const closed = removeEditor()
     const before = column.read(entry.row)
     const change =
       sameValue(before, value) && text === current.original
         ? null
         : model.edit([{ id: entry.id, key: column.key, value }], 'edit').change
     changed(change)
+    reportClosed(closed)
     if (move.quiet) return true
     if (move.tab) {
       if (!tab(move.backwards === true)) focusActive()
@@ -2219,7 +2230,7 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
     },
     setReadOnly: (value) => {
       if (value === (options.readOnly === true)) return
-      closeEditor()
+      const closed = removeEditor()
       options.readOnly = value
       model.setReadOnly(value)
       editableGrid =
@@ -2230,9 +2241,10 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
       setAttr(root, 'data-editable', editableGrid ? 'true' : 'false')
       setAttr(viewport, 'aria-readonly', editableGrid ? null : 'true')
       render()
+      reportClosed(closed)
     },
     setRows: (rows) => {
-      closeEditor()
+      const closed = removeEditor()
       elsewhere = []
       model.reset(rows)
       if (active.id !== HEADER && indexOf(active.id) < 0) {
@@ -2240,16 +2252,18 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
         anchor = active
       }
       changed(null)
+      reportClosed(closed)
     },
     applyTransaction: (transaction) => {
       const editingCell = editing ? { id: editing.id, key: editing.key } : null
       const result = model.apply(transaction)
-      if (editingCell && !model.entry(editingCell.id)) closeEditor()
+      const closed = editingCell !== null && !model.entry(editingCell.id) && removeEditor()
       if (active.id !== HEADER && indexOf(active.id) < 0) {
         active = { id: HEADER, key: active.key }
         anchor = active
       }
       changed(null)
+      reportClosed(closed)
       flash(
         result.changed.filter(
           (cell) => !(editingCell && cell.id === editingCell.id && cell.key === editingCell.key),
@@ -2257,7 +2271,7 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
       )
     },
     markSaved: (rows) => {
-      closeEditor()
+      const closed = removeEditor()
       elsewhere = []
       model.markSaved(rows)
       if (active.id !== HEADER && indexOf(active.id) < 0) {
@@ -2265,9 +2279,10 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
         anchor = active
       }
       changed(null)
+      reportClosed(closed)
     },
     revert: () => {
-      closeEditor()
+      const closed = removeEditor()
       elsewhere = []
       model.revert()
       if (active.id !== HEADER && indexOf(active.id) < 0) {
@@ -2275,6 +2290,7 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
         anchor = active
       }
       changed(null)
+      reportClosed(closed)
     },
     setErrors: (errors) => {
       model.setErrors(errors)
@@ -2299,10 +2315,11 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
     },
     setBusy: (next) => {
       busy = next
-      if (busy) closeEditor()
+      const closed = busy && removeEditor()
       setAttr(root, 'aria-busy', busy ? 'true' : null)
       setAttr(root, 'data-busy', busy ? 'true' : null)
       render()
+      reportClosed(closed)
     },
     undo: () => history('undo'),
     redo: () => history('redo'),

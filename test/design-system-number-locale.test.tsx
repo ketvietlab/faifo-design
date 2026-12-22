@@ -82,6 +82,31 @@ test('a plain decimal written by the page is never read as grouping', async () =
   })
 })
 
+test('a reset the application cancels leaves the amount as it is', async () => {
+  await withPage(`<form>${price('12500')}</form>`, 'vi', async (page) => {
+    const form = page.document.querySelector('form')!
+    let keep = true
+    form.addEventListener('reset', (event) => {
+      if (keep) event.preventDefault()
+    })
+    assert.equal(posted(page), '12500')
+    form.reset()
+    await tick()
+    assert.equal(input(page).value, '12.500')
+    assert.equal(posted(page), '12500')
+    input(page).value = '9.800'
+    input(page).dispatchEvent(new Event('input', { bubbles: true }))
+    form.reset()
+    await tick()
+    assert.equal(posted(page), '9800', 'what the reader typed is still read as they wrote it')
+    keep = false
+    form.reset()
+    await tick()
+    assert.equal(input(page).value, '12.500')
+    assert.equal(posted(page), '12500')
+  })
+})
+
 test('a field added later is shown in the language of its page', async () => {
   await withPage('<form></form>', 'vi', async (page) => {
     page.document.querySelector('form')!.innerHTML = price('1800000')

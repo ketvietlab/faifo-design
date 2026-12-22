@@ -32,7 +32,7 @@ even if the view keeps the same row elements. The header checkbox reflects the v
 checked when all are selected, mixed when some are selected, and unchecked when none are selected.
 
 While the rows on screen are being replaced, pass `busy`. They dim and take no click, Enter or Space, and
-`labels.loading` is announced:
+`labels.loading` is announced from a live region that stands before the table:
 
 ```tsx
 <FaifoTable {...table} rows={page.rows} busy={page.pending} labels={{ ...labels, loading: 'Loading orders' }} />

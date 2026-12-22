@@ -3,7 +3,12 @@ import { type TestContext, test } from 'node:test'
 import { setImmediate as settle } from 'node:timers/promises'
 import { domHost, mount, renderToString } from '@faifoapp/ketjs-view'
 import { createSearchFilterView, ListChrome } from 'faifo-design'
-import type { SearchFilterApplyInput, SearchFilterConfig } from 'faifo-design'
+import type {
+  SearchFilterApplyInput,
+  SearchFilterConfig,
+  SearchFilterIntegration,
+  SearchFilterNavigateDetail,
+} from 'faifo-design'
 import { mountSearchFilter } from 'faifo-design/html'
 import { searchFilterDemoConfig } from '../packages/faifo-design/src/interactions/search-filter/demo.ts'
 import { openPage } from './helpers/browser.ts'
@@ -186,6 +191,64 @@ test('a standalone mount passes the cause on and can cancel', async (t) => {
   assert.deepEqual(causes, ['submit'])
   handle.destroy()
   assert.equal(handle.cancel(), false)
+})
+
+test('cancel, and a newer request, abort the call to the manager', async (t) => {
+  const page = openPage()
+  const signals: (AbortSignal | null | undefined)[] = []
+  t.mock.method(globalThis, 'fetch', (_url: string, init?: RequestInit) => {
+    signals.push(init?.signal)
+    return new Promise<Response>((_resolve, reject) =>
+      init?.signal?.addEventListener('abort', () => reject(new Error('aborted'))),
+    )
+  })
+  const view = createSearchFilterView({
+    id: 'orders',
+    config: { ...config, applyOnInput: false, manager: { applyFunction: 'orders.apply' } },
+  } as never)
+  const host = page.document.createElement('div')
+  page.document.body.append(host)
+  const shown = mount(domHost(page.document), host as never, view.view)
+  t.after(() => {
+    shown.dispose()
+    view.dispose?.()
+    page.restore()
+  })
+  const choose = () =>
+    [...host.querySelectorAll<HTMLElement>('[data-ui="menu-item"]')]
+      .find((item) => item.textContent?.trim() === 'Open')!
+      .click()
+  choose()
+  await settle()
+  assert.equal(signals[0]?.aborted, false)
+  choose()
+  await settle()
+  assert.deepEqual(
+    signals.map((signal) => signal?.aborted),
+    [true, false],
+  )
+  assert.equal(view.cancel(), true)
+  await settle()
+  assert.equal(signals[1]?.aborted, true)
+  assert.equal(host.querySelector('[role="alert"]'), null, 'a call the bar gave up is no failure')
+})
+
+test('code written for 0.7.1 still compiles: the cause is an addition', () => {
+  // The type check covers this file; these are the calls an application made before the cause existed.
+  const detail: SearchFilterNavigateDetail = {
+    id: 'orders',
+    href: '/orders',
+    signal: new AbortController().signal,
+    respondWith() {},
+  }
+  let calls = 0
+  const integration: SearchFilterIntegration = {
+    apply() {
+      calls++
+    },
+  }
+  void integration.apply({} as SearchFilterApplyInput, detail.signal)
+  assert.equal(calls, 1)
 })
 
 test('ListChrome posts every value of a hidden field, in search and in sort', () => {

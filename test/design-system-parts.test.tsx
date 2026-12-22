@@ -202,3 +202,44 @@ test('a grid reports the cell being edited, and gridParts maps any node to its c
     grid.destroy()
   })
 })
+
+test('a closed editor is reported once the grid holds what was typed', async () => {
+  await onPage('<div id="host"></div>', ({ document }) => {
+    type Line = { id: string; name: string }
+    const seen: unknown[] = []
+    const grid = createFaifoGrid<Line>(document.getElementById('host')!, {
+      label: 'Lines',
+      rowId: (row: Line) => row.id,
+      columns: [{ key: 'name', label: 'Name', type: 'text', editable: true }],
+      rows: [
+        { id: 'l1', name: 'Tea' },
+        { id: 'l2', name: 'Rice' },
+      ],
+      onEditingChange: (cell: FaifoGridCell | null) => {
+        if (!cell)
+          seen.push({ open: grid.editing(), dirty: grid.dirty(), names: grid.rows().map((row) => row.name) })
+      },
+    } as never)
+    const edit = (text: string) => {
+      grid.focusCell('l1', 'name')
+      const key = (name: string) =>
+        document.activeElement!.dispatchEvent(
+          new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }),
+        )
+      key('F2')
+      ;(document.activeElement as HTMLInputElement).value = text
+      return key
+    }
+    edit('Green tea')('Enter')
+    assert.deepEqual(seen, [{ open: null, dirty: true, names: ['Green tea', 'Rice'] }])
+
+    edit('Black tea')
+    grid.setRows([{ id: 'l1', name: 'Coffee' }])
+    assert.deepEqual(seen.slice(1), [{ open: null, dirty: false, names: ['Coffee'] }])
+
+    edit('Cocoa')
+    grid.revert()
+    assert.deepEqual(seen.slice(2), [{ open: null, dirty: false, names: ['Coffee'] }])
+    grid.destroy()
+  })
+})

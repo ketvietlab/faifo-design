@@ -612,7 +612,9 @@ this way; an existing server-rendered list moves to it when it is next changed.
   the pager keep working, so a reader can ask for something else. The runtime
   (`attachDesignSystemInteractions`) stops the event on `window` in the capture phase, before
   the page's own row handlers; a mounted `faifoTable` guards its rows without it, and reading
-  one group leaves the other rows usable. `labels.loading` is announced through a live region;
+  one group leaves the other rows usable. When reads overlap, only the latest one
+  changes the rows and ends the wait. `labels.loading` is announced through a live region that
+  stands before the table, outside its `aria-busy`;
   pass `busy={false}` rather than leaving it out while nothing is pending, so that region is on
   the page before its text changes.
   A client presenter may pass `selectionState: { ids, anchor?, onChange }` to keep
@@ -767,7 +769,8 @@ such a grid too, one row per variant.
   `{id, key, changed}`, or `null`; `changed` says its text differs from the value it opened with.
   That text is in neither `changes()` nor `dirty()` until the reader leaves the cell, so a page
   that is about to replace rows or close a dialog asks both. `onEditingChange(cell)` reports each
-  opening and, with `null`, each closing; it is also an option of `mountFaifoGrid` and
+  opening and, with `null`, each closing. A closing is reported once the grid holds the result, so
+  `rows()`, `changes()` and `dirty()` include the edit. It is also an option of `mountFaifoGrid` and
   `FaifoGridIsland`. For a grid drawn by the KetJS island the same news is the bubbling
   `faifo:grid-editing` event, `detail.cell`.
 - **Values.** Text, number, money, percent, date, select, combobox and checkbox columns read what
@@ -1989,7 +1992,8 @@ A list that also switches views (table/cards) or links to its saved filter puts 
 
 A list that keeps its query in the URL treats typing and a choice differently: typing replaces the
 history entry its first pause added, Enter and a filter add one. `SearchFilterIntegration.apply`
-receives the cause as its third argument, `{ source }`:
+receives the cause as its third argument, `{ source }`. The bar always passes it; the type marks it
+optional, so code written before it existed still compiles:
 
 | `source` | The reader |
 | --- | --- |
@@ -2002,7 +2006,8 @@ request that failed. The `faifo:search-filter-navigate` event carries the same `
 
 `createSearchFilterView` returns the island controller with two more methods. `pending()` says whether
 typed text waits for its pause or a request for its answer. `cancel()` drops both, aborts the
-request's signal and shows the last answered query, chips and rules again, without mounting the bar anew.
+request's signal (with a `manager`, the call to its `applyFunction`) and shows the last answered query,
+chips and rules again, without mounting the bar anew.
 A list calls it when the reader moves on by a link or through history:
 
 ```ts
@@ -2010,9 +2015,9 @@ A list calls it when the reader moves on by a link or through history:
 const bar = createSearchFilterView(
   { id: 'orders-filter', config },
   {
-    apply: async (input, signal, { source }) => {
+    apply: async (input, signal, context) => {
       const next = await addressOf(input, signal)
-      if (!signal.aborted) go(next, source === 'typing' ? 'replace' : 'push')
+      if (!signal.aborted) go(next, context?.source === 'typing' ? 'replace' : 'push')
     },
   },
 )
