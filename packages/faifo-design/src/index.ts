@@ -116,7 +116,10 @@ export type {
   SearchFavorite,
   SearchFilterCustomRule,
   SearchFilterConfig,
+  SearchFilterApplyContext,
   SearchFilterApplyInput,
+  SearchFilterApplySource,
+  SearchFilterController,
   SearchFilterIntegration,
   SearchFilterNavigateDetail,
   SearchFilterFieldType,
@@ -150,6 +153,7 @@ export {
 export type {
   FaifoGridApi,
   FaifoGridCell,
+  FaifoGridEditing,
   FaifoGridChangeEvent,
   FaifoGridChanges,
   FaifoGridColumn,
@@ -182,6 +186,14 @@ export {
 } from './runtime/row-anchor.js'
 // A form that posts with fetch shows the server's message on the Field, as Field's `error` renders it.
 export { clearFieldError, showFieldError } from './runtime/field-error.js'
+export {
+  comboboxParts,
+  fieldParts,
+  gridParts,
+  invalidFields,
+  tableRowParts,
+} from './runtime/parts.js'
+export type { ComboboxParts, FieldParts, GridParts, TableRowParts } from './runtime/parts.js'
 export { formatLocaleNumber, numberControlValue, parseLocaleNumber } from './runtime/number-entry.js'
 export { ContextButton } from './interactions/context-button/index.tsx'
 export type { ContextButtonProps } from './interactions/context-button/index.tsx'
@@ -376,6 +388,7 @@ export type {
   ListChromeProps,
   ListFacet,
   ListFiltersToggle,
+  ListHiddenFields,
   ListSearch,
   ListSort,
   ListSortChoice,
@@ -387,7 +400,11 @@ export type { ListPageProps } from './patterns/list-page/index.tsx'
 export { FormPage } from './patterns/form-page/index.tsx'
 export type { FormPageProps, FormPageSlots } from './patterns/form-page/index.tsx'
 export { RecordPage } from './patterns/record-page/index.tsx'
-export type { RecordPageProps, RecordPageSlots } from './patterns/record-page/index.tsx'
+export type {
+  RecordPageLoadingSlot,
+  RecordPageProps,
+  RecordPageSlots,
+} from './patterns/record-page/index.tsx'
 export { WorkspacePage } from './patterns/workspace-page/index.tsx'
 export type { WorkspacePageProps } from './patterns/workspace-page/index.tsx'
 export { DashboardPage } from './patterns/dashboard-page/index.tsx'

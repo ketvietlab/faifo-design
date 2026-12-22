@@ -136,6 +136,8 @@ export const OWNERS: Readonly<Record<string, string[]>> = Object.freeze(
 
 export { auditLayoutCss, designSystemHookRestyles } from './layout-audit.ts'
 export type { HookRestyle, LayoutRule, LayoutViolation } from './layout-audit.ts'
+export { auditMoneyFields } from './money-audit.ts'
+export type { MoneyFieldIssue } from './money-audit.ts'
 export {
   formatHookBaselineGrowth,
   formatHookRatchet,

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { setImmediate } from 'node:timers/promises'
 import { JSDOM } from 'jsdom'
-import { act, createElement, type ReactElement, StrictMode } from 'react'
+import { act, createElement, createRef, type ReactElement, StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { componentRegistry, reactIslandRegistry } from '../packages/faifo-design/src/catalogue/registry.ts'
@@ -20,6 +20,7 @@ import {
   RelationSelectIsland,
   type RelationSelectMountProps,
   SearchFilterIsland,
+  type SearchFilterIslandProps,
 } from '../packages/faifo-design/src/react/islands.ts'
 
 const { manager: _tableManager, ...tableConfig } = faifoTableDemoConfig
@@ -362,3 +363,38 @@ for (const [name, fixture] of Object.entries(fixtures)) {
     }
   })
 }
+
+test('SearchFilterIsland gives its ref the bar it mounted, to drop text that waits', async () => {
+  const { window } = new JSDOM('<div id="root"></div>', { pretendToBeVisual: true })
+  const restore = installGlobals(window)
+  const container = get(window.document.body, '#root')
+  const root = createRoot(container)
+  const bar =
+    createRef<NonNullable<Exclude<SearchFilterIslandProps['ref'], (...args: never) => unknown>>['current']>()
+  const applied: unknown[] = []
+  try {
+    await act(() =>
+      root.render(
+        createElement(SearchFilterIsland, {
+          id: 'orders',
+          config: { ...searchConfig, applyOnInput: true, query: 'tea' },
+          onApply: (...asked) => void applied.push(asked),
+          ref: bar,
+        }),
+      ),
+    )
+    const field = get<HTMLInputElement>(container, '[data-ui="search-filter-input"]')
+    field.value = 'green'
+    field.dispatchEvent(new window.Event('input', { bubbles: true }))
+    assert.equal(bar.current?.pending(), true)
+    assert.equal(bar.current?.cancel(), true)
+    assert.equal(field.value, 'tea')
+    assert.equal(bar.current?.pending(), false)
+    assert.equal(applied.length, 0)
+  } finally {
+    await act(() => root.unmount())
+    assert.equal(bar.current, null)
+    restore()
+    window.close()
+  }
+})

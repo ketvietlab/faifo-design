@@ -1,3 +1,4 @@
+import { guardBusyRows } from '../../runtime/busy-table.js'
 import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 import {
@@ -205,7 +206,11 @@ export type FaifoTableServerProps<Row> = {
   rowEmphasis?: (row: Row) => FaifoTableRowEmphasis | null
   /** The id of the row the reader came back to from its record page (see `rowAnchorHref`). */
   currentRow?: string | null
-  /** A delayed collection refresh dims retained rows; the collection owns its announcement. */
+  /**
+   * The rows on screen are being replaced: they dim and take no click, Enter or Space, their controls
+   * read as unavailable, and `labels.loading` is announced. Pass `false` while nothing is pending, so
+   * the announcement's live region is on the page before the wait begins.
+   */
   busy?: boolean
   /** Initial read: non-interactive placeholders with the table's column/selection geometry. */
   loading?: { rows: number; lines?: Readonly<Record<string, 1 | 2>> }
@@ -438,6 +443,8 @@ export function createFaifoTableView(
   const openGroups = signal<Set<string>>(new Set(initialOpen(config.groups ?? [])))
   const selectedIds = signal<Set<string>>(new Set())
   const loading = signal(false)
+  // The rows on screen are being replaced. Reading one group leaves the other rows current.
+  const stale = signal(false)
   const error = signal('')
 
   const isGrouped = (): boolean => groupBy().length > 0
@@ -519,9 +526,18 @@ export function createFaifoTableView(
     setSelected(next, null)
   }
 
+  // Reads overlap when the reader sorts or pages again before an answer. Only the latest read of the rows, or
+  // of one group, may show its answer or its failure and end the wait.
+  let latestRead = 0
+  let flatRead = 0
+  const groupReads = new Map<string, number>()
+
   const fetchFlat = async (): Promise<void> => {
     if (!manager.listFunction) return
+    const read = ++latestRead
+    flatRead = read
     loading.set(true)
+    stale.set(true)
     error.set('')
     try {
       // `limit`/`offset`, not `page`/`pageSize` — the same pagination shape
@@ -538,11 +554,15 @@ export function createFaifoTableView(
       // same one `total` already holds from the initial config — recounting
       // on every click would just repeat the same expensive query for free.
       const listValue = await callApi(manager.listFunction, input)
+      if (read !== flatRead) return
       rows.set(Array.isArray(listValue) ? (listValue as FaifoTableRow[]) : [])
     } catch {
-      error.set(labels.loadError)
+      if (read === flatRead) error.set(labels.loadError)
     } finally {
-      loading.set(false)
+      if (read === flatRead) {
+        loading.set(false)
+        stale.set(false)
+      }
     }
   }
 
@@ -580,6 +600,9 @@ export function createFaifoTableView(
   const fetchGroupLevel = async (path: readonly string[]): Promise<void> => {
     const depth = path.length
     const keys = groupBy()
+    const key = pathKey(path)
+    const read = ++latestRead
+    groupReads.set(key, read)
     loading.set(true)
     error.set('')
     try {
@@ -595,6 +618,7 @@ export function createFaifoTableView(
           limit: pageSize,
           offset,
         })) as unknown
+        if (groupReads.get(key) !== read) return
         groups.set(
           updateNodeAt(groups(), path, (node) => ({
             ...node,
@@ -609,6 +633,7 @@ export function createFaifoTableView(
           groupBy: keys,
           path,
         })) as Array<{ id: string; label: string; count: number }>
+        if (groupReads.get(key) !== read) return
         groups.set(
           updateNodeAt(groups(), path, (node) => ({
             ...node,
@@ -621,9 +646,12 @@ export function createFaifoTableView(
         )
       }
     } catch {
-      error.set(labels.loadError)
+      if (groupReads.get(key) === read) error.set(labels.loadError)
     } finally {
-      loading.set(false)
+      if (groupReads.get(key) === read) {
+        groupReads.delete(key)
+        loading.set(groupReads.size > 0)
+      }
     }
   }
 
@@ -702,6 +730,9 @@ export function createFaifoTableView(
     }
   }
 
+  const waiting = (): boolean => stale() || server?.busy === true
+  const unavailable = (): 'true' | null => (waiting() ? 'true' : null)
+
   const isCurrent = (row: FaifoTableRow): boolean =>
     server?.currentRow != null && server.currentRow === idOf(row)
 
@@ -759,6 +790,7 @@ export function createFaifoTableView(
             autocomplete="off"
             checked={state === 'all'}
             aria-checked={state === 'mixed' ? 'mixed' : undefined}
+            aria-disabled={unavailable()}
             aria-label={labels.selectAll}
             onChange={(event: Event) => {
               watchSelection(event)
@@ -800,6 +832,7 @@ export function createFaifoTableView(
               value={server ? '1' : undefined}
               form={server ? config.selection.formId : undefined}
               checked={isSelected(row)}
+              aria-disabled={unavailable()}
               aria-label={`${labels.selectRow}: ${rowNameOf(row)}`}
               onClick={(event: Event) => {
                 watchSelection(event)
@@ -829,6 +862,7 @@ export function createFaifoTableView(
                 data-primary="true"
                 href={server?.rowHref?.(row) ?? rowHrefFor(row)}
                 aria-current={isCurrent(row) ? 'true' : null}
+                aria-disabled={unavailable()}
               >
                 {renderCell(row, column.format)}
               </a>
@@ -856,7 +890,12 @@ export function createFaifoTableView(
         <tr data-ui="ft-group-row" data-depth={String(depth)}>
           <td data-ui="ft-group-cell" colSpan={String(groupSpan())}>
             {node.href ? (
-              <a data-ui="ft-group-toggle" href={node.href} aria-expanded={String(open)}>
+              <a
+                data-ui="ft-group-toggle"
+                href={node.href}
+                aria-expanded={String(open)}
+                aria-disabled={unavailable()}
+              >
                 <span data-ui="ft-group-indent" style={`--kt-group-depth: ${depth}`} aria-hidden="true" />
                 <Icon icon={open ? iconChevronDown : iconChevronRight} size="small" />
                 <span>{node.label}</span>
@@ -867,6 +906,7 @@ export function createFaifoTableView(
                 data-ui="ft-group-toggle"
                 type="button"
                 aria-expanded={String(open)}
+                aria-disabled={unavailable()}
                 onClick={() => toggleGroup(path)}
               >
                 <span data-ui="ft-group-indent" style={`--kt-group-depth: ${depth}`} aria-hidden="true" />
@@ -1045,88 +1085,97 @@ export function createFaifoTableView(
   return {
     view: () =>
       syncAfterRender(
-        <div
-          data-ui="faifo-table"
-          data-server={server ? 'true' : null}
-          data-responsive={server?.responsive}
-          data-has-sort={
-            columns.some((column) => column.sortHref || (column.sortable && !isGrouped())) ? 'true' : null
-          }
-          data-gutter={server?.gutter}
-          data-layout={fixedColumns ? 'fixed' : null}
-          style={
-            fixedColumns
-              ? `--kt-column-units: ${columnUnits}; --kt-selection-width: ${selectionRem}rem`
-              : undefined
-          }
-          data-busy={loading() || server?.busy ? 'true' : null}
-          aria-busy={server?.loading || server?.busy ? 'true' : null}
-          data-loading={server?.loading ? 'true' : null}
-        >
-          {server?.tools !== undefined && <div data-ui="ft-tools">{server.tools}</div>}
-          {error() ? (
-            <Notice
-              tone="danger"
-              title={labels.loadError}
-              message={error()}
-              actions={
-                <button type="button" onClick={() => void (isGrouped() ? undefined : fetchFlat())}>
-                  {labels.retry}
-                </button>
-              }
-            />
-          ) : null}
-          {persistedInputs()}
-          {(isGrouped() ? groups().length === 0 : rows().length === 0) ? (
-            <EmptyState title={labels.empty} message={labels.emptyHint} />
-          ) : (
-            <div
-              data-ui="ft-scroll"
-              data-bounded={server?.maxBlockSize ? 'true' : null}
-              style={server?.maxBlockSize ? `max-block-size: ${server.maxBlockSize}` : undefined}
-              tabindex="0"
-              role="region"
-              aria-label={labels.region ?? 'Results'}
-            >
-              <table data-ui="ft-grid">
-                {server?.caption && <caption data-ui="ft-caption">{server.caption}</caption>}
-                {fixedColumns ? (
-                  <colgroup data-ui="ft-colgroup">
-                    {config.selection ? <col data-ui="ft-select-col" /> : null}
-                    {columns.map((column) => {
-                      // Plain percentages: table layout treats a width that mixes a percentage with
-                      // a length as auto, which shares the width equally. The browser fits these
-                      // shares beside the fixed selection column.
-                      const share = (columnWeight(column) / columnUnits) * 100
-                      return <col data-col={column.key} style={`width: ${share}%`} />
-                    })}
-                  </colgroup>
-                ) : null}
-                <thead>
-                  <tr>
-                    {config.selection ? selectAllView() : null}
-                    {each(columns, (column) => column.key, columnHeader)}
-                  </tr>
-                </thead>
-                <tbody>
-                  {isGrouped()
-                    ? each(
-                        groups(),
-                        (node) => node.id,
-                        (node) => groupRowView(node, [node.id], 0),
-                      )
-                    : each(rows(), idOf, tableRow)}
-                </tbody>
-              </table>
-            </div>
+        <>
+          {/* Assistive technology may hold back what changes inside a busy region, so this stays outside it. */}
+          {(standalone || manager.listFunction || server?.busy !== undefined) && (
+            <span data-ui="visually-hidden" role="status">
+              {waiting() ? labels.loading : ''}
+            </span>
           )}
-          {!isGrouped() && (config.pager || (!standalone && config.pager !== false)) ? pagerView() : null}
-        </div>,
+          <div
+            data-ui="faifo-table"
+            data-server={server ? 'true' : null}
+            data-responsive={server?.responsive}
+            data-has-sort={
+              columns.some((column) => column.sortHref || (column.sortable && !isGrouped())) ? 'true' : null
+            }
+            data-gutter={server?.gutter}
+            data-layout={fixedColumns ? 'fixed' : null}
+            style={
+              fixedColumns
+                ? `--kt-column-units: ${columnUnits}; --kt-selection-width: ${selectionRem}rem`
+                : undefined
+            }
+            data-busy={loading() || server?.busy ? 'true' : null}
+            aria-busy={server?.loading || waiting() ? 'true' : null}
+            data-loading={server?.loading ? 'true' : null}
+          >
+            {server?.tools !== undefined && <div data-ui="ft-tools">{server.tools}</div>}
+            {error() ? (
+              <Notice
+                tone="danger"
+                title={labels.loadError}
+                message={error()}
+                actions={
+                  <button type="button" onClick={() => void (isGrouped() ? undefined : fetchFlat())}>
+                    {labels.retry}
+                  </button>
+                }
+              />
+            ) : null}
+            {persistedInputs()}
+            {(isGrouped() ? groups().length === 0 : rows().length === 0) ? (
+              <EmptyState title={labels.empty} message={labels.emptyHint} />
+            ) : (
+              <div
+                data-ui="ft-scroll"
+                data-bounded={server?.maxBlockSize ? 'true' : null}
+                style={server?.maxBlockSize ? `max-block-size: ${server.maxBlockSize}` : undefined}
+                tabindex="0"
+                role="region"
+                aria-label={labels.region ?? 'Results'}
+              >
+                <table data-ui="ft-grid">
+                  {server?.caption && <caption data-ui="ft-caption">{server.caption}</caption>}
+                  {fixedColumns ? (
+                    <colgroup data-ui="ft-colgroup">
+                      {config.selection ? <col data-ui="ft-select-col" /> : null}
+                      {columns.map((column) => {
+                        // Plain percentages: table layout treats a width that mixes a percentage with
+                        // a length as auto, which shares the width equally. The browser fits these
+                        // shares beside the fixed selection column.
+                        const share = (columnWeight(column) / columnUnits) * 100
+                        return <col data-col={column.key} style={`width: ${share}%`} />
+                      })}
+                    </colgroup>
+                  ) : null}
+                  <thead>
+                    <tr>
+                      {config.selection ? selectAllView() : null}
+                      {each(columns, (column) => column.key, columnHeader)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {isGrouped()
+                      ? each(
+                          groups(),
+                          (node) => node.id,
+                          (node) => groupRowView(node, [node.id], 0),
+                        )
+                      : each(rows(), idOf, tableRow)}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {!isGrouped() && (config.pager || (!standalone && config.pager !== false)) ? pagerView() : null}
+          </div>
+        </>,
         Boolean(config.selection && server?.selectionState),
       ),
     mount: ({ root, lifetime }) => {
       const stop = effect(() => syncSelectionBoxes(root as unknown as HTMLElement))
       lifetime.addEventListener('abort', stop, { once: true })
+      guardBusyRows(root as unknown as HTMLElement, lifetime)
       // "Clear selection" in the bulk bar is a command addressed to the form this
       // table selects into. Clearing the signal re-renders every checkbox, and a
       // bubbling change tells the page's selection runtime to recount.
@@ -1153,6 +1202,7 @@ export function createFaifoTableView(
     },
     dispose: () => {
       loading.set(false)
+      stale.set(false)
     },
   }
 }

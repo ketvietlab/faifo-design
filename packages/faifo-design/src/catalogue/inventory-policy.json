@@ -377,6 +377,13 @@
       "wave": 4,
       "gapTask": "DS-019"
     },
+    "./runtime/parts.js": {
+      "owner": "Data operations",
+      "maturity": "stable",
+      "decision": "build",
+      "wave": 5,
+      "gapTask": "DS-049"
+    },
     "./runtime/number-entry.js": {
       "owner": "Forms",
       "maturity": "stable",

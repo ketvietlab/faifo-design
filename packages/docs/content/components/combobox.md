@@ -17,3 +17,16 @@ are controlled by the URL or by application state.
 - Use it when a `Select` would be too long to scan.
 - The options are data the application provides. For records fetched from a server as the reader
   types, use `RelationPicker`.
+
+## From a page script
+
+`comboboxParts` finds the control around a node, for `Combobox` and `RelationSelect` alike:
+
+```ts
+import { comboboxParts } from 'faifo-design'
+
+form.addEventListener('keydown', (event) => {
+  // Enter belongs to the open list, not to the form.
+  if (event.key === 'Enter' && comboboxParts(event.target)?.open) event.stopPropagation()
+})
+```

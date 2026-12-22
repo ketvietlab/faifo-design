@@ -194,6 +194,8 @@ export type SearchFilterManager = {
 export type SearchFilterNavigateDetail = {
   id: string
   href: string
+  /** What the reader did to ask for this address. The bar always sends it. */
+  source?: SearchFilterApplySource
   signal: AbortSignal
   respondWith(result: Promise<void>): void
 }
@@ -309,13 +311,36 @@ export type SearchFilterApplyInput = Record<string, unknown> & {
   favoriteId: string | null
   customFilters: Omit<SearchFilterCustomRule, 'label'>[]
 }
+/**
+ * What made the bar ask. `typing`: the pause after typed text (`applyOnInput`). `submit`: the reader sent
+ * the text, with Enter or by choosing the plain search suggestion. `filter`: a filter, rule, grouping or
+ * saved search was chosen, moved or removed; text typed before it goes with it. A retry keeps the cause of
+ * the request it repeats.
+ */
+export type SearchFilterApplySource = 'typing' | 'submit' | 'filter'
+export type SearchFilterApplyContext = { source: SearchFilterApplySource }
 export type SearchFilterIntegration = {
-  apply(input: SearchFilterApplyInput, signal: AbortSignal): void | Promise<void>
+  /** The bar always passes `context`; it is optional so that a call written before it existed compiles. */
+  apply(
+    input: SearchFilterApplyInput,
+    signal: AbortSignal,
+    context?: SearchFilterApplyContext,
+  ): void | Promise<void>
+}
+/** The bar as its owner drives it, beside the island lifecycle. */
+export type SearchFilterController = IslandController & {
+  /** Whether typed text waits for its pause, or a request waits for its answer. */
+  pending(): boolean
+  /**
+   * Drops the text waiting for its pause and the request waiting for its answer, whose signal aborts, and
+   * shows the last answered query, chips and rules again. The bar stays mounted. False when nothing waited.
+   */
+  cancel(): boolean
 }
 type ApiPayload = { ok?: boolean; value?: unknown; message?: unknown; errors?: Array<{ message?: unknown }> }
 type CustomFilterRule = { field: string; operator: SearchFilterOperator; value: string }
-type Draft = { facets: SearchFacet[]; rules: Record<string, CustomFilterRule> }
-type RetryDraft = Draft & { consumed: string }
+type Draft = { facets: SearchFacet[]; rules: Record<string, CustomFilterRule>; query: string }
+type RetryDraft = Omit<Draft, 'query'> & { consumed: string; source: SearchFilterApplySource }
 
 const string = (value: unknown): string => (value == null ? '' : String(value))
 
@@ -332,7 +357,7 @@ class ApiError extends Error {
   }
 }
 
-const callApi = async (name: string, input: unknown): Promise<unknown> => {
+const callApi = async (name: string, input: unknown, signal?: AbortSignal): Promise<unknown> => {
   let response: Response
   try {
     response = await fetch(`/_ket/fn/${encodeURIComponent(name)}`, {
@@ -340,6 +365,7 @@ const callApi = async (name: string, input: unknown): Promise<unknown> => {
       credentials: 'same-origin',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(input),
+      signal,
     })
   } catch (caught) {
     throw new ApiError(caught instanceof Error ? caught.message : 'network error', true)
@@ -364,7 +390,7 @@ export function createSearchFilterView(
   props: SearchFilterIslandProps,
   integration?: SearchFilterIntegration,
   { standalone = false } = {},
-): IslandController {
+): SearchFilterController {
   let { config } = props
   const expanded = config.presentation === 'expanded'
   const labels = {
@@ -493,7 +519,7 @@ export function createSearchFilterView(
   // What the rendered list actually shows. Chips change before the request goes
   // out, so a request that fails must put them back here rather than leave a
   // filter on screen that never applied.
-  let settled: Draft = { facets: facets(), rules: customFilterRules() }
+  let settled: Draft = { facets: facets(), rules: customFilterRules(), query: query() }
   const retryDraft = signal<RetryDraft | null>(null)
   let mountedRoot: IslandElement | null = null
 
@@ -544,13 +570,27 @@ export function createSearchFilterView(
 
   let applyVersion = 0
   let navigationRequest: AbortController | null = null
+  /** The request whose answer the bar still waits for. */
+  let waiting: AbortController | null = null
+  let typing: ReturnType<typeof setTimeout> | undefined
+  const stopTyping = (): void => {
+    clearTimeout(typing)
+    typing = undefined
+  }
+  const dropRequest = (): void => {
+    applyVersion++
+    waiting = null
+    navigationRequest?.abort()
+  }
   let startingNavigation = false
   let reconcilingNavigation: AbortController | null = null
   /**
    * Sends the current facets. `consumed` is text the triggering action moved
    * out of the search field into a chip; a failed request hands it back.
    */
-  const apply = async (consumed = ''): Promise<void> => {
+  const apply = async (source: SearchFilterApplySource, consumed = ''): Promise<void> => {
+    // This request carries the text in the field, so its pause has nothing left to send.
+    stopTyping()
     const restoreOpener =
       expanded && menuOpen() && menuOpener?.closest('details')?.contains(document.activeElement)
         ? menuOpener
@@ -562,15 +602,16 @@ export function createSearchFilterView(
     navigationRequest?.abort()
     const request = new AbortController()
     navigationRequest = request
-    const attempted: Draft = { facets: facets(), rules: customFilterRules() }
+    waiting = request
+    const attempted: Draft = { facets: facets(), rules: customFilterRules(), query: query() }
     pending.set(true)
     error.set('')
     retryDraft.set(null)
     try {
       const value = (
         integration
-          ? await integration.apply(applyPayload(), request.signal)
-          : await callApi(manager!.applyFunction, applyPayload())
+          ? await integration.apply(applyPayload(), request.signal, { source })
+          : await callApi(manager!.applyFunction, applyPayload(), request.signal)
       ) as { html?: unknown; href?: unknown } | undefined
       if (version !== applyVersion) return
       const body = !integration && manager?.bodyId ? document.getElementById(manager.bodyId) : null
@@ -582,6 +623,7 @@ export function createSearchFilterView(
         const detail: SearchFilterNavigateDetail = {
           id: props.id,
           href: value.href,
+          source,
           signal: request.signal,
           respondWith: (result) => {
             navigation = result
@@ -610,12 +652,15 @@ export function createSearchFilterView(
       customFilterRules.set(settled.rules)
       if (consumed && !query()) setQuery(consumed)
       if (caught instanceof Error && 'retryable' in caught && caught.retryable === true)
-        retryDraft.set({ ...attempted, consumed })
+        retryDraft.set({ facets: attempted.facets, rules: attempted.rules, consumed, source })
       if (caught instanceof Error && caught.name === 'AbortError') return
       // The server's message is an English diagnostic, not copy for the reader.
       error.set(labels.applyError)
     } finally {
-      if (version === applyVersion) pending.set(false)
+      if (version === applyVersion) {
+        waiting = null
+        pending.set(false)
+      }
     }
   }
 
@@ -626,7 +671,7 @@ export function createSearchFilterView(
     facets.set(draft.facets)
     customFilterRules.set(draft.rules)
     if (draft.consumed && query() === draft.consumed) setQuery('')
-    void apply(draft.consumed)
+    void apply(draft.source, draft.consumed)
   }
 
   const clearFavorite = (): void => {
@@ -641,7 +686,7 @@ export function createSearchFilterView(
       delete next[facet.id]
       customFilterRules.set(next)
     }
-    void apply()
+    void apply('filter')
   }
 
   const toggleFilter = (option: SearchFilterOption): void => {
@@ -651,7 +696,7 @@ export function createSearchFilterView(
       return
     }
     facets.set([...facets(), { id: option.id, type: 'filter', label: option.label }])
-    void apply()
+    void apply('filter')
   }
 
   const toggleGroupBy = (option: SearchGroupByOption): void => {
@@ -662,13 +707,13 @@ export function createSearchFilterView(
       return
     }
     facets.set([...facets(), { id: option.id, type: 'groupBy', label: option.label }])
-    void apply()
+    void apply('filter')
   }
 
   const clearFilters = (): void => {
     facets.set(facets().filter((facet) => facet.type === 'field' || facet.type === 'groupBy'))
     customFilterRules.set({})
-    void apply()
+    void apply('filter')
   }
   const selectedField = (): CustomFilterField | undefined =>
     config.customFilterFields.find((entry) => entry.value === customFilterField())
@@ -714,16 +759,13 @@ export function createSearchFilterView(
     customFilterOperator.set('')
     customFilterValue.set('')
     customFilterEnd.set('')
-    void apply()
+    void apply('filter')
   }
 
-  let typing: ReturnType<typeof setTimeout> | undefined
-  const applyTyped = (): void => {
-    clearTimeout(typing)
-    typing = undefined
+  const applyTyped = (source: 'typing' | 'submit'): void => {
     clearFavorite()
     suggestionsOpen.set(false)
-    void apply()
+    void apply(source)
   }
 
   const handleSearchInput = (event: Event): void => {
@@ -731,7 +773,7 @@ export function createSearchFilterView(
     query.set(event.currentTarget.value)
     if (config.applyOnInput) {
       clearTimeout(typing)
-      typing = setTimeout(applyTyped, 250)
+      typing = setTimeout(applyTyped, 250, 'typing')
       return
     }
     suggestionsOpen.set(event.currentTarget.value.trim() !== '')
@@ -744,7 +786,7 @@ export function createSearchFilterView(
         clearFavorite()
         facets.set(facets().filter((facet) => facet.type !== 'field'))
         suggestionsOpen.set(false)
-        void apply()
+        void apply('submit')
       }
       return
     }
@@ -755,7 +797,7 @@ export function createSearchFilterView(
     ])
     setQuery('')
     suggestionsOpen.set(false)
-    void apply(value)
+    void apply('submit', value)
   }
 
   const selectFieldSuggestion = (field: CustomFilterField): void => {
@@ -781,14 +823,14 @@ export function createSearchFilterView(
     ])
     setQuery('')
     suggestionsOpen.set(false)
-    void apply(value)
+    void apply('filter', value)
   }
 
   const handleSearchKeydown = (event: Event): void => {
     if (!(event instanceof KeyboardEvent)) return
     if (event.key === 'Enter') {
       event.preventDefault()
-      if (config.applyOnInput) applyTyped()
+      if (config.applyOnInput) applyTyped('submit')
       else selectGenericSuggestion()
     } else if (event.key === 'Escape') {
       suggestionsOpen.set(false)
@@ -800,7 +842,7 @@ export function createSearchFilterView(
       ...facets().filter((held) => held.type !== 'favorite'),
       { id: favorite.id, type: 'favorite', label: favorite.label },
     ])
-    void apply()
+    void apply('filter')
   }
 
   const moveGroupBy = (facet: SearchFacet, direction: -1 | 1): void => {
@@ -812,14 +854,14 @@ export function createSearchFilterView(
     ;[next[from], next[to]] = [next[to]!, next[from]!]
     clearFavorite()
     facets.set([...facets().filter((entry) => entry.type !== 'groupBy'), ...next])
-    void apply()
+    void apply('filter')
   }
 
   const clearGroupBy = (): void => {
     if (!groupByFacets().length) return
     clearFavorite()
     facets.set(facets().filter((facet) => facet.type !== 'groupBy'))
-    void apply()
+    void apply('filter')
   }
 
   const saveFavorite = async (event: Event): Promise<void> => {
@@ -1783,10 +1825,7 @@ export function createSearchFilterView(
           reconcilingNavigation !== null &&
           navigationRequest === reconcilingNavigation &&
           !reconcilingNavigation.signal.aborted
-        if (!ownResponse) {
-          applyVersion++
-          navigationRequest?.abort()
-        }
+        if (!ownResponse) dropRequest()
         pending.set(false)
         error.set('')
         retryDraft.set(null)
@@ -1805,7 +1844,11 @@ export function createSearchFilterView(
               ]),
             ),
           )
-        settled = { facets: facets(), rules: customFilterRules() }
+        settled = {
+          facets: facets(),
+          rules: customFilterRules(),
+          query: queryChanged ? (next.query ?? '') : settled.query,
+        }
       }
       if (JSON.stringify(config.favorites) !== JSON.stringify(next.favorites)) favorites.set(next.favorites)
       if (JSON.stringify(config.filters) !== JSON.stringify(next.filters)) filterOptions.set(next.filters)
@@ -1829,8 +1872,7 @@ export function createSearchFilterView(
             // A link or Back/Forward supersedes an RPC which has not returned yet.
             // Our own navigation emits this event synchronously from respondWith.
             if (startingNavigation) return
-            applyVersion++
-            navigationRequest?.abort()
+            dropRequest()
             facets.set(settled.facets)
             customFilterRules.set(settled.rules)
             pending.set(false)
@@ -1853,9 +1895,22 @@ export function createSearchFilterView(
         { signal: lifetime },
       )
     },
+    pending: () => typing !== undefined || waiting !== null,
+    cancel: () => {
+      if (typing === undefined && !waiting) return false
+      stopTyping()
+      dropRequest()
+      facets.set(settled.facets)
+      customFilterRules.set(settled.rules)
+      setQuery(settled.query)
+      suggestionsOpen.set(false)
+      pending.set(false)
+      return true
+    },
     dispose: () => {
-      clearTimeout(typing)
+      stopTyping()
       applyVersion++
+      waiting = null
       if (standalone) navigationRequest?.abort()
       pending.set(false)
       dialogElement()?.close()
@@ -1864,5 +1919,5 @@ export function createSearchFilterView(
   }
 }
 
-export const searchFilter = (props: IslandProps): IslandController =>
+export const searchFilter = (props: IslandProps): SearchFilterController =>
   createSearchFilterView(props as SearchFilterIslandProps)

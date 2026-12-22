@@ -16,6 +16,9 @@ export type ListFacet = {
   count?: number | string
 }
 
+/** Query state a form keeps: one value for a name, or several, such as every company in scope. */
+export type ListHiddenFields = Readonly<Record<string, string | readonly string[]>>
+
 export type ListSearch = {
   id?: string
   action: string
@@ -24,7 +27,7 @@ export type ListSearch = {
   placeholder?: string | null
   label?: string
   submitLabel?: string
-  hidden?: Readonly<Record<string, string>>
+  hidden?: ListHiddenFields
 }
 
 export type ListSortChoice = {
@@ -40,7 +43,7 @@ export type ListSort = {
   label?: string
   submitLabel?: string
   choices: readonly ListSortChoice[]
-  hidden?: Readonly<Record<string, string>>
+  hidden?: ListHiddenFields
 }
 
 export type BulkAction = {
@@ -162,12 +165,14 @@ export const HOOKS = [
   'pager-link',
 ] as const
 
-const hiddenFields = (fields: Readonly<Record<string, string>> | undefined): JSXChild =>
+const hiddenFields = (fields: ListHiddenFields | undefined): JSXChild =>
   fields
     ? each(
-        Object.entries(fields),
-        ([name]) => name,
-        ([name, value]) => <input type="hidden" name={name} value={value} />,
+        Object.entries(fields).flatMap(([name, value]) =>
+          (typeof value === 'string' ? [value] : value).map((item, index) => ({ name, item, index })),
+        ),
+        ({ name, index }) => `${index}:${name}`,
+        ({ name, item }) => <input type="hidden" name={name} value={item} />,
       )
     : ''
 

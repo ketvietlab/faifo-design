@@ -8,6 +8,63 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## Unreleased
+
+### SearchFilter says why it applies and can drop what waits
+
+`SearchFilterIntegration.apply`, `mountSearchFilter`'s `onApply` and the
+`faifo:search-filter-navigate` event receive the cause of the apply: `typing`, `submit` (Enter) or
+`filter`. The controller of `createSearchFilterView`, the handle of `mountSearchFilter` and the `ref` of
+`SearchFilterIsland` gain `pending()` and `cancel()`: `cancel` drops the typing pause and the request in
+flight and shows the last answered query again, so a list no longer listens to the field's keys or
+mounts the bar anew. New types: `SearchFilterApplySource`, `SearchFilterApplyContext`,
+`SearchFilterController`, `SearchFilterHandle` and `SearchFilterIslandProps`.
+
+The cause is optional in the types, so existing code compiles unchanged. With a `manager`, a cancelled or
+superseded apply now aborts its request.
+
+A filter chosen during the typing pause now sends one request with the text. It used to send a second
+one when the pause ended.
+
+### ListChrome keeps several values of a hidden field
+
+`search.hidden` and `sort.hidden` accept an array for a name (`ListHiddenFields`), so a scope of several
+companies survives a form sent before the page's scripts run.
+
+### Number fields take the locale of their form or page
+
+`RecordForm` gains `numberLocale` for its number and decimal fields. `NumberField` and `MoneyField` accept
+`locale="inherit"`, which takes `data-number-locale` of the form, else the nearest `lang`. Fields without a
+locale keep the native number input.
+
+`auditMoneyFields` (`faifo-design/contract`) reports money fields without a locale in rendered HTML.
+`faifo-design-layout-audit` runs it over `.html` files and the new `enforceHtml` globs of its
+configuration.
+
+### Public parts of fields, comboboxes, table rows and grids
+
+`fieldParts`, `invalidFields`, `comboboxParts`, `tableRowParts` and `gridParts` return the parts of the
+component around a node, so a page script no longer looks for internal `data-ui` hooks.
+
+### FaifoGrid reports the cell being edited
+
+The grid API gains `editing()`; `createFaifoGrid`, `mountFaifoGrid` and `FaifoGridIsland` take
+`onEditingChange`, and the grid dispatches `faifo:grid-editing`. A closing is
+reported after the grid holds the edit. Grid rows carry their ID in `data-row`.
+
+### Rows of a busy FaifoTable take no commands
+
+While `busy` is set, or a mounted table reads its next page, the retained rows ignore clicks, Enter and
+Space, their controls carry `aria-disabled`, and `labels.loading` is announced. Focus, headings, tools and
+the pager keep working. A page that already announces the wait beside a busy table should drop its own
+message. While one group is read the other rows stay usable.
+The announcement is an element of its own before the table. When sorts or pages overlap, only the latest
+answer changes the rows and ends the wait.
+
+### RecordPage keeps its header height while loading
+
+`loading: { label, slots }` holds a row for each header slot the record will fill.
+
 ## 0.7.1
 
 ### Use KetJS View 1.1.0-rc.5

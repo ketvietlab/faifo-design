@@ -93,6 +93,35 @@
     min-width: 0;
   }
 
+  /* A held row is as tall as what will fill it: a line of the title, a badge, a control, a line of
+     facts, a stage path. The line inside is centred in it. */
+  :where([data-faifo-design]) [data-ui="record-page-placeholder"] {
+    display: grid;
+    align-content: center;
+    inline-size: min(100%, 14rem);
+    block-size: var(--faifo-line-sm);
+  }
+
+  :where([data-faifo-design]) [data-ui="record-page-placeholder"][data-slot="title"] {
+    block-size: 1lh;
+  }
+
+  :where([data-faifo-design]) [data-ui="record-page-placeholder"][data-slot="status"] {
+    inline-size: 6rem;
+    /* The least height of a Badge. */
+    block-size: 1.4rem;
+  }
+
+  :where([data-faifo-design]) [data-ui="record-page-placeholder"][data-slot="actions"] {
+    inline-size: 8rem;
+    block-size: var(--faifo-control-height);
+  }
+
+  :where([data-faifo-design]) [data-ui="record-page-placeholder"][data-slot="path"] {
+    inline-size: 100%;
+    block-size: var(--faifo-control-height-md);
+  }
+
   :where([data-faifo-design]) [data-ui="record-page-controller"] {
     min-width: 0;
     padding-inline: var(--faifo-page-padding-x);

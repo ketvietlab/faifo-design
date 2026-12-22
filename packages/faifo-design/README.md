@@ -143,7 +143,9 @@ for those two. `auditLayoutCss` (`faifo-design/contract`) and
 `faifo-design-layout-audit` report `owned-hook` (L8), `hand-made-frame` (L2) and
 `revert-layer` (L8); see
 [verification](../../skills/faifo-design/references/verification.md) for adopting
-the audit area by area.
+the audit area by area. The same command reads rendered `.html` pages and fragments, named on
+the command line or by `enforceHtml` in the configuration, and reports `money-locale`: a money field
+that would read "28.600" as 28.6 because it has no locale.
 
 ### Logo
 
@@ -604,7 +606,17 @@ this way; an existing server-rendered list moves to it when it is next changed.
   the real table, so nothing shifts when rows arrive.
   `FaifoTable`'s server form accepts `loading: { rows, lines? }` (1–100 rows), renders
   decorative placeholders and disabled selection, and never reads row cells or links
-  before data arrives. `busy` dims retained rows using the table's own tokens.
+  before data arrives. `busy` says the retained rows are being replaced: they dim using the
+  table's own tokens and take no click, Enter or Space, and their links and checkboxes read as
+  unavailable (`aria-disabled`). Focus stays on the row and Tab leaves it; headings, tools and
+  the pager keep working, so a reader can ask for something else. The runtime
+  (`attachDesignSystemInteractions`) stops the event on `window` in the capture phase, before
+  the page's own row handlers; a mounted `faifoTable` guards its rows without it, and reading
+  one group leaves the other rows usable. When reads overlap, only the latest one
+  changes the rows and ends the wait. `labels.loading` is announced through a live region that
+  stands before the table, outside its `aria-busy`;
+  pass `busy={false}` rather than leaving it out while nothing is pending, so that region is on
+  the page before its text changes.
   A client presenter may pass `selectionState: { ids, anchor?, onChange }` to keep
   selection across pure renders; the callback stays in the client and is never serialized.
   `BulkActions.clearLabel` resets its associated native form as well as issuing the
@@ -753,6 +765,14 @@ such a grid too, one row per variant.
   spreadsheets as tab-separated text, Ctrl/⌘+D fills down, Delete clears, Space toggles a
   checkbox, Alt+↑/↓ or the handle reorders, and Ctrl/⌘+Z and Shift+Ctrl/⌘+Z undo and redo by
   operation.
+- **An edit in progress.** `editing()` returns the cell whose editor is open as
+  `{id, key, changed}`, or `null`; `changed` says its text differs from the value it opened with.
+  That text is in neither `changes()` nor `dirty()` until the reader leaves the cell, so a page
+  that is about to replace rows or close a dialog asks both. `onEditingChange(cell)` reports each
+  opening and, with `null`, each closing. A closing is reported once the grid holds the result, so
+  `rows()`, `changes()` and `dirty()` include the edit. It is also an option of `mountFaifoGrid` and
+  `FaifoGridIsland`. For a grid drawn by the KetJS island the same news is the bubbling
+  `faifo:grid-editing` event, `detail.cell`.
 - **Values.** Text, number, money, percent, date, select, combobox and checkbox columns read what
   people type in either decimal convention (`1.250,5`, `1,250.5`; money also `25k`, `1,2tr`),
   show values in the grid's locale, and keep a rejected entry open with its message.
@@ -1368,6 +1388,28 @@ what blocks the record (unpaid balance, missing guarantee, unassigned room) in t
   variant) links to that card's `Surface.id` as `#id`; every entry of one list is
   then the same compact tertiary `LinkButton`, so the list keeps one edge.
 
+### A record page that waits for its record
+
+`RecordPage` drops the header rows it has no content for. A page that shows its frame first and fills it
+after a read would then move its body down when the status, commands or stage path arrive. `loading`
+names the rows the loaded page will have:
+
+```tsx
+<RecordPage
+  title={order?.code ?? ''}
+  loading={order ? null : { label: 'Loading order', slots: ['status', 'actions', 'path'] }}
+  status={order && <Badge label={order.state} />}
+  actions={order && <OrderActions order={order} />}
+  path={order && <StagePath {...order.path} />}
+  body={order ? <OrderBody order={order} /> : <Skeleton label="Loading order details" lines={6} />}
+/>
+```
+
+Each named slot without content yet holds a row as tall as one line of what fills it, and an empty
+`title` holds the title's line while `label` names the page for assistive technology. Content the page
+already has is shown at once. The page is `aria-busy` meanwhile. Rows that wrap (a long title, many
+commands on a phone) are taller than the row held for them.
+
 ### Relation pickers
 
 When used inside `Field`, pass its ID as `config.triggerId`, its validation state as `invalid` and help/error IDs as `describedBy`. These apply to the visible keyboard trigger, so the label and refused-submit focus target remain accessible.
@@ -1831,6 +1873,29 @@ as typed; `numberControlValue(control)` reads a control as its plain decimal. A 
 also accepts a submit without JavaScript parses the field with `parseLocaleNumber`.
 Without `locale` both fields keep the native number input.
 
+### Number fields that take the locale of their form or page
+
+A form in one language names it once. `RecordForm numberLocale="vi"` gives the locale to every
+number and decimal field that names none. A `NumberField` or `MoneyField` elsewhere in a form takes
+`locale="inherit"`:
+
+```tsx
+<form method="post" action="/orders" data-number-locale="vi">
+  <MoneyField id="price" name="price" label="Price" value="1800000" currency="₫" locale="inherit" />
+</form>
+```
+
+The runtime reads `data-number-locale` on the control's form, then the nearest `lang`, which on most
+pages is the one on `<html>`. The server renders the plain decimal ("1800000"), so a form sent before
+scripts run posts the same data; the runtime then shows "1.800.000", also in a field added later or
+after a form reset. A page script writes such a field as a plain decimal without an `input` event, since
+the text of an `input` event is read as the reader's own typing. `numberControlValue(control)` reads
+both.
+
+`auditMoneyFields(html)` from `faifo-design/contract` reports the money fields of rendered HTML that have
+no locale, and on a whole page those that inherit one nobody names. `faifo-design-layout-audit` runs it
+over `.html` files.
+
 Route-modal and mobile-navigation focus trapping, background inertness, Escape,
 focus restoration, scroll locking, and anchored positioning are provided by the
 optional `attachDesignSystemInteractions` adapter. Route state, unsaved-change
@@ -1922,6 +1987,51 @@ A collection with an existing data controller may compose `createSearchFilterVie
 A collection's data-backed choices (its vendors, its locations, its saved favorites) may arrive with its read's answer rather than with the page the server rendered. `controller.update(nextProps)` with new `config.filters` redraws the filter menus in place: a group that arrives later gets its own menu, the typed query, chips and open state stay. The book passes those choices on every answer; it does not rebuild the view to add them. Test: `search filter: choices that arrive with a later answer get their own menu`.
 
 A list that also switches views (table/cards) or links to its saved filter puts the search filter in `ListChrome.query` rather than stacking a second toolbar row under it. The slot leads the query row at the search filter's own width (up to 48rem); `views`, `sort` and `actions` end that row level with the search bar (`data-query="slot"`, top-aligned because the expanded filter is two rows tall) and move under it as one group where the row runs out. `query` replaces the plain `search` form; lists without it are unchanged. Specimen: `search-filter-list-chrome`.
+
+### Why a search applies, and dropping one
+
+A list that keeps its query in the URL treats typing and a choice differently: typing replaces the
+history entry its first pause added, Enter and a filter add one. `SearchFilterIntegration.apply`
+receives the cause as its third argument, `{ source }`. The bar always passes it; the type marks it
+optional, so code written before it existed still compiles:
+
+| `source` | The reader |
+| --- | --- |
+| `typing` | paused after typing (`applyOnInput`) |
+| `submit` | pressed Enter, or chose the plain search suggestion |
+| `filter` | chose, moved or removed a filter, rule, grouping or saved search |
+
+A filter chosen during the typing pause sends the text with it, once. A retry repeats the cause of the
+request that failed. The `faifo:search-filter-navigate` event carries the same `source`.
+
+`createSearchFilterView` returns the island controller with two more methods. `pending()` says whether
+typed text waits for its pause or a request for its answer. `cancel()` drops both, aborts the
+request's signal (with a `manager`, the call to its `applyFunction`) and shows the last answered query,
+chips and rules again, without mounting the bar anew.
+A list calls it when the reader moves on by a link or through history:
+
+```ts
+// The list owns `href` and `go`; the bar only asks.
+const bar = createSearchFilterView(
+  { id: 'orders-filter', config },
+  {
+    apply: async (input, signal, context) => {
+      const next = await addressOf(input, signal)
+      if (!signal.aborted) go(next, context?.source === 'typing' ? 'replace' : 'push')
+    },
+  },
+)
+window.addEventListener('popstate', () => bar.cancel(), { signal: lifetime })
+```
+
+`mountSearchFilter` returns the same two methods on its handle, and `SearchFilterIsland` gives them to
+its `ref`.
+
+### Several values under one name in a list form
+
+`ListChrome`'s `search.hidden` and `sort.hidden` take one value or an array for each name, as
+`RecordForm.hidden` does. A form sent before the page's scripts run then keeps the whole scope:
+`hidden: { company: ['north', 'south'] }` posts `company=north&company=south`. An empty array posts nothing.
 
 ### CSR accounting consumers
 
@@ -2239,6 +2349,37 @@ A check that answers while the person is still typing (an email someone already 
 `{ focus: false, announce: true }`: focus stays in the field, and the message is an alert that
 is read out when it appears.
 A control outside a `Field` is a no-op, so say that message elsewhere (a toast or a Notice).
+
+### Finding the parts of a component
+
+A page script often starts from an event target: which record was clicked, which field was refused, is an
+editor open. These functions of `faifo-design` answer that, so a page does not search for `data-ui`
+hooks, which may change with a component. Each takes any node (or `null`) and returns `null` outside its
+component.
+
+| Function | Result |
+| --- | --- |
+| `fieldParts(node)` | `field`, `control`, `error`, `message`, `invalid` |
+| `invalidFields(root?)` | the same for every field that shows an error, in reading order |
+| `comboboxParts(node)` | `kind`, `element`, `input`, `open`, `listbox`, `options`, `option`, `value`, for `Combobox` and `RelationSelect` |
+| `tableRowParts(node)` | `table`, `row`, `id`, `href`, `link`, `checkbox`, `current`, `busy` |
+| `gridParts(node)` | `grid`, `cell`, `rowId`, `column`, `editor`, `value` |
+
+```ts
+import { gridParts, invalidFields, tableRowParts } from 'faifo-design'
+
+// Open the record of the row that was clicked, unless a control in the row was meant.
+results.addEventListener('click', (event) => {
+  const row = tableRowParts(event.target)
+  if (row?.href && !(event.target as Element).closest('a, button, input, label')) openRecord(row.id, row.href)
+})
+
+// After a refused save, focus the first field that shows an error.
+invalidFields(form)[0]?.control?.focus()
+
+// Escape belongs to an open cell editor before it belongs to the dialog.
+const closesDialog = (event: KeyboardEvent) => event.key === 'Escape' && !gridParts(event.target)?.editor
+```
 
 ### Record changes and client collections
 

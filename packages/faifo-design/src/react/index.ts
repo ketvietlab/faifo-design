@@ -264,6 +264,7 @@ export type {
   ListChromeProps,
   ListFacet,
   ListFiltersToggle,
+  ListHiddenFields,
   ListSearch,
   ListSort,
   ListSortChoice,
@@ -275,7 +276,11 @@ export type { ListPageProps } from '../patterns/list-page/index.tsx'
 
 export type { FormPageProps, FormPageSlots } from '../patterns/form-page/index.tsx'
 
-export type { RecordPageProps, RecordPageSlots } from '../patterns/record-page/index.tsx'
+export type {
+  RecordPageLoadingSlot,
+  RecordPageProps,
+  RecordPageSlots,
+} from '../patterns/record-page/index.tsx'
 export { WorkspacePage } from '../patterns/workspace-page/index.tsx'
 export type { WorkspacePageProps } from '../patterns/workspace-page/index.tsx'
 export { DashboardPage } from '../patterns/dashboard-page/index.tsx'
@@ -325,5 +330,6 @@ export {
   RelationSelectIsland,
   type RelationSelectMountProps,
   SearchFilterIsland,
+  type SearchFilterIslandProps,
   type SearchFilterMountProps,
 } from './islands.ts'
