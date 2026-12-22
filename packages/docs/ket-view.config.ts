@@ -12,6 +12,7 @@ export default defineConfig({
     // The application island starts them (site/islands.ts lists the same names).
     'ds-faifo-grid': { entry: 'site/islands.ts', export: 'faifoGridIsland' },
     'ds-lightbox-update-demo': { entry: 'site/islands.ts', export: 'lightboxUpdateDemoIsland' },
+    'ds-timeline-board-demo': { entry: 'site/islands.ts', export: 'timelineBoardDemoIsland' },
     'ds-picture-grid-demo': { entry: 'site/islands.ts', export: 'pictureGridDemoIsland' },
     // The demo application the home page frames: pages of their own, outside the site shell.
     'demo-app': 'site/demo-runtime.tsx',

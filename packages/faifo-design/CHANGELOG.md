@@ -10,6 +10,14 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### TimelineBoard shows resources over time
+
+`createTimelineBoardView` draws a grid of resources and time for a ketjs-view island: bars across several
+columns, sticky headings and row headers, summary rows, groups, and only the rows near the scroll. The board is
+one tab stop with arrow-key movement, and every stop reads its row, dates and state. The application passes the
+rows and bars and answers `onOpen` and `onSelect`. `TimelineBoardLegend` names what the bars look like and is
+also exported from `faifo-design/html` and `faifo-design/react`.
+
 ### SearchFilter says why it applies and can drop what waits
 
 `SearchFilterIntegration.apply`, `mountSearchFilter`'s `onApply` and the

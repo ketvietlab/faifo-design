@@ -319,6 +319,13 @@ export type {
   FaifoTableRowEmphasis,
   FaifoTableServerProps,
 } from '../interactions/faifo-table/index.tsx'
+export { TimelineBoardLegend } from '../interactions/timeline-board/legend.tsx'
+export type {
+  TimelineBoardAppearance,
+  TimelineBoardLegendItem,
+  TimelineBoardLegendProps,
+  TimelineBoardTone,
+} from '../interactions/timeline-board/legend.tsx'
 export { FaifoGridPlaceholder } from '../interactions/faifo-grid/placeholder.tsx'
 export {
   FaifoGridIsland,

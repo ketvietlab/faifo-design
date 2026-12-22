@@ -4,6 +4,7 @@ import { faifoGrid, FaifoGridPlaceholder } from '../interactions/faifo-grid/inde
 import { faifoGridDemoConfig, faifoGridStockDemoConfig } from '../interactions/faifo-grid/demo.ts'
 import { exampleApplications } from './application-switcher.ts'
 import { lightboxUpdateDemo } from './lightbox-update-demo.tsx'
+import { timelineBoardDemo } from './timeline-board-demo.tsx'
 import { disabledPictureGridDemo, pictureGridDemo } from './picture-grid-demo.tsx'
 import { Icon } from '../primitives/icon/index.tsx'
 import { ReorderList } from '../interactions/reorder-list/index.tsx'
@@ -4175,6 +4176,29 @@ export const componentGroups: readonly ComponentGroup[] = [
               { key: 'customer', label: 'Customer', cell: (row) => row.customer, width: '18rem' },
               { key: 'total', label: 'Total', cell: (row) => row.total, width: '10rem' },
               { key: 'state', label: 'State', cell: (row) => row.state, width: '9rem' },
+            ]}
+          />
+        ),
+      },
+      {
+        id: 'timeline-board',
+        name: 'Timeline board',
+        description:
+          'Resources down the side, days across and one bar per hire, drawn as an island. Headings and row names stay while the board scrolls, and only the rows near the scroll are drawn. Tab enters the board once; arrow keys move between bars and free days, Enter opens and Space selects.',
+        render: () => (
+          <Stack
+            items={[
+              trustedMarkup(
+                renderIsland('design-system.timeline-board-demo', timelineBoardDemo, {
+                  id: 'demo-timeline-board',
+                }),
+              ),
+              trustedMarkup(
+                renderIsland('design-system.timeline-board-demo', timelineBoardDemo, {
+                  id: 'demo-timeline-board-loading',
+                  loading: true,
+                }),
+              ),
             ]}
           />
         ),

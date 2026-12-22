@@ -277,6 +277,21 @@
       border-color: Highlight;
     }
 
+    /* The timeline board draws the chosen bar with a ring. The current column keeps its border in the headings. */
+    :where([data-ui="timeline-board"]) [data-timeline-cell][data-selected="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -1px;
+    }
+
+    :where([data-faifo-design]) :is([data-timeline-cell], [data-ui="timeline-board-bar"]):focus-visible {
+      outline: 4px double Highlight;
+      outline-offset: 1px;
+    }
+
+    :where([data-faifo-design]) :is([data-ui="timeline-board-status"], [data-ui="timeline-board-swatch"]) {
+      border: 1px solid CanvasText;
+    }
+
     /* Focus on a control that already shows a state. Last, and more specific than either rule. */
     :where([data-faifo-design]) [data-ui="action"][aria-pressed="true"]:focus-visible,
     :where([data-faifo-design]) [data-ui="menu"][data-active="true"] [data-ui="menu-trigger"]:focus-visible,

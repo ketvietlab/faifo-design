@@ -26,6 +26,11 @@ function preview(t, scenario) {
   const { document } = dom.window
   // This session clones JSON values. Keep their prototypes inside the browser realm.
   dom.window.eval('globalThis.structuredClone = (value) => JSON.parse(JSON.stringify(value))')
+  dom.window.Element.prototype.scrollTo ??= () => {}
+  Object.defineProperty(dom.window, 'CSS', { value: { escape: (/** @type {string} */ value) => value } })
+  Object.defineProperty(dom.window, 'matchMedia', {
+    value: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+  })
   dom.window.eval(Buffer.from(script.contents).toString())
   return { document, window: dom.window }
 }
@@ -265,4 +270,36 @@ test('ketjs-view todo validates titles and derives the filtered tasks and comple
   await setImmediate()
   assert.deepEqual(tasks(), [review, 'Ship the demo'])
   assert.equal(count(), '2 items left')
+})
+
+test('ketjs-view room plan filters its rooms and opens a stay in the peek', async (t) => {
+  const { document, window } = preview(t, 'room-plan')
+  const board = () => get(document, '[data-ui="timeline-board"]')
+  assert.equal(board().getAttribute('aria-busy'), 'true')
+  await setTimeout(350)
+  assert.equal(board().getAttribute('aria-busy'), null)
+  // 320 rooms, 16 floors and three heading rows, of which a part is drawn.
+  assert.equal(board().getAttribute('aria-rowcount'), '339')
+  assert.ok(document.querySelectorAll('[data-row]').length < 60)
+
+  const stay = /** @type {HTMLAnchorElement} */ (get(board(), 'a[data-ui="timeline-board-bar"]'))
+  const guest = stay.textContent ?? ''
+  stay.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }))
+  await setImmediate()
+  assert.match(get(document, '#reservation-peek').textContent ?? '', new RegExp(guest))
+  assert.equal(document.querySelectorAll('[data-selected="true"]').length, 1)
+
+  const free = /** @type {HTMLAnchorElement} */ (get(document, 'a[href="?view=free"]'))
+  const count = Number(free.textContent?.match(/\d+/)?.[0])
+  free.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }))
+  await setImmediate()
+  assert.equal(get(document, 'a[href="?view=free"]').getAttribute('aria-current'), 'page')
+  assert.ok(count > 0 && Number(board().getAttribute('aria-rowcount')) < 339)
+
+  const search = /** @type {HTMLInputElement} */ (get(document, '#room-search'))
+  search.value = 'nobody by this name'
+  search.dispatchEvent(new window.Event('input', { bubbles: true }))
+  await setImmediate()
+  assert.equal(document.querySelector('[data-ui="timeline-board"]'), null)
+  assert.match(document.body.textContent ?? '', /No matching rooms/)
 })
