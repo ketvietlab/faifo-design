@@ -23,6 +23,9 @@ export const HOOKS = [
 
 export type RecordPageLoadingSlot = 'status' | 'actions' | 'meta' | 'path'
 
+/** The sizes of a Button that a page can hold room for. */
+export type RecordPageActionSize = 'default' | 'large'
+
 export type RecordPageSlots = {
   header: string
   body: string
@@ -31,6 +34,17 @@ export type RecordPageSlots = {
 
 export type RecordPageProps = {
   title: string
+  /**
+   * Room for two lines of the title where the page is narrow, however long the name is. Pass it both while
+   * the record is read and once it is there, so a name that wraps moves nothing below it.
+   */
+  titleLines?: 2
+  /**
+   * Room for one row of commands of this size, whether or not the record has any. Pass it both while the
+   * record is read and once it is there, so commands that come, or do not, move nothing below them. Where
+   * the page is narrow the commands have a row of their own, and a record without commands keeps it empty.
+   */
+  actionSize?: RecordPageActionSize
   body: JSXChild
   context?: JSXChild
   variant?: 'operational'
@@ -63,7 +77,10 @@ export type RecordPageProps = {
    * yet, and for an empty `title`, so nothing below it moves when the record arrives. Name the slots the
    * loaded page fills. `label` names the page until its title is known.
    */
-  loading?: { label: string; slots: readonly RecordPageLoadingSlot[] } | null
+  loading?: {
+    label: string
+    slots: readonly RecordPageLoadingSlot[]
+  } | null
 }
 
 const Placeholder = (props: { slot: RecordPageLoadingSlot | 'title' }): TemplateResult => (
@@ -75,7 +92,7 @@ const Placeholder = (props: { slot: RecordPageLoadingSlot | 'title' }): Template
 /** The page's own slots, with a placeholder in each one it waits for. */
 const held = (props: RecordPageProps): RecordPageProps => {
   if (!props.loading) return props
-  const slots = props.loading.slots
+  const { slots } = props.loading
   const slot = (name: RecordPageLoadingSlot): JSXChild | undefined =>
     props[name] ?? (slots.includes(name) ? <Placeholder slot={name} /> : undefined)
   return {
@@ -90,7 +107,9 @@ const held = (props: RecordPageProps): RecordPageProps => {
 type RecordPageKind = Extract<PageIdentityKind, 'record-page' | 'form-page'>
 
 export const recordPage = (given: RecordPageProps, compatibilityKind?: RecordPageKind): TemplateResult => {
-  const props = held(given)
+  const waiting = held(given)
+  // The row of commands is what keeps the room, so it is there even with nothing in it.
+  const props = waiting.actionSize && waiting.actions === undefined ? { ...waiting, actions: null } : waiting
   const kind = compatibilityKind ?? 'record-page'
   const leading = props.asideWhenStacked === 'before'
   const identity = pageIdentityContent(
@@ -132,6 +151,8 @@ export const recordPage = (given: RecordPageProps, compatibilityKind?: RecordPag
       data-aside-breakpoint={props.asideBreakpoint ?? null}
       data-variant={props.variant ?? null}
       data-width={props.width ?? 'default'}
+      data-title-lines={props.titleLines ? String(props.titleLines) : null}
+      data-action-size={props.actionSize ?? null}
       data-pattern="record"
       aria-busy={props.loading ? 'true' : null}
     >

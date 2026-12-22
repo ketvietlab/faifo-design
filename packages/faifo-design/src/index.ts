@@ -420,6 +420,7 @@ export { FormPage } from './patterns/form-page/index.tsx'
 export type { FormPageProps, FormPageSlots } from './patterns/form-page/index.tsx'
 export { RecordPage } from './patterns/record-page/index.tsx'
 export type {
+  RecordPageActionSize,
   RecordPageLoadingSlot,
   RecordPageProps,
   RecordPageSlots,

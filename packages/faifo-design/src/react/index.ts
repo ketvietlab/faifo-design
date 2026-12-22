@@ -277,6 +277,7 @@ export type { ListPageProps } from '../patterns/list-page/index.tsx'
 export type { FormPageProps, FormPageSlots } from '../patterns/form-page/index.tsx'
 
 export type {
+  RecordPageActionSize,
   RecordPageLoadingSlot,
   RecordPageProps,
   RecordPageSlots,
