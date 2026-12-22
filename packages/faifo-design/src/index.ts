@@ -92,6 +92,25 @@ export type {
   RelationSelectCallbacks,
   RelationSelectLabels,
 } from './interactions/relation-select/index.tsx'
+export { createTimelineBoardView, TimelineBoardLegend } from './interactions/timeline-board/index.tsx'
+export type {
+  TimelineBoardAppearance,
+  TimelineBoardBar,
+  TimelineBoardColumn,
+  TimelineBoardConfig,
+  TimelineBoardController,
+  TimelineBoardEvents,
+  TimelineBoardGroup,
+  TimelineBoardLegendItem,
+  TimelineBoardLegendProps,
+  TimelineBoardResource,
+  TimelineBoardRow,
+  TimelineBoardSummary,
+  TimelineBoardTarget,
+  TimelineBoardTone,
+  TimelineBoardTotal,
+  TimelineBoardVisible,
+} from './interactions/timeline-board/index.tsx'
 export {
   createLightbox,
   createLightboxView,

@@ -4,12 +4,14 @@
 import type { IslandRegistry } from '@faifoapp/ketjs-view'
 import { lightboxUpdateDemo } from '../../faifo-design/src/catalogue/lightbox-update-demo.tsx'
 import { pictureGridDemo } from '../../faifo-design/src/catalogue/picture-grid-demo.tsx'
+import { timelineBoardDemo } from '../../faifo-design/src/catalogue/timeline-board-demo.tsx'
 import { faifoGrid } from '../../faifo-design/src/interactions/faifo-grid/index.tsx'
 
 export {
   faifoGrid as faifoGridIsland,
   lightboxUpdateDemo as lightboxUpdateDemoIsland,
   pictureGridDemo as pictureGridDemoIsland,
+  timelineBoardDemo as timelineBoardDemoIsland,
 }
 
 /**
@@ -25,4 +27,5 @@ export const exampleIslands: IslandRegistry = {
   'ds-faifo-grid': faifoGrid,
   'ds-lightbox-update-demo': lightboxUpdateDemo,
   'ds-picture-grid-demo': pictureGridDemo,
+  'ds-timeline-board-demo': timelineBoardDemo,
 }

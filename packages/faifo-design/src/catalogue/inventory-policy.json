@@ -233,6 +233,13 @@
       "wave": 2,
       "gapTask": "DS-046"
     },
+    "./interactions/timeline-board/index.tsx": {
+      "owner": "Data operations",
+      "maturity": "stable",
+      "decision": "build",
+      "wave": 4,
+      "gapTask": "Own the grid, scroll, row windowing and keyboard of time spans; booking rules stay in the application."
+    },
     "./interactions/faifo-grid/index.tsx": {
       "owner": "Data operations",
       "maturity": "stable",

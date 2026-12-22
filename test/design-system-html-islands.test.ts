@@ -146,6 +146,7 @@ test('HTML island exports match the documented support and exclusions', () => {
     'createSearchFilterView',
     'createFaifoTableView',
     'createFaifoGrid',
+    'createTimelineBoardView',
     'lightbox',
     'relationSelect',
     'searchFilter',

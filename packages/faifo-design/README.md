@@ -811,6 +811,57 @@ such a grid too, one row per variant.
 
 Specimen: catalogue `data-operations#faifo-grid`. Tests: `test/design-system-faifo-grid.test.ts`.
 
+### Resources over time: TimelineBoard
+
+`createTimelineBoardView(config, events)` draws resources down the side, time across and one bar per span.
+Pass a function as `config` to read signals. Call `view()` in the island's view, `mount()` from its mount and
+`dispose()` when it goes.
+
+```tsx
+const board = createTimelineBoardView(
+  () => ({
+    id: 'room-plan',
+    label: 'Room plan, August',
+    columns: nights.map((night) => ({ id: night.key, caption: night.weekday, name: night.date })),
+    divisions: 2, // a stay starts and ends at midday
+    columnsInView: days(),
+    rows: rows(),
+    loading: rooms() === null,
+    selected: peeked(), // { row, bar }
+    controls: 'reservation-peek',
+    labels: { corner: 'Room', loading: 'Loading rooms…', empty: 'Free' },
+  }),
+  { onOpen: ({ row, bar }, event) => { event.preventDefault(); if (bar) peeked.set({ row, bar }) } },
+)
+```
+
+- **Position.** `start` and `end` count columns from the first: 0 is its start, 1.5 the middle of the second.
+  Bars snap to `1 / divisions` of a column. A bar that starts before or ends after the board is cut at its edge.
+- **A shared column** belongs to the bar that holds its end, so a stay leaving in the morning does not claim the
+  day another arrives. The keyboard, `aria-colindex` and `aria-colspan` follow this rule. A bar from before the
+  board that ends within its first column does not hold that column: Home goes to the bar arriving there or to
+  the free column, and Left from it reaches the leaving bar.
+- **Rows** are resources or groups. The board keeps them in the order given and draws only those near the scroll,
+  in blocks of five with two more blocks on each side, plus the block the keyboard is in. Rows of one kind hold
+  one height.
+- **Scroll.** Headings, summaries and row headers stay in view. `visible()` is reactive and names the first and
+  last column in view and the top row. `scrollTo({ column, row }, behavior)` moves there; while `loading`, a row is
+  held until the rows are in. Another `columnsInView` or a resize keeps the first column in view.
+- **Keyboard.** The board is one tab stop. Left and Right move between bars and free columns; Up and Down keep the
+  column; Page Up and Page Down move by the rows in view; Home and End go to the first and last column, with Ctrl
+  to the first and last row. Enter calls `onOpen`, or follows the `href` of a bar; Space calls `onSelect`.
+  Both name the column the keyboard is on, also within a long bar. A `readOnly` bar answers neither and is
+  never a link, even with an `href`.
+- **Pointer.** A click opens a bar, a click on a free column selects it and a double click opens it. A click for
+  another tab on a linked bar stays with the browser. `onApproach` says when a bar is reached, to read ahead.
+- **Selection** belongs to the application: set `selected` in answer to an event, to `{ row, bar }` or
+  `{ row, column }`. The target of the event fits as it is. A bar id needs to be unique only within its row.
+- **Names.** Each stop reads its row, its label, its period and its state. `labels.empty` may be a function of the
+  row and the column. A bar's `content` replaces what is drawn, not what is read.
+- **Height.** The board takes the height left under a page heading; `maxHeight` sets another.
+
+`TimelineBoardLegend` names the looks (`tone` and `appearance`) and is also in the HTML and React entries.
+
 ### Opening a record from a collection
 
 A row of a `DataTable`/`FaifoTable` (or `ResourceList`, `DataGrid`) and a `KanbanCard` open

@@ -55,8 +55,8 @@ assert(
 
 const registeredNames = [...registry.matchAll(/entry\(\s*'([^']+)'/gu)].map((match) => match[1])
 assert(
-  registeredNames.length === 164,
-  `component registry has ${registeredNames.length} entries, expected 164`,
+  registeredNames.length === 166,
+  `component registry has ${registeredNames.length} entries, expected 166`,
 )
 for (const name of registeredNames) {
   const row = inventory.rows.find(
