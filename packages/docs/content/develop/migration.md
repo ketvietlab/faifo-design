@@ -60,9 +60,31 @@ without `numberLocale` the bar behaves as in 0.7.1.
    that keeps only `id`, `type` and `label` drops it.
 
 ```ts
+import type { SearchFacet, SearchFilterConfig, SearchFilterCustomRule } from 'faifo-design'
+
 // Saved in Vietnamese. The rule keeps the plain decimal; only the label has a language.
-const facet = { id: 'total', type: 'filter', label: 'Tổng tiền bằng: 28.600,5', numberLocale: 'vi' }
-const rule = { field: 'total', operator: 'equals', value: '28600.5' }
+const facet: SearchFacet = {
+  id: 'total',
+  type: 'filter',
+  label: 'Tổng tiền bằng: 28.600,5',
+  numberLocale: 'vi',
+}
+// The rule has the id of its facet. The state the bar sends has no rule label, so take the facet's.
+const rule: SearchFilterCustomRule = {
+  id: facet.id,
+  field: 'total',
+  operator: 'equals',
+  value: '28600.5',
+  label: facet.label,
+}
+
+// Opened in English: spread this into the rest of the bar's configuration.
+const restored: Pick<SearchFilterConfig, 'numberLocale' | 'customFilterFields' | 'facets' | 'customFilters'> = {
+  numberLocale: 'en',
+  customFilterFields: [{ value: 'total', label: 'Total', type: 'number' }],
+  facets: [facet],
+  customFilters: [rule],
+}
 ```
 
 Opened in English, this chip and its remove button read "Total is: 28,600.5", and the rule is still
