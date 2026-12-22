@@ -163,7 +163,16 @@ const suggestedRule = (
 }
 
 /** A removable chip in the search field. `type` only drives its colour token. */
-export type SearchFacet = { id: string; type: 'field' | 'filter' | 'groupBy' | 'favorite'; label: string }
+export type SearchFacet = {
+  id: string
+  type: 'field' | 'filter' | 'groupBy' | 'favorite'
+  label: string
+  /**
+   * The `numberLocale` the bar wrote this label in. Store it with the facet: a bar opened in another
+   * language then words the label again. Leave it out of a label the screen words itself.
+   */
+  numberLocale?: string
+}
 
 export type SearchFilterOption = {
   id: string
@@ -449,6 +458,12 @@ export function createSearchFilterView(
       operatorLabels: labels.operatorLabels,
       numberLocale: isLocalizedNumber(field) ? locale : undefined,
     })
+  const ruleFacet = (id: string, field: CustomFilterField, rule: CustomFilterRule): SearchFacet => ({
+    id,
+    type: 'filter',
+    label: ruleLabel(field, rule),
+    ...(numberLocale && isLocalizedNumber(field) && rule.value ? { numberLocale } : {}),
+  })
   const capabilities = config.capabilities ?? {}
   let manager = config.manager
   const hasGrouping = capabilities.groupBy !== false && config.groupBy.length > 0
@@ -799,11 +814,10 @@ export function createSearchFilterView(
         ? `${ruleValue(field, customFilterValue())},${ruleValue(field, customFilterEnd())}`
         : ruleValue(field, customFilterValue())!
     const rule = { field: field.value, operator, value }
-    const label = ruleLabel(field, rule)
     clearFavorite()
     const id = `custom-filter:${crypto.randomUUID()}`
     customFilterRules.set({ ...customFilterRules(), [id]: rule })
-    facets.set([...facets(), { id, type: 'filter', label }])
+    facets.set([...facets(), ruleFacet(id, field, rule)])
     customFilterField.set('')
     customFilterOperator.set('')
     clearRuleValues()
@@ -855,14 +869,7 @@ export function createSearchFilterView(
     clearFavorite()
     const id = `custom-filter:${crypto.randomUUID()}`
     customFilterRules.set({ ...customFilterRules(), [id]: rule })
-    facets.set([
-      ...facets(),
-      {
-        id,
-        type: 'filter',
-        label: ruleLabel(field, rule),
-      },
-    ])
+    facets.set([...facets(), ruleFacet(id, field, rule)])
     setQuery('')
     suggestionsOpen.set(false)
     void apply('filter', value)
@@ -974,13 +981,25 @@ export function createSearchFilterView(
   }
 
   /**
-   * A rule that came with the page may carry the label of its plain decimal. It is shown in the reader's
-   * language; a label the screen worded itself stays.
+   * A number rule that came with the page may carry the label of its plain decimal, or one the bar wrote
+   * in another language. It is worded again for the reader; a label the screen worded itself stays.
    */
   const facetLabel = (facet: SearchFacet): string => {
-    const rule = numberLocale ? customFilterRules()[facet.id] : undefined
+    const rule = customFilterRules()[facet.id]
     const field = rule && config.customFilterFields.find((entry) => entry.value === rule.field)
-    return field && facet.label === ruleLabel(field, rule, '') ? ruleLabel(field, rule) : facet.label
+    if (!rule?.value || !field || !isLocalizedNumber(field)) return facet.label
+    const words = ruleLabel(field, { ...rule, value: '' })
+    let generated = false
+    if (facet.numberLocale) {
+      // The words may be in another language, but the numbers are those of the rule.
+      generated = facet.label.endsWith(ruleLabel(field, rule, facet.numberLocale).slice(words.length))
+    } else if (numberLocale && facet.label.startsWith(words)) {
+      // A host that stores only the label: the same words, and the same digits whatever their marks.
+      const numbers = facet.label.slice(words.length)
+      const digits = (text: string): string => text.replace(/[^\d-]/gu, '')
+      generated = /^: [-\d.,;'’\s]+$/u.test(numbers) && digits(numbers) === digits(rule.value)
+    }
+    return generated ? ruleLabel(field, rule) : facet.label
   }
 
   const facetChip = (facet: SearchFacet): TemplateResult => (

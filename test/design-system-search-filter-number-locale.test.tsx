@@ -209,6 +209,89 @@ test('rules already in force show in the language and keep their stored value', 
   ])
 })
 
+// "850.125" and "850,125" are the same stored 850125, so a label kept from another language misleads.
+const vietnamese: Partial<SearchFilterConfig> = {
+  numberLocale: 'vi',
+  customFilterFields: base.customFilterFields.map((field) =>
+    field.value === 'total' ? { ...field, label: 'Tổng tiền' } : field,
+  ),
+  labels: { ...base.labels, operatorLabels: { equals: 'bằng', between: 'trong khoảng' } },
+}
+
+for (const [name, first, second, chips] of [
+  [
+    'vi to en',
+    vietnamese,
+    { numberLocale: 'en' },
+    ['Total is: 850,125', 'Total is between: -1,500.5; 9,000'],
+  ],
+  [
+    'en to vi',
+    { numberLocale: 'en' },
+    vietnamese,
+    ['Tổng tiền bằng: 850.125', 'Tổng tiền trong khoảng: -1.500,5; 9.000'],
+  ],
+  ['vi to plain', vietnamese, {}, ['Total is: 850125', 'Total is between: -1500.5, 9000']],
+] as const)
+  test(`a saved search opened in another language is worded in it: ${name}`, async (t) => {
+    const saved = bar(t, first)
+    const write = (text: string) =>
+      first.numberLocale === 'vi' ? text : text.replace(/[.,]/gu, (mark) => (mark === '.' ? ',' : '.'))
+    saved.rule('equals')
+    saved.type(write('850.125'))
+    saved.add().click()
+    await settle()
+    saved.rule('between')
+    saved.type(write('-1.500,5'))
+    saved.type(write('9.000'), 1)
+    saved.add().click()
+    await settle()
+    const state = JSON.parse(JSON.stringify(saved.asked.at(-1))) as SearchFilterApplyInput
+    const customFilters = state.customFilters.map((rule) => ({ ...rule, label: '' }))
+    const opened = bar(t, { ...second, facets: state.facets, customFilters })
+    assert.deepEqual(opened.chips(), chips)
+    assert.deepEqual(
+      [...opened.host.querySelectorAll('[data-ui="search-filter-facet-remove"]')].map((button) =>
+        button.getAttribute('aria-label'),
+      ),
+      chips.map((chip) => `${base.labels.clear}: ${chip}`),
+    )
+    opened.rule('isSet')
+    opened.add().click()
+    await settle()
+    assert.deepEqual(sent(opened.asked[0]), [
+      ['equals', '850125'],
+      ['between', '-1500.5,9000'],
+      ['isSet', ''],
+    ])
+  })
+
+test('a facet stored without its locale is regrouped, and a label the screen worded stays', (t) => {
+  const facets = [
+    { id: 'a', type: 'filter' as const, label: 'Total is: 850.125' },
+    { id: 'b', type: 'filter' as const, label: 'Big orders: 850.125' },
+    { id: 'c', type: 'filter' as const, label: 'Total is: 850.125 VND' },
+    { id: 'd', type: 'filter' as const, label: 'Big orders', numberLocale: 'vi' },
+  ]
+  const page = bar(t, {
+    numberLocale: 'en',
+    facets,
+    customFilters: facets.map(({ id, label }) => ({
+      id,
+      label,
+      field: 'total',
+      operator: 'equals' as const,
+      value: '850125',
+    })),
+  })
+  assert.deepEqual(page.chips(), [
+    'Total is: 850,125',
+    'Big orders: 850.125',
+    'Total is: 850.125 VND',
+    'Big orders',
+  ])
+})
+
 test('a number typed in the search field is offered and sent in the language', async (t) => {
   const page = bar(t, { numberLocale: 'vi' })
   page.search('12 cái')

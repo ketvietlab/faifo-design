@@ -2087,7 +2087,14 @@ its `ref`.
 
 Stored rules, links and saved searches keep plain decimals, so `850.5` stays eight hundred and fifty and a
 half. Its chip reads "850,5"; the ends of a range are separated by a semicolon. A chip label that the
-screen worded itself is shown unchanged. A server that writes the labels passes the same locale, for number
+screen worded itself is shown unchanged.
+
+The bar adds `numberLocale` to the facet of a number rule it labels. Store and return it with the facet:
+when the saved search is opened in another language, the chip is worded again in that language. A facet
+stored without it is still regrouped when its words are the same. Leave it out of a label you word
+yourself.
+
+A server that writes the labels passes the same locale, for number
 fields only:
 
 ```ts

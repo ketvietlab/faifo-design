@@ -39,8 +39,9 @@ one when the pause ended.
 `SearchFilterConfig` gains `numberLocale`. With `vi`, a number filter reads "28.600,5" and sends `28600.5`,
 its chip shows "28.600,5", and the search field offers a number typed that way. Text that is not a number
 stays in the field with `labels.customFilterNumberError` under it. `searchFilterRuleLabel` takes the same
-`numberLocale` for labels a server writes. Stored rules stay plain decimals. Without `numberLocale` nothing
-changes.
+`numberLocale` for labels a server writes. Stored rules stay plain decimals. The facet of a
+number rule carries the `numberLocale` its label was written in, so a search saved in one language shows its
+numbers in the language it is opened in. Without `numberLocale` nothing changes.
 
 ### ListChrome keeps several values of a hidden field
 
