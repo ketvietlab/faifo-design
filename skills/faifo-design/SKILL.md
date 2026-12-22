@@ -176,6 +176,10 @@ by its component. Measure both shell-to-content edges and card-to-card edges.
 
 ## Editable data grids
 
+Use `createTimelineBoardView` for resources over time (a room plan, equipment hire, a shift plan): do not
+draw a tape chart in the application. The board owns the grid, scroll, row windowing and keyboard; the
+application passes rows and bars and answers `onOpen` and `onSelect`. See DS README **TimelineBoard**.
+
 Use public `FaifoGrid` for a spreadsheet-style line editor. Any screen where people enter
 figures on many rows (order lines, stock counts, receipts, price lists) is a FaifoGrid: do
 not put inputs in `DataTable`/`FaifoTable` cells, and do not open one dialog per row to edit

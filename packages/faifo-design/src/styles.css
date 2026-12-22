@@ -24,6 +24,7 @@
 @import "./interactions/relation-select/styles.css";
 @import "./interactions/faifo-table/styles.css";
 @import "./interactions/faifo-grid/styles.css";
+@import "./interactions/timeline-board/styles.css";
 @import "./forms/scalar-fields/styles.css";
 @import "./forms/combobox/styles.css";
 @import "./forms/date-time/styles.css";

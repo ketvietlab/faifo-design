@@ -37,6 +37,7 @@ const islandExamples = new Set([
   'lightbox-update',
   'upload-picture-islands',
   'faifo-grid',
+  'timeline-board',
 ])
 
 const booleanAttributes = new Set([

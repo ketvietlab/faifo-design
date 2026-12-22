@@ -13,6 +13,7 @@ export const htmlExclusions = {
   faifoTable: 'Mounts the stateful table island.',
   createFaifoGrid: 'Creates a stateful island controller that can call KetJS host functions.',
   faifoGrid: 'Mounts the stateful grid island.',
+  createTimelineBoardView: 'Creates a stateful island controller driven by signals and callbacks.',
   createRelationSelectView: 'Creates a stateful island controller that calls KetJS host functions.',
   relationSelect: 'Mounts the stateful relation select island.',
   createLightbox: 'Creates a stateful lightbox controller.',
