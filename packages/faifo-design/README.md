@@ -1461,6 +1461,30 @@ Each named slot without content yet holds a row as tall as one line of what fill
 already has is shown at once. The page is `aria-busy` meanwhile. Rows that wrap (a long title, many
 commands on a phone) are taller than the row held for them.
 
+Two options cover what the page cannot know yet:
+
+- `loading.actionSize` (`default` or `large`, the sizes of a `Button`) is how tall the commands may be. The
+  title's row is at least that tall while the page waits, and so is the row of the `actions` slot. Leave
+  `actions` out of `slots` when the record may have no commands: a narrow page, where commands take a row of
+  their own, then holds nothing for them. A record that does bring commands adds that row on a narrow page,
+  so name the slot whenever the page is sure of them.
+- `titleLines={2}` keeps two lines for the title where the page is narrow. Pass it on the loaded page as well:
+  a name of one line then keeps the same room as one that wraps. A name of three lines still grows.
+
+```tsx
+<RecordPage
+  title={task?.name ?? 'Work order'}
+  titleLines={2}
+  loading={task ? null : { label: 'Loading work order', slots: ['status'], actionSize: 'large' }}
+  status={task && <Badge label={task.state} />}
+  actions={task?.commands}
+  body={task ? <TaskBody task={task} /> : <Skeleton label="Loading work order details" lines={6} />}
+/>
+```
+
+`FormPage` takes the same options. To show no bars for a quick answer, set
+[`--faifo-skeleton-delay`](https://design.faifo.app/components/loading-indicators/#hold-the-bars-back-for-a-moment).
+
 ### Relation pickers
 
 When used inside `Field`, pass its ID as `config.triggerId`, its validation state as `invalid` and help/error IDs as `describedBy`. These apply to the visible keyboard trigger, so the label and refused-submit focus target remain accessible.

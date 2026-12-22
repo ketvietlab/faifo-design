@@ -90,6 +90,17 @@ answer changes the rows and ends the wait.
 
 `loading: { label, slots }` holds a row for each header slot the record will fill.
 
+`loading.actionSize` (`default` or `large`) keeps the title's row, and the row of the `actions` slot, as tall as
+the commands that may come. Without the `actions` slot a narrow page holds no row for them. `titleLines={2}`
+keeps two lines for the title on a narrow page, while it loads and after. `FormPage` takes both. New type:
+`RecordPageActionSize`.
+
+### Skeleton bars can wait before they show
+
+`--faifo-skeleton-delay` (default `0ms`), set on any element around them, holds back the bars of `Skeleton`, the
+loading rows of `FaifoTable`, the placeholder of `FaifoGrid` and the rows `RecordPage` holds. Only the bars
+wait: their room, the table's lines and headings and the announced status are there from the start.
+
 ## 0.7.1
 
 ### Use KetJS View 1.1.0-rc.5

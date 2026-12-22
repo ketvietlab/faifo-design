@@ -92,6 +92,19 @@ Opened in English, this chip and its remove button read "Total is: 28,600.5", an
 language, so the chip above would stay in Vietnamese. Searches saved before the upgrade have no such field and
 need no data migration. Leave the field out of a label the application words itself.
 
+### Replace CSS that adjusts a loading page
+
+An application that styles the design system's elements while a page loads can use these instead. All are
+opt-in: without them a page looks and behaves as before.
+
+| If the application's CSS | Then |
+| --- | --- |
+| Delays `skeleton` or `ft-placeholder` with an animation | Set `--faifo-skeleton-delay`, such as `150ms`, on its own element around them. [Only the bars wait](/components/loading-indicators/#hold-the-bars-back-for-a-moment) |
+| Gives `record-page-title-row` a least height while the record is read | Pass `loading.actionSize` to `RecordPage`: `default` for the height of a `Button`, `large` for a large one |
+| Gives `record-page-title` room for two lines on a phone | Pass `titleLines={2}` to `RecordPage`, on the loading page and on the loaded one |
+
+[RecordPage](/components/record-page/) shows both options.
+
 ### What else is new
 
 - `createTimelineBoardView` draws [resources over time](/components/timeline-board/).

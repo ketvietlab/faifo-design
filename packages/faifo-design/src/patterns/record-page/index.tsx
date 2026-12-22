@@ -23,6 +23,9 @@ export const HOOKS = [
 
 export type RecordPageLoadingSlot = 'status' | 'actions' | 'meta' | 'path'
 
+/** The sizes of a Button that a page can hold room for. */
+export type RecordPageActionSize = 'default' | 'large'
+
 export type RecordPageSlots = {
   header: string
   body: string
@@ -31,6 +34,11 @@ export type RecordPageSlots = {
 
 export type RecordPageProps = {
   title: string
+  /**
+   * Room for two lines of the title where the page is narrow, however long the name is. Pass it both while
+   * the record is read and once it is there, so a name that wraps moves nothing below it.
+   */
+  titleLines?: 2
   body: JSXChild
   context?: JSXChild
   variant?: 'operational'
@@ -62,12 +70,29 @@ export type RecordPageProps = {
    * The record is still being read. The header holds a row for each named slot the page has no content for
    * yet, and for an empty `title`, so nothing below it moves when the record arrives. Name the slots the
    * loaded page fills. `label` names the page until its title is known.
+   *
+   * `actionSize` is the size of the commands the record may have. The title's row is at least that tall
+   * where commands stand beside the title, and so is the row held for the `actions` slot. Without that slot
+   * a narrow page, where commands take a row of their own, holds nothing for them: use it so when the page
+   * cannot tell yet which commands will come.
    */
-  loading?: { label: string; slots: readonly RecordPageLoadingSlot[] } | null
+  loading?: {
+    label: string
+    slots: readonly RecordPageLoadingSlot[]
+    actionSize?: RecordPageActionSize
+  } | null
 }
 
-const Placeholder = (props: { slot: RecordPageLoadingSlot | 'title' }): TemplateResult => (
-  <span data-ui="record-page-placeholder" data-slot={props.slot} aria-hidden="true">
+const Placeholder = (props: {
+  slot: RecordPageLoadingSlot | 'title'
+  size?: RecordPageActionSize
+}): TemplateResult => (
+  <span
+    data-ui="record-page-placeholder"
+    data-slot={props.slot}
+    data-size={props.size ?? null}
+    aria-hidden="true"
+  >
     <span data-ui="skeleton-line" />
   </span>
 )
@@ -75,9 +100,12 @@ const Placeholder = (props: { slot: RecordPageLoadingSlot | 'title' }): Template
 /** The page's own slots, with a placeholder in each one it waits for. */
 const held = (props: RecordPageProps): RecordPageProps => {
   if (!props.loading) return props
-  const slots = props.loading.slots
+  const { slots, actionSize } = props.loading
   const slot = (name: RecordPageLoadingSlot): JSXChild | undefined =>
-    props[name] ?? (slots.includes(name) ? <Placeholder slot={name} /> : undefined)
+    props[name] ??
+    (slots.includes(name) ? (
+      <Placeholder slot={name} size={name === 'actions' ? actionSize : undefined} />
+    ) : undefined)
   return {
     ...props,
     status: slot('status'),
@@ -132,6 +160,8 @@ export const recordPage = (given: RecordPageProps, compatibilityKind?: RecordPag
       data-aside-breakpoint={props.asideBreakpoint ?? null}
       data-variant={props.variant ?? null}
       data-width={props.width ?? 'default'}
+      data-title-lines={props.titleLines ? String(props.titleLines) : null}
+      data-loading-action-size={props.loading?.actionSize ?? null}
       data-pattern="record"
       aria-busy={props.loading ? 'true' : null}
     >

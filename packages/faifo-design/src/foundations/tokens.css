@@ -553,6 +553,8 @@
     --faifo-ease-out: cubic-bezier(0, 0, 0.2, 1);
     --faifo-motion-fast: var(--faifo-duration-fast) var(--faifo-ease-default);
     --faifo-motion-normal: var(--faifo-duration-normal) var(--faifo-ease-default);
+    /* How long skeleton bars wait before they show. Set it on any element around them. */
+    --faifo-skeleton-delay: 0ms;
     /* Stacking: one scale. Page-level layers order everything that floats over the page:
        sticky < menu < popover < dialog < dock < toast. A call runs across dialogs: the dock
        stays over them, and they keep its room free. */

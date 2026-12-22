@@ -47,6 +47,20 @@
     gap: var(--faifo-space-4);
   }
 
+  /* A page that waits for its record keeps this row as tall as the commands that may join the title. Where
+     the page is narrow the row has no box, so nothing is held there. */
+  :where([data-faifo-design])
+    [data-ui="form-page"][data-loading-action-size="default"]
+    [data-ui="form-page-title-row"] {
+    min-block-size: var(--faifo-control-height);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="form-page"][data-loading-action-size="large"]
+    [data-ui="form-page-title-row"] {
+    min-block-size: var(--faifo-control-height-large);
+  }
+
   :where([data-faifo-design]) [data-ui="form-page-heading"] {
     display: grid;
     min-width: 0;
@@ -193,6 +207,10 @@
       order: 1;
       justify-content: flex-start;
       margin-top: var(--faifo-space-1);
+    }
+
+    :where([data-faifo-design]) [data-ui="form-page"][data-title-lines="2"] [data-ui="form-page-title"] {
+      min-block-size: 2lh;
     }
 
     :where([data-faifo-design])
