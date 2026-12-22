@@ -1647,7 +1647,7 @@ export const componentGroups: readonly ComponentGroup[] = [
         id: 'record-page-loading-commands',
         name: 'Record being read, commands unknown',
         description:
-          'The page cannot tell yet which commands the record has. The title row is as tall as a large command on a wide page, a narrow page holds no row for them, and the name keeps two lines there.',
+          'The page cannot tell yet whether the record has commands. It keeps room for a row of large ones, before and after the read, and the name keeps two lines on a narrow page.',
         render: () => (
           <DemoShell
             id="record-page-loading-commands"
@@ -1658,7 +1658,8 @@ export const componentGroups: readonly ComponentGroup[] = [
                 context="Work orders"
                 title="Work order"
                 titleLines={2}
-                loading={{ label: 'Loading work order', slots: ['status'], actionSize: 'large' }}
+                actionSize="large"
+                loading={{ label: 'Loading work order', slots: ['status'] }}
                 body={<Surface body={<Skeleton label="Loading work order details" lines={6} />} />}
               />
             }

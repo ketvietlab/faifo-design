@@ -90,9 +90,9 @@ answer changes the rows and ends the wait.
 
 `loading: { label, slots }` holds a row for each header slot the record will fill.
 
-`loading.actionSize` (`default` or `large`) keeps the title's row, and the row of the `actions` slot, as tall as
-the commands that may come. Without the `actions` slot a narrow page holds no row for them. `titleLines={2}`
-keeps two lines for the title on a narrow page, while it loads and after. `FormPage` takes both. New type:
+`actionSize` (`default` or `large`) keeps room for one row of commands of that size, whether or not the record
+has any. `titleLines={2}` keeps two lines for the title on a narrow page. Pass both while the page loads and
+after. On a narrow page a record without commands keeps their row empty. `FormPage` takes both. New type:
 `RecordPageActionSize`.
 
 ### Skeleton bars can wait before they show

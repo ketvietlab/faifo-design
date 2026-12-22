@@ -47,20 +47,6 @@
     gap: var(--faifo-space-4);
   }
 
-  /* A page that waits for its record keeps this row as tall as the commands that may join the title. Where
-     the page is narrow the row has no box, so nothing is held there. */
-  :where([data-faifo-design])
-    [data-ui="form-page"][data-loading-action-size="default"]
-    [data-ui="form-page-title-row"] {
-    min-block-size: var(--faifo-control-height);
-  }
-
-  :where([data-faifo-design])
-    [data-ui="form-page"][data-loading-action-size="large"]
-    [data-ui="form-page-title-row"] {
-    min-block-size: var(--faifo-control-height-large);
-  }
-
   :where([data-faifo-design]) [data-ui="form-page-heading"] {
     display: grid;
     min-width: 0;
@@ -98,6 +84,18 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--faifo-space-2);
+  }
+
+  /* Room for one row of commands, kept with or without any in it: beside the title it holds the title's
+     row, and on a narrow page the row of its own. */
+  :where([data-faifo-design])
+    [data-ui="form-page"][data-action-size="default"]
+    [data-ui="form-page-actions"] {
+    min-block-size: var(--faifo-control-height);
+  }
+
+  :where([data-faifo-design]) [data-ui="form-page"][data-action-size="large"] [data-ui="form-page-actions"] {
+    min-block-size: var(--faifo-control-height-large);
   }
 
   :where([data-faifo-design]) [data-ui="form-page-meta"],

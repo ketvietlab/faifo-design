@@ -1461,21 +1461,21 @@ Each named slot without content yet holds a row as tall as one line of what fill
 already has is shown at once. The page is `aria-busy` meanwhile. Rows that wrap (a long title, many
 commands on a phone) are taller than the row held for them.
 
-Two options cover what the page cannot know yet:
+Two options cover what the page cannot know yet. Pass them on the loaded page as well, so the room stays:
 
-- `loading.actionSize` (`default` or `large`, the sizes of a `Button`) is how tall the commands may be. The
-  title's row is at least that tall while the page waits, and so is the row of the `actions` slot. Leave
-  `actions` out of `slots` when the record may have no commands: a narrow page, where commands take a row of
-  their own, then holds nothing for them. A record that does bring commands adds that row on a narrow page,
-  so name the slot whenever the page is sure of them.
-- `titleLines={2}` keeps two lines for the title where the page is narrow. Pass it on the loaded page as well:
-  a name of one line then keeps the same room as one that wraps. A name of three lines still grows.
+- `actionSize` (`default` or `large`, the sizes of a `Button`) keeps room for one row of commands, whether or
+  not the record has any. On a narrow page, where commands take a row of their own, a record without commands
+  keeps that row empty. Leave the option out when the page knows from the start that there are none. Name
+  `actions` in `slots` too when commands are sure to come, to show a bar in the room.
+- `titleLines={2}` keeps two lines for the title where the page is narrow, so a name of one line has the same
+  room as one that wraps. A name of three lines still grows.
 
 ```tsx
 <RecordPage
   title={task?.name ?? 'Work order'}
   titleLines={2}
-  loading={task ? null : { label: 'Loading work order', slots: ['status'], actionSize: 'large' }}
+  actionSize="large"
+  loading={task ? null : { label: 'Loading work order', slots: ['status'] }}
   status={task && <Badge label={task.state} />}
   actions={task?.commands}
   body={task ? <TaskBody task={task} /> : <Skeleton label="Loading work order details" lines={6} />}

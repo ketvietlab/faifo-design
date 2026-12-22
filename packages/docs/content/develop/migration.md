@@ -100,7 +100,7 @@ opt-in: without them a page looks and behaves as before.
 | If the application's CSS | Then |
 | --- | --- |
 | Delays `skeleton` or `ft-placeholder` with an animation | Set `--faifo-skeleton-delay`, such as `150ms`, on its own element around them. [Only the bars wait](/components/loading-indicators/#hold-the-bars-back-for-a-moment) |
-| Gives `record-page-title-row` a least height while the record is read | Pass `loading.actionSize` to `RecordPage`: `default` for the height of a `Button`, `large` for a large one |
+| Gives `record-page-title-row` a least height while the record is read | Pass `actionSize` to `RecordPage`, on the loading page and on the loaded one: `default` for the height of a `Button`, `large` for a large one. A phone then keeps a row for commands even when none come |
 | Gives `record-page-title` room for two lines on a phone | Pass `titleLines={2}` to `RecordPage`, on the loading page and on the loaded one |
 
 [RecordPage](/components/record-page/) shows both options.

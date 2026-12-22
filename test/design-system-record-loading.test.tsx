@@ -45,13 +45,30 @@ test('a loaded page renders as before', () => {
   assert.doesNotMatch(html, /aria-busy|record-page-placeholder/u)
 })
 
-test('the size of the commands to come is held in the title row, and in the actions slot only when it is named', () => {
-  const page = (slots: readonly 'actions'[], actionSize?: 'default' | 'large') =>
-    renderToString(<RecordPage title="WO-1" loading={{ label: 'Loading', slots, actionSize }} body="…" />)
-  assert.match(page([], 'large'), /<section[^>]*data-loading-action-size="large"/u)
-  assert.doesNotMatch(page([], 'large'), /record-page-actions|record-page-placeholder/u)
-  assert.match(page(['actions'], 'large'), /data-slot="actions"[^>]*data-size="large"/u)
-  assert.doesNotMatch(page(['actions']), /data-loading-action-size|data-size/u)
+test('room for a row of commands is the same while the record is read, with commands and without', () => {
+  const loading = { label: 'Loading', slots: [] }
+  for (const size of ['default', 'large'] as const) {
+    const waiting = renderToString(<RecordPage title="WO-1" actionSize={size} loading={loading} body="…" />)
+    const without = renderToString(<RecordPage title="WO-1" actionSize={size} body="…" />)
+    const withCommands = renderToString(
+      <RecordPage title="WO-1" actionSize={size} actions="Start" body="…" />,
+    )
+    for (const html of [waiting, without, withCommands]) {
+      assert.match(html, new RegExp(`<section[^>]*data-action-size="${size}"`, 'u'))
+      assert.equal(count(html, /data-ui="record-page-actions"/gu), 1)
+    }
+    assert.doesNotMatch(waiting, /record-page-placeholder/u, 'no bar stands for commands that may not come')
+  }
+  assert.match(
+    renderToString(
+      <RecordPage title="" actionSize="large" loading={{ ...loading, slots: ['actions'] }} body="…" />,
+    ),
+    /data-ui="record-page-placeholder"[^>]*data-slot="actions"/u,
+  )
+  assert.doesNotMatch(
+    renderToString(<RecordPage title="WO-1" loading={loading} body="…" />),
+    /data-action-size|record-page-actions/u,
+  )
 
   for (const kind of ['record-page', 'form-page']) {
     const css = sheet(`patterns/${kind}/styles.css`)
@@ -62,7 +79,7 @@ test('the size of the commands to come is held in the title row, and in the acti
       assert.match(
         css,
         new RegExp(
-          `\\[data-loading-action-size="${size}"\\]\\s*\\[data-ui="${kind}-title-row"\\] \\{\\s*min-block-size: var\\(${token}\\);`,
+          `\\[data-action-size="${size}"\\]\\s*\\[data-ui="${kind}-actions"\\] \\{\\s*min-block-size: var\\(${token}\\);`,
           'u',
         ),
       )
