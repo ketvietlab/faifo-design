@@ -322,7 +322,8 @@ test('ketjs-view room plan leaves a click for another tab to the browser', async
     stay.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, [key]: true }))
     await setImmediate()
     assert.ok(left, key)
-    assert.equal(document.querySelector('#reservation-peek'), null)
+    assert.equal(get(document, '#reservation-peek').textContent?.trim(), '')
+    assert.equal(document.querySelectorAll('[data-selected="true"]').length, 0)
   }
 
   // The other tab shows the stay its address names.
@@ -364,5 +365,5 @@ test('ketjs-view room plan pages back to its first day and no further', async (t
   back.click()
   await setTimeout(50)
   assert.equal(board.scrollLeft, 0)
-  assert.equal(document.querySelector('a[aria-label="Previous 14 days"]'), null)
+  assert.equal(document.querySelector('a[aria-label="Previous 14 days"][href]'), null)
 })
