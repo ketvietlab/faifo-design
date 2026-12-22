@@ -13,6 +13,7 @@ import {
   iconX,
 } from '../../primitives/icon/symbols.generated.ts'
 import { ModalSheet } from '../../patterns/modal-sheet/index.tsx'
+import { formatLocaleNumber, parseLocaleNumber } from '../../runtime/number-entry.js'
 import { signal } from '@faifoapp/ketjs-view'
 import type { IslandController, IslandElement, IslandProps } from '@faifoapp/ketjs-view'
 
@@ -51,6 +52,7 @@ export const HOOKS = [
   'search-filter-grouping-add-label',
   'custom-filter',
   'custom-filter-row',
+  'custom-filter-value',
   'custom-filter-add',
   'custom-group-by',
   'favorite-list',
@@ -135,14 +137,25 @@ export type CustomFilterField = {
   choices?: readonly { value: string; label: string }[]
 }
 
+/** Choices are picked by their value, so only a typed number has a language. */
+const isLocalizedNumber = (field: CustomFilterField): boolean => field.type === 'number' && !field.choices
+
 /**
  * The rule a free-text "Search <field> for: …" suggestion stands for, or null
  * when the text cannot be one. Every suggestion must be a filter the server
  * accepts, so a field whose values free text cannot name — a choice, a record,
  * a date — is left to the custom-filter editor instead of being offered here.
  */
-const suggestedRule = (field: CustomFilterField, text: string): CustomFilterRule | null => {
+const suggestedRule = (
+  field: CustomFilterField,
+  text: string,
+  numberLocale?: string,
+): CustomFilterRule | null => {
   if (field.type === 'text') return { field: field.value, operator: 'contains', value: text }
+  if (numberLocale && isLocalizedNumber(field)) {
+    const value = parseLocaleNumber(text, numberLocale)
+    return value ? { field: field.value, operator: 'equals', value } : null
+  }
   // Whole numbers only: `1.000` is a thousand to a Vietnamese reader and one to `Number`.
   if (field.type === 'number' && /^-?\d+$/.test(text))
     return { field: field.value, operator: 'equals', value: text }
@@ -225,6 +238,8 @@ export type SearchFilterLabels = {
   customFilterOperator: string
   customFilterValue: string
   customFilterAdd: string
+  /** Shown under a value that is not a number when the config names a `numberLocale`. */
+  customFilterNumberError?: string
   /** Optional short label for opening the expanded rule editor; add keeps its action label. */
   customFilterToggle?: string
   customGroupByPlaceholder: string
@@ -270,6 +285,11 @@ export type SearchFilterConfig = {
   maxGroupBy?: number
   favorites: SearchFavorite[]
   customFilterFields: CustomFilterField[]
+  /**
+   * The language numbers are typed and shown in, such as `vi`. Rules keep plain decimals ("28600.5")
+   * whatever it is. Omitted, number fields stay native number inputs. Fixed for the mounted bar.
+   */
+  numberLocale?: string
   /** Rules already encoded in the server-rendered list state. */
   customFilters?: SearchFilterCustomRule[]
   labels: SearchFilterLabels
@@ -283,6 +303,8 @@ export const searchFilterRuleLabel = (options: {
   value?: unknown
   choices?: CustomFilterField['choices']
   operatorLabels?: SearchFilterLabels['operatorLabels']
+  /** Writes the plain decimals of a number field for this language. Leave it out for any other field. */
+  numberLocale?: string
 }): string => {
   const operator = options.operatorLabels?.[options.operator] ?? operatorLabels[options.operator]
   const prefix = `${options.fieldLabel} ${operator}`
@@ -295,8 +317,13 @@ export const searchFilterRuleLabel = (options: {
           .map((part) => part.trim())
       : [options.value]
   const value = values
-    .map((part) => options.choices?.find((choice) => choice.value === String(part))?.label ?? String(part))
-    .join(', ')
+    .map(
+      (part) =>
+        options.choices?.find((choice) => choice.value === String(part))?.label ??
+        (options.numberLocale ? formatLocaleNumber(String(part), options.numberLocale) : String(part)),
+    )
+    // A comma is a decimal or grouping mark in most languages.
+    .join(options.numberLocale ? '; ' : ', ')
   return `${prefix}: ${value}`
 }
 
@@ -402,6 +429,7 @@ export function createSearchFilterView(
     favoriteError: 'Could not save changes to saved searches',
     valueFrom: 'From',
     valueTo: 'To',
+    customFilterNumberError: 'Enter a number',
     groupByApplied: config.labels.groupBy,
     groupByAdd: config.labels.customGroupByPlaceholder,
     groupByClear: config.labels.clear,
@@ -411,12 +439,22 @@ export function createSearchFilterView(
   }
   const operatorLabel = (operator: SearchFilterOperator): string =>
     labels.operatorLabels?.[operator] ?? operatorLabels[operator]
+  const { numberLocale } = config
+  const ruleLabel = (field: CustomFilterField, rule: CustomFilterRule, locale = numberLocale): string =>
+    searchFilterRuleLabel({
+      fieldLabel: field.label,
+      operator: rule.operator,
+      value: rule.value,
+      choices: field.choices,
+      operatorLabels: labels.operatorLabels,
+      numberLocale: isLocalizedNumber(field) ? locale : undefined,
+    })
   const capabilities = config.capabilities ?? {}
   let manager = config.manager
   const hasGrouping = capabilities.groupBy !== false && config.groupBy.length > 0
   const groupByOptions = flatten(config.groupBy)
   const fieldSuggestions = (text: string): CustomFilterField[] =>
-    config.customFilterFields.filter((field) => suggestedRule(field, text))
+    config.customFilterFields.filter((field) => suggestedRule(field, text, numberLocale))
 
   const facets = signal<SearchFacet[]>(config.facets)
   const favorites = signal<SearchFavorite[]>(config.favorites)
@@ -444,6 +482,15 @@ export function createSearchFilterView(
   const sheetOpen = signal(false)
   const savingFavorite = signal(false)
   const customFilterEnd = signal('')
+  // The localized number fields the reader left with text that is not a number.
+  const valueRefused = signal(false)
+  const endRefused = signal(false)
+  const clearRuleValues = (): void => {
+    customFilterValue.set('')
+    customFilterEnd.set('')
+    valueRefused.set(false)
+    endRefused.set(false)
+  }
   let sheetOpener: HTMLElement | null = null
   let menuOpener: HTMLElement | null = null
   const focusControl = (selector: string): void => {
@@ -717,6 +764,9 @@ export function createSearchFilterView(
   }
   const selectedField = (): CustomFilterField | undefined =>
     config.customFilterFields.find((entry) => entry.value === customFilterField())
+  /** A typed value as the rule keeps it, or null when it is not a number in the reader's language. */
+  const ruleValue = (field: CustomFilterField, text: string): string | null =>
+    numberLocale && isLocalizedNumber(field) ? parseLocaleNumber(text, numberLocale) : text.trim()
   const canAddRule = (): boolean => {
     const field = selectedField()
     const operator = customFilterOperator() as SearchFilterOperator
@@ -730,7 +780,11 @@ export function createSearchFilterView(
         : operator === 'anyOf'
           ? customFilterValue().split(',')
           : [customFilterValue()]
-    if (field.type === 'number' && values.some((value) => !Number.isFinite(Number(value)))) return false
+    if (
+      field.type === 'number' &&
+      values.some((value) => !Number.isFinite(Number(ruleValue(field, value) ?? NaN)))
+    )
+      return false
     if (field.choices && values.some((value) => !field.choices!.some((choice) => choice.value === value)))
       return false
     return true
@@ -742,23 +796,17 @@ export function createSearchFilterView(
     const value = isValuelessOperator(operator)
       ? ''
       : operator === 'between'
-        ? `${customFilterValue().trim()},${customFilterEnd().trim()}`
-        : customFilterValue().trim()
-    const label = searchFilterRuleLabel({
-      fieldLabel: field.label,
-      operator,
-      value,
-      choices: field.choices,
-      operatorLabels: labels.operatorLabels,
-    })
+        ? `${ruleValue(field, customFilterValue())},${ruleValue(field, customFilterEnd())}`
+        : ruleValue(field, customFilterValue())!
+    const rule = { field: field.value, operator, value }
+    const label = ruleLabel(field, rule)
     clearFavorite()
     const id = `custom-filter:${crypto.randomUUID()}`
-    customFilterRules.set({ ...customFilterRules(), [id]: { field: field.value, operator, value } })
+    customFilterRules.set({ ...customFilterRules(), [id]: rule })
     facets.set([...facets(), { id, type: 'filter', label }])
     customFilterField.set('')
     customFilterOperator.set('')
-    customFilterValue.set('')
-    customFilterEnd.set('')
+    clearRuleValues()
     void apply('filter')
   }
 
@@ -802,7 +850,7 @@ export function createSearchFilterView(
 
   const selectFieldSuggestion = (field: CustomFilterField): void => {
     const value = query().trim()
-    const rule = value ? suggestedRule(field, value) : null
+    const rule = value ? suggestedRule(field, value, numberLocale) : null
     if (!rule) return
     clearFavorite()
     const id = `custom-filter:${crypto.randomUUID()}`
@@ -812,13 +860,7 @@ export function createSearchFilterView(
       {
         id,
         type: 'filter',
-        label: searchFilterRuleLabel({
-          fieldLabel: field.label,
-          operator: rule.operator,
-          value: rule.value,
-          choices: field.choices,
-          operatorLabels: labels.operatorLabels,
-        }),
+        label: ruleLabel(field, rule),
       },
     ])
     setQuery('')
@@ -931,6 +973,16 @@ export function createSearchFilterView(
     }
   }
 
+  /**
+   * A rule that came with the page may carry the label of its plain decimal. It is shown in the reader's
+   * language; a label the screen worded itself stays.
+   */
+  const facetLabel = (facet: SearchFacet): string => {
+    const rule = numberLocale ? customFilterRules()[facet.id] : undefined
+    const field = rule && config.customFilterFields.find((entry) => entry.value === rule.field)
+    return field && facet.label === ruleLabel(field, rule, '') ? ruleLabel(field, rule) : facet.label
+  }
+
   const facetChip = (facet: SearchFacet): TemplateResult => (
     <li data-ui="search-filter-facet" data-type={facet.type}>
       <span>
@@ -939,12 +991,12 @@ export function createSearchFilterView(
           : facet.type === 'groupBy'
             ? `${labels.groupBy}: `
             : ''}
-        {facet.label}
+        {facetLabel(facet)}
       </span>
       <button
         data-ui="search-filter-facet-remove"
         type="button"
-        aria-label={`${labels.clear}: ${facet.label}`}
+        aria-label={`${labels.clear}: ${facetLabel(facet)}`}
         title={labels.clear}
         onClick={() => removeFacet(facet)}
       >
@@ -1149,6 +1201,45 @@ export function createSearchFilterView(
     )
   }
 
+  /** One number typed in the reader's language, with the reason beside it when it cannot be read. */
+  const localizedNumberInput = (locale: string, end: boolean, range: boolean): TemplateResult => {
+    const value = end ? customFilterEnd : customFilterValue
+    const refused = end ? endRefused : valueRefused
+    const errorId = `${props.id}-rule-${end ? 'end' : 'value'}-error`
+    return (
+      <span data-ui="custom-filter-value">
+        <input
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          aria-label={end ? labels.valueTo : range ? labels.valueFrom : labels.customFilterValue}
+          aria-invalid={refused() ? 'true' : null}
+          aria-describedby={refused() ? errorId : null}
+          placeholder={end ? null : labels.customFilterValue}
+          value={value()}
+          onInput={(event) => {
+            if (!(event.currentTarget instanceof HTMLInputElement)) return
+            value.set(event.currentTarget.value)
+            if (parseLocaleNumber(value(), locale) !== null) refused.set(false)
+          }}
+          onChange={(event) => {
+            if (!(event.currentTarget instanceof HTMLInputElement)) return
+            const parsed = parseLocaleNumber(event.currentTarget.value, locale)
+            refused.set(parsed === null)
+            if (!parsed) return
+            value.set(formatLocaleNumber(parsed, locale))
+            event.currentTarget.value = value()
+          }}
+        />
+        {refused() ? (
+          <small data-ui="field-error" id={errorId} role="alert">
+            {labels.customFilterNumberError}
+          </small>
+        ) : null}
+      </span>
+    )
+  }
+
   const valueEditor = (): TemplateResult | null => {
     const field = selectedField()
     const operator = customFilterOperator() as SearchFilterOperator
@@ -1181,6 +1272,17 @@ export function createSearchFilterView(
             ),
           )}
         </select>
+      )
+    if (numberLocale && isLocalizedNumber(field))
+      // Keyed, so another field or comparison gets an empty input rather than the text typed before.
+      return (
+        <>
+          {each(
+            operator === 'between' ? [false, true] : [false],
+            (end) => `${field.value}:${operator}:${end}`,
+            (end) => localizedNumberInput(numberLocale, end, operator === 'between'),
+          )}
+        </>
       )
     const type =
       field.type === 'number'
@@ -1279,8 +1381,7 @@ export function createSearchFilterView(
                       if (event.currentTarget instanceof HTMLSelectElement) {
                         customFilterField.set(event.currentTarget.value)
                         customFilterOperator.set('')
-                        customFilterValue.set('')
-                        customFilterEnd.set('')
+                        clearRuleValues()
                       }
                     }}
                   >
@@ -1303,8 +1404,7 @@ export function createSearchFilterView(
                     onChange={(event) => {
                       if (event.currentTarget instanceof HTMLSelectElement) {
                         customFilterOperator.set(event.currentTarget.value)
-                        customFilterValue.set('')
-                        customFilterEnd.set('')
+                        clearRuleValues()
                       }
                     }}
                   >

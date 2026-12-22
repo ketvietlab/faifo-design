@@ -3425,6 +3425,31 @@ export const componentGroups: readonly ComponentGroup[] = [
         ),
       },
       {
+        id: 'search-filter-number-locale',
+        name: 'Search filter with localized numbers',
+        description:
+          'numberLocale "vi": number rules are typed and shown as Vietnamese writes them, while the rule keeps the plain decimal 28600.5.',
+        render: () =>
+          createSearchFilterView({
+            id: 'demo-search-filter-number-locale',
+            config: {
+              ...searchFilterDemoConfig,
+              presentation: 'expanded',
+              numberLocale: 'vi',
+              facets: [{ id: 'total', type: 'filter', label: 'Total is greater than: 28600.5' }],
+              customFilters: [
+                {
+                  id: 'total',
+                  field: 'total',
+                  operator: 'gt',
+                  value: '28600.5',
+                  label: 'Total is greater than: 28600.5',
+                },
+              ],
+            },
+          }).view(),
+      },
+      {
         id: 'search-filter-presets',
         name: 'Preset search filter',
         description:

@@ -26,6 +26,14 @@ superseded apply now aborts its request.
 A filter chosen during the typing pause now sends one request with the text. It used to send a second
 one when the pause ended.
 
+### SearchFilter reads and shows numbers in the reader's language
+
+`SearchFilterConfig` gains `numberLocale`. With `vi`, a number filter reads "28.600,5" and sends `28600.5`,
+its chip shows "28.600,5", and the search field offers a number typed that way. Text that is not a number
+stays in the field with `labels.customFilterNumberError` under it. `searchFilterRuleLabel` takes the same
+`numberLocale` for labels a server writes. Stored rules stay plain decimals. Without `numberLocale` nothing
+changes.
+
 ### ListChrome keeps several values of a hidden field
 
 `search.hidden` and `sort.hidden` accept an array for a name (`ListHiddenFields`), so a scope of several
