@@ -850,7 +850,8 @@ const board = createTimelineBoardView(
 - **Keyboard.** The board is one tab stop. Left and Right move between bars and free columns; Up and Down keep the
   column; Page Up and Page Down move by the rows in view; Home and End go to the first and last column, with Ctrl
   to the first and last row. Enter calls `onOpen`, or follows the `href` of a bar; Space calls `onSelect`.
-  Both name the column the keyboard is on, also within a long bar. A `readOnly` bar answers neither.
+  Both name the column the keyboard is on, also within a long bar. A `readOnly` bar answers neither and is
+  never a link, even with an `href`.
 - **Pointer.** A click opens a bar, a click on a free column selects it and a double click opens it. A click for
   another tab on a linked bar stays with the browser. `onApproach` says when a bar is reached, to read ahead.
 - **Selection** belongs to the application: set `selected` in answer to an event, to `{ row, bar }` or

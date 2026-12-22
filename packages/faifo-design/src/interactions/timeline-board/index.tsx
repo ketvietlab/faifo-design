@@ -86,7 +86,7 @@ export type TimelineBoardBar = {
   appearance?: TimelineBoardAppearance
   /** Makes the bar a link. */
   href?: string
-  /** The bar offers no command, whatever `onOpen` does for the others. */
+  /** The bar offers no command, whatever `onOpen` does for the others, and `href` makes no link of it. */
   readOnly?: boolean
 }
 
@@ -247,7 +247,8 @@ export function createTimelineBoardView(
     const row = all[index]
     if (!row || isGroup(row)) return null
     const column = Math.max(0, Math.min(count - 1, at?.column ?? opening))
-    const stop = stopAt(rowStops(row.bars, count), column, at?.bar ?? null)
+    // A bar id means something only in its own row.
+    const stop = stopAt(rowStops(row.bars, count), column, index === known ? at!.bar : null)
     return stop ? { index, row, column, stop } : null
   })
   type Active = NonNullable<ReturnType<typeof active>>
@@ -324,6 +325,8 @@ export function createTimelineBoardView(
       event.preventDefault()
       moveTo({ row: all[index]!.id, column, bar })
     }
+    // Another row answers by the column: its bars may share an id with the one the keyboard leaves.
+    const goRow = (index: number) => go(index, at.column, index === at.index ? at.stop.bar : null)
     if (event.ctrlKey) {
       if (event.key === 'Home') go(nextRow(-1, 1), 0)
       else if (event.key === 'End') go(nextRow(all.length, -1), count - 1)
@@ -337,10 +340,10 @@ export function createTimelineBoardView(
     }
     if (event.key === 'ArrowRight') across(1)
     else if (event.key === 'ArrowLeft') across(-1)
-    else if (event.key === 'ArrowDown') go(nextRow(at.index, 1), at.column, at.stop.bar)
-    else if (event.key === 'ArrowUp') go(nextRow(at.index, -1), at.column, at.stop.bar)
-    else if (event.key === 'PageDown') go(pageRow(at.index, 1), at.column, at.stop.bar)
-    else if (event.key === 'PageUp') go(pageRow(at.index, -1), at.column, at.stop.bar)
+    else if (event.key === 'ArrowDown') goRow(nextRow(at.index, 1))
+    else if (event.key === 'ArrowUp') goRow(nextRow(at.index, -1))
+    else if (event.key === 'PageDown') goRow(pageRow(at.index, 1))
+    else if (event.key === 'PageUp') goRow(pageRow(at.index, -1))
     else if (event.key === 'Home') go(at.index, 0)
     else if (event.key === 'End') go(at.index, count - 1)
     else if (event.key === ' ') {
@@ -469,7 +472,9 @@ export function createTimelineBoardView(
       'aria-controls': events.onOpen ? (controls ?? null) : null,
       'aria-current': chosen ? 'true' : null,
     }
-    const plain = !bar.href && !command
+    // The browser follows a link by itself, so a bar that is only read is none.
+    const href = bar.readOnly ? undefined : bar.href
+    const plain = !href && !command
     const content = bar.content ?? bar.label
     return (
       <div
@@ -486,8 +491,8 @@ export function createTimelineBoardView(
         aria-selected={events.onSelect ? String(chosen) : null}
         style={`grid-column: ${from} / ${to}`}
       >
-        {bar.href ? (
-          <a {...control} href={bar.href}>
+        {href ? (
+          <a {...control} href={href}>
             {content}
           </a>
         ) : command ? (

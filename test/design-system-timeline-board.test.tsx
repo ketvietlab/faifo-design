@@ -350,6 +350,60 @@ test('timeline board: a bar that is only read answers no key', (t) => {
   assert.deepEqual(heard, [])
 })
 
+test('timeline board: a bar that is only read is no link, whatever its href', (t) => {
+  const linked = { ...alex, href: '#read-only-target', readOnly: true }
+  const { board, host, said, page } = open(t, { rows: [{ ...room(0, 0), bars: [linked, priya] }] })
+  board.focus({ row: 'r0-0', column: 'd0' })
+  assert.match(said()!, /^Room 000, Alex Chen/)
+  // The browser follows a link on Enter, a middle click or its menu; without a link there is nothing to follow.
+  const bar = host.querySelector<HTMLElement>('[data-bar="alex"]')!
+  assert.equal(bar.querySelector('a, button, [href]'), null)
+  assert.equal(page.document.activeElement, bar)
+  bar.querySelector<HTMLElement>('[data-ui="timeline-board-bar"]')!.click()
+  assert.equal(page.window.location.hash, '')
+})
+
+test('timeline board: another row answers by its column, not by the bar the keyboard left', async (t) => {
+  const heard: TimelineBoardTarget[] = []
+  // The same id leaves on the first day of one row and arrives on it in the next.
+  const leaving = { id: 'shared', start: -2.5, end: 0.5, label: 'Sam Okafor', status: 'Departing' }
+  const arriving = { id: 'shared', start: 0.5, end: 2.5, label: 'Alex Chen', status: 'In house' }
+  const next = { id: 'next', start: 0.5, end: 2.5, label: 'Priya Nair', status: 'Confirmed' }
+  const two = [
+    { ...room(0, 0), bars: [arriving] },
+    { ...room(0, 1), bars: [leaving, next] },
+  ]
+  const { board, config, said, press } = open(t, { rows: two }, { onSelect: (at) => heard.push(at) })
+  for (const key of ['ArrowDown', 'PageDown']) {
+    board.focus({ row: 'r0-0', column: 'd0' })
+    press(key)
+    assert.match(said()!, /^Room 001, Priya Nair/, key)
+    press(' ')
+    assert.deepEqual(heard.splice(0), [{ row: 'r0-1', column: 'd0', bar: 'next' }])
+  }
+  // At the edge of the board there is no other row, so the keyboard stays on the bar it is on.
+  press('ArrowLeft')
+  assert.match(said()!, /^Room 001, Sam Okafor/)
+  for (const key of ['ArrowDown', 'PageDown']) {
+    press(key)
+    assert.match(said()!, /^Room 001, Sam Okafor/, key)
+  }
+  config.set({
+    ...config.peek(),
+    rows: [two[1]!, two[0]!].map((row, index) => ({ ...row, id: `u${index}` })),
+  })
+  for (const key of ['ArrowUp', 'PageUp']) {
+    board.focus({ row: 'u1', column: 'd0' })
+    press(key)
+    assert.match(said()!, /^Room 001, Priya Nair/, key)
+  }
+  // A filter that takes the row away hands the keyboard to the first row, by its column too.
+  board.focus({ row: 'u1', column: 'd0', bar: 'shared' })
+  config.set({ ...config.peek(), rows: [{ ...two[1]!, id: 'u0' }] })
+  await wait(5)
+  assert.match(said()!, /^Room 001, Priya Nair/)
+})
+
 test('timeline board: every command within a long bar names the column the keyboard is on', (t) => {
   const heard: [string, string][] = []
   const { board, press, page, host } = open(
