@@ -2078,6 +2078,36 @@ window.addEventListener('popstate', () => bar.cancel(), { signal: lifetime })
 `mountSearchFilter` returns the same two methods on its handle, and `SearchFilterIsland` gives them to
 its `ref`.
 
+### Numbers in the language of the reader
+
+`SearchFilterConfig.numberLocale` names the language numbers are typed and shown in. With
+`numberLocale: 'vi'` the value of a `number` field is a text input with a decimal keyboard. It reads
+"850.000" and "28.600,5" with `parseLocaleNumber`, and the rule carries the plain decimal: `850000`,
+`28600.5`, and `850000,900000` for a range. The search field offers a number typed the same way.
+
+Stored rules, links and saved searches keep plain decimals, so `850.5` stays eight hundred and fifty and a
+half. Its chip reads "850,5"; the ends of a range are separated by a semicolon. A chip label that the
+screen worded itself is shown unchanged.
+
+The bar adds `numberLocale` to the facet of a number rule it labels. Store and return it with the facet:
+when the saved search is opened in another language, the chip is worded again in that language. A facet
+stored without it is still regrouped when its words are the same. Leave it out of a label you word
+yourself.
+
+A server that writes the labels passes the same locale, for number
+fields only:
+
+```ts
+searchFilterRuleLabel({ fieldLabel: 'Total', operator: 'gte', value: '28600.5', numberLocale: 'vi' })
+// "Total is greater than or equal to: 28.600,5"
+```
+
+Text that is not a number cannot be added. It stays in the field, and
+`labels.customFilterNumberError` ("Enter a number" by default) appears under it when the reader leaves
+the field. A number field with `choices` is picked, not typed, and is unchanged. Without
+`numberLocale` number fields keep the native number input. The locale is fixed for the mounted bar, as
+its labels are.
+
 ### Several values under one name in a list form
 
 `ListChrome`'s `search.hidden` and `sort.hidden` take one value or an array for each name, as

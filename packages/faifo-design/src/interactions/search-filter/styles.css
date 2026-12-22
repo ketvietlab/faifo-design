@@ -361,7 +361,11 @@
   }
   :where([data-faifo-design])
     [data-ui="search-filter-rule-editor"]
-    :is([data-ui="custom-filter-row"] > select, [data-ui="custom-filter-row"] > input) {
+    :is(
+      [data-ui="custom-filter-row"] > select,
+      [data-ui="custom-filter-row"] > input,
+      [data-ui="custom-filter-value"] > input
+    ) {
     font-size: var(--faifo-text-sm);
     line-height: var(--faifo-line-sm);
   }
@@ -542,6 +546,7 @@
   }
   :where([data-faifo-design]) [data-ui="custom-filter-row"] > select,
   :where([data-faifo-design]) [data-ui="custom-filter-row"] > input,
+  :where([data-faifo-design]) [data-ui="custom-filter-value"] > input,
   :where([data-faifo-design]) [data-ui="custom-group-by"] {
     min-inline-size: 0;
     flex: 1 1 8rem;
@@ -553,6 +558,23 @@
     color: var(--faifo-text-main);
     font: inherit;
     font-size: 0.875rem;
+  }
+  /* The reason under a value makes it taller; the selects beside it keep their height. */
+  :where([data-faifo-design]) [data-ui="custom-filter-row"]:has(> [data-ui="custom-filter-value"]) {
+    align-items: flex-start;
+  }
+  :where([data-faifo-design]) [data-ui="custom-filter-value"] {
+    display: flex;
+    flex: 1 1 8rem;
+    flex-direction: column;
+    gap: var(--faifo-space-1);
+    min-inline-size: 0;
+  }
+  :where([data-faifo-design]) [data-ui="custom-filter-value"] > input {
+    flex: none;
+  }
+  :where([data-faifo-design]) [data-ui="custom-filter-value"] > input[aria-invalid="true"] {
+    border-color: var(--faifo-color-danger);
   }
   :where([data-faifo-design]) [data-ui="custom-group-by"] {
     inline-size: calc(100% - var(--faifo-space-2) * 2);
