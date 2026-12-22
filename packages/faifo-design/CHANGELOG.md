@@ -10,6 +10,9 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+[Upgrade from 0.7.1](https://design.faifo.app/develop/migration/#upgrade-from-0-7-1-to-0-8-0) lists what an
+application checks or changes.
+
 ### TimelineBoard shows resources over time
 
 `createTimelineBoardView` draws a grid of resources and time for a ketjs-view island: bars across several
@@ -65,9 +68,11 @@ component around a node, so a page script no longer looks for internal `data-ui`
 
 ### FaifoGrid reports the cell being edited
 
-The grid API gains `editing()`; `createFaifoGrid`, `mountFaifoGrid` and `FaifoGridIsland` take
+`FaifoGridApi` gains the method `editing()`: the cell whose editor is open as `{ id, key, changed }`, or
+`null`. `createFaifoGrid`, `mountFaifoGrid` and `FaifoGridIsland` take
 `onEditingChange`, and the grid dispatches `faifo:grid-editing`. A closing is
-reported after the grid holds the edit. Grid rows carry their ID in `data-row`.
+reported after the grid holds the edit. `editing()` is required in the type, so an object of your own typed
+as `FaifoGridApi`, such as a test double, must add it. New type: `FaifoGridEditing`. Grid rows carry their ID in `data-row`.
 
 ### Rows of a busy FaifoTable take no commands
 
@@ -75,7 +80,10 @@ While `busy` is set, or a mounted table reads its next page, the retained rows i
 Space, their controls carry `aria-disabled`, and `labels.loading` is announced. Focus, headings, tools and
 the pager keep working. A page that already announces the wait beside a busy table should drop its own
 message. While one group is read the other rows stay usable.
-The announcement is an element of its own before the table. When sorts or pages overlap, only the latest
+The announcement is a new visually hidden element, `<span role="status">`, that stands before the table as
+its sibling. It is rendered when `busy` is set, `false` included, and in a table that reads its own rows
+(`manager.listFunction` or `mountFaifoTable`). A selector or test that expects the table to be the first or
+only child of its container must allow for it. When sorts or pages overlap, only the latest
 answer changes the rows and ends the wait.
 
 ### RecordPage keeps its header height while loading

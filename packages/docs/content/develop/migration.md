@@ -1,6 +1,6 @@
 ---
 title: "Migrating to faifo-design"
-description: "Every rename from the former package name, and how to apply them."
+description: "Upgrade from 0.7.1 to 0.8.0, and every rename from the former package name."
 group: "Project"
 order: 9
 ---
@@ -36,6 +36,72 @@ These are defined by another project and keep its spelling:
 - the protocol of a KetJS host that some components speak to: the fragment attributes
   `data-ket-slot`, `data-ket-reload` and `data-ket-preserve-context`, the events
   `ket:navigation-start` and `ket:navigation-complete`, and the `_ket/fn` route.
+
+## Upgrade from 0.7.1 to 0.8.0
+
+0.8.0 adds API and keeps the renderer at 1.1.0-rc.5. Nothing is renamed or removed. Check these places:
+
+| If the application | Then |
+| --- | --- |
+| Has its own object typed as `FaifoGridApi`, such as a test double | Add `editing: () => null`. The method is required in the type |
+| Finds a `FaifoTable` as the first or only child of its container, in a selector, a test or a snapshot | Look for `data-ui="faifo-table"` instead. A table with `busy`, `false` included, or one that reads its own rows has a visually hidden `<span role="status">` before it |
+| Announces the wait beside a busy `FaifoTable` | Remove that message; the table announces `labels.loading` |
+| Leaves `busy` out until a wait begins | Pass `busy={false}` while nothing is pending, so the status element is on the page before its text changes |
+| Reads rows through a `manager` given to `SearchFilter` | Expect an aborted request when an apply is cancelled or a newer one replaces it |
+
+### Show filter numbers in the reader's language
+
+`SearchFilter` reads and shows numbers in one language when its configuration names it. This is opt-in:
+without `numberLocale` the bar behaves as in 0.7.1.
+
+1. Pass `numberLocale` in `SearchFilterConfig`, such as `vi`, with the language of the bar's labels.
+2. Pass the same `numberLocale` to `searchFilterRuleLabel` where the server words a number rule.
+3. Store the facet's `numberLocale` with the saved search, and return it when the search is opened. A store
+   that keeps only `id`, `type` and `label` drops it.
+
+```ts
+import type { SearchFacet, SearchFilterConfig, SearchFilterCustomRule } from 'faifo-design'
+
+// Saved in Vietnamese. The rule keeps the plain decimal; only the label has a language.
+const facet: SearchFacet = {
+  id: 'total',
+  type: 'filter',
+  label: 'Tổng tiền bằng: 28.600,5',
+  numberLocale: 'vi',
+}
+// The rule has the id of its facet. The state the bar sends has no rule label, so take the facet's.
+const rule: SearchFilterCustomRule = {
+  id: facet.id,
+  field: 'total',
+  operator: 'equals',
+  value: '28600.5',
+  label: facet.label,
+}
+
+// Opened in English: spread this into the rest of the bar's configuration.
+const restored: Pick<SearchFilterConfig, 'numberLocale' | 'customFilterFields' | 'facets' | 'customFilters'> = {
+  numberLocale: 'en',
+  customFilterFields: [{ value: 'total', label: 'Total', type: 'number' }],
+  facets: [facet],
+  customFilters: [rule],
+}
+```
+
+Opened in English, this chip and its remove button read "Total is: 28,600.5", and the rule is still
+`28600.5`. Without the stored field, the bar can only reword a label whose words are already in the reader's
+language, so the chip above would stay in Vietnamese. Searches saved before the upgrade have no such field and
+need no data migration. Leave the field out of a label the application words itself.
+
+### What else is new
+
+- `createTimelineBoardView` draws [resources over time](/components/timeline-board/).
+- `SearchFilter` reports why it applies, and `cancel()` drops what waits.
+- `RecordForm numberLocale` and `locale="inherit"` give number and money fields one locale.
+- `editing()`, `onEditingChange` and `faifo:grid-editing` tell a page that a
+  [grid cell is being edited](/components/faifo-grid/#an-edit-in-progress).
+
+The [changelog](https://github.com/ketvietlab/faifo-design/blob/main/packages/faifo-design/CHANGELOG.md)
+has every entry.
 
 ## Upgrade the renderer to 1.1.0-rc.5
 
