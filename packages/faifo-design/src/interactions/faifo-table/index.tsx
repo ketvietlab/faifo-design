@@ -1,3 +1,4 @@
+import { guardBusyRows } from '../../runtime/busy-table.js'
 import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Icon } from '../../primitives/icon/index.tsx'
 import {
@@ -205,7 +206,11 @@ export type FaifoTableServerProps<Row> = {
   rowEmphasis?: (row: Row) => FaifoTableRowEmphasis | null
   /** The id of the row the reader came back to from its record page (see `rowAnchorHref`). */
   currentRow?: string | null
-  /** A delayed collection refresh dims retained rows; the collection owns its announcement. */
+  /**
+   * The rows on screen are being replaced: they dim and take no click, Enter or Space, their controls
+   * read as unavailable, and `labels.loading` is announced. Pass `false` while nothing is pending, so
+   * the announcement's live region is on the page before the wait begins.
+   */
   busy?: boolean
   /** Initial read: non-interactive placeholders with the table's column/selection geometry. */
   loading?: { rows: number; lines?: Readonly<Record<string, 1 | 2>> }
@@ -438,6 +443,8 @@ export function createFaifoTableView(
   const openGroups = signal<Set<string>>(new Set(initialOpen(config.groups ?? [])))
   const selectedIds = signal<Set<string>>(new Set())
   const loading = signal(false)
+  // The rows on screen are being replaced. Reading one group leaves the other rows current.
+  const stale = signal(false)
   const error = signal('')
 
   const isGrouped = (): boolean => groupBy().length > 0
@@ -522,6 +529,7 @@ export function createFaifoTableView(
   const fetchFlat = async (): Promise<void> => {
     if (!manager.listFunction) return
     loading.set(true)
+    stale.set(true)
     error.set('')
     try {
       // `limit`/`offset`, not `page`/`pageSize` — the same pagination shape
@@ -543,6 +551,7 @@ export function createFaifoTableView(
       error.set(labels.loadError)
     } finally {
       loading.set(false)
+      stale.set(false)
     }
   }
 
@@ -702,6 +711,9 @@ export function createFaifoTableView(
     }
   }
 
+  const waiting = (): boolean => stale() || server?.busy === true
+  const unavailable = (): 'true' | null => (waiting() ? 'true' : null)
+
   const isCurrent = (row: FaifoTableRow): boolean =>
     server?.currentRow != null && server.currentRow === idOf(row)
 
@@ -759,6 +771,7 @@ export function createFaifoTableView(
             autocomplete="off"
             checked={state === 'all'}
             aria-checked={state === 'mixed' ? 'mixed' : undefined}
+            aria-disabled={unavailable()}
             aria-label={labels.selectAll}
             onChange={(event: Event) => {
               watchSelection(event)
@@ -800,6 +813,7 @@ export function createFaifoTableView(
               value={server ? '1' : undefined}
               form={server ? config.selection.formId : undefined}
               checked={isSelected(row)}
+              aria-disabled={unavailable()}
               aria-label={`${labels.selectRow}: ${rowNameOf(row)}`}
               onClick={(event: Event) => {
                 watchSelection(event)
@@ -829,6 +843,7 @@ export function createFaifoTableView(
                 data-primary="true"
                 href={server?.rowHref?.(row) ?? rowHrefFor(row)}
                 aria-current={isCurrent(row) ? 'true' : null}
+                aria-disabled={unavailable()}
               >
                 {renderCell(row, column.format)}
               </a>
@@ -856,7 +871,12 @@ export function createFaifoTableView(
         <tr data-ui="ft-group-row" data-depth={String(depth)}>
           <td data-ui="ft-group-cell" colSpan={String(groupSpan())}>
             {node.href ? (
-              <a data-ui="ft-group-toggle" href={node.href} aria-expanded={String(open)}>
+              <a
+                data-ui="ft-group-toggle"
+                href={node.href}
+                aria-expanded={String(open)}
+                aria-disabled={unavailable()}
+              >
                 <span data-ui="ft-group-indent" style={`--kt-group-depth: ${depth}`} aria-hidden="true" />
                 <Icon icon={open ? iconChevronDown : iconChevronRight} size="small" />
                 <span>{node.label}</span>
@@ -867,6 +887,7 @@ export function createFaifoTableView(
                 data-ui="ft-group-toggle"
                 type="button"
                 aria-expanded={String(open)}
+                aria-disabled={unavailable()}
                 onClick={() => toggleGroup(path)}
               >
                 <span data-ui="ft-group-indent" style={`--kt-group-depth: ${depth}`} aria-hidden="true" />
@@ -1060,9 +1081,14 @@ export function createFaifoTableView(
               : undefined
           }
           data-busy={loading() || server?.busy ? 'true' : null}
-          aria-busy={server?.loading || server?.busy ? 'true' : null}
+          aria-busy={server?.loading || waiting() ? 'true' : null}
           data-loading={server?.loading ? 'true' : null}
         >
+          {(standalone || manager.listFunction || server?.busy !== undefined) && (
+            <span data-ui="visually-hidden" role="status">
+              {waiting() ? labels.loading : ''}
+            </span>
+          )}
           {server?.tools !== undefined && <div data-ui="ft-tools">{server.tools}</div>}
           {error() ? (
             <Notice
@@ -1127,6 +1153,7 @@ export function createFaifoTableView(
     mount: ({ root, lifetime }) => {
       const stop = effect(() => syncSelectionBoxes(root as unknown as HTMLElement))
       lifetime.addEventListener('abort', stop, { once: true })
+      guardBusyRows(root as unknown as HTMLElement, lifetime)
       // "Clear selection" in the bulk bar is a command addressed to the form this
       // table selects into. Clearing the signal re-renders every checkbox, and a
       // bubbling change tells the page's selection runtime to recount.
@@ -1153,6 +1180,7 @@ export function createFaifoTableView(
     },
     dispose: () => {
       loading.set(false)
+      stale.set(false)
     },
   }
 }

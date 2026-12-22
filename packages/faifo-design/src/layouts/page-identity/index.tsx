@@ -13,6 +13,8 @@ export type PageIdentityProps = {
   context?: JSXChild
   eyebrow?: string | null
   title: string
+  /** What the heading shows in place of `title`, such as a placeholder while the title is read. */
+  titleContent?: JSXChild
   description?: JSXChild
   status?: JSXChild
   actions?: JSXChild
@@ -34,7 +36,7 @@ export const pageIdentityContent = (kind: PageIdentityKind, props: PageIdentityP
       )}
       <div data-ui={`${kind}-title-row`} data-faifo-page-identity="title-row">
         <h1 data-ui={`${kind}-title`} data-faifo-page-identity="title">
-          {props.title}
+          {props.titleContent ?? props.title}
         </h1>
         {props.actions !== undefined && (
           <div

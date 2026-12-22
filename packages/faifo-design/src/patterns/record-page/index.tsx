@@ -18,7 +18,10 @@ export const HOOKS = [
   'record-page-layout',
   'record-page-body',
   'record-page-aside',
+  'record-page-placeholder',
 ] as const
+
+export type RecordPageLoadingSlot = 'status' | 'actions' | 'meta' | 'path'
 
 export type RecordPageSlots = {
   header: string
@@ -55,13 +58,55 @@ export type RecordPageProps = {
   /** Keep a wide editing region: stack the rail through 91.5rem of page width. */
   asideBreakpoint?: 'wide'
   slots?: RecordPageSlots
+  /**
+   * The record is still being read. The header holds a row for each named slot the page has no content for
+   * yet, and for an empty `title`, so nothing below it moves when the record arrives. Name the slots the
+   * loaded page fills. `label` names the page until its title is known.
+   */
+  loading?: { label: string; slots: readonly RecordPageLoadingSlot[] } | null
+}
+
+const Placeholder = (props: { slot: RecordPageLoadingSlot | 'title' }): TemplateResult => (
+  <span data-ui="record-page-placeholder" data-slot={props.slot} aria-hidden="true">
+    <span data-ui="skeleton-line" />
+  </span>
+)
+
+/** The page's own slots, with a placeholder in each one it waits for. */
+const held = (props: RecordPageProps): RecordPageProps => {
+  if (!props.loading) return props
+  const slots = props.loading.slots
+  const slot = (name: RecordPageLoadingSlot): JSXChild | undefined =>
+    props[name] ?? (slots.includes(name) ? <Placeholder slot={name} /> : undefined)
+  return {
+    ...props,
+    status: slot('status'),
+    actions: slot('actions'),
+    meta: slot('meta'),
+    path: slot('path'),
+  }
 }
 
 type RecordPageKind = Extract<PageIdentityKind, 'record-page' | 'form-page'>
 
-export const recordPage = (props: RecordPageProps, compatibilityKind?: RecordPageKind): TemplateResult => {
+export const recordPage = (given: RecordPageProps, compatibilityKind?: RecordPageKind): TemplateResult => {
+  const props = held(given)
   const kind = compatibilityKind ?? 'record-page'
   const leading = props.asideWhenStacked === 'before'
+  const identity = pageIdentityContent(
+    kind,
+    props.loading && !props.title
+      ? {
+          ...props,
+          titleContent: (
+            <>
+              <span data-ui="visually-hidden">{props.loading.label}</span>
+              <Placeholder slot="title" />
+            </>
+          ),
+        }
+      : props,
+  )
   const path = props.path !== undefined && <div data-ui={`${kind}-path`}>{props.path}</div>
   const aside = props.aside !== undefined && (
     <aside data-ui={`${kind}-aside`} aria-label={props.asideLabel ?? null}>
@@ -72,7 +117,7 @@ export const recordPage = (props: RecordPageProps, compatibilityKind?: RecordPag
     return (
       <ket-fragments data-title={props.slots.fragmentTitle}>
         <template data-ket-slot={props.slots.header}>
-          {pageIdentityContent(kind, props)}
+          {identity}
           {path}
         </template>
         <template data-ket-slot={props.slots.body}>{props.body}</template>
@@ -88,10 +133,11 @@ export const recordPage = (props: RecordPageProps, compatibilityKind?: RecordPag
       data-variant={props.variant ?? null}
       data-width={props.width ?? 'default'}
       data-pattern="record"
+      aria-busy={props.loading ? 'true' : null}
     >
       {props.context != null && <div data-ui={`${kind}-context`}>{props.context}</div>}
       <header data-ui={`${kind}-header`} data-ket-slot={props.slots?.header}>
-        {pageIdentityContent(kind, props)}
+        {identity}
         {path}
       </header>
       {props.controller !== undefined && <div data-ui={`${kind}-controller`}>{props.controller}</div>}

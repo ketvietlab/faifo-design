@@ -8,15 +8,18 @@ sources:
   - record/composition
 specimens:
   - application-structure/record-page
+  - application-structure/record-page-loading
   - application-structure/record-page-leading-rail
   - application-structure/record-page-stacked-rail
   - record-workspace/record-composition
 wide:
   - application-structure/record-page
+  - application-structure/record-page-loading
   - application-structure/record-page-leading-rail
   - application-structure/record-page-stacked-rail
 readme:
   - Facts and the rail on a record page
+  - A record page that waits for its record
 ---
 `RecordPage` is the full page of one record: create, edit, inspect or advance its workflow.
 `RecordSummary` is its identity header, `RecordActions` its actions and `RecordRail` the neutral

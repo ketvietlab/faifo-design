@@ -96,6 +96,7 @@ export type FieldProps = {
   /**
    * A number or decimal typed and shown as this language writes it ("1.800.000" in `vi`). The control
    * becomes a text input; the design-system runtime submits the plain decimal ("1800000").
+   * `inherit` takes the locale in the browser: the one the form names, else the language of the page.
    */
   numberLocale?: string
   align?: 'start' | 'center' | 'end'

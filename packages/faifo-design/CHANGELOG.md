@@ -28,6 +28,37 @@ one when the pause ended.
 `search.hidden` and `sort.hidden` accept an array for a name (`ListHiddenFields`), so a scope of several
 companies survives a form sent before the page's scripts run.
 
+### Number fields take the locale of their form or page
+
+`RecordForm` gains `numberLocale` for its number and decimal fields. `NumberField` and `MoneyField` accept
+`locale="inherit"`, which takes `data-number-locale` of the form, else the nearest `lang`. Fields without a
+locale keep the native number input.
+
+`auditMoneyFields` (`faifo-design/contract`) reports money fields without a locale in rendered HTML.
+`faifo-design-layout-audit` runs it over `.html` files and the new `enforceHtml` globs of its
+configuration.
+
+### Public parts of fields, comboboxes, table rows and grids
+
+`fieldParts`, `invalidFields`, `comboboxParts`, `tableRowParts` and `gridParts` return the parts of the
+component around a node, so a page script no longer looks for internal `data-ui` hooks.
+
+### FaifoGrid reports the cell being edited
+
+The grid API gains `editing()`; `createFaifoGrid`, `mountFaifoGrid` and `FaifoGridIsland` take
+`onEditingChange`, and the grid dispatches `faifo:grid-editing`. Grid rows carry their ID in `data-row`.
+
+### Rows of a busy FaifoTable take no commands
+
+While `busy` is set, or a mounted table reads its next page, the retained rows ignore clicks, Enter and
+Space, their controls carry `aria-disabled`, and `labels.loading` is announced. Focus, headings, tools and
+the pager keep working. A page that already announces the wait beside a busy table should drop its own
+message. While one group is read the other rows stay usable.
+
+### RecordPage keeps its header height while loading
+
+`loading: { label, slots }` holds a row for each header slot the record will fill.
+
 ## 0.7.1
 
 ### Use KetJS View 1.1.0-rc.5

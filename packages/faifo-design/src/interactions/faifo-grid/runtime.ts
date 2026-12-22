@@ -208,7 +208,13 @@ export type FaifoGridOptions<Row extends FaifoGridRow = FaifoGridRow> = {
   summary?: (rows: readonly Row[]) => string
   onChange?: (event: FaifoGridChangeEvent<Row>) => void
   onActiveCellChange?: (cell: FaifoGridCell | null) => void
+  /** The cell whose editor has opened, or null once it has closed, kept or dropped. The grid also
+      dispatches `faifo:grid-editing` with the same `cell` in its `detail`. */
+  onEditingChange?: (cell: FaifoGridCell | null) => void
 }
+
+/** The cell being edited; `changed` once its text differs from the value it opened with. */
+export type FaifoGridEditing = FaifoGridCell & { readonly changed: boolean }
 
 export type FaifoGridApi<Row extends FaifoGridRow = FaifoGridRow> = {
   readonly element: HTMLElement
@@ -218,6 +224,8 @@ export type FaifoGridApi<Row extends FaifoGridRow = FaifoGridRow> = {
   posted(): FaifoGridPosted
   summary(): FaifoGridSummary
   dirty(): boolean
+  /** The cell whose editor is open, or null. What is typed there is not in `changes()` or `dirty()` yet. */
+  editing(): FaifoGridEditing | null
   issues(): FaifoGridIssue[]
   /** Shows every check on changed rows (before a save) and returns what must be fixed. */
   validate(): FaifoGridIssue[]
@@ -737,6 +745,7 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
 
   const paintRow = (view: RowView, entry: GridEntry<Row>, row: number, rect: GridRect | null): void => {
     setAttr(view.el, 'aria-rowindex', String(row + 2))
+    setAttr(view.el, 'data-row', entry.id)
     setAttr(view.el, 'data-new', entry.base === null ? 'true' : null)
     setAttr(view.el, 'data-kind', view.full?.tone ?? null)
     setAttr(view.el, 'data-removed-elsewhere', entry.removedElsewhere ? 'true' : null)
@@ -1227,6 +1236,11 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
           ? labels.invalidOption
           : labels.invalidValue
 
+  const reportEditing = (cell: FaifoGridCell | null): void => {
+    options.onEditingChange?.(cell)
+    root.dispatchEvent(new CustomEvent('faifo:grid-editing', { bubbles: true, detail: { cell } }))
+  }
+
   const closeEditor = (): void => {
     const current = editing
     if (!current) return
@@ -1236,6 +1250,7 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
     current.input.remove()
     delete current.cell.dataset.editing
     delete root.dataset.editing
+    reportEditing(null)
   }
 
   const commitEdit = (move: {
@@ -1357,6 +1372,7 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
       },
       { signal },
     )
+    reportEditing({ id: entry.id, key: column.key })
     return true
   }
 
@@ -2189,6 +2205,12 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
         model.changes().order !== null
       )
     },
+    editing: () =>
+      editing && {
+        id: editing.id,
+        key: editing.key,
+        changed: editing.input.value !== editing.original,
+      },
     issues: () => model.issues(),
     validate: () => {
       const found = model.revealIssues()

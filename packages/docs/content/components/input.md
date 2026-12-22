@@ -29,6 +29,7 @@ only:
 specimens:
   - form-controls/scalar-fields
 readme:
+  - Number fields that take the locale of their form or page
   - Server field errors after a fetch submit
 ---
 `TextField`, `TextArea`, `SearchField`, `NumberField` and `MoneyField` share one field contract:

@@ -54,6 +54,7 @@ export type FaifoGridMountProps = {
     columns: readonly (Omit<FaifoGridIslandConfig['columns'][number], 'search'> & { search?: never })[]
   }
   onChange?: FaifoGridOptions['onChange']
+  onEditingChange?: FaifoGridOptions['onEditingChange']
 }
 
 const mountedHosts = new WeakSet<HTMLElement>()
@@ -263,6 +264,10 @@ export function mountFaifoGrid(
   return mountIsland(element, props, (initial, latest) => {
     if (initial.config.columns.some((column) => column.search != null))
       throw new Error('FaifoGrid mount does not support KetJS column search.')
-    return faifoGrid(initial, (event) => latest().onChange?.(event))
+    return faifoGrid(
+      initial,
+      (event) => latest().onChange?.(event),
+      (cell) => latest().onEditingChange?.(cell),
+    )
   })
 }

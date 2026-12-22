@@ -5,6 +5,8 @@
 // decimal ("28600") into the form data, which is what the server reads.
 
 const FIELD = 'input[data-number-locale]'
+const INHERIT = 'inherit'
+const INHERITING = `input[data-number-locale="${INHERIT}"]`
 const CANONICAL = /^(-?)(\d+)(?:\.(\d+))?$/u
 
 /** @type {Map<string, { group: string, decimal: string }>} */
@@ -88,17 +90,58 @@ export const formatLocaleNumber = (value, locale) => {
 }
 
 /**
+ * The text an inheriting field shows in the reader's marks, and the locale it is written in. The page
+ * serves such a field as a plain decimal, so "12.500" is twelve and a half until this runtime or the
+ * reader writes it: any other text in the field came from the page and is read as data.
+ * @type {WeakMap<object, { text: string, locale: string }>}
+ */
+const written = new WeakMap()
+
+/**
+ * The locale of a number field: its own, or for `inherit` the one its form names, then the language of
+ * the nearest element that has one. Empty when there is none.
+ * @param {Element} control
+ * @returns {string}
+ */
+const localeOf = (control) => {
+  const own = control.getAttribute('data-number-locale') ?? ''
+  if (own !== INHERIT) return own
+  const form = /** @type {HTMLInputElement} */ (control).form
+  const named = form?.getAttribute('data-number-locale')
+  if (named && named !== INHERIT) return named
+  return control.closest('[lang]')?.getAttribute('lang')?.trim() ?? ''
+}
+
+/** Show an inheriting field's plain decimal in the reader's marks. @param {HTMLInputElement} control */
+const showInherited = (control) => {
+  const locale = localeOf(control)
+  if (!locale) return
+  const plain = numberControlValue(control)
+  const text = CANONICAL.test(plain) ? formatLocaleNumber(plain, locale) : control.value
+  if (text !== control.value) control.value = text
+  // Text that is no number stays as the page wrote it, and stays the page's.
+  if (CANONICAL.test(plain)) written.set(control, { text, locale })
+}
+
+/**
  * What a control holds as data: the plain decimal of a localized number field (its text, or the given
  * text such as its default value), and the text unchanged for any other control or a typo.
- * @param {{ value?: string, getAttribute?: (name: string) => string | null }} control
+ * @param {{ value?: string, defaultValue?: string, getAttribute?: (name: string) => string | null }} control
  * @param {string} [text]
  * @returns {string}
  */
-export const numberControlValue = (control, text = control?.value ?? '') => {
-  const locale = control?.getAttribute?.('data-number-locale')
-  if (!locale) return text
-  const parsed = parseLocaleNumber(text, locale)
-  return parsed === null ? text : parsed
+export const numberControlValue = (control, text) => {
+  const shown = text ?? control?.value ?? ''
+  let locale = control?.getAttribute?.('data-number-locale')
+  if (!locale) return shown
+  if (locale === INHERIT) {
+    const held = written.get(control)
+    // The default value is what the page served, a plain decimal, even where it looks like the text shown.
+    if (!held || held.text !== shown || (text !== undefined && text === control.defaultValue)) return shown
+    locale = held.locale
+  }
+  const parsed = parseLocaleNumber(shown, locale)
+  return parsed === null ? shown : parsed
 }
 
 /**
@@ -116,7 +159,8 @@ export const normalizeNumberEntries = (controls, formData) => {
     if (values.length !== list.length || values.some((value) => typeof value !== 'string')) continue
     formData.delete(name)
     list.forEach((control, index) => {
-      formData.append(name, numberControlValue(control, /** @type {string} */ (values[index])))
+      const text = /** @type {string} */ (values[index])
+      formData.append(name, numberControlValue(control, text === control.value ? undefined : text))
     })
   }
 }
@@ -134,6 +178,10 @@ export const attachNumberEntry = (doc = document) => {
   const regroup = (event) => {
     const input = /** @type {HTMLInputElement | null} */ (event.target)
     if (!input?.matches?.(FIELD) || input.readOnly) return
+    if (input.matches(INHERITING)) {
+      showInherited(input)
+      return
+    }
     const locale = input.getAttribute('data-number-locale') ?? ''
     const parsed = parseLocaleNumber(input.value, locale)
     if (!parsed) return
@@ -153,9 +201,60 @@ export const attachNumberEntry = (doc = document) => {
     )
     if (controls.length) normalizeNumberEntries(/** @type {HTMLInputElement[]} */ (controls), formData)
   }
+  /** The page may have written the field since: show that as the reader writes it. @param {Event} event */
+  const enter = (event) => {
+    const input = /** @type {HTMLInputElement | null} */ (event.target)
+    if (input?.matches?.(INHERITING)) showInherited(input)
+  }
+  /** @param {Event} event */
+  const typed = (event) => {
+    const input = /** @type {HTMLInputElement | null} */ (event.target)
+    if (!input?.matches?.(INHERITING)) return
+    const locale = localeOf(input)
+    if (locale) written.set(input, { text: input.value, locale })
+  }
+  /** @param {Event} event */
+  const reset = (event) => {
+    const form = /** @type {HTMLFormElement | null} */ (event.target)
+    if (!form?.elements) return
+    // The event comes before the fields take their first values again.
+    setTimeout(() => {
+      for (const control of form.elements) {
+        if (!control.matches(INHERITING)) continue
+        written.delete(control)
+        showInherited(/** @type {HTMLInputElement} */ (control))
+      }
+    })
+  }
+  /** @param {ParentNode} root */
+  const showAll = (root) => {
+    for (const input of root.querySelectorAll?.(INHERITING) ?? [])
+      showInherited(/** @type {HTMLInputElement} */ (input))
+  }
+  doc.addEventListener('focusin', enter, true)
+  doc.addEventListener('input', typed, true)
+  doc.addEventListener('reset', reset, true)
   doc.addEventListener('focusout', regroup, true)
   doc.addEventListener('formdata', submit, true)
+  showAll(doc)
+  const Observer = doc.defaultView?.MutationObserver
+  const observer = Observer
+    ? new Observer((records) => {
+        for (const record of records)
+          for (const node of record.addedNodes) {
+            if (node.nodeType !== 1) continue
+            const element = /** @type {Element} */ (node)
+            if (element.matches(INHERITING)) showInherited(/** @type {HTMLInputElement} */ (element))
+            else showAll(element)
+          }
+      })
+    : null
+  observer?.observe(doc, { childList: true, subtree: true })
   return () => {
+    observer?.disconnect()
+    doc.removeEventListener('focusin', enter, true)
+    doc.removeEventListener('input', typed, true)
+    doc.removeEventListener('reset', reset, true)
     doc.removeEventListener('focusout', regroup, true)
     doc.removeEventListener('formdata', submit, true)
     attached.delete(doc)

@@ -73,7 +73,7 @@ Components, import island wrappers from a client component.
 
 | React component | Props |
 | --- | --- |
-| `FaifoGridIsland` | `id`, `config`, `onChange` |
+| `FaifoGridIsland` | `id`, `config`, `onChange`, `onEditingChange` |
 | `FaifoTableIsland` | `id`, `config`, `onSelectionChange` |
 | `LightboxIsland` | `id`, `config`, `onChange` |
 | `RelationSelectIsland` | `id`, `config`, `onChange`, `onCreate` |

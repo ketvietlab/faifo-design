@@ -943,6 +943,7 @@ export const componentGroups: readonly ComponentGroup[] = [
                     value="289000"
                     currency="VND"
                     precision={0}
+                    locale="vi"
                     width="sm"
                   />,
                   <Field
@@ -1012,6 +1013,7 @@ export const componentGroups: readonly ComponentGroup[] = [
                     label: 'Credit limit',
                     type: 'decimal',
                     value: 80000000,
+                    numberLocale: 'inherit',
                     min: 0,
                     step: '1000',
                   },
@@ -1614,6 +1616,27 @@ export const componentGroups: readonly ComponentGroup[] = [
                   />
                 }
                 asideLabel="Customer context"
+              />
+            }
+          />
+        ),
+      },
+      {
+        id: 'record-page-loading',
+        name: 'Record being read',
+        description:
+          'The header holds the rows the loaded record will fill, so the body does not move when it arrives.',
+        render: () => (
+          <DemoShell
+            id="record-page-loading"
+            active="record"
+            main={
+              <RecordPage
+                variant="operational"
+                context="Orders"
+                title=""
+                loading={{ label: 'Loading order', slots: ['status', 'actions', 'meta', 'path'] }}
+                body={<Surface body={<Skeleton label="Loading order details" lines={6} />} />}
               />
             }
           />
@@ -3761,7 +3784,7 @@ export const componentGroups: readonly ComponentGroup[] = [
               <TextField id="customer" name="customer" label="Customer" value="An Việt" required />,
               <SearchField id="reference" name="reference" label="Reference" value="SO-1042" />,
               <NumberField id="quantity" name="quantity" label="Quantity" value="12" min="0" />,
-              <MoneyField id="total" name="total" label="Total" value="18450000.00" />,
+              <MoneyField id="total" name="total" label="Total" value="18450000.00" locale="inherit" />,
               <TextArea
                 id="note"
                 name="note"
