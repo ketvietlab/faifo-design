@@ -57,7 +57,8 @@ const days = signal(14)
 const type = signal('')
 const view = signal('all')
 const query = signal('')
-const peeked = signal<string | null>(null)
+// A stay opened in another tab arrives in the address.
+const peeked = signal(new URLSearchParams(location.search).get('peek'))
 
 const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`
 const holds = (stay: Stay, night: number) => stay.arrival <= night && night < stay.arrival + stay.nights
@@ -177,6 +178,8 @@ const summaries = computed(() => [
   },
 ])
 
+const peekedRoom = computed(() => rooms.find((room) => room.stays.some((stay) => stay.code === peeked())))
+
 const board = createTimelineBoardView(
   () => ({
     id: 'room-plan',
@@ -188,7 +191,7 @@ const board = createTimelineBoardView(
     rows: rows(),
     summaries: summaries(),
     loading: loading(),
-    selected: peeked() ? { bar: peeked()! } : null,
+    selected: peekedRoom() ? { row: peekedRoom()!.id, bar: peeked()! } : null,
     controls: peekId,
     labels: { corner: 'Room', loading: 'Loading rooms…', empty: 'Free' },
   }),
@@ -290,7 +293,7 @@ const controls = () => {
       pager={{
         label: 'Move the date range',
         summary: `${start.short}–${end.long}`,
-        previousHref: start !== nights[0] ? `?from=${start.night - step}` : null,
+        previousHref: start !== nights[0] ? `?from=${Math.max(firstNight, start.night - step)}` : null,
         nextHref: end !== nights.at(-1) ? `?from=${start.night + step}` : null,
         previousLabel: `Previous ${plural(step, 'day')}`,
         nextLabel: `Next ${plural(step, 'day')}`,
@@ -300,9 +303,8 @@ const controls = () => {
 }
 
 const peek = () => {
-  const code = peeked()
-  const room = rooms.find((item) => item.stays.some((stay) => stay.code === code))
-  const stay = room?.stays.find((item) => item.code === code)
+  const room = peekedRoom()
+  const stay = room?.stays.find((item) => item.code === peeked())
   if (!room || !stay) return null
   return (
     <Peek
@@ -379,12 +381,13 @@ const detach = attachDesignSystemInteractions(document)
 const detachPeek = attachPeekInteractions(root.querySelector<HTMLElement>('[data-ui="peek-layout"]')!)
 
 // Every command is a link, as in an application that keeps the plan's state in its URL. The example
-// answers them in place.
+// answers them in place, and leaves a click for another tab or window to the browser.
 root.addEventListener(
   'click',
   (event) => {
     const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null
     if (!link || event.defaultPrevented) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
     const change = new URL(link.href, 'https://example.test').searchParams
     link.closest('details[open]')?.removeAttribute('open')

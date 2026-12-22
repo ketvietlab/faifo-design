@@ -3,8 +3,11 @@
 
 export type TimelineSpan = { id: string; start: number; end: number }
 
-/** One place the keyboard can stop on in a row: a bar, or a column no bar holds. */
-export type TimelineStop = { bar: string | null; first: number; last: number }
+/**
+ * One place the keyboard can stop on in a row: a bar, or a column no bar holds. A `leaving` bar is drawn in the
+ * first column without holding it, so another stop answers for that column.
+ */
+export type TimelineStop = { bar: string | null; first: number; last: number; leaving?: true }
 
 const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value))
 
@@ -21,6 +24,9 @@ export const heldColumns = (span: TimelineSpan, columns: number): { first: numbe
   const first = clamp(Math.floor(span.start), 0, columns - 1)
   return { first, last: clamp(Math.floor(span.end) - 1, first, columns - 1) }
 }
+
+/** Whether a bar from before the board ends within its first column, whose end it does not hold. */
+export const leavesFirst = (span: TimelineSpan): boolean => span.start < 0 && span.end < 1
 
 /** The grid lines of a bar, the row header being the first track, and the sides the board cuts off. */
 export const barPlacement = (
@@ -47,8 +53,9 @@ export const rowStops = (bars: readonly TimelineSpan[], columns: number): Timeli
   for (const bar of bars) {
     if (!inColumns(bar, columns)) continue
     const { first, last } = heldColumns(bar, columns)
-    for (let column = first; column <= last; column++) held.add(column)
-    const stop = { bar: bar.id, first, last }
+    const leaving = leavesFirst(bar)
+    if (!leaving) for (let column = first; column <= last; column++) held.add(column)
+    const stop: TimelineStop = { bar: bar.id, first, last, ...(leaving ? { leaving } : {}) }
     order.set(stop, bar.start)
     stops.push(stop)
   }
@@ -57,14 +64,16 @@ export const rowStops = (bars: readonly TimelineSpan[], columns: number): Timeli
   return stops.sort((a, b) => a.first - b.first || (order.get(a) ?? 0) - (order.get(b) ?? 0))
 }
 
-/** The stop that answers for a column: the named bar while it holds the column, else the first one there. */
+/** The stop that answers for a column: the named bar while it is there, else the first one that holds it. */
 export const stopAt = (
   stops: readonly TimelineStop[],
   column: number,
   bar: string | null = null,
 ): TimelineStop | undefined => {
   const here = stops.filter((stop) => stop.first <= column && column <= stop.last)
-  return here.find((stop) => stop.bar === bar) ?? here[0]
+  return (
+    (bar === null ? undefined : here.find((stop) => stop.bar === bar)) ?? here.find((stop) => !stop.leaving)
+  )
 }
 
 /** The y of every row, and the height of them all as the last entry. */

@@ -274,7 +274,7 @@ test('timeline board: opening and selecting go to the application', (t) => {
     ['select', { row: 'r0-0', column: 'd3', bar: 'priya' }],
     ['open', { row: 'r0-0', column: 'd0', bar: 'alex' }],
   ])
-  config.set({ ...config.peek(), selected: { bar: 'alex' } })
+  config.set({ ...config.peek(), selected: { row: 'r0-0', bar: 'alex' } })
   const slot = host.querySelector('[data-bar="alex"]')!
   assert.equal(slot.getAttribute('aria-selected'), 'true')
   assert.equal(slot.firstElementChild!.getAttribute('aria-current'), 'true')
@@ -284,6 +284,101 @@ test('timeline board: opening and selecting go to the application', (t) => {
     host.querySelector('[data-row="r0-3"] [aria-selected="true"]')?.getAttribute('aria-label'),
     'Room 003, Mon 10/06, Free',
   )
+})
+
+test('timeline board: a stay leaving on the first day leaves that day to the one arriving', (t) => {
+  const early = { id: 'early', start: -2.5, end: 0.5, label: 'Sam Okafor', status: 'Departing' }
+  const leaving = [
+    { ...room(0, 0), bars: [early, alex] },
+    { ...room(0, 1), bars: [early] },
+  ]
+  const { board, host, said, press, config } = open(t, { rows: leaving }, { onSelect: () => {} })
+  // A leaving bar holds no column, so it takes no index from the cell that does.
+  const cell = (row: string, bar: string) => host.querySelector(`[data-row="${row}"] [data-bar="${bar}"]`)!
+  assert.equal(cell('r0-0', 'early').getAttribute('aria-colindex'), null)
+  assert.equal(cell('r0-0', 'alex').getAttribute('aria-colindex'), '2')
+  board.focus({ row: 'r0-0', column: 'd5' })
+  press('Home')
+  assert.match(said()!, /^Room 000, Alex Chen/)
+  press('ArrowLeft')
+  assert.equal(said(), 'Room 000, Sam Okafor, Mon 1/06, Departing')
+  press('ArrowLeft')
+  assert.match(said()!, /Sam Okafor/)
+  press('ArrowRight')
+  assert.match(said()!, /Alex Chen/)
+  // Nobody arrives in the next room: its first day is free.
+  press('ArrowDown')
+  assert.equal(said(), 'Room 001, Mon 1/06, Free')
+  press('ArrowLeft')
+  assert.match(said()!, /^Room 001, Sam Okafor/)
+  // The target of an event names a column too; only the bar is chosen.
+  config.set({ ...config.peek(), selected: { row: 'r0-1', column: 'd0', bar: 'early' } })
+  const chosen = [...host.querySelectorAll('[aria-selected="true"]')]
+  assert.deepEqual(chosen, [cell('r0-1', 'early')])
+})
+
+test('timeline board: a chosen bar is chosen in its own row only', (t) => {
+  const shared = [
+    { ...room(0, 0), bars: [alex] },
+    { ...room(0, 1), bars: [alex] },
+  ]
+  const { host } = open(t, { rows: shared, selected: { row: 'r0-1', bar: 'alex' } }, { onSelect: () => {} })
+  const chosen = [...host.querySelectorAll('[aria-selected="true"]')]
+  assert.deepEqual(
+    chosen.map((cell) => cell.closest<HTMLElement>('[data-row]')!.dataset.row),
+    ['r0-1'],
+  )
+  assert.equal(host.querySelectorAll('[aria-current="true"]').length, 1)
+})
+
+test('timeline board: a bar that is only read answers no key', (t) => {
+  const heard: TimelineBoardTarget[] = []
+  const note = (target: TimelineBoardTarget) => heard.push(target)
+  const out = { ...priya, readOnly: true }
+  const linked = { ...alex, readOnly: true }
+  const { board, press } = open(
+    t,
+    { rows: [{ ...room(0, 0), bars: [linked, out] }] },
+    { onSelect: note, onOpen: note },
+  )
+  for (const column of ['d0', 'd3']) {
+    board.focus({ row: 'r0-0', column })
+    // Space is still answered, so the page does not scroll under the reader.
+    assert.equal(press(' '), false)
+    press('Enter')
+  }
+  assert.deepEqual(heard, [])
+})
+
+test('timeline board: every command within a long bar names the column the keyboard is on', (t) => {
+  const heard: [string, string][] = []
+  const { board, press, page, host } = open(
+    t,
+    {},
+    {
+      onOpen: ({ column }, event) => {
+        event.preventDefault()
+        heard.push(['open', column])
+      },
+      onSelect: ({ column }) => heard.push(['select', column]),
+      onApproach: ({ column }) => heard.push(['approach', column]),
+    },
+  )
+  board.focus({ row: 'r0-1', column: 'd2' })
+  press('ArrowUp')
+  press(' ')
+  // The browser answers Enter on a link with a click of its own, which counts no presses.
+  ;(page.document.activeElement as HTMLElement).click()
+  assert.deepEqual(heard.splice(0), [
+    ['approach', 'd2'],
+    ['select', 'd2'],
+    ['open', 'd2'],
+  ])
+  // A pointer on the bar names the start of the bar, wherever the keyboard is.
+  host
+    .querySelector('a[data-ui="timeline-board-bar"]')!
+    .dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
+  assert.deepEqual(heard, [['open', 'd0']])
 })
 
 test('timeline board: a click on a free column names the column under the pointer', (t) => {

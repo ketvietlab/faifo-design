@@ -17,6 +17,7 @@ import {
   blocksNear,
   heldColumns,
   inColumns,
+  leavesFirst,
   reveal,
   rowAt,
   rowOffsets,
@@ -140,8 +141,8 @@ export type TimelineBoardConfig = {
   summaries?: readonly TimelineBoardSummary[]
   /** The rows are being read: the headings stay and `labels.loading` takes the place of the rows. */
   loading?: boolean
-  /** The bar or the empty column shown as chosen. The application owns it. */
-  selected?: { bar: string } | { row: string; column: string } | null
+  /** The bar of a row or the empty column shown as chosen: the target of an event fits. The application owns it. */
+  selected?: { row: string; bar: string } | { row: string; column: string } | null
   /** The id of the element a bar opens, such as a `Peek`. */
   controls?: string
   /** A CSS length. The height left under a page heading when omitted. */
@@ -191,6 +192,15 @@ type Position = { row: string; column: number; bar: string | null }
 
 const columnLabel = (column: TimelineBoardColumn): string =>
   column.label ?? [column.caption, column.name].filter(Boolean).join(' ')
+
+/** The bar chosen in a row. */
+const chosenBar = (selected: TimelineBoardConfig['selected'], row: string): string | null =>
+  selected && selected.row === row && 'bar' in selected ? selected.bar : null
+/** The empty column chosen in a row. An event names the column of a bar too; the bar is then what is chosen. */
+const chosenColumn = (selected: TimelineBoardConfig['selected'], row: string): string | null =>
+  selected && selected.row === row && 'column' in selected && chosenBar(selected, row) === null
+    ? selected.column
+    : null
 
 const isGroup = (row: TimelineBoardRow): row is TimelineBoardGroup => row.kind === 'group'
 
@@ -309,6 +319,7 @@ export function createTimelineBoardView(
     if (!at || !stopNode || event.defaultPrevented || event.altKey || event.metaKey || event.shiftKey) return
     const all = rows.peek()
     const count = columns.peek().length
+    const readOnly = at.row.bars.find((item) => item.id === at.stop.bar)?.readOnly === true
     const go = (index: number, column: number, bar: string | null = null) => {
       event.preventDefault()
       moveTo({ row: all[index]!.id, column, bar })
@@ -335,13 +346,12 @@ export function createTimelineBoardView(
     else if (event.key === ' ') {
       if (events.onSelect) {
         event.preventDefault()
-        if (!event.repeat) events.onSelect(targetOf(at), event)
+        if (!event.repeat && !readOnly) events.onSelect(targetOf(at), event)
       } else if (stopNode.localName !== 'button') event.preventDefault()
     } else if (event.key === 'Enter' && !stopNode.matches('a, button')) {
       // A link and a button answer Enter with a click of their own.
       event.preventDefault()
-      const bar = at.row.bars.find((item) => item.id === at.stop.bar)
-      if (!event.repeat && !bar?.readOnly) events.onOpen?.(targetOf(at), event)
+      if (!event.repeat && !readOnly) events.onOpen?.(targetOf(at), event)
     }
   }
 
@@ -369,6 +379,11 @@ export function createTimelineBoardView(
     const stop: TimelineStop = { bar: bar.id, first, last }
     return { row, bar, column: first, stop }
   }
+  /** A bar the keyboard is on keeps the column the keyboard came by. */
+  const keyboardAt = (hit: NonNullable<ReturnType<typeof barAt>>) => {
+    const at = active.peek()
+    return at?.row.id === hit.row.id && at.stop.bar === hit.bar.id ? { ...hit, column: at.column } : hit
+  }
   /** The empty column under the pointer; the columns are painted, so it is worked out from the position. */
   const columnAt = (event: MouseEvent) => {
     const frame = board
@@ -388,8 +403,10 @@ export function createTimelineBoardView(
     const hit = barAt(event)
     if (hit) {
       if (hit.bar.readOnly || modified(event)) return
-      if (events.onOpen) events.onOpen(targetOf(hit), event)
-      else if (!hit.bar.href) events.onSelect?.(targetOf(hit), event)
+      // Enter on a link or a button arrives as a click that counts no presses of a pointer.
+      const target = targetOf(event.detail === 0 ? keyboardAt(hit) : hit)
+      if (events.onOpen) events.onOpen(target, event)
+      else if (!hit.bar.href) events.onSelect?.(target, event)
       return
     }
     if (modified(event) || !(events.onSelect || events.onOpen)) return
@@ -406,7 +423,8 @@ export function createTimelineBoardView(
   const approach = (event: Event) => {
     const hit = barAt(event)
     const key = hit ? JSON.stringify([hit.row.id, hit.bar.id]) : ''
-    if (hit && key !== approached) events.onApproach?.(targetOf(hit))
+    if (hit && key !== approached)
+      events.onApproach?.(targetOf(event.type === 'focusin' ? keyboardAt(hit) : hit))
     approached = key
   }
   const onFocusIn = (event: FocusEvent) => {
@@ -433,7 +451,7 @@ export function createTimelineBoardView(
     const { first, last } = heldColumns(bar, all.length)
     const period = bar.period ?? [...new Set([columnLabel(all[first]!), columnLabel(all[last]!)])].join(' – ')
     const name = [row.label ?? row.name, bar.label, period, bar.status].filter(Boolean).join(', ')
-    const chosen = Boolean(selected && 'bar' in selected && selected.bar === bar.id)
+    const chosen = chosenBar(selected, row.id) === bar.id
     const reached = at?.row.id === row.id && at.stop.bar === bar.id
     const shared = {
       'data-ui': 'timeline-board-bar',
@@ -462,7 +480,8 @@ export function createTimelineBoardView(
         data-stop={plain ? 'true' : null}
         tabindex={plain ? (reached ? '0' : '-1') : null}
         aria-label={plain ? name : null}
-        aria-colindex={String(first + 2)}
+        // Indexes rise along a row, and the first column belongs to the cell after a leaving bar.
+        aria-colindex={leavesFirst(bar) ? null : String(first + 2)}
         aria-colspan={last > first ? String(last - first + 1) : null}
         aria-selected={events.onSelect ? String(chosen) : null}
         style={`grid-column: ${from} / ${to}`}
@@ -486,9 +505,7 @@ export function createTimelineBoardView(
   const emptyView = (row: TimelineBoardResource, column: number, reached: boolean): TemplateResult => {
     const { divisions = 1, selected, labels } = config()
     const at = columns()[column]!
-    const chosen = Boolean(
-      selected && 'column' in selected && selected.row === row.id && selected.column === at.id,
-    )
+    const chosen = chosenColumn(selected, row.id) === at.id
     const state = typeof labels.empty === 'function' ? labels.empty(row, at) : labels.empty
     return (
       <div
@@ -515,8 +532,7 @@ export function createTimelineBoardView(
     const value = config()
     const { id } = rows()[index]!
     const { selected } = value
-    if (at?.row.id === id || (selected && 'column' in selected && selected.row === id))
-      return rowView(index, headRows, at)
+    if (at?.row.id === id || chosenColumn(selected, id) !== null) return rowView(index, headRows, at)
     if (built.config !== value) built = { config: value, rows: new Map() }
     const known = built.rows.get(id) ?? rowView(index, headRows, null)
     built.rows.set(id, known)
@@ -547,8 +563,9 @@ export function createTimelineBoardView(
     const { selected } = config()
     const empty = new Set<number>()
     if (at?.row.id === row.id && at.stop.bar === null) empty.add(at.column)
-    if (selected && 'column' in selected && selected.row === row.id) {
-      const column = columns().findIndex((item) => item.id === selected.column)
+    const chosen = chosenColumn(selected, row.id)
+    if (chosen !== null) {
+      const column = columns().findIndex((item) => item.id === chosen)
       if (column >= 0 && stopAt(rowStops(row.bars, count), column)?.bar === null) empty.add(column)
     }
     return (

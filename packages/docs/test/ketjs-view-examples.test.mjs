@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url'
 import { JSDOM } from 'jsdom'
 import { buildExample, readExample } from '../site/examples.mjs'
 
-/** @param {import('node:test').TestContext} t @param {string} scenario */
-function preview(t, scenario) {
+/** @param {import('node:test').TestContext} t @param {string} scenario @param {string} search */
+function preview(t, scenario, search = '') {
   const example = readExample('ketjs-view', scenario)
   assert.ok(example)
   const output = buildExample(
@@ -20,7 +20,7 @@ function preview(t, scenario) {
   const dom = new JSDOM('<main id="example-root"></main>', {
     runScripts: 'outside-only',
     pretendToBeVisual: true,
-    url: 'https://example.test/',
+    url: `https://example.test/${search}`,
   })
   t.after(() => dom.window.close())
   const { document } = dom.window
@@ -302,4 +302,67 @@ test('ketjs-view room plan filters its rooms and opens a stay in the peek', asyn
   await setImmediate()
   assert.equal(document.querySelector('[data-ui="timeline-board"]'), null)
   assert.match(document.body.textContent ?? '', /No matching rooms/)
+})
+
+test('ketjs-view room plan leaves a click for another tab to the browser', async (t) => {
+  const { document, window } = preview(t, 'room-plan')
+  await setTimeout(350)
+  const stay = /** @type {HTMLAnchorElement} */ (get(document, 'a[data-ui="timeline-board-bar"]'))
+  for (const key of ['metaKey', 'ctrlKey', 'shiftKey']) {
+    let left = false
+    // jsdom cannot open a tab: the window hears the click last, notes what is left of it and ends it.
+    window.addEventListener(
+      'click',
+      (event) => {
+        left = !event.defaultPrevented
+        event.preventDefault()
+      },
+      { once: true },
+    )
+    stay.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, [key]: true }))
+    await setImmediate()
+    assert.ok(left, key)
+    assert.equal(document.querySelector('#reservation-peek'), null)
+  }
+
+  // The other tab shows the stay its address names.
+  const other = preview(t, 'room-plan', stay.getAttribute('href') ?? '')
+  await setTimeout(350)
+  assert.match(get(other.document, '#reservation-peek').textContent ?? '', new RegExp(stay.textContent ?? ''))
+  assert.equal(other.document.querySelectorAll('[data-selected="true"]').length, 1)
+})
+
+test('ketjs-view room plan pages back to its first day and no further', async (t) => {
+  const { document, window } = preview(t, 'room-plan')
+  // jsdom lays nothing out: columns of 50px in a frame that shows fourteen of them.
+  const proto = window.HTMLElement.prototype
+  proto.getBoundingClientRect = function () {
+    return /** @type {DOMRect} */ ({
+      left: 0,
+      top: 0,
+      width: this.dataset.ui === 'timeline-board-column' ? 50 : 0,
+      height: 0,
+    })
+  }
+  for (const [name, value] of Object.entries({ clientWidth: 700, clientHeight: 400, scrollWidth: 2100 }))
+    Object.defineProperty(proto, name, { configurable: true, get: () => value })
+  proto.scrollTo = /** @type {typeof proto.scrollTo} */ (
+    /** @this {HTMLElement} @param {ScrollToOptions} to */
+    function (to) {
+      if (to.left !== undefined) this.scrollLeft = to.left
+      if (to.top !== undefined) this.scrollTop = to.top
+    }
+  )
+  await setTimeout(400)
+  const board = get(document, '[data-ui="timeline-board"]')
+  // One day after the first, which is less than a page away.
+  board.scrollLeft = 50
+  board.dispatchEvent(new window.Event('scroll'))
+  await setTimeout(50)
+  const back = /** @type {HTMLAnchorElement} */ (get(document, 'a[aria-label="Previous 14 days"]'))
+  assert.equal(back.getAttribute('href'), '?from=-14')
+  back.click()
+  await setTimeout(50)
+  assert.equal(board.scrollLeft, 0)
+  assert.equal(document.querySelector('a[aria-label="Previous 14 days"]'), null)
 })
