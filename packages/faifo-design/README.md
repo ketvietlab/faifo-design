@@ -1923,6 +1923,49 @@ A collection's data-backed choices (its vendors, its locations, its saved favori
 
 A list that also switches views (table/cards) or links to its saved filter puts the search filter in `ListChrome.query` rather than stacking a second toolbar row under it. The slot leads the query row at the search filter's own width (up to 48rem); `views`, `sort` and `actions` end that row level with the search bar (`data-query="slot"`, top-aligned because the expanded filter is two rows tall) and move under it as one group where the row runs out. `query` replaces the plain `search` form; lists without it are unchanged. Specimen: `search-filter-list-chrome`.
 
+### Why a search applies, and dropping one
+
+A list that keeps its query in the URL treats typing and a choice differently: typing replaces the
+history entry its first pause added, Enter and a filter add one. `SearchFilterIntegration.apply`
+receives the cause as its third argument, `{ source }`:
+
+| `source` | The reader |
+| --- | --- |
+| `typing` | paused after typing (`applyOnInput`) |
+| `submit` | pressed Enter, or chose the plain search suggestion |
+| `filter` | chose, moved or removed a filter, rule, grouping or saved search |
+
+A filter chosen during the typing pause sends the text with it, once. A retry repeats the cause of the
+request that failed. The `faifo:search-filter-navigate` event carries the same `source`.
+
+`createSearchFilterView` returns the island controller with two more methods. `pending()` says whether
+typed text waits for its pause or a request for its answer. `cancel()` drops both, aborts the
+request's signal and shows the last answered query, chips and rules again, without mounting the bar anew.
+A list calls it when the reader moves on by a link or through history:
+
+```ts
+// The list owns `href` and `go`; the bar only asks.
+const bar = createSearchFilterView(
+  { id: 'orders-filter', config },
+  {
+    apply: async (input, signal, { source }) => {
+      const next = await addressOf(input, signal)
+      if (!signal.aborted) go(next, source === 'typing' ? 'replace' : 'push')
+    },
+  },
+)
+window.addEventListener('popstate', () => bar.cancel(), { signal: lifetime })
+```
+
+`mountSearchFilter` returns the same two methods on its handle, and `SearchFilterIsland` gives them to
+its `ref`.
+
+### Several values under one name in a list form
+
+`ListChrome`'s `search.hidden` and `sort.hidden` take one value or an array for each name, as
+`RecordForm.hidden` does. A form sent before the page's scripts run then keeps the whole scope:
+`hidden: { company: ['north', 'south'] }` posts `company=north&company=south`. An empty array posts nothing.
+
 ### CSR accounting consumers
 
 `AppTopbar.search.mode="link"` leads directly to a search workspace and emits no

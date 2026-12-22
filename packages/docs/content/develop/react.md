@@ -77,7 +77,7 @@ Components, import island wrappers from a client component.
 | `FaifoTableIsland` | `id`, `config`, `onSelectionChange` |
 | `LightboxIsland` | `id`, `config`, `onChange` |
 | `RelationSelectIsland` | `id`, `config`, `onChange`, `onCreate` |
-| `SearchFilterIsland` | `id`, `config`, `onApply` (required) |
+| `SearchFilterIsland` | `id`, `config`, `onApply` (required), `ref` (`pending()` and `cancel()`) |
 
 ```tsx
 import { LightboxIsland, type LightboxMountProps } from 'faifo-design/react'

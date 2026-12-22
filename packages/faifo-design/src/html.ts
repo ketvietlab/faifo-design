@@ -219,6 +219,7 @@ export {
   type IslandHandle,
   type LightboxMountProps,
   type RelationSelectMountProps,
+  type SearchFilterHandle,
   type SearchFilterMountProps,
   type FaifoTableMountProps,
   type FaifoGridMountProps,

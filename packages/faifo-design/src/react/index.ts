@@ -264,6 +264,7 @@ export type {
   ListChromeProps,
   ListFacet,
   ListFiltersToggle,
+  ListHiddenFields,
   ListSearch,
   ListSort,
   ListSortChoice,
@@ -325,5 +326,6 @@ export {
   RelationSelectIsland,
   type RelationSelectMountProps,
   SearchFilterIsland,
+  type SearchFilterIslandProps,
   type SearchFilterMountProps,
 } from './islands.ts'

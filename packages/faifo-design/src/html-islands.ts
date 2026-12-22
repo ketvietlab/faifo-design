@@ -12,6 +12,7 @@ import {
 import {
   createSearchFilterView,
   type SearchFilterConfig,
+  type SearchFilterController,
   type SearchFilterIntegration,
 } from './interactions/search-filter/index.tsx'
 
@@ -36,6 +37,10 @@ export type SearchFilterMountProps = {
   config: Omit<SearchFilterConfig, 'manager'> & { manager?: never }
   onApply: SearchFilterIntegration['apply']
 }
+
+/** The mounted bar: `pending` and `cancel` act on it as on `SearchFilterController`. */
+export type SearchFilterHandle = IslandHandle<SearchFilterMountProps> &
+  Pick<SearchFilterController, 'pending' | 'cancel'>
 
 export type FaifoTableMountProps = {
   id: string
@@ -212,22 +217,26 @@ export function mountRelationSelect(
   )
 }
 
-export function mountSearchFilter(
-  element: HTMLElement,
-  props: SearchFilterMountProps,
-): IslandHandle<SearchFilterMountProps> {
-  return mountIsland(element, props, (initial, latest) => {
+export function mountSearchFilter(element: HTMLElement, props: SearchFilterMountProps): SearchFilterHandle {
+  let shown: SearchFilterController | undefined
+  const handle = mountIsland(element, props, (initial, latest) => {
     requireLocalConfig('SearchFilter', initial.config.manager)
-    return createSearchFilterView(
+    shown = createSearchFilterView(
       initial,
       {
-        apply: async (input, signal) => {
-          await latest().onApply(input, signal)
+        apply: async (input, signal, context) => {
+          await latest().onApply(input, signal, context)
         },
       },
       { standalone: true },
     )
+    return shown
   })
+  return {
+    ...handle,
+    pending: () => shown?.pending() ?? false,
+    cancel: () => shown?.cancel() ?? false,
+  }
 }
 
 export function mountFaifoTable(

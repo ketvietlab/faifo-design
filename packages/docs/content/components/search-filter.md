@@ -12,6 +12,7 @@ specimens:
   - interactions/search-filter-presets
 readme:
   - Expanded SearchFilter
+  - Why a search applies, and dropping one
 ---
 `searchFilter` is a ketjs-view island that owns the query of a collection: free text, filter rules,
 grouping and favourites, shown as chips that can be removed one by one. `createSearchFilterView`

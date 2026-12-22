@@ -8,6 +8,26 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## Unreleased
+
+### SearchFilter says why it applies and can drop what waits
+
+`SearchFilterIntegration.apply`, `mountSearchFilter`'s `onApply` and the
+`faifo:search-filter-navigate` event receive the cause of the apply: `typing`, `submit` (Enter) or
+`filter`. The controller of `createSearchFilterView`, the handle of `mountSearchFilter` and the `ref` of
+`SearchFilterIsland` gain `pending()` and `cancel()`: `cancel` drops the typing pause and the request in
+flight and shows the last answered query again, so a list no longer listens to the field's keys or
+mounts the bar anew. New types: `SearchFilterApplySource`, `SearchFilterApplyContext`,
+`SearchFilterController`, `SearchFilterHandle` and `SearchFilterIslandProps`.
+
+A filter chosen during the typing pause now sends one request with the text. It used to send a second
+one when the pause ended.
+
+### ListChrome keeps several values of a hidden field
+
+`search.hidden` and `sort.hidden` accept an array for a name (`ListHiddenFields`), so a scope of several
+companies survives a form sent before the page's scripts run.
+
 ## 0.7.1
 
 ### Use KetJS View 1.1.0-rc.5

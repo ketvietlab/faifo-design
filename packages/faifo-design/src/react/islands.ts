@@ -1,4 +1,4 @@
-import { createElement, useEffect, useRef } from 'react'
+import { createElement, type Ref, useEffect, useImperativeHandle, useRef } from 'react'
 import {
   type FaifoGridMountProps,
   type FaifoTableMountProps,
@@ -10,12 +10,16 @@ import {
   mountRelationSelect,
   mountSearchFilter,
   type RelationSelectMountProps,
+  type SearchFilterHandle,
   type SearchFilterMountProps,
 } from '../html-islands.ts'
 
-function useIslandHost<Props>(mount: (host: HTMLElement, props: Props) => IslandHandle<Props>, props: Props) {
+function useIslandHandle<Props, Handle extends IslandHandle<Props>>(
+  mount: (host: HTMLElement, props: Props) => Handle,
+  props: Props,
+) {
   const host = useRef<HTMLDivElement>(null)
-  const handle = useRef<IslandHandle<Props> | null>(null)
+  const handle = useRef<Handle | null>(null)
   const committedProps = useRef(props)
 
   useEffect(() => {
@@ -33,7 +37,11 @@ function useIslandHost<Props>(mount: (host: HTMLElement, props: Props) => Island
     }
   }, [mount])
 
-  return createElement('div', { ref: host })
+  return { element: createElement('div', { ref: host }), handle }
+}
+
+function useIslandHost<Props>(mount: (host: HTMLElement, props: Props) => IslandHandle<Props>, props: Props) {
+  return useIslandHandle(mount, props).element
 }
 
 export function FaifoGridIsland(props: FaifoGridMountProps) {
@@ -52,8 +60,22 @@ export function RelationSelectIsland(props: RelationSelectMountProps) {
   return useIslandHost(mountRelationSelect, props)
 }
 
-export function SearchFilterIsland(props: SearchFilterMountProps) {
-  return useIslandHost(mountSearchFilter, props)
+/** `ref` receives `pending` and `cancel` of the mounted bar. */
+export type SearchFilterIslandProps = SearchFilterMountProps & {
+  ref?: Ref<Pick<SearchFilterHandle, 'pending' | 'cancel'>>
+}
+
+export function SearchFilterIsland({ ref, ...props }: SearchFilterIslandProps) {
+  const { element, handle } = useIslandHandle(mountSearchFilter, props)
+  useImperativeHandle(
+    ref,
+    () => ({
+      pending: () => handle.current?.pending() ?? false,
+      cancel: () => handle.current?.cancel() ?? false,
+    }),
+    [handle],
+  )
+  return element
 }
 
 export type {
