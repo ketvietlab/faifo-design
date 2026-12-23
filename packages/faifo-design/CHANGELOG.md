@@ -10,6 +10,99 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+[Upgrade from 0.7.1](https://design.faifo.app/develop/migration/#upgrade-from-0-7-1-to-0-8-0) lists what an
+application checks or changes.
+
+### TimelineBoard shows resources over time
+
+`createTimelineBoardView` draws a grid of resources and time for a ketjs-view island: bars across several
+columns, sticky headings and row headers, summary rows, groups, and only the rows near the scroll. The board is
+one tab stop with arrow-key movement, and every stop reads its row, dates and state. The application passes the
+rows and bars and answers `onOpen` and `onSelect`. `TimelineBoardLegend` names what the bars look like and is
+also exported from `faifo-design/html` and `faifo-design/react`.
+
+### SearchFilter says why it applies and can drop what waits
+
+`SearchFilterIntegration.apply`, `mountSearchFilter`'s `onApply` and the
+`faifo:search-filter-navigate` event receive the cause of the apply: `typing`, `submit` (Enter) or
+`filter`. The controller of `createSearchFilterView`, the handle of `mountSearchFilter` and the `ref` of
+`SearchFilterIsland` gain `pending()` and `cancel()`: `cancel` drops the typing pause and the request in
+flight and shows the last answered query again, so a list no longer listens to the field's keys or
+mounts the bar anew. New types: `SearchFilterApplySource`, `SearchFilterApplyContext`,
+`SearchFilterController`, `SearchFilterHandle` and `SearchFilterIslandProps`.
+
+The cause is optional in the types, so existing code compiles unchanged. With a `manager`, a cancelled or
+superseded apply now aborts its request.
+
+A filter chosen during the typing pause now sends one request with the text. It used to send a second
+one when the pause ended.
+
+### SearchFilter reads and shows numbers in the reader's language
+
+`SearchFilterConfig` gains `numberLocale`. With `vi`, a number filter reads "28.600,5" and sends `28600.5`,
+its chip shows "28.600,5", and the search field offers a number typed that way. Text that is not a number
+stays in the field with `labels.customFilterNumberError` under it. `searchFilterRuleLabel` takes the same
+`numberLocale` for labels a server writes. Stored rules stay plain decimals. The facet of a
+number rule carries the `numberLocale` its label was written in, so a search saved in one language shows its
+numbers in the language it is opened in. Without `numberLocale` nothing changes.
+
+### ListChrome keeps several values of a hidden field
+
+`search.hidden` and `sort.hidden` accept an array for a name (`ListHiddenFields`), so a scope of several
+companies survives a form sent before the page's scripts run.
+
+### Number fields take the locale of their form or page
+
+`RecordForm` gains `numberLocale` for its number and decimal fields. `NumberField` and `MoneyField` accept
+`locale="inherit"`, which takes `data-number-locale` of the form, else the nearest `lang`. Fields without a
+locale keep the native number input.
+
+`auditMoneyFields` (`faifo-design/contract`) reports money fields without a locale in rendered HTML.
+`faifo-design-layout-audit` runs it over `.html` files and the new `enforceHtml` globs of its
+configuration.
+
+### Public parts of fields, comboboxes, table rows and grids
+
+`fieldParts`, `invalidFields`, `comboboxParts`, `tableRowParts` and `gridParts` return the parts of the
+component around a node, so a page script no longer looks for internal `data-ui` hooks.
+
+### FaifoGrid reports the cell being edited
+
+`FaifoGridApi` gains the method `editing()`: the cell whose editor is open as `{ id, key, changed }`, or
+`null`. `createFaifoGrid`, `mountFaifoGrid` and `FaifoGridIsland` take
+`onEditingChange`, and the grid dispatches `faifo:grid-editing`. A closing is
+reported after the grid holds the edit. `editing()` is required in the type, so an object of your own typed
+as `FaifoGridApi`, such as a test double, must add it. New type: `FaifoGridEditing`. Grid rows carry their ID in `data-row`.
+
+### Rows of a busy FaifoTable take no commands
+
+While `busy` is set, or a mounted table reads its next page, the retained rows ignore clicks, Enter and
+Space, their controls carry `aria-disabled`, and `labels.loading` is announced. Focus, headings, tools and
+the pager keep working. A page that already announces the wait beside a busy table should drop its own
+message. While one group is read the other rows stay usable.
+The announcement is a new visually hidden element, `<span role="status">`, that stands before the table as
+its sibling. It is rendered when `busy` is set, `false` included, and in a table that reads its own rows
+(`manager.listFunction` or `mountFaifoTable`). A selector or test that expects the table to be the first or
+only child of its container must allow for it. When sorts or pages overlap, only the latest
+answer changes the rows and ends the wait.
+
+### RecordPage keeps its header height while loading
+
+`loading: { label, slots }` holds a row for each header slot the record will fill.
+
+`actionSize` (`default` or `large`) keeps room for one row of commands of that size, whether or not the record
+has any. `titleLines={2}` keeps two lines for the title on a narrow page. Pass both while the page loads and
+after. On a narrow page a record without commands keeps their row empty. `FormPage` takes both. New type:
+`RecordPageActionSize`.
+
+### Skeleton bars can wait before they show
+
+`--faifo-skeleton-delay` (default `0ms`), set on any element around them, holds back the bars of `Skeleton`, the
+loading rows of `FaifoTable`, the placeholder of `FaifoGrid` and the rows `RecordPage` holds. Only the bars
+wait: their room, the table's lines and headings and the announced status are there from the start.
+
+## 0.7.1
+
 ### Use KetJS View 1.1.0-rc.5
 
 Faifo Design pins `@faifoapp/ketjs-view` to `1.1.0-rc.5`. Update host dependencies that pin

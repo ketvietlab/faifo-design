@@ -1,0 +1,395 @@
+/*
+ * A timeline board: rows of resources, columns of time and one bar per span. The board is a size container:
+ * `columnsInView` columns fill its width, never narrower than a readable one, and the rest lie beyond the
+ * scroll. Column lines, shaded columns and the current one are painted once behind the rows, not per cell.
+ */
+@layer faifo.app {
+  :where([data-faifo-design]) [data-ui="timeline-board"] {
+    --timeline-board-header: 10.5rem;
+    --timeline-board-column-min: 4.5rem;
+    /* A tint of the text colour, so shaded columns read in both themes. */
+    --timeline-board-shade: color-mix(in srgb, var(--faifo-text-main) 4%, transparent);
+    container-type: inline-size;
+    isolation: isolate;
+    box-sizing: border-box;
+    max-width: 100%;
+    max-height: var(--timeline-board-max-height, calc(100dvh - 15rem));
+    min-height: min(20rem, var(--timeline-board-max-height, 20rem));
+    overflow: auto;
+    overscroll-behavior: contain;
+    /* The room left for rows not drawn changes as the board scrolls; anchoring would move the scroll with it. */
+    overflow-anchor: none;
+    border: 1px solid var(--faifo-panel-border);
+    border-radius: var(--faifo-radius-md);
+    background: var(--faifo-panel-bg);
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board"]:focus-visible {
+    outline: 2px solid var(--faifo-focus-border);
+    outline-offset: 2px;
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-grid"] {
+    --timeline-board-track: max(
+      calc(var(--timeline-board-column-min) / var(--timeline-board-divisions)),
+      calc(
+        (100cqi - var(--timeline-board-header)) /
+        (var(--timeline-board-in-view) * var(--timeline-board-divisions))
+      )
+    );
+    --timeline-board-column: calc(var(--timeline-board-divisions) * var(--timeline-board-track));
+    --timeline-board-now-width: 0px;
+    display: grid;
+    grid-template-columns: var(--timeline-board-header) repeat(
+        var(--timeline-board-tracks),
+        var(--timeline-board-track)
+      );
+    width: max-content;
+    background-image:
+      linear-gradient(var(--faifo-info), var(--faifo-info)),
+      linear-gradient(to right, var(--faifo-panel-divider) 0 1px, transparent 1px),
+      var(--timeline-board-shade-image, none);
+    background-size:
+      var(--timeline-board-now-width) 100%,
+      var(--timeline-board-column) 100%,
+      auto;
+    background-position:
+      calc(var(--timeline-board-header) + var(--timeline-board-now) * var(--timeline-board-column)) 0,
+      var(--timeline-board-header) 0,
+      0 0;
+    background-repeat: no-repeat, repeat-x, no-repeat;
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-grid"][data-current="true"] {
+    --timeline-board-now-width: 2px;
+  }
+  :where([data-faifo-design])
+    :is(
+      [data-ui="timeline-board-head"],
+      [data-timeline-block],
+      [data-timeline-row],
+      [data-ui="timeline-board-cells"]
+    ) {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+  :where([data-faifo-design])
+    :is([data-ui="timeline-board-head"], [data-timeline-block], [data-timeline-row]) {
+    grid-column: 1 / -1;
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-head"] {
+    position: sticky;
+    top: 0;
+    z-index: var(--faifo-layer-local-edge);
+    border-bottom: 1px solid var(--faifo-panel-divider);
+    background: var(--faifo-table-header-bg);
+  }
+  /* Rows of one kind hold one height, so the board can draw only those near the scroll and size the rest. */
+  :where([data-ui="timeline-board"]) [data-timeline-row] {
+    grid-template-rows: 2.25rem;
+  }
+  :where([data-ui="timeline-board"])
+    [data-timeline-row]:is([data-timeline-block] > *, [data-timeline-row="loading"]) {
+    border-bottom: 1px solid var(--faifo-panel-divider);
+  }
+  :where([data-ui="timeline-board"]) [data-timeline-row="group"] {
+    grid-template-rows: 1.75rem;
+    background: var(--faifo-table-header-bg);
+  }
+  :where([data-ui="timeline-board"]) [data-timeline-row="summary"] {
+    grid-template-rows: minmax(1.75rem, auto);
+    border-top: 1px solid var(--faifo-panel-divider);
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-cells"] {
+    grid-column: 2 / -1;
+    grid-row: 1;
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-cells"] > * {
+    grid-column: span var(--timeline-board-divisions);
+    border-left: 1px solid var(--faifo-panel-divider);
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-cells"] > [data-shaded="true"] {
+    background: var(--timeline-board-shade);
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-cells"] > [data-current="true"] {
+    border-left: 2px solid var(--faifo-info);
+  }
+
+  :where([data-faifo-design]) :is([data-ui="timeline-board-corner"], [data-ui="timeline-board-row-header"]) {
+    position: sticky;
+    left: 0;
+    z-index: var(--faifo-layer-local-overlay);
+    grid-row: 1;
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--faifo-space-2);
+    min-width: 0;
+    padding: 0 var(--faifo-space-3);
+    border-right: 1px solid var(--faifo-panel-divider);
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-corner"] {
+    background: var(--faifo-table-header-bg);
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-weight: var(--faifo-weight-medium);
+  }
+  /* A band crosses the whole board; its name stays at the start while the columns scroll. */
+  :where([data-ui="timeline-board"])
+    :is([data-timeline-row="group"], [data-timeline-row="loading"])
+    [data-ui="timeline-board-corner"] {
+    border-right: 0;
+    white-space: nowrap;
+  }
+  :where([data-ui="timeline-board"]) [data-timeline-row="group"] [data-ui="timeline-board-corner"] {
+    color: var(--faifo-text-main);
+  }
+  :where([data-ui="timeline-board"]) [data-timeline-row="group"] [data-ui="timeline-board-corner"] span {
+    color: var(--faifo-text-muted);
+    font-weight: var(--faifo-weight-normal);
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-column"] {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    padding: var(--faifo-space-1) 0;
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-column"] strong {
+    color: var(--faifo-text-main);
+    font-weight: var(--faifo-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-column"][data-current="true"],
+  :where([data-faifo-design]) [data-ui="timeline-board-column"][data-current="true"] strong {
+    color: var(--faifo-info);
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-total"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--faifo-text-main);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-total"] a {
+    color: var(--faifo-warning);
+    font-weight: var(--faifo-weight-semibold);
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-total"] > span {
+    color: var(--faifo-text-muted);
+  }
+
+  :where([data-faifo-design]) [data-ui="timeline-board-row-header"] {
+    background: var(--faifo-panel-bg);
+    font-size: var(--faifo-text-sm);
+    line-height: var(--faifo-line-sm);
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-row-header"] strong {
+    flex: none;
+    min-width: 2.25rem;
+    font-weight: var(--faifo-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-row-detail"] {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* One colour per tone, read by the status dot, the bars and the legend. */
+  :where([data-faifo-design])
+  :is([data-ui="timeline-board-status"], [data-ui="timeline-board-bar"], [data-ui="timeline-board-swatch"]) {
+    --timeline-board-tone: var(--faifo-text-muted);
+    --timeline-board-tone-border: var(--faifo-panel-divider);
+    --timeline-board-tone-bg: var(--faifo-table-header-bg);
+  }
+  :where([data-faifo-design])
+    :is(
+      [data-ui="timeline-board-status"],
+      [data-ui="timeline-board-bar"],
+      [data-ui="timeline-board-swatch"]
+    )[data-tone="info"] {
+    --timeline-board-tone: var(--faifo-info);
+    --timeline-board-tone-border: var(--faifo-info);
+    --timeline-board-tone-bg: var(--faifo-info-bg);
+  }
+  :where([data-faifo-design])
+    :is(
+      [data-ui="timeline-board-status"],
+      [data-ui="timeline-board-bar"],
+      [data-ui="timeline-board-swatch"]
+    )[data-tone="positive"] {
+    --timeline-board-tone: var(--faifo-positive);
+    --timeline-board-tone-border: var(--faifo-positive);
+    --timeline-board-tone-bg: var(--faifo-positive-bg);
+  }
+  :where([data-faifo-design])
+    :is(
+      [data-ui="timeline-board-status"],
+      [data-ui="timeline-board-bar"],
+      [data-ui="timeline-board-swatch"]
+    )[data-tone="warning"] {
+    --timeline-board-tone: var(--faifo-warning);
+    --timeline-board-tone-border: var(--faifo-warning);
+    --timeline-board-tone-bg: var(--faifo-warning-bg);
+  }
+  :where([data-faifo-design])
+    :is(
+      [data-ui="timeline-board-status"],
+      [data-ui="timeline-board-bar"],
+      [data-ui="timeline-board-swatch"]
+    )[data-tone="danger"] {
+    --timeline-board-tone: var(--faifo-danger);
+    --timeline-board-tone-border: var(--faifo-danger);
+    --timeline-board-tone-bg: var(--faifo-danger-bg);
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-status"] {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--timeline-board-tone);
+  }
+
+  /* The cell a bar stands in, or an empty column the keyboard reached. It has no `data-ui`: browsers compare
+     every `data-ui` rule of the system with each such element, and a scroll brings in hundreds of cells. */
+  :where([data-ui="timeline-board"]) [data-timeline-cell] {
+    position: relative;
+    z-index: var(--faifo-layer-base);
+    grid-row: 1;
+    align-self: center;
+    display: grid;
+    min-width: 0;
+    height: 1.625rem;
+    outline: none;
+  }
+  :where([data-ui="timeline-board"]) [data-timeline-cell]:is([data-selected="true"], :focus-within) {
+    z-index: var(--faifo-layer-local-raised);
+  }
+  :where([data-ui="timeline-board"]) [data-timeline-cell="empty"] {
+    margin-inline: 1px;
+    border-radius: var(--faifo-radius-sm);
+  }
+  :where([data-ui="timeline-board"]) [data-timeline-cell="empty"][data-selected="true"] {
+    background: var(--faifo-info-bg);
+    box-shadow: inset 0 0 0 1px var(--faifo-info);
+  }
+
+  :where([data-faifo-design]) [data-ui="timeline-board-bar"] {
+    box-sizing: border-box;
+    display: block;
+    min-width: 0;
+    height: 1.625rem;
+    margin: 0 1px;
+    padding: 0 var(--faifo-space-1);
+    overflow: hidden;
+    border: 1px solid var(--timeline-board-tone-border);
+    border-radius: var(--faifo-radius-sm);
+    background: var(--timeline-board-tone-bg);
+    color: var(--timeline-board-tone);
+    font-family: inherit;
+    font-size: var(--faifo-text-xs);
+    line-height: 1.5rem;
+    font-weight: var(--faifo-weight-medium);
+    text-align: start;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :where([data-faifo-design]) button[data-ui="timeline-board-bar"] {
+    cursor: pointer;
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-bar"][data-appearance="outline"] {
+    border-style: dashed;
+    border-color: var(--timeline-board-tone);
+    background: var(--faifo-panel-bg);
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-bar"][data-appearance="hatched"] {
+    border-color: var(--timeline-board-tone);
+    background: repeating-linear-gradient(135deg, var(--timeline-board-tone-bg) 0 6px, transparent 6px 12px);
+  }
+  /* A bar the board cuts off loses its rounded end on that side. */
+  :where([data-faifo-design]) [data-ui="timeline-board-bar"]:is([data-clip="start"], [data-clip="both"]) {
+    margin-inline-start: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-inline-start-width: 0;
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-bar"]:is([data-clip="end"], [data-clip="both"]) {
+    margin-inline-end: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    border-inline-end-width: 0;
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-bar"]:hover {
+    filter: brightness(0.97);
+  }
+  /* The chosen bar: a ring in its own colour, so its tone still reads. */
+  :where([data-faifo-design]) [data-timeline-cell][data-selected="true"] > [data-ui="timeline-board-bar"] {
+    box-shadow: 0 0 0 1px currentcolor;
+    font-weight: var(--faifo-weight-semibold);
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-bar"]:focus-visible,
+  :where([data-ui="timeline-board"]) [data-timeline-cell]:focus-visible > [data-ui="timeline-board-bar"],
+  :where([data-ui="timeline-board"]) [data-timeline-cell="empty"]:focus-visible {
+    outline: 2px solid var(--faifo-focus-border);
+    outline-offset: 1px;
+  }
+
+  :where([data-faifo-design]) [data-ui="timeline-board-legend"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--faifo-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-key"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--faifo-space-1);
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-xs);
+    line-height: var(--faifo-line-xs);
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-swatch"] {
+    box-sizing: border-box;
+    width: 1rem;
+    height: 0.75rem;
+    border: 1px solid var(--timeline-board-tone-border);
+    border-radius: var(--faifo-radius-2xs);
+    background: var(--timeline-board-tone-bg);
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-swatch"][data-appearance="outline"] {
+    border-style: dashed;
+    border-color: var(--timeline-board-tone);
+    background: transparent;
+  }
+  :where([data-faifo-design]) [data-ui="timeline-board-swatch"][data-appearance="hatched"] {
+    border-color: var(--timeline-board-tone);
+    background: repeating-linear-gradient(135deg, var(--timeline-board-tone-bg) 0 3px, transparent 3px 6px);
+  }
+
+  @media (width < 48rem) {
+    /* The row header keeps the name and its status; the detail stays in the row's title. */
+    :where([data-faifo-design]) [data-ui="timeline-board"] {
+      --timeline-board-header: 5rem;
+      --timeline-board-column-min: 3.5rem;
+      max-height: var(--timeline-board-max-height, calc(100dvh - 18rem));
+    }
+    :where([data-faifo-design]) [data-ui="timeline-board-row-detail"] {
+      display: none;
+    }
+    :where([data-faifo-design])
+      :is([data-ui="timeline-board-corner"], [data-ui="timeline-board-row-header"]) {
+      padding: var(--faifo-space-1) var(--faifo-space-2);
+    }
+  }
+}

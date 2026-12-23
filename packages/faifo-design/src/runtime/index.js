@@ -4,6 +4,7 @@ import { attachDatePickers } from '../forms/date-time/runtime.js'
 import { attachDockPresence } from './dock-presence.js'
 import { attachFieldDependencies } from './field-dependencies.js'
 import { attachApplyOnInput } from './apply-on-input.js'
+import { attachBusyTables } from './busy-table.js'
 import { attachHelpDrawers } from './help.js'
 import { attachMermaidDiagrams } from './mermaid.js'
 import { attachNavigationTools } from './navigation-tools.js'
@@ -212,6 +213,7 @@ export const attachDesignSystemInteractions = (root = document) => {
   const cleanupGlobalSearch = attachGlobalSearch(root)
   const cleanupApplyOnInput = attachApplyOnInput(document)
   const cleanupNumberEntry = attachNumberEntry(document)
+  const cleanupBusyTables = attachBusyTables(document)
   const cleanupDockPresence = attachDockPresence(root)
   const activeBeforeOpen = document.activeElement instanceof HTMLElement ? document.activeElement : null
   const modal = root.querySelector('[data-ui="modal-layer"][data-route-modal="true"] [role="dialog"]')
@@ -885,6 +887,7 @@ export const attachDesignSystemInteractions = (root = document) => {
     cleanupGlobalSearch()
     cleanupApplyOnInput()
     cleanupNumberEntry()
+    cleanupBusyTables()
     cleanupDockPresence()
     cleanupPrimitives()
     cleanupDatePickers()

@@ -22,6 +22,7 @@ export { createFaifoGrid, FAIFO_GRID_NO_CHANGES } from './runtime.ts'
 export type {
   FaifoGridApi,
   FaifoGridCell,
+  FaifoGridEditing,
   FaifoGridChangeEvent,
   FaifoGridFullWidth,
   FaifoGridLabels,
@@ -530,7 +531,11 @@ export const faifoGridOptions = (config: FaifoGridIslandConfig): FaifoGridOption
 export { FaifoGridPlaceholder } from './placeholder.tsx'
 
 /** The grid as a ketjs-view island: the server renders the placeholder, the browser the grid. */
-export const faifoGrid = (props: IslandProps, onChange?: FaifoGridOptions['onChange']): IslandController => {
+export const faifoGrid = (
+  props: IslandProps,
+  onChange?: FaifoGridOptions['onChange'],
+  onEditingChange?: FaifoGridOptions['onEditingChange'],
+): IslandController => {
   const { id, config } = props as FaifoGridIslandProps
   let grid: FaifoGridApi | null = null
   let rows = JSON.stringify(config.rows)
@@ -547,7 +552,7 @@ export const faifoGrid = (props: IslandProps, onChange?: FaifoGridOptions['onCha
       if (!host) return
       const placeholder = host.querySelector<HTMLElement>('[data-ui="fg-placeholder"]')
       if (placeholder) placeholder.hidden = true
-      grid = createFaifoGrid(host, { ...faifoGridOptions(config), onChange })
+      grid = createFaifoGrid(host, { ...faifoGridOptions(config), onChange, onEditingChange })
       // Page code that feeds the grid (a live channel, a save) takes its API from this event.
       host.dispatchEvent(new CustomEvent('faifo:grid-ready', { bubbles: true, detail: { grid } }))
     },

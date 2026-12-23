@@ -14,7 +14,11 @@
       var(--faifo-color-surface-subtle)
     );
     background-size: 200% 100%;
-    animation: faifo-skeleton-shimmer 1.5s var(--faifo-ease-default) infinite;
+    /* The wait hides the bar alone: its box keeps the room, and the status around it is still announced.
+       With no length and `step-start`, a delay of 0 never hides a frame, reduced motion included. */
+    animation:
+      faifo-skeleton-shimmer 1.5s var(--faifo-ease-default) infinite,
+      faifo-skeleton-wait 0s step-start var(--faifo-skeleton-delay) backwards;
   }
 
   :where([data-faifo-design]) [data-ui="skeleton-line"][data-line="2"] {
@@ -22,6 +26,12 @@
   }
   :where([data-faifo-design]) [data-ui="skeleton-line"][data-line="3"] {
     width: 58%;
+  }
+
+  @keyframes faifo-skeleton-wait {
+    from {
+      visibility: hidden;
+    }
   }
 
   @keyframes faifo-skeleton-shimmer {

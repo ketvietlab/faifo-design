@@ -92,6 +92,26 @@ const scenarios = [
     },
   },
   {
+    id: 'room-plan',
+    title: 'Room plan',
+    description:
+      'Use this timeline when people need to see which resources are taken, by whom and for how long.',
+    guide: {
+      whatYouWillSee:
+        'A hotel with 320 rooms down the side and six weeks across. Each bar is a stay, from the afternoon it arrives to the morning it leaves, and two rows under the dates count free rooms and arrivals without a room.',
+      tryIt: [
+        'Scroll the plan: the dates and room numbers stay, and the floor menu names the floor at the top.',
+        'Press Tab until a bar or a free night has focus, move with the arrow keys and press Enter on a bar to open its summary.',
+        'Choose 7 days, a room type or Free tonight, or search for Alex, and see the rows and totals follow.',
+      ],
+      components: [
+        { name: 'TimelineBoard', slug: 'timeline-board' },
+        { name: 'ListChrome', slug: 'list-page' },
+        { name: 'Peek', slug: 'peek' },
+      ],
+    },
+  },
+  {
     id: 'todo',
     title: 'Todo list',
     description: 'Use this list to add tasks, track their completion and remove them.',

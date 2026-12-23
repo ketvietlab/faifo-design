@@ -264,6 +264,7 @@ export type {
   ListChromeProps,
   ListFacet,
   ListFiltersToggle,
+  ListHiddenFields,
   ListSearch,
   ListSort,
   ListSortChoice,
@@ -275,7 +276,12 @@ export type { ListPageProps } from '../patterns/list-page/index.tsx'
 
 export type { FormPageProps, FormPageSlots } from '../patterns/form-page/index.tsx'
 
-export type { RecordPageProps, RecordPageSlots } from '../patterns/record-page/index.tsx'
+export type {
+  RecordPageActionSize,
+  RecordPageLoadingSlot,
+  RecordPageProps,
+  RecordPageSlots,
+} from '../patterns/record-page/index.tsx'
 export { WorkspacePage } from '../patterns/workspace-page/index.tsx'
 export type { WorkspacePageProps } from '../patterns/workspace-page/index.tsx'
 export { DashboardPage } from '../patterns/dashboard-page/index.tsx'
@@ -314,6 +320,13 @@ export type {
   FaifoTableRowEmphasis,
   FaifoTableServerProps,
 } from '../interactions/faifo-table/index.tsx'
+export { TimelineBoardLegend } from '../interactions/timeline-board/legend.tsx'
+export type {
+  TimelineBoardAppearance,
+  TimelineBoardLegendItem,
+  TimelineBoardLegendProps,
+  TimelineBoardTone,
+} from '../interactions/timeline-board/legend.tsx'
 export { FaifoGridPlaceholder } from '../interactions/faifo-grid/placeholder.tsx'
 export {
   FaifoGridIsland,
@@ -325,5 +338,6 @@ export {
   RelationSelectIsland,
   type RelationSelectMountProps,
   SearchFilterIsland,
+  type SearchFilterIslandProps,
   type SearchFilterMountProps,
 } from './islands.ts'

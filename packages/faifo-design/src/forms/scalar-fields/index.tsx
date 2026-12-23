@@ -65,6 +65,8 @@ export type NumberFieldProps = ScalarFieldBase &
     /**
      * Type and show the number as this language writes it: "28.600" is 28600 in `vi`. Submits the plain
      * decimal through the design-system runtime; without a locale the native number input is kept.
+     * `inherit` takes the locale of the form (`RecordForm numberLocale`, or `data-number-locale` on
+     * another form), else the nearest `lang`; until the runtime runs the field shows the plain decimal.
      */
     locale?: string
   }

@@ -59,6 +59,7 @@ import * as fullScreenPage from './patterns/full-screen-page/index.tsx'
 import * as pipeline from './patterns/pipeline/index.tsx'
 import * as settingsDirectory from './patterns/settings-directory/index.tsx'
 import * as recordForm from './patterns/record-form/index.tsx'
+import * as timelineBoardLegend from './interactions/timeline-board/legend.tsx'
 import * as reorderList from './interactions/reorder-list/index.tsx'
 
 /** Compose HTML produced by this entry in a slot that expects markup. */
@@ -213,12 +214,14 @@ export const SettingsDirectory = /* @__PURE__ */ render(settingsDirectory.Settin
 export const FormActions = /* @__PURE__ */ render(recordForm.FormActions)
 export const FormGrid = /* @__PURE__ */ render(recordForm.FormGrid)
 export const RecordForm = /* @__PURE__ */ render(recordForm.RecordForm)
+export const TimelineBoardLegend = /* @__PURE__ */ render(timelineBoardLegend.TimelineBoardLegend)
 export const ReorderList = /* @__PURE__ */ render(reorderList.ReorderList)
 
 export {
   type IslandHandle,
   type LightboxMountProps,
   type RelationSelectMountProps,
+  type SearchFilterHandle,
   type SearchFilterMountProps,
   type FaifoTableMountProps,
   type FaifoGridMountProps,

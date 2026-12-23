@@ -95,7 +95,7 @@ const NativeInput = (props: FieldProps, describedBy: string | null): TemplateRes
       value={
         props.type === 'checkbox'
           ? (props.submitValue ?? '1')
-          : localized
+          : localized && props.numberLocale !== 'inherit'
             ? formatLocaleNumber(props.value as string | number | null | undefined, props.numberLocale!)
             : String(props.value ?? '')
       }

@@ -31,6 +31,7 @@ Each component page ends with the hooks its components render.
 ```bash
 npx faifo-design-layout-audit --config design-system-layout.json
 npx faifo-design-layout-audit src/screens/orders.css
+npx faifo-design-layout-audit rendered/order.html
 ```
 
 It exits with 0 when clean, 1 on a violation or a configuration problem and 2 on a usage error.
@@ -38,4 +39,11 @@ Adopt it area by area: list the stylesheets that already comply under `enforce` 
 configuration, and grow that list as areas migrate. The audit does not prove that the right
 component was chosen, and it cannot see every indirect override.
 
-`auditLayoutCss` from `faifo-design/contract` is the same check as a function.
+In rendered `.html` pages and fragments it reports `money-locale`: a money field without a `locale`, which
+the browser reads in its own number format. List them under `enforceHtml`, beside `enforce`:
+
+```json
+{ "enforce": ["src/orders/**/*.css"], "enforceHtml": ["rendered/**/*.html"] }
+```
+
+`auditLayoutCss` and `auditMoneyFields` from `faifo-design/contract` are the same checks as functions.

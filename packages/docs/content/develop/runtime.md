@@ -45,6 +45,7 @@ Components and their host communicate through DOM events that carry their data i
 | `faifo:screen-help-request` | The shell's help control asks the current screen for its guide |
 | `faifo:relation-created` | A relation select created a record in place |
 | `faifo:grid-ready` | An editable grid has drawn itself |
+| `faifo:grid-editing` | A grid cell's editor opened (`detail.cell`) or closed (`detail.cell` is `null`) |
 | `faifo:search-filter-navigate` | A search filter is about to change the collection's URL (dispatched on `document`) |
 | `faifo:records-changed` | Dispatched by the host's record runtime after a change; a mounted collection refreshes its read |
 
@@ -56,6 +57,11 @@ by the design system; components that keep state across a navigation listen to t
 A collection link can carry the row a reader left, so Back returns them to it. The row anchor
 helpers (`rowAnchorHref`, `rememberRowAnchor`, `takeRowAnchor`, `restoreRowAnchor`) implement
 that without the application tracking scroll positions.
+
+## The parts of a component
+
+`fieldParts`, `invalidFields`, `comboboxParts`, `tableRowParts` and `gridParts` find a component's parts
+from an event target. See [Runtime](/components/runtime/).
 
 ## Server field errors after a fetch submit
 
