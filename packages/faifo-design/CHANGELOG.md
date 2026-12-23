@@ -8,6 +8,17 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## 0.8.1
+
+### Porto Faifo fonts v1.1.2
+
+Porto Faifo Sans redraws the shapes that looked rough at heading sizes, in every weight: `2`, `s`, the
+shoulders of `n` `m` `u`, the bowls of `b` `d` `p` `g`, the circumflex, the hook above and the horn of
+`ơ` `ư`. The bar of `đ` is longer, so it no longer reads as `d` at text sizes. The bundled Sans and Mono
+faces now report font version 1.102; the outlines of Porto Faifo Mono are unchanged. Font fallback
+metrics are unchanged. At large optical sizes `đ` is wider by at most 8 of 2048 units; an application
+changes nothing in its code.
+
 ## 0.8.0
 
 [Upgrade from 0.7.1](https://design.faifo.app/develop/migration/#upgrade-from-0-7-1-to-0-8-0) lists what an
