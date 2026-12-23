@@ -13,6 +13,7 @@ import { HOOKS as dialogHooks } from '../interactions/dialog/index.tsx'
 import { HOOKS as toastHooks } from '../interactions/toast/index.tsx'
 import { HOOKS as spinnerHooks } from '../interactions/spinner/index.tsx'
 import { HOOKS as skeletonHooks } from '../interactions/skeleton/index.tsx'
+import { HOOKS as timelineBoardHooks } from '../interactions/timeline-board/index.tsx'
 import { HOOKS as lightboxHooks } from '../interactions/lightbox/index.tsx'
 import { HOOKS as relationSelectHooks } from '../interactions/relation-select/index.tsx'
 import { HOOKS as searchFilterHooks } from '../interactions/search-filter/index.tsx'
@@ -83,6 +84,7 @@ const GROUPS = {
   searchFilter: searchFilterHooks,
   faifoTable: faifoTableHooks,
   faifoGrid: faifoGridHooks,
+  timelineBoard: timelineBoardHooks,
   scalarFields: scalarFieldHooks,
   combobox: comboboxHooks,
   dateTime: dateTimeHooks,
@@ -136,6 +138,8 @@ export const OWNERS: Readonly<Record<string, string[]>> = Object.freeze(
 
 export { auditLayoutCss, designSystemHookRestyles } from './layout-audit.ts'
 export type { HookRestyle, LayoutRule, LayoutViolation } from './layout-audit.ts'
+export { auditMoneyFields } from './money-audit.ts'
+export type { MoneyFieldIssue } from './money-audit.ts'
 export {
   formatHookBaselineGrowth,
   formatHookRatchet,

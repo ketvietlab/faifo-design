@@ -33,7 +33,20 @@ export type RecordFormProps = {
   /** A GET filter form without a submit step: the runtime submits a choice at once and typed text after
    * a pause. The submit button stays only as a hidden default button, so Enter still applies at once. */
   applyOnInput?: boolean
+  /**
+   * The language numbers are typed and shown in throughout this form, for number and decimal fields that
+   * name no `numberLocale`. Fields placed in the form from elsewhere take it with `locale="inherit"`.
+   */
+  numberLocale?: string
 }
+
+/** A number field takes the locale of its form unless it names one. */
+const localized = (field: FieldProps, numberLocale: string | undefined): FieldProps =>
+  numberLocale &&
+  (field.type === 'number' || field.type === 'decimal') &&
+  (!field.numberLocale || field.numberLocale === 'inherit')
+    ? { ...field, numberLocale }
+    : field
 
 export type FormGridProps = {
   /** Fields of one group of a larger form; the `<form>` around the groups belongs to the caller. */
@@ -107,6 +120,7 @@ export const RecordForm = (props: RecordFormProps): TemplateResult => (
     method={props.method ?? 'post'}
     novalidate={props.noValidate === true ? true : undefined}
     data-apply={props.applyOnInput ? 'input' : undefined}
+    data-number-locale={props.numberLocale}
   >
     {Object.entries(props.hidden ?? {}).flatMap(([name, value]) =>
       (typeof value === 'string' ? [value] : value).map((item) => (
@@ -130,7 +144,7 @@ export const RecordForm = (props: RecordFormProps): TemplateResult => (
           props.fields,
           (field) => field.id,
           (field) => (
-            <Field {...field} />
+            <Field {...localized(field, props.numberLocale)} />
           ),
         )}
       </div>
@@ -144,7 +158,10 @@ export const RecordForm = (props: RecordFormProps): TemplateResult => (
             title={group.title}
             description={group.description}
             body={
-              <FormGrid columns={props.columns} items={group.fields.map((field) => <Field {...field} />)} />
+              <FormGrid
+                columns={props.columns}
+                items={group.fields.map((field) => <Field {...localized(field, props.numberLocale)} />)}
+              />
             }
           />
         ))}

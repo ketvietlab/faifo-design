@@ -128,7 +128,7 @@ test('the runtime regroups on leaving a field and rewrites the submitted data, o
   }
   const cleanup = attachNumberEntry(doc as unknown as Document)
   assert.equal(typeof attachNumberEntry(doc as unknown as Document), 'function')
-  assert.deepEqual([...listeners.keys()].sort(), ['focusout', 'formdata'])
+  assert.deepEqual([...listeners.keys()].sort(), ['focusin', 'focusout', 'formdata', 'input', 'reset'])
   const typed = control('28600', 'vi')
   listeners.get('focusout')!({ target: typed })
   assert.equal(typed.value, '28.600')

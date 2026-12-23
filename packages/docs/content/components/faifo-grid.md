@@ -23,3 +23,17 @@ In React, use `FaifoGridIsland` to [mount the standalone island](/develop/react/
 - Use it for the lines of a document: an order, a bill, a count.
 - The grid posts its changes through one named field, so the form around it still saves once.
 - For read-only rows use `DataTable` or `FaifoTable`.
+
+## An edit in progress
+
+Text in an open cell is not in `changes()` or `dirty()` until the reader leaves the cell. Ask before
+replacing what is on screen:
+
+```ts
+const grid = createFaifoGrid(host, {
+  ...options,
+  onEditingChange: (cell) => refresh.pause(cell !== null),
+})
+
+const canLeave = () => !grid.dirty() && !grid.editing()?.changed
+```

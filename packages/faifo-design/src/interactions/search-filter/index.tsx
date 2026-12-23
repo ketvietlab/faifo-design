@@ -13,6 +13,7 @@ import {
   iconX,
 } from '../../primitives/icon/symbols.generated.ts'
 import { ModalSheet } from '../../patterns/modal-sheet/index.tsx'
+import { formatLocaleNumber, parseLocaleNumber } from '../../runtime/number-entry.js'
 import { signal } from '@faifoapp/ketjs-view'
 import type { IslandController, IslandElement, IslandProps } from '@faifoapp/ketjs-view'
 
@@ -51,6 +52,7 @@ export const HOOKS = [
   'search-filter-grouping-add-label',
   'custom-filter',
   'custom-filter-row',
+  'custom-filter-value',
   'custom-filter-add',
   'custom-group-by',
   'favorite-list',
@@ -135,14 +137,25 @@ export type CustomFilterField = {
   choices?: readonly { value: string; label: string }[]
 }
 
+/** Choices are picked by their value, so only a typed number has a language. */
+const isLocalizedNumber = (field: CustomFilterField): boolean => field.type === 'number' && !field.choices
+
 /**
  * The rule a free-text "Search <field> for: …" suggestion stands for, or null
  * when the text cannot be one. Every suggestion must be a filter the server
  * accepts, so a field whose values free text cannot name — a choice, a record,
  * a date — is left to the custom-filter editor instead of being offered here.
  */
-const suggestedRule = (field: CustomFilterField, text: string): CustomFilterRule | null => {
+const suggestedRule = (
+  field: CustomFilterField,
+  text: string,
+  numberLocale?: string,
+): CustomFilterRule | null => {
   if (field.type === 'text') return { field: field.value, operator: 'contains', value: text }
+  if (numberLocale && isLocalizedNumber(field)) {
+    const value = parseLocaleNumber(text, numberLocale)
+    return value ? { field: field.value, operator: 'equals', value } : null
+  }
   // Whole numbers only: `1.000` is a thousand to a Vietnamese reader and one to `Number`.
   if (field.type === 'number' && /^-?\d+$/.test(text))
     return { field: field.value, operator: 'equals', value: text }
@@ -150,7 +163,16 @@ const suggestedRule = (field: CustomFilterField, text: string): CustomFilterRule
 }
 
 /** A removable chip in the search field. `type` only drives its colour token. */
-export type SearchFacet = { id: string; type: 'field' | 'filter' | 'groupBy' | 'favorite'; label: string }
+export type SearchFacet = {
+  id: string
+  type: 'field' | 'filter' | 'groupBy' | 'favorite'
+  label: string
+  /**
+   * The `numberLocale` the bar wrote this label in. Store it with the facet: a bar opened in another
+   * language then words the label again. Leave it out of a label the screen words itself.
+   */
+  numberLocale?: string
+}
 
 export type SearchFilterOption = {
   id: string
@@ -194,6 +216,8 @@ export type SearchFilterManager = {
 export type SearchFilterNavigateDetail = {
   id: string
   href: string
+  /** What the reader did to ask for this address. The bar always sends it. */
+  source?: SearchFilterApplySource
   signal: AbortSignal
   respondWith(result: Promise<void>): void
 }
@@ -223,6 +247,8 @@ export type SearchFilterLabels = {
   customFilterOperator: string
   customFilterValue: string
   customFilterAdd: string
+  /** Shown under a value that is not a number when the config names a `numberLocale`. */
+  customFilterNumberError?: string
   /** Optional short label for opening the expanded rule editor; add keeps its action label. */
   customFilterToggle?: string
   customGroupByPlaceholder: string
@@ -268,6 +294,11 @@ export type SearchFilterConfig = {
   maxGroupBy?: number
   favorites: SearchFavorite[]
   customFilterFields: CustomFilterField[]
+  /**
+   * The language numbers are typed and shown in, such as `vi`. Rules keep plain decimals ("28600.5")
+   * whatever it is. Omitted, number fields stay native number inputs. Fixed for the mounted bar.
+   */
+  numberLocale?: string
   /** Rules already encoded in the server-rendered list state. */
   customFilters?: SearchFilterCustomRule[]
   labels: SearchFilterLabels
@@ -281,6 +312,8 @@ export const searchFilterRuleLabel = (options: {
   value?: unknown
   choices?: CustomFilterField['choices']
   operatorLabels?: SearchFilterLabels['operatorLabels']
+  /** Writes the plain decimals of a number field for this language. Leave it out for any other field. */
+  numberLocale?: string
 }): string => {
   const operator = options.operatorLabels?.[options.operator] ?? operatorLabels[options.operator]
   const prefix = `${options.fieldLabel} ${operator}`
@@ -293,8 +326,13 @@ export const searchFilterRuleLabel = (options: {
           .map((part) => part.trim())
       : [options.value]
   const value = values
-    .map((part) => options.choices?.find((choice) => choice.value === String(part))?.label ?? String(part))
-    .join(', ')
+    .map(
+      (part) =>
+        options.choices?.find((choice) => choice.value === String(part))?.label ??
+        (options.numberLocale ? formatLocaleNumber(String(part), options.numberLocale) : String(part)),
+    )
+    // A comma is a decimal or grouping mark in most languages.
+    .join(options.numberLocale ? '; ' : ', ')
   return `${prefix}: ${value}`
 }
 
@@ -309,13 +347,36 @@ export type SearchFilterApplyInput = Record<string, unknown> & {
   favoriteId: string | null
   customFilters: Omit<SearchFilterCustomRule, 'label'>[]
 }
+/**
+ * What made the bar ask. `typing`: the pause after typed text (`applyOnInput`). `submit`: the reader sent
+ * the text, with Enter or by choosing the plain search suggestion. `filter`: a filter, rule, grouping or
+ * saved search was chosen, moved or removed; text typed before it goes with it. A retry keeps the cause of
+ * the request it repeats.
+ */
+export type SearchFilterApplySource = 'typing' | 'submit' | 'filter'
+export type SearchFilterApplyContext = { source: SearchFilterApplySource }
 export type SearchFilterIntegration = {
-  apply(input: SearchFilterApplyInput, signal: AbortSignal): void | Promise<void>
+  /** The bar always passes `context`; it is optional so that a call written before it existed compiles. */
+  apply(
+    input: SearchFilterApplyInput,
+    signal: AbortSignal,
+    context?: SearchFilterApplyContext,
+  ): void | Promise<void>
+}
+/** The bar as its owner drives it, beside the island lifecycle. */
+export type SearchFilterController = IslandController & {
+  /** Whether typed text waits for its pause, or a request waits for its answer. */
+  pending(): boolean
+  /**
+   * Drops the text waiting for its pause and the request waiting for its answer, whose signal aborts, and
+   * shows the last answered query, chips and rules again. The bar stays mounted. False when nothing waited.
+   */
+  cancel(): boolean
 }
 type ApiPayload = { ok?: boolean; value?: unknown; message?: unknown; errors?: Array<{ message?: unknown }> }
 type CustomFilterRule = { field: string; operator: SearchFilterOperator; value: string }
-type Draft = { facets: SearchFacet[]; rules: Record<string, CustomFilterRule> }
-type RetryDraft = Draft & { consumed: string }
+type Draft = { facets: SearchFacet[]; rules: Record<string, CustomFilterRule>; query: string }
+type RetryDraft = Omit<Draft, 'query'> & { consumed: string; source: SearchFilterApplySource }
 
 const string = (value: unknown): string => (value == null ? '' : String(value))
 
@@ -332,7 +393,7 @@ class ApiError extends Error {
   }
 }
 
-const callApi = async (name: string, input: unknown): Promise<unknown> => {
+const callApi = async (name: string, input: unknown, signal?: AbortSignal): Promise<unknown> => {
   let response: Response
   try {
     response = await fetch(`/_ket/fn/${encodeURIComponent(name)}`, {
@@ -340,6 +401,7 @@ const callApi = async (name: string, input: unknown): Promise<unknown> => {
       credentials: 'same-origin',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(input),
+      signal,
     })
   } catch (caught) {
     throw new ApiError(caught instanceof Error ? caught.message : 'network error', true)
@@ -364,7 +426,7 @@ export function createSearchFilterView(
   props: SearchFilterIslandProps,
   integration?: SearchFilterIntegration,
   { standalone = false } = {},
-): IslandController {
+): SearchFilterController {
   let { config } = props
   const expanded = config.presentation === 'expanded'
   const labels = {
@@ -376,6 +438,7 @@ export function createSearchFilterView(
     favoriteError: 'Could not save changes to saved searches',
     valueFrom: 'From',
     valueTo: 'To',
+    customFilterNumberError: 'Enter a number',
     groupByApplied: config.labels.groupBy,
     groupByAdd: config.labels.customGroupByPlaceholder,
     groupByClear: config.labels.clear,
@@ -385,12 +448,28 @@ export function createSearchFilterView(
   }
   const operatorLabel = (operator: SearchFilterOperator): string =>
     labels.operatorLabels?.[operator] ?? operatorLabels[operator]
+  const { numberLocale } = config
+  const ruleLabel = (field: CustomFilterField, rule: CustomFilterRule, locale = numberLocale): string =>
+    searchFilterRuleLabel({
+      fieldLabel: field.label,
+      operator: rule.operator,
+      value: rule.value,
+      choices: field.choices,
+      operatorLabels: labels.operatorLabels,
+      numberLocale: isLocalizedNumber(field) ? locale : undefined,
+    })
+  const ruleFacet = (id: string, field: CustomFilterField, rule: CustomFilterRule): SearchFacet => ({
+    id,
+    type: 'filter',
+    label: ruleLabel(field, rule),
+    ...(numberLocale && isLocalizedNumber(field) && rule.value ? { numberLocale } : {}),
+  })
   const capabilities = config.capabilities ?? {}
   let manager = config.manager
   const hasGrouping = capabilities.groupBy !== false && config.groupBy.length > 0
   const groupByOptions = flatten(config.groupBy)
   const fieldSuggestions = (text: string): CustomFilterField[] =>
-    config.customFilterFields.filter((field) => suggestedRule(field, text))
+    config.customFilterFields.filter((field) => suggestedRule(field, text, numberLocale))
 
   const facets = signal<SearchFacet[]>(config.facets)
   const favorites = signal<SearchFavorite[]>(config.favorites)
@@ -418,6 +497,15 @@ export function createSearchFilterView(
   const sheetOpen = signal(false)
   const savingFavorite = signal(false)
   const customFilterEnd = signal('')
+  // The localized number fields the reader left with text that is not a number.
+  const valueRefused = signal(false)
+  const endRefused = signal(false)
+  const clearRuleValues = (): void => {
+    customFilterValue.set('')
+    customFilterEnd.set('')
+    valueRefused.set(false)
+    endRefused.set(false)
+  }
   let sheetOpener: HTMLElement | null = null
   let menuOpener: HTMLElement | null = null
   const focusControl = (selector: string): void => {
@@ -493,7 +581,7 @@ export function createSearchFilterView(
   // What the rendered list actually shows. Chips change before the request goes
   // out, so a request that fails must put them back here rather than leave a
   // filter on screen that never applied.
-  let settled: Draft = { facets: facets(), rules: customFilterRules() }
+  let settled: Draft = { facets: facets(), rules: customFilterRules(), query: query() }
   const retryDraft = signal<RetryDraft | null>(null)
   let mountedRoot: IslandElement | null = null
 
@@ -544,13 +632,27 @@ export function createSearchFilterView(
 
   let applyVersion = 0
   let navigationRequest: AbortController | null = null
+  /** The request whose answer the bar still waits for. */
+  let waiting: AbortController | null = null
+  let typing: ReturnType<typeof setTimeout> | undefined
+  const stopTyping = (): void => {
+    clearTimeout(typing)
+    typing = undefined
+  }
+  const dropRequest = (): void => {
+    applyVersion++
+    waiting = null
+    navigationRequest?.abort()
+  }
   let startingNavigation = false
   let reconcilingNavigation: AbortController | null = null
   /**
    * Sends the current facets. `consumed` is text the triggering action moved
    * out of the search field into a chip; a failed request hands it back.
    */
-  const apply = async (consumed = ''): Promise<void> => {
+  const apply = async (source: SearchFilterApplySource, consumed = ''): Promise<void> => {
+    // This request carries the text in the field, so its pause has nothing left to send.
+    stopTyping()
     const restoreOpener =
       expanded && menuOpen() && menuOpener?.closest('details')?.contains(document.activeElement)
         ? menuOpener
@@ -562,15 +664,16 @@ export function createSearchFilterView(
     navigationRequest?.abort()
     const request = new AbortController()
     navigationRequest = request
-    const attempted: Draft = { facets: facets(), rules: customFilterRules() }
+    waiting = request
+    const attempted: Draft = { facets: facets(), rules: customFilterRules(), query: query() }
     pending.set(true)
     error.set('')
     retryDraft.set(null)
     try {
       const value = (
         integration
-          ? await integration.apply(applyPayload(), request.signal)
-          : await callApi(manager!.applyFunction, applyPayload())
+          ? await integration.apply(applyPayload(), request.signal, { source })
+          : await callApi(manager!.applyFunction, applyPayload(), request.signal)
       ) as { html?: unknown; href?: unknown } | undefined
       if (version !== applyVersion) return
       const body = !integration && manager?.bodyId ? document.getElementById(manager.bodyId) : null
@@ -582,6 +685,7 @@ export function createSearchFilterView(
         const detail: SearchFilterNavigateDetail = {
           id: props.id,
           href: value.href,
+          source,
           signal: request.signal,
           respondWith: (result) => {
             navigation = result
@@ -610,12 +714,15 @@ export function createSearchFilterView(
       customFilterRules.set(settled.rules)
       if (consumed && !query()) setQuery(consumed)
       if (caught instanceof Error && 'retryable' in caught && caught.retryable === true)
-        retryDraft.set({ ...attempted, consumed })
+        retryDraft.set({ facets: attempted.facets, rules: attempted.rules, consumed, source })
       if (caught instanceof Error && caught.name === 'AbortError') return
       // The server's message is an English diagnostic, not copy for the reader.
       error.set(labels.applyError)
     } finally {
-      if (version === applyVersion) pending.set(false)
+      if (version === applyVersion) {
+        waiting = null
+        pending.set(false)
+      }
     }
   }
 
@@ -626,7 +733,7 @@ export function createSearchFilterView(
     facets.set(draft.facets)
     customFilterRules.set(draft.rules)
     if (draft.consumed && query() === draft.consumed) setQuery('')
-    void apply(draft.consumed)
+    void apply(draft.source, draft.consumed)
   }
 
   const clearFavorite = (): void => {
@@ -641,7 +748,7 @@ export function createSearchFilterView(
       delete next[facet.id]
       customFilterRules.set(next)
     }
-    void apply()
+    void apply('filter')
   }
 
   const toggleFilter = (option: SearchFilterOption): void => {
@@ -651,7 +758,7 @@ export function createSearchFilterView(
       return
     }
     facets.set([...facets(), { id: option.id, type: 'filter', label: option.label }])
-    void apply()
+    void apply('filter')
   }
 
   const toggleGroupBy = (option: SearchGroupByOption): void => {
@@ -662,16 +769,19 @@ export function createSearchFilterView(
       return
     }
     facets.set([...facets(), { id: option.id, type: 'groupBy', label: option.label }])
-    void apply()
+    void apply('filter')
   }
 
   const clearFilters = (): void => {
     facets.set(facets().filter((facet) => facet.type === 'field' || facet.type === 'groupBy'))
     customFilterRules.set({})
-    void apply()
+    void apply('filter')
   }
   const selectedField = (): CustomFilterField | undefined =>
     config.customFilterFields.find((entry) => entry.value === customFilterField())
+  /** A typed value as the rule keeps it, or null when it is not a number in the reader's language. */
+  const ruleValue = (field: CustomFilterField, text: string): string | null =>
+    numberLocale && isLocalizedNumber(field) ? parseLocaleNumber(text, numberLocale) : text.trim()
   const canAddRule = (): boolean => {
     const field = selectedField()
     const operator = customFilterOperator() as SearchFilterOperator
@@ -685,7 +795,11 @@ export function createSearchFilterView(
         : operator === 'anyOf'
           ? customFilterValue().split(',')
           : [customFilterValue()]
-    if (field.type === 'number' && values.some((value) => !Number.isFinite(Number(value)))) return false
+    if (
+      field.type === 'number' &&
+      values.some((value) => !Number.isFinite(Number(ruleValue(field, value) ?? NaN)))
+    )
+      return false
     if (field.choices && values.some((value) => !field.choices!.some((choice) => choice.value === value)))
       return false
     return true
@@ -697,33 +811,23 @@ export function createSearchFilterView(
     const value = isValuelessOperator(operator)
       ? ''
       : operator === 'between'
-        ? `${customFilterValue().trim()},${customFilterEnd().trim()}`
-        : customFilterValue().trim()
-    const label = searchFilterRuleLabel({
-      fieldLabel: field.label,
-      operator,
-      value,
-      choices: field.choices,
-      operatorLabels: labels.operatorLabels,
-    })
+        ? `${ruleValue(field, customFilterValue())},${ruleValue(field, customFilterEnd())}`
+        : ruleValue(field, customFilterValue())!
+    const rule = { field: field.value, operator, value }
     clearFavorite()
     const id = `custom-filter:${crypto.randomUUID()}`
-    customFilterRules.set({ ...customFilterRules(), [id]: { field: field.value, operator, value } })
-    facets.set([...facets(), { id, type: 'filter', label }])
+    customFilterRules.set({ ...customFilterRules(), [id]: rule })
+    facets.set([...facets(), ruleFacet(id, field, rule)])
     customFilterField.set('')
     customFilterOperator.set('')
-    customFilterValue.set('')
-    customFilterEnd.set('')
-    void apply()
+    clearRuleValues()
+    void apply('filter')
   }
 
-  let typing: ReturnType<typeof setTimeout> | undefined
-  const applyTyped = (): void => {
-    clearTimeout(typing)
-    typing = undefined
+  const applyTyped = (source: 'typing' | 'submit'): void => {
     clearFavorite()
     suggestionsOpen.set(false)
-    void apply()
+    void apply(source)
   }
 
   const handleSearchInput = (event: Event): void => {
@@ -731,7 +835,7 @@ export function createSearchFilterView(
     query.set(event.currentTarget.value)
     if (config.applyOnInput) {
       clearTimeout(typing)
-      typing = setTimeout(applyTyped, 250)
+      typing = setTimeout(applyTyped, 250, 'typing')
       return
     }
     suggestionsOpen.set(event.currentTarget.value.trim() !== '')
@@ -744,7 +848,7 @@ export function createSearchFilterView(
         clearFavorite()
         facets.set(facets().filter((facet) => facet.type !== 'field'))
         suggestionsOpen.set(false)
-        void apply()
+        void apply('submit')
       }
       return
     }
@@ -755,40 +859,27 @@ export function createSearchFilterView(
     ])
     setQuery('')
     suggestionsOpen.set(false)
-    void apply(value)
+    void apply('submit', value)
   }
 
   const selectFieldSuggestion = (field: CustomFilterField): void => {
     const value = query().trim()
-    const rule = value ? suggestedRule(field, value) : null
+    const rule = value ? suggestedRule(field, value, numberLocale) : null
     if (!rule) return
     clearFavorite()
     const id = `custom-filter:${crypto.randomUUID()}`
     customFilterRules.set({ ...customFilterRules(), [id]: rule })
-    facets.set([
-      ...facets(),
-      {
-        id,
-        type: 'filter',
-        label: searchFilterRuleLabel({
-          fieldLabel: field.label,
-          operator: rule.operator,
-          value: rule.value,
-          choices: field.choices,
-          operatorLabels: labels.operatorLabels,
-        }),
-      },
-    ])
+    facets.set([...facets(), ruleFacet(id, field, rule)])
     setQuery('')
     suggestionsOpen.set(false)
-    void apply(value)
+    void apply('filter', value)
   }
 
   const handleSearchKeydown = (event: Event): void => {
     if (!(event instanceof KeyboardEvent)) return
     if (event.key === 'Enter') {
       event.preventDefault()
-      if (config.applyOnInput) applyTyped()
+      if (config.applyOnInput) applyTyped('submit')
       else selectGenericSuggestion()
     } else if (event.key === 'Escape') {
       suggestionsOpen.set(false)
@@ -800,7 +891,7 @@ export function createSearchFilterView(
       ...facets().filter((held) => held.type !== 'favorite'),
       { id: favorite.id, type: 'favorite', label: favorite.label },
     ])
-    void apply()
+    void apply('filter')
   }
 
   const moveGroupBy = (facet: SearchFacet, direction: -1 | 1): void => {
@@ -812,14 +903,14 @@ export function createSearchFilterView(
     ;[next[from], next[to]] = [next[to]!, next[from]!]
     clearFavorite()
     facets.set([...facets().filter((entry) => entry.type !== 'groupBy'), ...next])
-    void apply()
+    void apply('filter')
   }
 
   const clearGroupBy = (): void => {
     if (!groupByFacets().length) return
     clearFavorite()
     facets.set(facets().filter((facet) => facet.type !== 'groupBy'))
-    void apply()
+    void apply('filter')
   }
 
   const saveFavorite = async (event: Event): Promise<void> => {
@@ -889,6 +980,28 @@ export function createSearchFilterView(
     }
   }
 
+  /**
+   * A number rule that came with the page may carry the label of its plain decimal, or one the bar wrote
+   * in another language. It is worded again for the reader; a label the screen worded itself stays.
+   */
+  const facetLabel = (facet: SearchFacet): string => {
+    const rule = customFilterRules()[facet.id]
+    const field = rule && config.customFilterFields.find((entry) => entry.value === rule.field)
+    if (!rule?.value || !field || !isLocalizedNumber(field)) return facet.label
+    const words = ruleLabel(field, { ...rule, value: '' })
+    let generated = false
+    if (facet.numberLocale) {
+      // The words may be in another language, but the numbers are those of the rule.
+      generated = facet.label.endsWith(ruleLabel(field, rule, facet.numberLocale).slice(words.length))
+    } else if (numberLocale && facet.label.startsWith(words)) {
+      // A host that stores only the label: the same words, and the same digits whatever their marks.
+      const numbers = facet.label.slice(words.length)
+      const digits = (text: string): string => text.replace(/[^\d-]/gu, '')
+      generated = /^: [-\d.,;'’\s]+$/u.test(numbers) && digits(numbers) === digits(rule.value)
+    }
+    return generated ? ruleLabel(field, rule) : facet.label
+  }
+
   const facetChip = (facet: SearchFacet): TemplateResult => (
     <li data-ui="search-filter-facet" data-type={facet.type}>
       <span>
@@ -897,12 +1010,12 @@ export function createSearchFilterView(
           : facet.type === 'groupBy'
             ? `${labels.groupBy}: `
             : ''}
-        {facet.label}
+        {facetLabel(facet)}
       </span>
       <button
         data-ui="search-filter-facet-remove"
         type="button"
-        aria-label={`${labels.clear}: ${facet.label}`}
+        aria-label={`${labels.clear}: ${facetLabel(facet)}`}
         title={labels.clear}
         onClick={() => removeFacet(facet)}
       >
@@ -1107,6 +1220,45 @@ export function createSearchFilterView(
     )
   }
 
+  /** One number typed in the reader's language, with the reason beside it when it cannot be read. */
+  const localizedNumberInput = (locale: string, end: boolean, range: boolean): TemplateResult => {
+    const value = end ? customFilterEnd : customFilterValue
+    const refused = end ? endRefused : valueRefused
+    const errorId = `${props.id}-rule-${end ? 'end' : 'value'}-error`
+    return (
+      <span data-ui="custom-filter-value">
+        <input
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          aria-label={end ? labels.valueTo : range ? labels.valueFrom : labels.customFilterValue}
+          aria-invalid={refused() ? 'true' : null}
+          aria-describedby={refused() ? errorId : null}
+          placeholder={end ? null : labels.customFilterValue}
+          value={value()}
+          onInput={(event) => {
+            if (!(event.currentTarget instanceof HTMLInputElement)) return
+            value.set(event.currentTarget.value)
+            if (parseLocaleNumber(value(), locale) !== null) refused.set(false)
+          }}
+          onChange={(event) => {
+            if (!(event.currentTarget instanceof HTMLInputElement)) return
+            const parsed = parseLocaleNumber(event.currentTarget.value, locale)
+            refused.set(parsed === null)
+            if (!parsed) return
+            value.set(formatLocaleNumber(parsed, locale))
+            event.currentTarget.value = value()
+          }}
+        />
+        {refused() ? (
+          <small data-ui="field-error" id={errorId} role="alert">
+            {labels.customFilterNumberError}
+          </small>
+        ) : null}
+      </span>
+    )
+  }
+
   const valueEditor = (): TemplateResult | null => {
     const field = selectedField()
     const operator = customFilterOperator() as SearchFilterOperator
@@ -1139,6 +1291,17 @@ export function createSearchFilterView(
             ),
           )}
         </select>
+      )
+    if (numberLocale && isLocalizedNumber(field))
+      // Keyed, so another field or comparison gets an empty input rather than the text typed before.
+      return (
+        <>
+          {each(
+            operator === 'between' ? [false, true] : [false],
+            (end) => `${field.value}:${operator}:${end}`,
+            (end) => localizedNumberInput(numberLocale, end, operator === 'between'),
+          )}
+        </>
       )
     const type =
       field.type === 'number'
@@ -1237,8 +1400,7 @@ export function createSearchFilterView(
                       if (event.currentTarget instanceof HTMLSelectElement) {
                         customFilterField.set(event.currentTarget.value)
                         customFilterOperator.set('')
-                        customFilterValue.set('')
-                        customFilterEnd.set('')
+                        clearRuleValues()
                       }
                     }}
                   >
@@ -1261,8 +1423,7 @@ export function createSearchFilterView(
                     onChange={(event) => {
                       if (event.currentTarget instanceof HTMLSelectElement) {
                         customFilterOperator.set(event.currentTarget.value)
-                        customFilterValue.set('')
-                        customFilterEnd.set('')
+                        clearRuleValues()
                       }
                     }}
                   >
@@ -1783,10 +1944,7 @@ export function createSearchFilterView(
           reconcilingNavigation !== null &&
           navigationRequest === reconcilingNavigation &&
           !reconcilingNavigation.signal.aborted
-        if (!ownResponse) {
-          applyVersion++
-          navigationRequest?.abort()
-        }
+        if (!ownResponse) dropRequest()
         pending.set(false)
         error.set('')
         retryDraft.set(null)
@@ -1805,7 +1963,11 @@ export function createSearchFilterView(
               ]),
             ),
           )
-        settled = { facets: facets(), rules: customFilterRules() }
+        settled = {
+          facets: facets(),
+          rules: customFilterRules(),
+          query: queryChanged ? (next.query ?? '') : settled.query,
+        }
       }
       if (JSON.stringify(config.favorites) !== JSON.stringify(next.favorites)) favorites.set(next.favorites)
       if (JSON.stringify(config.filters) !== JSON.stringify(next.filters)) filterOptions.set(next.filters)
@@ -1829,8 +1991,7 @@ export function createSearchFilterView(
             // A link or Back/Forward supersedes an RPC which has not returned yet.
             // Our own navigation emits this event synchronously from respondWith.
             if (startingNavigation) return
-            applyVersion++
-            navigationRequest?.abort()
+            dropRequest()
             facets.set(settled.facets)
             customFilterRules.set(settled.rules)
             pending.set(false)
@@ -1853,9 +2014,22 @@ export function createSearchFilterView(
         { signal: lifetime },
       )
     },
+    pending: () => typing !== undefined || waiting !== null,
+    cancel: () => {
+      if (typing === undefined && !waiting) return false
+      stopTyping()
+      dropRequest()
+      facets.set(settled.facets)
+      customFilterRules.set(settled.rules)
+      setQuery(settled.query)
+      suggestionsOpen.set(false)
+      pending.set(false)
+      return true
+    },
     dispose: () => {
-      clearTimeout(typing)
+      stopTyping()
       applyVersion++
+      waiting = null
       if (standalone) navigationRequest?.abort()
       pending.set(false)
       dialogElement()?.close()
@@ -1864,5 +2038,5 @@ export function createSearchFilterView(
   }
 }
 
-export const searchFilter = (props: IslandProps): IslandController =>
+export const searchFilter = (props: IslandProps): SearchFilterController =>
   createSearchFilterView(props as SearchFilterIslandProps)

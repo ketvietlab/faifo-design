@@ -88,9 +88,52 @@
     gap: var(--faifo-space-2);
   }
 
+  /* Room for one row of commands, kept with or without any in it: beside the title it holds the title's
+     row, and on a narrow page the row of its own. */
+  :where([data-faifo-design])
+    [data-ui="record-page"][data-action-size="default"]
+    [data-ui="record-page-actions"] {
+    min-block-size: var(--faifo-control-height);
+  }
+
+  :where([data-faifo-design])
+    [data-ui="record-page"][data-action-size="large"]
+    [data-ui="record-page-actions"] {
+    min-block-size: var(--faifo-control-height-large);
+  }
+
   :where([data-faifo-design]) [data-ui="record-page-meta"],
   :where([data-faifo-design]) [data-ui="record-page-path"] {
     min-width: 0;
+  }
+
+  /* A held row is as tall as what will fill it: a line of the title, a badge, a control, a line of
+     facts, a stage path. The line inside is centred in it. */
+  :where([data-faifo-design]) [data-ui="record-page-placeholder"] {
+    display: grid;
+    align-content: center;
+    inline-size: min(100%, 14rem);
+    block-size: var(--faifo-line-sm);
+  }
+
+  :where([data-faifo-design]) [data-ui="record-page-placeholder"][data-slot="title"] {
+    block-size: 1lh;
+  }
+
+  :where([data-faifo-design]) [data-ui="record-page-placeholder"][data-slot="status"] {
+    inline-size: 6rem;
+    /* The least height of a Badge. */
+    block-size: 1.4rem;
+  }
+
+  :where([data-faifo-design]) [data-ui="record-page-placeholder"][data-slot="actions"] {
+    inline-size: 8rem;
+    block-size: var(--faifo-control-height);
+  }
+
+  :where([data-faifo-design]) [data-ui="record-page-placeholder"][data-slot="path"] {
+    inline-size: 100%;
+    block-size: var(--faifo-control-height-md);
   }
 
   :where([data-faifo-design]) [data-ui="record-page-controller"] {
@@ -356,6 +399,10 @@
       order: 1;
       justify-content: flex-start;
       margin-top: var(--faifo-space-1);
+    }
+
+    :where([data-faifo-design]) [data-ui="record-page"][data-title-lines="2"] [data-ui="record-page-title"] {
+      min-block-size: 2lh;
     }
   }
 

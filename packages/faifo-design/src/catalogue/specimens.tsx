@@ -4,6 +4,7 @@ import { faifoGrid, FaifoGridPlaceholder } from '../interactions/faifo-grid/inde
 import { faifoGridDemoConfig, faifoGridStockDemoConfig } from '../interactions/faifo-grid/demo.ts'
 import { exampleApplications } from './application-switcher.ts'
 import { lightboxUpdateDemo } from './lightbox-update-demo.tsx'
+import { timelineBoardDemo } from './timeline-board-demo.tsx'
 import { disabledPictureGridDemo, pictureGridDemo } from './picture-grid-demo.tsx'
 import { Icon } from '../primitives/icon/index.tsx'
 import { ReorderList } from '../interactions/reorder-list/index.tsx'
@@ -943,6 +944,7 @@ export const componentGroups: readonly ComponentGroup[] = [
                     value="289000"
                     currency="VND"
                     precision={0}
+                    locale="vi"
                     width="sm"
                   />,
                   <Field
@@ -1012,6 +1014,7 @@ export const componentGroups: readonly ComponentGroup[] = [
                     label: 'Credit limit',
                     type: 'decimal',
                     value: 80000000,
+                    numberLocale: 'inherit',
                     min: 0,
                     step: '1000',
                   },
@@ -1614,6 +1617,50 @@ export const componentGroups: readonly ComponentGroup[] = [
                   />
                 }
                 asideLabel="Customer context"
+              />
+            }
+          />
+        ),
+      },
+      {
+        id: 'record-page-loading',
+        name: 'Record being read',
+        description:
+          'The header holds the rows the loaded record will fill, so the body does not move when it arrives.',
+        render: () => (
+          <DemoShell
+            id="record-page-loading"
+            active="record"
+            main={
+              <RecordPage
+                variant="operational"
+                context="Orders"
+                title=""
+                loading={{ label: 'Loading order', slots: ['status', 'actions', 'meta', 'path'] }}
+                body={<Surface body={<Skeleton label="Loading order details" lines={6} />} />}
+              />
+            }
+          />
+        ),
+      },
+      {
+        id: 'record-page-loading-commands',
+        name: 'Record being read, commands unknown',
+        description:
+          'The page cannot tell yet whether the record has commands. It keeps room for a row of large ones, before and after the read, and the name keeps two lines on a narrow page.',
+        render: () => (
+          <DemoShell
+            id="record-page-loading-commands"
+            active="record"
+            main={
+              <RecordPage
+                variant="operational"
+                context="Work orders"
+                title="Work order"
+                titleLines={2}
+                actionSize="large"
+                loading={{ label: 'Loading work order', slots: ['status'] }}
+                body={<Surface body={<Skeleton label="Loading work order details" lines={6} />} />}
               />
             }
           />
@@ -3402,6 +3449,31 @@ export const componentGroups: readonly ComponentGroup[] = [
         ),
       },
       {
+        id: 'search-filter-number-locale',
+        name: 'Search filter with localized numbers',
+        description:
+          'numberLocale "vi": number rules are typed and shown as Vietnamese writes them, while the rule keeps the plain decimal 28600.5.',
+        render: () =>
+          createSearchFilterView({
+            id: 'demo-search-filter-number-locale',
+            config: {
+              ...searchFilterDemoConfig,
+              presentation: 'expanded',
+              numberLocale: 'vi',
+              facets: [{ id: 'total', type: 'filter', label: 'Total is greater than: 28600.5' }],
+              customFilters: [
+                {
+                  id: 'total',
+                  field: 'total',
+                  operator: 'gt',
+                  value: '28600.5',
+                  label: 'Total is greater than: 28600.5',
+                },
+              ],
+            },
+          }).view(),
+      },
+      {
         id: 'search-filter-presets',
         name: 'Preset search filter',
         description:
@@ -3761,7 +3833,7 @@ export const componentGroups: readonly ComponentGroup[] = [
               <TextField id="customer" name="customer" label="Customer" value="An Việt" required />,
               <SearchField id="reference" name="reference" label="Reference" value="SO-1042" />,
               <NumberField id="quantity" name="quantity" label="Quantity" value="12" min="0" />,
-              <MoneyField id="total" name="total" label="Total" value="18450000.00" />,
+              <MoneyField id="total" name="total" label="Total" value="18450000.00" locale="inherit" />,
               <TextArea
                 id="note"
                 name="note"
@@ -4152,6 +4224,29 @@ export const componentGroups: readonly ComponentGroup[] = [
               { key: 'customer', label: 'Customer', cell: (row) => row.customer, width: '18rem' },
               { key: 'total', label: 'Total', cell: (row) => row.total, width: '10rem' },
               { key: 'state', label: 'State', cell: (row) => row.state, width: '9rem' },
+            ]}
+          />
+        ),
+      },
+      {
+        id: 'timeline-board',
+        name: 'Timeline board',
+        description:
+          'Resources down the side, days across and one bar per hire, drawn as an island. Headings and row names stay while the board scrolls, and only the rows near the scroll are drawn. Tab enters the board once; arrow keys move between bars and free days, Enter opens and Space selects.',
+        render: () => (
+          <Stack
+            items={[
+              trustedMarkup(
+                renderIsland('design-system.timeline-board-demo', timelineBoardDemo, {
+                  id: 'demo-timeline-board',
+                }),
+              ),
+              trustedMarkup(
+                renderIsland('design-system.timeline-board-demo', timelineBoardDemo, {
+                  id: 'demo-timeline-board-loading',
+                  loading: true,
+                }),
+              ),
             ]}
           />
         ),

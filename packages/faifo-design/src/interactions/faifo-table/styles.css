@@ -7,6 +7,22 @@
   :where([data-faifo-design]) [data-ui="faifo-table"][data-busy="true"] {
     opacity: 0.75;
   }
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][aria-busy="true"]
+    :is(
+      [data-ui="ft-row"],
+      [data-ui="ft-group-row"],
+      [data-ui="ft-group-pager"],
+      [data-ui="ft-selection-target"]
+    ) {
+    cursor: progress;
+  }
+  :where([data-faifo-design])
+    [data-ui="faifo-table"][aria-busy="true"]
+    :is([data-ui="ft-row"], [data-ui="ft-group-row"], [data-ui="ft-group-pager"])
+    :is(a, button, input, label) {
+    cursor: inherit;
+  }
   :where([data-faifo-design]) [data-ui="ft-placeholder"] {
     display: grid;
     align-content: center;

@@ -7,6 +7,7 @@ The Examples section of the documentation site compares scenarios across ketjs-v
 | `form` | Edit a record, validate its fields and submit it. |
 | `list` | Search with SearchFilter and display results in FaifoTable. |
 | `islands` | Open a Lightbox and choose a record with RelationSelect. |
+| `room-plan` | Scroll and walk a timeline of 320 rooms, filter it and open a stay in a Peek (ketjs-view). |
 | `todo` | Add, complete, filter and remove tasks in a list. |
 
 Place each example in `examples/<platform>/<scenario>/`. Platform folders are

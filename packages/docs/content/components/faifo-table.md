@@ -30,3 +30,16 @@ In React, use `FaifoTableIsland` to [mount the standalone island](/develop/react
 When a client view renders `FaifoTable` with `selectionState`, the row checkboxes follow its IDs
 even if the view keeps the same row elements. The header checkbox reflects the visible rows:
 checked when all are selected, mixed when some are selected, and unchecked when none are selected.
+
+While the rows on screen are being replaced, pass `busy`. They dim and take no click, Enter or Space, and
+`labels.loading` is announced from a live region that stands before the table:
+
+```tsx
+<FaifoTable {...table} rows={page.rows} busy={page.pending} labels={{ ...labels, loading: 'Loading orders' }} />
+```
+
+On the first read, `loading={{ rows: 8 }}` draws the table with bars in its cells. To show them only when the
+answer is slow, set [`--faifo-skeleton-delay`](/components/loading-indicators/#hold-the-bars-back-for-a-moment)
+around the table; its lines and headings show at once.
+
+A page script finds the record of a clicked row with [`tableRowParts`](/components/runtime/).
