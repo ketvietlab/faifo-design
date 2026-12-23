@@ -3,15 +3,15 @@
 Porto Faifo Sans and Porto Faifo Mono are distributed under SIL OFL 1.1
 ([license](PortoFaifo-OFL.txt)). The collection's specimens and downloads are at
 [portofaifo.com](https://portofaifo.com/). The unmodified WOFF2 files are from
-[Porto Faifo v1.1.1](https://github.com/ketvietlab/porto-faifo/releases/tag/v1.1.1)
-at [commit cf0e21a](https://github.com/ketvietlab/porto-faifo/commit/cf0e21a2f93fc87f24c934d31729a545069f4387).
+[Porto Faifo v1.1.2](https://github.com/ketvietlab/porto-faifo/releases/tag/v1.1.2)
+at [commit 5633a73](https://github.com/ketvietlab/porto-faifo/commit/5633a73cbfcbd5f80d134e72f53bf00a05ba72e6).
 
-- `PFSans-1.1.1/Variable/PortoFaifoSans[opsz,wght].woff2`, kept here as
+- `PFSans-1.1.2/Variable/PortoFaifoSans[opsz,wght].woff2`, kept here as
   `PortoFaifoSans-Variable.woff2`, supplies the sans and display roles with weights 300–900 and
   optical sizes 8–72. The name has no brackets or comma because a site that serves the file
   under its own name would otherwise depend on how its host treats those characters in an
   address: some answer the address a browser asks for with a redirect to the encoded one.
-- `PFMono-1.1.1/WOFF2/PortoFaifoMono-{Regular,Medium}.woff2` supplies the mono role
+- `PFMono-1.1.2/WOFF2/PortoFaifoMono-{Regular,Medium}.woff2` supplies the mono role
   at weights 400 and 500. CSS font matching and synthesis also support other roles.
 
 Both families cover Vietnamese and the đồng symbol (₫). This revision has upright
