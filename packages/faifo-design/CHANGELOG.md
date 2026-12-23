@@ -8,7 +8,7 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
-## Unreleased
+## 0.8.0
 
 [Upgrade from 0.7.1](https://design.faifo.app/develop/migration/#upgrade-from-0-7-1-to-0-8-0) lists what an
 application checks or changes.
@@ -50,6 +50,9 @@ numbers in the language it is opened in. Without `numberLocale` nothing changes.
 
 `search.hidden` and `sort.hidden` accept an array for a name (`ListHiddenFields`), so a scope of several
 companies survives a form sent before the page's scripts run.
+
+Values you pass as strings keep working. Code that reads `ListSearch['hidden']` or `ListSort['hidden']` as
+`Record<string, string>` no longer compiles: type it as `ListHiddenFields` and accept an array for a name.
 
 ### Number fields take the locale of their form or page
 
