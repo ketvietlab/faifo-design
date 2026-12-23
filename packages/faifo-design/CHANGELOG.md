@@ -34,6 +34,10 @@ mounts the bar anew. New types: `SearchFilterApplySource`, `SearchFilterApplyCon
 The cause is optional in the types, so existing code compiles unchanged. With a `manager`, a cancelled or
 superseded apply now aborts its request.
 
+`pending()` and `cancel()` are required in what `createSearchFilterView`, `searchFilter` and `mountSearchFilter`
+return. An object of your own typed as that result, such as a test double typed
+`ReturnType<typeof mountSearchFilter>`, must add both: `pending: () => false` and `cancel: () => false`.
+
 A filter chosen during the typing pause now sends one request with the text. It used to send a second
 one when the pause ended.
 

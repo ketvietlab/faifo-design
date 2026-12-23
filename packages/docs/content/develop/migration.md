@@ -44,6 +44,7 @@ These are defined by another project and keep its spelling:
 | If the application | Then |
 | --- | --- |
 | Has its own object typed as `FaifoGridApi`, such as a test double | Add `editing: () => null`. The method is required in the type |
+| Has its own object typed as the result of `mountSearchFilter`, `createSearchFilterView` or `searchFilter`, such as a test double typed `ReturnType<typeof mountSearchFilter>` | Add `pending: () => false` and `cancel: () => false`. Both methods are required in the type |
 | Reads `ListSearch['hidden']` or `ListSort['hidden']` as `Record<string, string>` | Type it as `ListHiddenFields` and accept an array for a name. Passing strings needs no change |
 | Finds a `FaifoTable` as the first or only child of its container, in a selector, a test or a snapshot | Look for `data-ui="faifo-table"` instead. A table with `busy`, `false` included, or one that reads its own rows has a visually hidden `<span role="status">` before it |
 | Announces the wait beside a busy `FaifoTable` | Remove that message; the table announces `labels.loading` |
