@@ -37,6 +37,18 @@ These are defined by another project and keep its spelling:
   `data-ket-slot`, `data-ket-reload` and `data-ket-preserve-context`, the events
   `ket:navigation-start` and `ket:navigation-complete`, and the `_ket/fn` route.
 
+## Upgrade from 0.8.1 to 0.8.2
+
+0.8.2 moves the renderer from 1.1.0-rc.5 to 1.2.0-rc.2. Faifo Design's own API, markup and styles do not
+change. [Upgrade the renderer](#upgrade-the-renderer-to-1-2-0-rc-2), then check these places if the
+application uses the renderer's experimental forms. Faifo Design does not use them.
+
+| If the application | Then |
+| --- | --- |
+| Handles every `status` of a ketjs-view form session or `FormAttempt` | Handle `refused`: the endpoint answered that the submission did not run. `formActionTransport` returns it where 1.1.0-rc.5 left the outcome `unknown` |
+| Types its own `FormTransport` result, or wraps `formActionTransport` | Accept `FormRefusal` beside `FormOutcome` |
+| Relies on `attachForm` to set `aria-invalid` or `aria-describedby` | Check the pages again: controls that `control` names outside the form now get them too |
+
 ## Upgrade from 0.7.1 to 0.8.0
 
 0.8.0 adds API and keeps the renderer at 1.1.0-rc.5. Nothing is renamed or removed. Check these places:
@@ -118,12 +130,12 @@ opt-in: without them a page looks and behaves as before.
 The [changelog](https://github.com/ketvietlab/faifo-design/blob/main/packages/faifo-design/CHANGELOG.md)
 has every entry.
 
-## Upgrade the renderer to 1.1.0-rc.5
+## Upgrade the renderer to 1.2.0-rc.2
 
-Pin `@faifoapp/ketjs-view` to `1.1.0-rc.5` in the host's `package.json`. Use
+Pin `@faifoapp/ketjs-view` to `1.2.0-rc.2` in the host's `package.json`. Use
 `@faifoapp/ketjs-view` in source imports and as the `jsxImportSource` in `tsconfig.json`.
-If the host uses KetJS, use `@faifoapp/ketjs@1.1.0-rc.5` to share the same renderer installation.
-Static sites that use `ket-view` should use `@faifoapp/ketjs-view-tools@1.1.0-rc.5`.
+If the host uses KetJS, use `@faifoapp/ketjs@1.2.0-rc.2` to share the same renderer installation.
+Static sites that use `ket-view` should use `@faifoapp/ketjs-view-tools@1.2.0-rc.2`.
 
 ## Apply the rename
 
