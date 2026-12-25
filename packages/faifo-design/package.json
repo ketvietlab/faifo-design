@@ -1,6 +1,6 @@
 {
   "name": "faifo-design",
-  "version": "0.7.1",
+  "version": "0.8.2",
   "description": "Faifo Design: a public, server-rendered operational design system for ketjs-view.",
   "type": "module",
   "license": "MIT AND ISC AND OFL-1.1",
@@ -100,7 +100,7 @@
     "./help/runtime": "./dist/runtime/help.js"
   },
   "dependencies": {
-    "@faifoapp/ketjs-view": "1.1.0-rc.5"
+    "@faifoapp/ketjs-view": "1.2.0-rc.2"
   },
   "peerDependencies": {
     "react": "^19.2.0",
