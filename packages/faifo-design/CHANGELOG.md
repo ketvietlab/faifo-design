@@ -8,6 +8,18 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## 0.8.2
+
+### Use KetJS View 1.2.0-rc.1
+
+Faifo Design pins `@faifoapp/ketjs-view` to `1.2.0-rc.1`. An application that uses this package pins KetJS,
+KetJS View and KetJS View Tools to the same version, so that it installs one renderer.
+
+The renderer's rendering, hydration, island, signal, store and JSX code is the same as in 1.1.0-rc.5, and
+Faifo Design components behave as in 0.8.1. The renderer adds page routing and Mirror persistence, and
+changes its experimental forms: [Upgrade from 0.8.1](https://design.faifo.app/develop/migration/#upgrade-from-0-8-1-to-0-8-2)
+says what an application that uses them checks.
+
 ## 0.8.1
 
 ### Porto Faifo fonts v1.1.2

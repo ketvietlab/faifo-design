@@ -16,11 +16,11 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@faifoapp/ketjs-view": "1.1.0-rc.5",
+    "@faifoapp/ketjs-view": "1.2.0-rc.1",
     "faifo-design": "*"
   },
   "devDependencies": {
-    "@faifoapp/ketjs-view-tools": "1.1.0-rc.5",
+    "@faifoapp/ketjs-view-tools": "1.2.0-rc.1",
     "@types/node": "^26.2.0",
     "esbuild": "0.28.2",
     "marked": "18.1.0",
