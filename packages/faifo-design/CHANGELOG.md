@@ -10,9 +10,9 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## 0.8.2
 
-### Use KetJS View 1.2.0-rc.1
+### Use KetJS View 1.2.0-rc.2
 
-Faifo Design pins `@faifoapp/ketjs-view` to `1.2.0-rc.1`. An application that uses this package pins KetJS,
+Faifo Design pins `@faifoapp/ketjs-view` to `1.2.0-rc.2`. An application that uses this package pins KetJS,
 KetJS View and KetJS View Tools to the same version, so that it installs one renderer.
 
 The renderer's rendering, hydration, island, signal, store and JSX code is the same as in 1.1.0-rc.5, and
