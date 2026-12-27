@@ -22,7 +22,7 @@ The outcome is an operational interface whose component choice determines its
 typography, spacing, surface/border level and responsive behavior. Keep Faifo colours,
 Porto Faifo Sans, Porto Faifo Mono and Porto Faifo Symbols. Desktop is dense. Read [the visual contract](references/visual-contract.md)
 for every UI task. Read [KetSuite composition](references/ketsuite.md) for Suite screens,
-and [Flow compatibility](references/flow.md) only when touching Flow.
+and [own UI kits](references/own-ui-kit.md) when a product ships its own components.
 When touching shell, navigation, app switching or screen help, read the
 [shell integration guide for agents](references/shell.md).
 
