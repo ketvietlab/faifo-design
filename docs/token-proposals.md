@@ -12,8 +12,14 @@ Checked against `faifo-design` 0.8.2 and the 0.7.1 tokens.
 - **Need:** the dimming colour behind a modal dialog or sheet, in both colour schemes.
 - **Today:** there is no scrim token. Every kit that dims a page has to pick a colour and an
   opacity of its own.
-- **Stand-in:** `color-mix(in srgb, var(--faifo-ref-black) 40%, transparent)`. This reads a
-  reference value on purpose, because no semantic token is close.
+- **Stand-in:** semantic tokens only, with the darker of the two in each scheme:
+
+  ```css
+  light-dark(
+    color-mix(in srgb, var(--faifo-text-main) 40%, transparent),
+    color-mix(in srgb, var(--faifo-page-bg) 60%, transparent)
+  )
+  ```
 
 ## 2. Touch density for controls
 

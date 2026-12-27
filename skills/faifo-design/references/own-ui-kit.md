@@ -30,11 +30,13 @@ or a font stack of your own.
 
 ## Icons
 
-Import each icon from `faifo-design/icons`. In a ketjs-view or React app, pass it to the
-`Icon` component. A kit with another renderer draws the data itself: pick the paths for
-16, 20 or 24 pixels, use a matching `viewBox`, fill with `currentColor`, and either label
-the image or hide it from assistive technology. Do not mix in another icon set; propose a
-missing icon to the design system.
+Import each icon from `faifo-design/icons`. `tokens.css` does not size the `Icon` component,
+so a kit that loads only the tokens draws the data itself: pick the paths for 16, 20 or
+24 pixels, use a matching `viewBox`, set the width and height on its own markup, fill with
+`currentColor`, and either label the image or hide it from assistive technology. An app that
+also loads `faifo-design/styles.css` may instead pass the icon to the `Icon` component of its
+ketjs-view or React entry, inside a `data-faifo-design` root. Do not mix in another icon set;
+propose a missing icon to the design system.
 
 ## No overrides
 
