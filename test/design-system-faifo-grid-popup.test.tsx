@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createFaifoGrid, type FaifoGridColumn } from 'faifo-design'
+import { faifoGridSearchDemoConfig } from '../packages/faifo-design/src/interactions/faifo-grid/demo.ts'
+import { faifoGridOptions } from '../packages/faifo-design/src/interactions/faifo-grid/index.tsx'
 import { openPage } from './helpers/browser.ts'
 
 type Line = { id: string; product: string }
@@ -99,4 +101,35 @@ test('FaifoGrid shortens the choices instead of covering the cell', async () => 
     window.dispatchEvent(new Event('resize'))
     assert.equal(popup.style.maxHeight, '', 'the limit is lifted once there is room')
   })
+})
+
+test('the FaifoGrid search specimen shows a running search and then its failure', async () => {
+  const page = openPage('<div id="host"></div>')
+  const fetched = globalThis.fetch
+  try {
+    page.window.HTMLElement.prototype.scrollIntoView = () => {}
+    let answer = () => {}
+    globalThis.fetch = () =>
+      new Promise<Response>((resolve) => {
+        answer = () => resolve(new Response('Not found', { status: 404 }))
+      })
+    const grid = createFaifoGrid(
+      page.document.getElementById('host')!,
+      faifoGridOptions(faifoGridSearchDemoConfig),
+    )
+    grid.focusCell('f1', 'product')
+    page.document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'F2', bubbles: true, cancelable: true }),
+    )
+    const status = () => page.document.querySelector('[data-ui="fg-options-status"]')!.textContent
+    await settled()
+    assert.equal(status(), 'Searching…')
+    answer()
+    await settled()
+    assert.equal(status(), 'Could not load choices')
+    grid.destroy()
+  } finally {
+    globalThis.fetch = fetched
+    page.restore()
+  }
 })

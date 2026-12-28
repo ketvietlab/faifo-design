@@ -221,3 +221,27 @@ export const faifoGridStockDemoConfig: FaifoGridIslandConfig = {
   ],
   rows: stockRows,
 }
+
+// Choices searched on a server. A static page has no function behind it, so the cell shows the
+// search running and then its failure.
+export const faifoGridSearchDemoConfig: FaifoGridIslandConfig = {
+  label: 'Products found by searching',
+  locale: 'en-US',
+  columns: [
+    { key: 'line', label: 'Line', width: 120 },
+    {
+      key: 'product',
+      label: 'Product',
+      type: 'combobox',
+      editable: true,
+      placeholder: 'Search a product',
+      search: { listFunction: 'catalog.searchProducts' },
+      grow: 1,
+      width: 240,
+    },
+  ],
+  rows: [
+    { id: 'f1', line: 'Line 1', product: null },
+    { id: 'f2', line: 'Line 2', product: null },
+  ],
+}
