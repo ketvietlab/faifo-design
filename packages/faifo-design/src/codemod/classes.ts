@@ -20,6 +20,8 @@ export type MarkupOptions = {
   react?: boolean
   /** Also rewrite a computed `data-ui={…}`. Only safe when every value it can take is a hook. */
   dynamic?: boolean
+  /** No spread in these files carries a class, so a spread after `class` overrides nothing. */
+  spreadsWithoutClass?: boolean
 }
 
 type Attribute = {
@@ -32,7 +34,13 @@ type Attribute = {
   end: number
 }
 
-type Tag = { name: string; start: number; attributes: Attribute[] }
+/**
+ * Something in a tag that can bring attributes of its own. A JSX or Svelte `spread` overrides the
+ * attributes written before it; in HTML built by a `template` the first `class` written wins.
+ */
+type Hole = { at: number; kind: 'spread' | 'template' }
+
+type Tag = { name: string; start: number; attributes: Attribute[]; holes: Hole[] }
 
 type Edit = { at: number; remove: number; insert: string }
 
@@ -83,6 +91,7 @@ const readTag = (source: string, start: number): Tag | null => {
   const name = /^<([A-Za-z][\w.:-]*)(?=[\s/>])/u.exec(source.slice(start, start + 200))?.[1]
   if (!name) return null
   const attributes: Attribute[] = []
+  const holes: Hole[] = []
   let index = start + 1 + name.length
   const skip = () => {
     for (;;) {
@@ -94,10 +103,14 @@ const readTag = (source: string, start: number): Tag | null => {
   for (;;) {
     skip()
     const char = source[index]
-    if (char === '>' || (char === '/' && source[index + 1] === '>')) return { name, start, attributes }
+    if (char === '>' || (char === '/' && source[index + 1] === '>')) return { name, start, attributes, holes }
     if (char === '{' || (char === '$' && source[index + 1] === '{')) {
       const end = skipBraces(source, char === '{' ? index : index + 1)
       if (end < 0) return null
+      const text = source.slice(index, end)
+      // `{disabled}` is Svelte's shorthand for one attribute; `{class}` is one for the class.
+      const shorthand = /^\{\s*(?!class(?:Name)?\s*\})[A-Za-z_$][\w$]*\s*\}$/u.test(text)
+      if (!shorthand) holes.push({ at: index, kind: /^(?:\$|\{[{%#])/u.test(text) ? 'template' : 'spread' })
       index = end
       continue
     }
@@ -171,28 +184,138 @@ const applyEdits = (source: string, edits: Edit[]): string => {
   return result
 }
 
-/** The `{` that opens the block or object literal around `offset`, or -1. */
-const openingBrace = (source: string, offset: number): number => {
+/**
+ * The source with the inside of comments blanked and the inside of strings written as `_`, so a
+ * search for structure reads code only. Offsets and line breaks stay.
+ */
+const mask = (source: string, lineComments = true): string => {
+  const out = source.split('')
+  const blank = (from: number, to: number, fill: string) => {
+    for (let index = from; index < to; index++) if (out[index] !== '\n') out[index] = fill
+  }
+  for (let index = 0; index < source.length; index++) {
+    const char = source[index]
+    if (char === '\\') index++
+    else if (char === '"' || char === "'" || char === '`') {
+      // An apostrophe in running text opens no string: it does not close on its line.
+      const end = skipString(source, index)
+      if (end < 0) continue
+      blank(index + 1, end - 1, '_')
+      index = end - 1
+    } else if (char === '/' && source[index + 1] === '*') {
+      const close = source.indexOf('*/', index + 2)
+      const end = close < 0 ? source.length : close + 2
+      blank(index, end, ' ')
+      index = end - 1
+    } else if (lineComments && char === '/' && source[index + 1] === '/' && source[index - 1] !== ':') {
+      const close = source.indexOf('\n', index)
+      const end = close < 0 ? source.length : close
+      blank(index, end, ' ')
+      index = end - 1
+    }
+  }
+  return out.join('')
+}
+
+/** The bracket, or the `<` of a type argument list, still open at `offset`; -1 at statement level. */
+const openerOf = (code: string, offset: number): number => {
   let depth = 0
   for (let index = offset - 1; index >= 0; index--) {
-    if (source[index] === '}') depth++
-    else if (source[index] === '{') {
+    const char = code[index]!
+    if (char === ')' || char === ']' || char === '}' || (char === '>' && code[index - 1] !== '=')) depth++
+    else if (char === '(' || char === '[' || char === '{' || char === '<') {
       if (depth === 0) return index
       depth--
-    }
+    } else if (char === ';' && depth === 0) return -1
   }
   return -1
 }
 
+/**
+ * Whether the `{`, `[` at `brace` begins a value or a type. `unknown` when the code around it
+ * does not say: the codemod then leaves it, since a key added to a type changes what it accepts.
+ */
+const contextOf = (code: string, brace: number): 'value' | 'type' | 'unknown' => {
+  const before = code.slice(0, brace).trimEnd()
+  const last = before.at(-1) ?? ''
+  if (/\binterface\s+[\w$]+(?:\s*<[^{};=]*>)?(?:\s+extends\s+[^{};=]+)?$/u.test(before)) return 'type'
+  if (/\btype\s+[\w$]+(?:\s*<[^{};]*>)?\s*=\s*[|&]?$/u.test(before)) return 'type'
+  if (/(?:\|\||&&|\?\?|\.\.\.|\breturn|\byield|\bdefault|=\s*\{)$/u.test(before)) return 'value'
+  if (/(?:[|&<]|\b(?:as|satisfies|extends|implements))$/u.test(before)) return 'type'
+  const open = openerOf(code, before.length - 1)
+  const opener = code[open] ?? ''
+  if (last === '=' && !/[=!<>]=$/u.test(before)) return opener === '<' ? 'type' : 'value'
+  if (before.endsWith('?:')) return 'type'
+  if (last === '?' || last === '(') return 'value'
+  if (last === '[') return contextOf(code, before.length - 1)
+  if (last === ':') {
+    // The second arm of a choice is a value; otherwise a colon outside an object annotates.
+    const segment = before
+      .slice(open + 1, -1)
+      .split(/[,;]/u)
+      .at(-1)!
+    if (/\?(?![.?:])/u.test(segment)) return 'value'
+    if (opener === '{') return contextOf(code, open)
+    return opener === '[' ? 'unknown' : 'type'
+  }
+  if (last === ',') {
+    if (opener === '<') return 'type'
+    if (opener === '(') return 'value'
+    return opener === '[' ? contextOf(code, open) : 'unknown'
+  }
+  return 'unknown'
+}
+
+/** The entries of the object literal between `start` and `end`, as offsets of their first character. */
+const entriesOf = (code: string, start: number, end: number): number[] => {
+  const entries: number[] = []
+  let depth = 0
+  let begin = true
+  for (let index = start + 1; index < end - 1; index++) {
+    const char = code[index]!
+    if (/\s/u.test(char)) continue
+    if (begin) entries.push(index)
+    begin = false
+    if (char === '{' || char === '(' || char === '[') depth++
+    else if (char === '}' || char === ')' || char === ']') depth--
+    else if (char === ',' && depth === 0) begin = true
+  }
+  return entries
+}
+
+/**
+ * Whether a statement written at `offset` stands on its own, so that a second statement can
+ * follow it. Under an `if` or a loop without braces, or inside a longer expression, it does not.
+ */
+const standsAlone = (code: string, offset: number, end: number, terminated: boolean): boolean => {
+  const before = code.slice(0, offset).trimEnd()
+  if (/(?:\b(?:else|do)|=>|(?<!\+)\+|(?<!-)-|[=,:?&|*/<([!~^%.])$/u.test(before)) return false
+  if (before.endsWith(')')) {
+    let depth = 0
+    for (let index = before.length - 1; index >= 0; index--) {
+      if (before[index] === ')') depth++
+      else if (before[index] === '(' && --depth === 0) {
+        if (/\b(?:if|for|while|with|for\s+await)\s*$/u.test(before.slice(0, index))) return false
+        break
+      }
+    }
+  }
+  return (
+    terminated ||
+    !/^(?:[+\-*/%&|^=<>?.,`]|(?:in|instanceof|as|satisfies)\b)/u.test(code.slice(end).trimStart())
+  )
+}
+
 /** Adds the hook classes to JSX, HTML, attribute objects and DOM assignments in one file. */
 export const migrateMarkup = (source: string, options: MarkupOptions): Migration => {
-  const { isHook, react = false, dynamic = false } = options
+  const { isHook, react = false, dynamic = false, spreadsWithoutClass = false } = options
   const edits: Edit[] = []
   const manual: ManualChange[] = []
   /** Offsets of every `data-ui` that was read, so the rest can be reported. */
   const read = new Set<number>()
   const report = (offset: number, reason: string) =>
     manual.push({ line: lineAt(source, offset), reason, text: lineText(source, offset) })
+  const code = mask(source)
 
   for (const open of source.matchAll(/<(?=[A-Za-z])/gu)) {
     const tag = readTag(source, open.index)
@@ -213,6 +336,20 @@ export const migrateMarkup = (source: string, options: MarkupOptions): Migration
     const existing = tag.attributes.find(
       (attribute) => attribute.name === 'class' || attribute.name === 'className',
     )
+    // A spread overrides what stands before it, and in HTML a `class` a template writes first
+    // wins: only a `class` on the safe side of both can carry the hook class.
+    const spread = spreadsWithoutClass ? undefined : tag.holes.findLast((hole) => hole.kind === 'spread')
+    const template = tag.holes.find((hole) => hole.kind === 'template')
+    const at = existing?.valueStart
+    if ((spread && !(at! > spread.at)) || (template && !(at! < template.at))) {
+      report(
+        tag.start,
+        spread
+          ? 'a spread can override class; write the fd- class in a class after the spread, joined with its class'
+          : 'the template may write a class of its own; join it with the fd- class by hand',
+      )
+      continue
+    }
     const jsx = react && !inString(source, tag.start)
     const name = jsx ? 'className' : 'class'
     let added: string | null
@@ -223,7 +360,7 @@ export const migrateMarkup = (source: string, options: MarkupOptions): Migration
         report(tag.start, 'data-ui is computed; add the matching fd- class by hand')
         continue
       }
-    } else added = `"${hookClass(literal)}"`
+    } else added = hook.kind === 'bare' ? hookClass(literal) : `"${hookClass(literal)}"`
     if (!existing) {
       const quoted = added.startsWith('"')
         ? `${hook.quote || '"'}${added.slice(1, -1)}${hook.quote || '"'}`
@@ -242,22 +379,43 @@ export const migrateMarkup = (source: string, options: MarkupOptions): Migration
     }
   }
 
-  // Attributes written as an object: `{ 'data-ui': 'tag' }`.
-  for (const match of source.matchAll(/(['"])data-ui\1\s*:\s*(?:(['"])([\w-]+)\2)?/gu)) {
+  // Attributes written as an object: `{ 'data-ui': 'tag' }`. The same text can declare a type.
+  for (const match of source.matchAll(/(['"])data-ui\1\s*:\s*(?:(['"])([\w-]+)\2(?:\s+as\s+const\b)?)?/gu)) {
     read.add(match.index + 1)
+    if (code[match.index] === ' ') continue
+    if (code[match.index] !== match[1]) {
+      report(match.index, 'data-ui is written inside a string; add the matching fd- class by hand')
+      continue
+    }
     const hook = match[3]
+    if (hook !== undefined && !isHook(hook)) continue
+    const start = openerOf(code, match.index)
+    const context = start < 0 || code[start] !== '{' ? 'unknown' : contextOf(code, start)
+    const rest = code.slice(match.index + match[0].length).trimStart()
+    // A union, an intersection or a `;` after the value only occurs in a type.
+    if (context === 'type' || /^(?:;|\|(?!\|)|&(?!&))/u.test(rest)) continue
     if (hook === undefined) {
       if (!/:\s*(?:string|unknown)\b/u.test(source.slice(match.index, match.index + 40)))
         report(match.index, 'data-ui is computed in an object; add the matching fd- class by hand')
       continue
     }
-    if (!isHook(hook)) continue
-    const start = openingBrace(source, match.index)
-    const end = start < 0 ? -1 : skipBraces(source, start)
-    const object = end < 0 ? '' : source.slice(start, end)
-    const key = /(?:^|[{,\s])(?:class|className)\s*:/u.test(object)
-    if (key) {
-      if (!object.includes(hookClass(hook)))
+    const end = context === 'value' ? skipBraces(code, start) : -1
+    if (end < 0 || !/^[,}]/u.test(rest)) {
+      report(match.index, `if this object is a value, give it the class ${hookClass(hook)} by hand`)
+      continue
+    }
+    const entries = entriesOf(code, start, end)
+    const spread = entries.findLast((entry) => code.startsWith('...', entry))
+    const key = entries.findLast((entry) =>
+      /^(?:(['"])class(?:Name)?\1\s*:|class(?:Name)?\s*(?=[:,}]))/u.test(source.slice(entry, end)),
+    )
+    if (spread !== undefined && !(key! > spread)) {
+      report(match.index, 'a spread can override class; join the fd- class with its class after the spread')
+      continue
+    }
+    if (key !== undefined) {
+      const after = entries.find((entry) => entry > key) ?? end
+      if (!source.slice(key, after).includes(hookClass(hook)))
         report(match.index, `add ${hookClass(hook)} to the object’s class`)
       continue
     }
@@ -279,6 +437,12 @@ export const migrateMarkup = (source: string, options: MarkupOptions): Migration
     if (attribute >= 0) read.add(match.index + attribute)
     read.add(match.index + whole.indexOf('dataset.ui'))
     if (!isHook(hook)) continue
+    const statement = match.index + indent!.length
+    if (code[statement] === ' ') continue
+    if (!standsAlone(code, match.index, match.index + whole.length, match[8] === ';')) {
+      report(match.index, `add braces around the statement and ${hookClass(hook)} with classList.add`)
+      continue
+    }
     const added = `${target}.classList.add('${hookClass(hook)}')${match[8]}`
     const after = source.slice(match.index + whole.length + 1)
     if (after.trimStart().startsWith(added)) continue
@@ -307,20 +471,27 @@ export const migrateMarkup = (source: string, options: MarkupOptions): Migration
 /** Turns `[data-ui="<hook>"]` into `.fd-<hook>` in a stylesheet. */
 export const migrateCss = (source: string, isHook: (hook: string) => boolean): Migration => {
   let changes = 0
+  // Comments select nothing and a string such as a `content` value is text: neither is rewritten.
+  const written = mask(source, false)
   const result = source.replace(
-    /\[data-ui=(?:"([\w-]+)"|'([\w-]+)'|([\w-]+))\]/gu,
-    (selector, double?: string, single?: string, bare?: string) => {
+    /\[\s*data-ui\s*=\s*(?:"([\w-]+)"|'([\w-]+)'|([\w-]+))\s*\]/giu,
+    (
+      selector,
+      double: string | undefined,
+      single: string | undefined,
+      bare: string | undefined,
+      offset: number,
+    ) => {
       const hook = (double ?? single ?? bare)!
-      if (!isHook(hook)) return selector
+      if (written[offset] !== '[' || !isHook(hook)) return selector
       changes++
       return `.${hookClass(hook)}`
     },
   )
   const manual: ManualChange[] = []
   // Other operators, a case flag or the bare attribute select by pattern; a class cannot.
-  // A comment selects nothing, and `:not([data-ui])` still means "no data-ui": neither is work.
-  const code = result.replace(/\/\*[\s\S]*?\*\//gu, (comment) => comment.replace(/[^\n]/gu, ' '))
-  for (const match of code.matchAll(
+  // `:not([data-ui])` still means "no data-ui", so it is not work.
+  for (const match of mask(result, false).matchAll(
     /(?<!:not\(\s*(?=\[\s*data-ui\s*\]\s*\)))\[\s*data-ui\s*(?:\]|[~|^$*]=|=\s*(?:"[^"]*"|'[^']*'|[\w-]+)\s+[is]\s*\])/giu,
   ))
     manual.push({

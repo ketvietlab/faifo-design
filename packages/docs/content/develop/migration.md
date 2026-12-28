@@ -79,6 +79,10 @@ It reads `.js`, `.ts`, `.jsx`, `.tsx`, `.html`, `.vue`, `.svelte`, `.astro`, `.c
 files, and skips `node_modules`, `dist` and `build`. Markup in other template languages, or built from
 pieces of strings, is yours to find.
 
+It leaves a place to you, and names its line, when a rewrite could change what the code does: a tag or an
+object with a spread that no `class` follows, a tag with a template hole, a `data-ui` assigned in an `if` or
+a loop without braces, and an object it cannot tell from a type.
+
 **The codemod cannot catch code that compares rendered HTML as a string.** A regular expression, a
 `replace` or a snapshot that expects `<div data-ui="inline"` stops matching, because the tag now begins
 with its class. Such code fails silently, so look for it: search for `data-ui` and `dataset.ui`, and

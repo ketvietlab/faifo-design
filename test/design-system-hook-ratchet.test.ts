@@ -347,6 +347,19 @@ test('hook restyles: the class of a hook counts like its attribute', () => {
   assert.deepEqual(hooks('[data-ui]:not(.fd-badge) { color: red }', ['badge', 'tag']), ['tag:1'])
   // Another class that only looks alike, and a dot inside a string, are not hooks.
   assert.deepEqual(hooks('.badge, .x-fd-badge, .my[title=".fd-badge"] { color: red }'), [])
+  // The attribute holds the application's classes as well, before or after the hook's.
+  for (const selector of [
+    '[class="mine fd-badge"]',
+    '[class="fd-badge mine"]',
+    '[class^="mine fd-ba"]',
+    '[class$="fd-badge mine"]',
+    '[class*="mine fd-badge wide"]',
+    '.fd-badge:not([class="fd-badge"])',
+    '.fd-badge:not([class^="fd-badge"])',
+    '.fd-badge:not([class$="fd-badge"])',
+  ])
+    assert.deepEqual(hooks(`${selector} { color: red }`, ['badge', 'tag']), ['badge:1'], selector)
+  assert.deepEqual(hooks('.fd-badge:not([class~="fd-badge"]) { color: red }'), [])
   assert.deepEqual(hooks('[class~="badge"], [class] { color: red }'), [])
 })
 

@@ -28,8 +28,9 @@ test('TSX: the class sits beside data-ui, and a caller’s classes are kept', ()
     '<div class="mine wide fd-badge" data-ui="badge" />',
   )
   assert.equal(
-    markup('<a\n  href={href > 1 ? "a" : `b${x}`}\n  data-ui="action"\n  {...rest}\n>').source,
-    '<a\n  href={href > 1 ? "a" : `b${x}`}\n  data-ui="action" class="fd-action"\n  {...rest}\n>',
+    markup('<a\n  {...rest}\n  href={href > 1 ? "a" : `b${x}`}\n  data-ui="action"\n  class="mine"\n>')
+      .source,
+    '<a\n  {...rest}\n  href={href > 1 ? "a" : `b${x}`}\n  data-ui="action"\n  class="mine fd-action"\n>',
   )
   assert.equal(
     markup('<p data-ui="badge">{flag ? <span data-ui="field">It isn’t {"<"}</span> : null}</p>').source,
@@ -53,11 +54,11 @@ test('TSX: React files get className, and HTML in their strings gets class', () 
 test('HTML strings: every quoting of the attribute, and a template with holes', () => {
   assert.equal(
     markup(`const row = '<div data-ui="field-row"><b data-ui=badge>1</b></div>'`).source,
-    `const row = '<div data-ui="field-row" class="fd-field-row"><b data-ui=badge class="fd-badge">1</b></div>'`,
+    `const row = '<div data-ui="field-row" class="fd-field-row"><b data-ui=badge class=fd-badge>1</b></div>'`,
   )
   assert.equal(
-    markup("<div data-ui='field' \${attributes}></div>").source,
-    "<div data-ui='field' class='fd-field' \${attributes}></div>",
+    markup("<div class='mine' data-ui='field' \${attributes}></div>").source,
+    "<div class='mine fd-field' data-ui='field' \${attributes}></div>",
   )
 })
 
@@ -184,4 +185,102 @@ test('the hooks the command knows include those only a stylesheet names', () => 
   const hooks = packageHooks()
   for (const hook of ['action', 'field-row', 'context-button', 'table-scroll'])
     assert.ok(hooks.has(hook), hook)
+})
+
+/** The codemod leaves the source as it was and names the line. */
+const byHand = (source: string, line = 1) => {
+  const result = markup(source)
+  assert.equal(result.source, source)
+  assert.deepEqual(
+    result.manual.map((entry) => Number(entry.split(':')[0])),
+    [line],
+    source,
+  )
+}
+
+test('a spread or a template that can bring a class is left to a person', () => {
+  byHand('<div data-ui="badge" {...props} />')
+  byHand('<div {...props} data-ui="badge" />')
+  byHand('<div data-ui="badge" class="fd-badge" {...props} />')
+  byHand("<div data-ui='field' ${attributes}></div>")
+  byHand('<div ${attributes} data-ui="field" class="mine"></div>')
+  // A Svelte shorthand is one attribute, not a spread.
+  assert.equal(
+    markup('<b data-ui="badge" {title} />').source,
+    '<b data-ui="badge" class="fd-badge" {title} />',
+  )
+})
+
+test('an unquoted hook in a string gets an unquoted class, so the string still parses', () => {
+  const source = 'const row = "<span data-ui=badge>hi</span>"'
+  const result = markup(source).source
+  assert.equal(result, 'const row = "<span data-ui=badge class=fd-badge>hi</span>"')
+  assert.doesNotThrow(() => new Function(result))
+})
+
+test('an assignment that is the body of a statement without braces is left to a person', () => {
+  for (const head of [
+    'if (ready)',
+    'else',
+    'for (const x of list)',
+    'while (more())',
+    'do',
+    'ready &&',
+    '() =>',
+  ])
+    byHand(`${head}\n  el.dataset.ui = 'badge'`, 2)
+  byHand("if (a) b()\nelse if (c(d))\n  // note\n  el.setAttribute('data-ui', 'badge');", 4)
+  byHand("el.dataset.ui = 'badge'\n  + suffix")
+  // After a finished statement the class follows, and the result parses.
+  const source = "const el = make('div')\nif (ready) {\n  el.dataset.ui = 'badge'\n} else el.remove()"
+  const result = markup(source)
+  assert.deepEqual(result.manual, [])
+  assert.doesNotThrow(() => new Function(result.source))
+  assert.match(result.source, /classList\.add\('fd-badge'\)/u)
+})
+
+test('an object with a class of its own gets no second one, and a type is not an object', () => {
+  for (const key of ['"class"', "'className'", 'class'])
+    byHand(`const a = { ${key}: 'mine', 'data-ui': 'badge' }`)
+  byHand("const a = { class: names, 'data-ui': 'badge', ...rest }")
+  byHand("const a = { 'data-ui': 'badge', ...rest }")
+  for (const type of [
+    "type Props = { 'data-ui': 'badge' | 'action' }",
+    "type Props = { 'data-ui': 'badge' }",
+    "interface Props extends Base {\n  'data-ui': 'badge'\n}",
+    "const f = (props: { 'data-ui': 'badge' }) => props",
+    "const list: Array<{ 'data-ui': 'badge' }> = []",
+    "let a: Record<string, { 'data-ui': 'badge' }>",
+    "type Props = { child: { 'data-ui': 'badge'; id: string } }",
+  ])
+    assert.deepEqual(markup(type), { source: type, manual: [] }, type)
+  for (const [source, expected] of [
+    ["h('div', { 'data-ui': 'badge' })", "h('div', { 'data-ui': 'badge', class: 'fd-badge' })"],
+    ["<A attrs={{ 'data-ui': 'badge' }} />", "<A attrs={{ 'data-ui': 'badge', class: 'fd-badge' }} />"],
+    [
+      "const a = { child: { 'data-ui': 'badge' as const } }",
+      "const a = { child: { 'data-ui': 'badge' as const, class: 'fd-badge' } }",
+    ],
+    [
+      "const a = on ? b : { 'data-ui': 'badge' }",
+      "const a = on ? b : { 'data-ui': 'badge', class: 'fd-badge' }",
+    ],
+  ])
+    assert.equal(markup(source!).source, expected)
+})
+
+test('CSS: spaces around the operator are read, and text in a string or a comment stays', () => {
+  const css = [
+    '[data-ui = "badge"] {}',
+    'a::after { content: \'[data-ui="badge"] [data-ui]\' }',
+    '/* [data-ui="badge"] */',
+    '[ data-ui=badge ] {}',
+  ].join('\n')
+  assert.deepEqual(migrateCss(css, isHook), {
+    source: css
+      .replace('[data-ui = "badge"] {}', '.fd-badge {}')
+      .replace('[ data-ui=badge ] {}', '.fd-badge {}'),
+    changes: 2,
+    manual: [],
+  })
 })

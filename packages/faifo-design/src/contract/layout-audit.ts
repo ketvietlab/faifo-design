@@ -559,8 +559,30 @@ const matchesHook = (operator: string, value: string, hook: string): boolean => 
   }
 }
 
-/** The hooks of `known` an attribute selector such as `[data-ui^="bad" i]` selects. */
-const hooksOfAttribute = (attribute: string, known: readonly string[]): string[] => {
+/**
+ * Whether `[class OPERATOR value]` can match an element that carries `hookName`. The attribute
+ * holds any number of classes, so each `fd-` token of the value is compared as the whole or the
+ * part of one class that the operator and the spaces around it make it.
+ */
+const matchesClass = (operator: string, value: string, hookName: string): boolean => {
+  if (operator === '~=') return value === hookName
+  const tokens = value.split(/\s+/u)
+  return tokens.some((token, index) => {
+    if (!token.includes(HOOK_CLASS_PREFIX)) return false
+    const openStart = index === 0 && (operator === '$=' || operator === '*=')
+    const openEnd = index === tokens.length - 1 && (operator === '^=' || operator === '*=')
+    if (openStart) return openEnd ? hookName.includes(token) : hookName.endsWith(token)
+    if (openEnd) return hookName.startsWith(token)
+    return operator === '|=' ? matchesHook(operator, token, hookName) : hookName === token
+  })
+}
+
+/**
+ * The hooks of `known` an attribute selector such as `[data-ui^="bad" i]` selects. With
+ * `certain`, only those every element carrying the hook matches: `[class="fd-badge"]` does not
+ * match a badge that has a second class.
+ */
+const hooksOfAttribute = (attribute: string, known: readonly string[], certain = false): string[] => {
   const parsed = hookAttribute(attribute)
   if (!parsed) return []
   const { name, operator, flag } = parsed
@@ -568,9 +590,13 @@ const hooksOfAttribute = (attribute: string, known: readonly string[]): string[]
   if (!operator) return [...known]
   const insensitive = flag?.toLowerCase() === 'i'
   const value = insensitive ? parsed.value.toLowerCase() : parsed.value
+  // Of the class tests, only a whole class and a part of one hold whatever else the element has.
+  if (name === 'class' && certain && !(operator === '~=' || (operator === '*=' && !/\s/u.test(value))))
+    return []
   return known.filter((hook) => {
     const actual = name === 'class' ? hookClass(hook) : hook
-    return matchesHook(operator, value, insensitive ? actual.toLowerCase() : actual)
+    const compared = insensitive ? actual.toLowerCase() : actual
+    return name === 'class' ? matchesClass(operator, value, compared) : matchesHook(operator, value, compared)
   })
 }
 
@@ -620,7 +646,7 @@ const certainHooks = (list: string, known: readonly string[]): Set<string> => {
       } else {
         end = attributeEnd(rest, start)
         const attribute = end < 0 ? '' : rest.slice(start, end)
-        selected = hookAttribute(attribute) ? hooksOfAttribute(attribute, known) : null
+        selected = hookAttribute(attribute) ? hooksOfAttribute(attribute, known, true) : null
       }
       if (selected === null) {
         hooks = null
