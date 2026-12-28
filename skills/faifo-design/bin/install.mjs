@@ -88,11 +88,10 @@ Invoke the installed skill as $faifo-design (display name: Faifo Design).`)
       previous?.package === manifest.name && previous.files && typeof previous.files === 'object'
     const changed =
       !managed ||
-      Object.entries(previous.files).some(
-        ([name, hash]) =>
-          !files.includes(name) ||
-          !existsSync(join(destination, name)) ||
-          digest(readFileSync(join(destination, name))) !== hash,
+      Object.entries(previous.files).some(([name, hash]) =>
+        existsSync(join(destination, name))
+          ? digest(readFileSync(join(destination, name))) !== hash
+          : files.includes(name),
       )
     const collision = files.some((name) => existsSync(join(destination, name)) && !previous?.files?.[name])
     if ((changed || collision) && !force)
@@ -102,6 +101,7 @@ Invoke the installed skill as $faifo-design (display name: Faifo Design).`)
       !changed &&
       !collision &&
       previous.version === manifest.version &&
+      Object.keys(previous.files).every((name) => files.includes(name)) &&
       files.every(
         (name) =>
           existsSync(join(destination, name)) &&
@@ -118,6 +118,11 @@ Invoke the installed skill as $faifo-design (display name: Faifo Design).`)
   try {
     // Preserve unrelated files in an existing skill; only owned payload files change.
     if (existsSync(destination)) cpSync(destination, staging, { recursive: true })
+    // A file an earlier version installed and this one no longer ships is removed. Names come
+    // from the marker, so only those found inside the staging copy are touched.
+    if (previous?.package === manifest.name)
+      for (const name of walk(staging))
+        if (Object.hasOwn(previous.files ?? {}, name) && !files.includes(name)) rmSync(join(staging, name))
     for (const [name, content] of contents) {
       mkdirSync(dirname(join(staging, name)), { recursive: true })
       writeFileSync(join(staging, name), content)
