@@ -87,8 +87,8 @@ test('a read-only picture grid names the grid with its label instead of pointing
     <DropZone {...gallery} variant="picture-grid" items={items} readOnly />,
   )
   assert.deepEqual(targets(readOnly), [])
-  assert.match(readOnly, /<span data-ui="field-label" id="product-gallery-label">/)
-  const grid = readOnly.match(/<div data-ui="picture-grid"[^>]*>/)![0]
+  assert.match(readOnly, /<span data-ui="field-label" class="fd-field-label" id="product-gallery-label">/)
+  const grid = readOnly.match(/<div data-ui="picture-grid" class="fd-picture-grid"[^>]*>/)![0]
   assert.match(grid, /role="group"/)
   assert.match(grid, /aria-labelledby="product-gallery-label"/)
   assert.doesNotMatch(grid, /aria-label=/)
@@ -97,7 +97,7 @@ test('a read-only picture grid names the grid with its label instead of pointing
   assert.deepEqual(targets(editable), ['product-gallery'])
   for (const target of targets(editable)) assert.ok(ids(editable).has(target), `label points at #${target}`)
   assert.doesNotMatch(editable, /id="product-gallery-label"/)
-  const editableGrid = editable.match(/<div data-ui="picture-grid"[^>]*>/)![0]
+  const editableGrid = editable.match(/<div data-ui="picture-grid" class="fd-picture-grid"[^>]*>/)![0]
   assert.match(editableGrid, /aria-label="Product gallery"/)
   assert.doesNotMatch(editableGrid, /aria-labelledby=/)
 })
@@ -149,7 +149,10 @@ test('picture grid renders stable items, actions, progress modes and item error 
   assert.match(html, /data-picture-action="preview"><button[^>]*aria-label="Preview Front"/)
   assert.match(html, /data-picture-action="remove"><button[^>]*aria-label="Xoá Front"/)
   assert.equal([...html.matchAll(/data-picture-action="retry"/g)].length, 1)
-  assert.match(html, /<dialog data-ui="picture-grid-preview" aria-labelledby="product-gallery-preview-title"/)
+  assert.match(
+    html,
+    /<dialog data-ui="picture-grid-preview" class="fd-picture-grid-preview" aria-labelledby="product-gallery-preview-title"/,
+  )
   assert.match(html, /aria-disabled="true"/)
   assert.doesNotMatch(html.match(/<input[^>]+>/)![0], /\srequired(?:=|\s|>)/)
 })
@@ -181,8 +184,8 @@ test('legacy uploads keep their existing layouts and native names', () => {
   const image = renderToStaticString(
     <ImageDropZone label="Image" picker={<input type="file" name="image" />} />,
   )
-  assert.match(defaultDrop, /data-ui="drop-zone" data-preview="true"/)
-  assert.match(defaultDrop, /data-ui="upload-preview" src="\/old.png" alt="Front"/)
+  assert.match(defaultDrop, /data-ui="drop-zone" class="fd-drop-zone" data-preview="true"/)
+  assert.match(defaultDrop, /data-ui="upload-preview" class="fd-upload-preview" src="\/old.png" alt="Front"/)
   assert.match(file, /data-ui="file-upload".*type="file" name="pictures"/)
   assert.match(image, /data-ui="image-drop-zone".*type="file" name="image"/)
   for (const html of [defaultDrop, file, image]) assert.doesNotMatch(html, /data-ui="picture-grid"/)
@@ -724,7 +727,10 @@ test('a partial plain DropZone keeps accept on its input and names its message l
   const zone = mountPlainDropZone({ accept: 'image/png', partial: true })
   assert.match(zone.html, /accept="image\/png"/)
   assert.match(zone.html, /aria-describedby="product-gallery-selection-error"/)
-  assert.match(zone.html, /data-ui="upload-validation" id="product-gallery-selection-error" role="alert"/)
+  assert.match(
+    zone.html,
+    /data-ui="upload-validation" class="fd-upload-validation" id="product-gallery-selection-error" role="alert"/,
+  )
 })
 
 test('a plain DropZone without partial leaves every file to the application', () => {
@@ -918,7 +924,10 @@ test('a Move handle sits beside Preview once the host can reorder two pictures',
   assert.equal(handle(html).length, 3)
   assert.match(handle(html)[0]!, /aria-label="Move Front"/)
   assert.doesNotMatch(handle(html)[0]!, /\sdisabled\b/)
-  assert.match(html, /<span data-ui="visually-hidden" role="status" data-picture-announcement/)
+  assert.match(
+    html,
+    /<span data-ui="visually-hidden" class="fd-visually-hidden" role="status" data-picture-announcement/,
+  )
 
   const one = renderToStaticString(
     <DropZone {...gallery} variant="picture-grid" items={three.slice(0, 1)} onReorder={() => {}} />,

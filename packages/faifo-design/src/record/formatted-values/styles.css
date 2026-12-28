@@ -1,7 +1,7 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="formatted-date"],
-  :where([data-faifo-design]) [data-ui="formatted-number"],
-  :where([data-faifo-design]) [data-ui="formatted-money"] {
+  :where([data-faifo-design]) .fd-formatted-date,
+  :where([data-faifo-design]) .fd-formatted-number,
+  :where([data-faifo-design]) .fd-formatted-money {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }

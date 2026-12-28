@@ -1,11 +1,11 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="progress"] {
+  :where([data-faifo-design]) .fd-progress {
     display: grid;
     min-width: 0;
     gap: var(--faifo-space-2);
   }
 
-  :where([data-faifo-design]) [data-ui="progress-label"] {
+  :where([data-faifo-design]) .fd-progress-label {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -16,44 +16,44 @@
     overflow-wrap: anywhere;
   }
 
-  :where([data-faifo-design]) [data-ui="progress-value"] {
+  :where([data-faifo-design]) .fd-progress-value {
     flex: none;
     color: var(--faifo-text-muted);
     font-variant-numeric: tabular-nums;
   }
 
-  :where([data-faifo-design]) [data-ui="progress-track"] {
+  :where([data-faifo-design]) .fd-progress-track {
     height: var(--faifo-space-1);
     overflow: hidden;
     border-radius: var(--faifo-radius-full);
     background: color-mix(in srgb, var(--faifo-text-main) 9%, transparent);
   }
 
-  :where([data-faifo-design]) [data-ui="progress-bar"] {
+  :where([data-faifo-design]) .fd-progress-bar {
     display: block;
     height: 100%;
     border-radius: inherit;
     background: var(--faifo-accent);
   }
 
-  :where([data-faifo-design]) [data-ui="progress"][data-tone="positive"] [data-ui="progress-bar"] {
+  :where([data-faifo-design]) .fd-progress[data-tone="positive"] .fd-progress-bar {
     background: var(--faifo-success);
   }
 
-  :where([data-faifo-design]) [data-ui="progress"][data-tone="warning"] [data-ui="progress-bar"] {
+  :where([data-faifo-design]) .fd-progress[data-tone="warning"] .fd-progress-bar {
     background: var(--faifo-warning);
   }
 
-  :where([data-faifo-design]) [data-ui="progress"][data-tone="danger"] [data-ui="progress-bar"] {
+  :where([data-faifo-design]) .fd-progress[data-tone="danger"] .fd-progress-bar {
     background: var(--faifo-danger);
   }
 }
 
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="progress"][data-size="small"] [data-ui="progress-track"] {
+  :where([data-faifo-design]) .fd-progress[data-size="small"] .fd-progress-track {
     height: var(--faifo-space-0-5);
   }
-  :where([data-faifo-design]) [data-ui="progress"][data-size="large"] [data-ui="progress-track"] {
+  :where([data-faifo-design]) .fd-progress[data-size="large"] .fd-progress-track {
     height: var(--faifo-space-2);
   }
 }

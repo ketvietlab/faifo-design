@@ -16,10 +16,13 @@ export type EmbeddedPageProps = {
  * and pop-ups, no navigating this page) and tells the other site only this origin.
  */
 export const EmbeddedPage = (props: EmbeddedPageProps): TemplateResult => (
-  <section data-ui="embedded-page">
-    <h1 data-ui="visually-hidden">{props.title}</h1>
+  <section data-ui="embedded-page" class="fd-embedded-page">
+    <h1 data-ui="visually-hidden" class="fd-visually-hidden">
+      {props.title}
+    </h1>
     <iframe
       data-ui="embedded-page-frame"
+      class="fd-embedded-page-frame"
       src={props.src}
       title={props.title}
       referrerpolicy="strict-origin-when-cross-origin"

@@ -17,7 +17,7 @@ const block = (marker: string) => {
 }
 
 test('a stacked title cell shows the labels its fields hid behind the column header', () => {
-  const label = block('[data-ui="field"][data-label-hidden="true"]\n      > [data-ui="field-label"] {')
+  const label = block('.fd-field[data-label-hidden="true"]\n      > .fd-field-label {')
   assert.match(label, /position: static;/u)
   assert.match(label, /clip-path: none;/u)
   assert.match(label, /width: auto;/u)
@@ -29,12 +29,12 @@ test('a stacked title cell shows the labels its fields hid behind the column hea
   assert.match(scope, /\[data-responsive="stack"\]/u, 'only a stacked table')
   assert.match(
     scope,
-    /:is\(\[data-ui="cell"\]:first-child, \[data-ui="select-cell"\] \+ \[data-ui="cell"\]\)/u,
+    /:is\(\.fd-cell:first-child, \.fd-select-cell \+ \.fd-cell\)/u,
     'only the title cell, whose column name is not shown',
   )
-  const below = block('> :not([data-ui="field-label"]) {')
+  const below = block('> :not(.fd-field-label) {')
   assert.match(below, /grid-row: auto;/u, 'the control follows its label instead of sharing its row')
-  const select = block('> select[data-ui="field-control"] {')
+  const select = block('> select.fd-field-control {')
   assert.match(select, /grid-row: 2;/u, 'a select and its chevron stay together under the label')
   // The rule sits inside the phone breakpoint, where the header row is hidden.
   assert.ok(stacked.indexOf(label) > 0)
@@ -66,7 +66,7 @@ test('a column of row commands drops its name when stacked and keeps the command
   )
   assert.match(html, /<td[^>]*data-col="actions"[^>]*data-kind="actions"[^>]*data-label="Thao tác"/u)
   assert.match(html, /data-label-hidden="true"/u)
-  const actions = block('[data-ui="cell"][data-kind="actions"] {')
+  const actions = block('.fd-cell[data-kind="actions"] {')
   assert.match(actions, /justify-content: flex-end;/u)
-  assert.match(block('[data-ui="cell"][data-kind="actions"]::before {'), /display: none;/u)
+  assert.match(block('.fd-cell[data-kind="actions"]::before {'), /display: none;/u)
 })

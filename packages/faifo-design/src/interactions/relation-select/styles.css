@@ -1,12 +1,12 @@
 @layer faifo.app {
   /* Relational selectors keep the short path compact and put full CRUD in the
      modal. The footer action remains visible even when the relation is empty. */
-  :where([data-faifo-design]) [data-ui="relation-select"] {
+  :where([data-faifo-design]) .fd-relation-select {
     position: relative;
     inline-size: 100%;
     min-inline-size: 0;
   }
-  :where([data-faifo-design]) [data-ui="relation-native"] {
+  :where([data-faifo-design]) .fd-relation-native {
     position: absolute;
     inset-block-end: 0;
     inset-inline-start: 0;
@@ -15,7 +15,7 @@
     opacity: 0;
     pointer-events: none;
   }
-  :where([data-faifo-design]) [data-ui="relation-trigger"] {
+  :where([data-faifo-design]) .fd-relation-trigger {
     display: flex;
     inline-size: 100%;
     min-inline-size: 0;
@@ -41,30 +41,30 @@
       background-color var(--faifo-motion-fast),
       box-shadow var(--faifo-motion-fast);
   }
-  :where([data-faifo-design]) [data-ui="relation-trigger"][data-empty="true"] {
+  :where([data-faifo-design]) .fd-relation-trigger[data-empty="true"] {
     color: var(--faifo-input-placeholder);
   }
   /* The trigger answers as a field control does: the same stroke and fill at rest, under the
      pointer and in focus. While its list is open it keeps the focused stroke, so the control and
      the list read as one thing although focus has moved to the search. */
   :where([data-faifo-design])
-  [data-ui="relation-trigger"]:hover:not(:focus-visible, :disabled, [aria-expanded="true"]) {
+  .fd-relation-trigger:hover:not(:focus-visible, :disabled, [aria-expanded="true"]) {
     --faifo-relation-stroke: var(--faifo-input-border-hover);
     background: var(--faifo-input-bg-hover);
   }
-  :where([data-faifo-design]) [data-ui="relation-trigger"][aria-expanded="true"] {
+  :where([data-faifo-design]) .fd-relation-trigger[aria-expanded="true"] {
     --faifo-relation-stroke: var(--faifo-input-border-focus);
     background: var(--faifo-input-bg-focus);
   }
   /* A locked picker reads as a disabled field control does: the same stroke, fill, ink
      and cursor, so a value that can no longer change does not look like an open choice. */
-  :where([data-faifo-design]) [data-ui="relation-trigger"]:disabled {
+  :where([data-faifo-design]) .fd-relation-trigger:disabled {
     box-shadow: inset 0 0 0 1px var(--faifo-panel-border);
     background: var(--faifo-interactive-disabled);
     color: var(--faifo-text-disabled);
     cursor: not-allowed;
   }
-  :where([data-faifo-design]) [data-ui="relation-trigger"]:focus-visible {
+  :where([data-faifo-design]) .fd-relation-trigger:focus-visible {
     --faifo-relation-stroke: var(--faifo-input-border-focus);
     background: var(--faifo-input-bg-focus);
     box-shadow:
@@ -73,20 +73,18 @@
     outline: none;
   }
   /* An invalid picker keeps its danger edge at rest, under the pointer and while it is corrected. */
-  :where([data-faifo-design])
-    [data-ui="field"][data-invalid="true"]
-    [data-ui="relation-trigger"]:not(:disabled),
-  :where([data-faifo-design]) [data-ui="relation-trigger"][aria-invalid="true"]:not(:disabled) {
+  :where([data-faifo-design]) .fd-field[data-invalid="true"] .fd-relation-trigger:not(:disabled),
+  :where([data-faifo-design]) .fd-relation-trigger[aria-invalid="true"]:not(:disabled) {
     --faifo-relation-stroke: var(--faifo-color-danger);
     --faifo-relation-ring: var(--faifo-focus-ring-danger);
   }
-  :where([data-faifo-design]) [data-ui="relation-value"] {
+  :where([data-faifo-design]) .fd-relation-value {
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  :where([data-faifo-design]) [data-ui="relation-caret"] {
+  :where([data-faifo-design]) .fd-relation-caret {
     display: inline-grid;
     flex-shrink: 0;
     place-items: center;
@@ -95,17 +93,15 @@
     color: var(--faifo-text-secondary);
     transition: transform var(--faifo-motion-fast);
   }
-  :where([data-faifo-design])
-    [data-ui="relation-trigger"][aria-expanded="true"]
-    > [data-ui="relation-caret"] {
+  :where([data-faifo-design]) .fd-relation-trigger[aria-expanded="true"] > .fd-relation-caret {
     transform: rotate(180deg);
   }
-  :where([data-faifo-design]) [data-ui="relation-trigger"]:disabled > [data-ui="relation-caret"] {
+  :where([data-faifo-design]) .fd-relation-trigger:disabled > .fd-relation-caret {
     color: var(--faifo-text-disabled);
   }
   /* A multi-valued relation shows what it holds beneath the trigger, so the
      trigger itself stays an "add another" affordance at a fixed height. */
-  :where([data-faifo-design]) [data-ui="relation-chips"] {
+  :where([data-faifo-design]) .fd-relation-chips {
     display: flex;
     flex-wrap: wrap;
     margin: var(--faifo-space-1) 0 0;
@@ -113,7 +109,7 @@
     gap: var(--faifo-space-1);
     list-style: none;
   }
-  :where([data-faifo-design]) [data-ui="relation-chip"] {
+  :where([data-faifo-design]) .fd-relation-chip {
     display: inline-flex;
     align-items: center;
     max-inline-size: 100%;
@@ -124,13 +120,13 @@
     background: var(--faifo-surface-raised);
     color: var(--faifo-text-main);
   }
-  :where([data-faifo-design]) [data-ui="relation-chip"] > span {
+  :where([data-faifo-design]) .fd-relation-chip > span {
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  :where([data-faifo-design]) [data-ui="relation-chip-clear"] {
+  :where([data-faifo-design]) .fd-relation-chip-clear {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -146,21 +142,21 @@
     line-height: 1;
     cursor: pointer;
   }
-  :where([data-faifo-design]) [data-ui="relation-chip-clear"]:is(:hover, :focus-visible) {
+  :where([data-faifo-design]) .fd-relation-chip-clear:is(:hover, :focus-visible) {
     color: var(--faifo-text-main);
   }
-  :where([data-faifo-design]) [data-ui="relation-chip-clear"]:focus-visible {
+  :where([data-faifo-design]) .fd-relation-chip-clear:focus-visible {
     outline: 2px solid var(--faifo-focus-border);
     outline-offset: 1px;
   }
   /* The mark shares the label's row, in its own column, rather than falling onto
      a grid row of its own below a two-line (label + description) option. */
-  :where([data-faifo-design]) [data-ui="relation-option"] > [data-ui="icon"] {
+  :where([data-faifo-design]) .fd-relation-option > .fd-icon {
     grid-column: 2;
     grid-row: 1 / -1;
     align-self: center;
   }
-  :where([data-faifo-design]) [data-ui="relation-menu"] {
+  :where([data-faifo-design]) .fd-relation-menu {
     position: absolute;
     inset-block-start: calc(100% + var(--faifo-space-1));
     inset-inline: 0;
@@ -176,7 +172,7 @@
   }
   /* The search heads the list as its first row rather than as a boxed field inside a box. A
      hairline divides it from the choices, and takes the focus colour while typing goes there. */
-  :where([data-faifo-design]) [data-ui="relation-search"] {
+  :where([data-faifo-design]) .fd-relation-search {
     inline-size: 100%;
     min-block-size: calc(var(--faifo-control-height) + var(--faifo-space-2));
     margin: 0;
@@ -191,28 +187,22 @@
     font-size: var(--faifo-input-font-size);
     line-height: var(--faifo-input-line-height);
   }
-  :where([data-faifo-design]) [data-ui="relation-search"]::placeholder {
+  :where([data-faifo-design]) .fd-relation-search::placeholder {
     color: var(--faifo-input-placeholder);
     opacity: 1;
   }
-  :where([data-faifo-design]) [data-ui="relation-search"]:focus-visible {
+  :where([data-faifo-design]) .fd-relation-search:focus-visible {
     box-shadow: inset 0 -1px 0 var(--faifo-input-border-focus);
     outline: none;
   }
   /* Its glyph stands on the line the names below start on; the typed text clears it. */
-  :where([data-faifo-design])
-    [data-ui="relation-menu"]
-    > [data-ui="relation-search-field"]
-    > [data-ui="relation-search-icon"] {
+  :where([data-faifo-design]) .fd-relation-menu > .fd-relation-search-field > .fd-relation-search-icon {
     inset-inline-start: var(--faifo-space-4);
   }
-  :where([data-faifo-design])
-    [data-ui="relation-menu"]
-    > [data-ui="relation-search-field"]
-    > [data-ui="relation-search"] {
+  :where([data-faifo-design]) .fd-relation-menu > .fd-relation-search-field > .fd-relation-search {
     padding-inline-start: calc(var(--faifo-space-4) + 1rem + var(--faifo-space-2));
   }
-  :where([data-faifo-design]) [data-ui="relation-menu"][popover] {
+  :where([data-faifo-design]) .fd-relation-menu[popover] {
     position: fixed;
     inset: auto;
     margin: 0;
@@ -222,10 +212,10 @@
     scroll-margin-top: var(--faifo-space-1);
     scroll-margin-inline-start: var(--faifo-space-2);
   }
-  :where([data-faifo-design]) [data-ui="relation-menu"][popover]:not(:popover-open) {
+  :where([data-faifo-design]) .fd-relation-menu[popover]:not(:popover-open) {
     display: none;
   }
-  :where([data-faifo-design]) [data-ui="relation-options"] {
+  :where([data-faifo-design]) .fd-relation-options {
     display: grid;
     grid-auto-rows: max-content;
     max-block-size: 16rem;
@@ -234,12 +224,12 @@
     padding: var(--faifo-space-1);
   }
   /* A load that failed says so and offers the retry beneath it, both on the centre line. */
-  :where([data-faifo-design]) [data-ui="relation-options"] > div {
+  :where([data-faifo-design]) .fd-relation-options > div {
     display: grid;
     justify-items: center;
     padding-block-end: var(--faifo-space-2);
   }
-  :where([data-faifo-design]) [data-ui="relation-option"] {
+  :where([data-faifo-design]) .fd-relation-option {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
@@ -256,30 +246,30 @@
   }
   /* The row under the pointer or the keyboard takes the fill every menu row takes. The chosen
      row is told apart by its weight and its mark, not by that fill, so the two never look alike. */
-  :where([data-faifo-design]) [data-ui="relation-option"]:is(:hover, :focus-visible) {
+  :where([data-faifo-design]) .fd-relation-option:is(:hover, :focus-visible) {
     background: var(--faifo-interactive-hover);
   }
-  :where([data-faifo-design]) [data-ui="relation-option"]:focus-visible {
+  :where([data-faifo-design]) .fd-relation-option:focus-visible {
     outline-offset: -2px;
     box-shadow: none;
   }
-  :where([data-faifo-design]) [data-ui="relation-option"]:active {
+  :where([data-faifo-design]) .fd-relation-option:active {
     background: var(--faifo-interactive-active);
   }
-  :where([data-faifo-design]) [data-ui="relation-option"][aria-selected="true"] > span {
+  :where([data-faifo-design]) .fd-relation-option[aria-selected="true"] > span {
     font-weight: var(--faifo-weight-medium);
   }
-  :where([data-faifo-design]) [data-ui="relation-option"][aria-selected="true"] > [data-ui="icon"] {
+  :where([data-faifo-design]) .fd-relation-option[aria-selected="true"] > .fd-icon {
     color: var(--faifo-accent-text);
   }
-  :where([data-faifo-design]) [data-ui="relation-option"] > span {
+  :where([data-faifo-design]) .fd-relation-option > span {
     grid-column: 1;
     grid-row: 1;
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  :where([data-faifo-design]) [data-ui="relation-option"] small {
+  :where([data-faifo-design]) .fd-relation-option small {
     grid-column: 1;
     grid-row: 2;
     color: var(--faifo-text-muted);
@@ -288,13 +278,13 @@
   }
   /* The footer holds rows rather than chip-sized buttons, so hovering one feels like hovering
      an option above it. A hairline and the accent ink say these are commands, not records. */
-  :where([data-faifo-design]) [data-ui="relation-footer"] {
+  :where([data-faifo-design]) .fd-relation-footer {
     display: flex;
     gap: var(--faifo-space-1);
     padding: var(--faifo-space-1);
     border-block-start: 1px solid var(--faifo-color-line);
   }
-  :where([data-faifo-design]) [data-ui="relation-footer"] [data-ui="action"] {
+  :where([data-faifo-design]) .fd-relation-footer .fd-action {
     flex: 1;
     justify-content: flex-start;
     min-block-size: var(--faifo-control-height);
@@ -303,33 +293,33 @@
     color: var(--faifo-accent-text);
     font-weight: var(--faifo-weight-medium);
   }
-  :where([data-faifo-design]) [data-ui="relation-footer"] [data-ui="action"]:hover:not(:disabled) {
+  :where([data-faifo-design]) .fd-relation-footer .fd-action:hover:not(:disabled) {
     background: var(--faifo-interactive-hover);
   }
-  :where([data-faifo-design]) [data-ui="relation-footer"] [data-ui="action"]:active:not(:disabled) {
+  :where([data-faifo-design]) .fd-relation-footer .fd-action:active:not(:disabled) {
     background: var(--faifo-interactive-active);
   }
-  :where([data-faifo-design]) [data-ui="relation-footer"] [data-ui="action"]:disabled {
+  :where([data-faifo-design]) .fd-relation-footer .fd-action:disabled {
     color: var(--faifo-text-disabled);
   }
   /* The picker's dialogs are narrow, single-column sheets. Browsing keeps one height so a
      search or an empty answer never resizes it: the search band stays put and the list
      scrolls under it. Adding or editing a record, the sheet is as tall as its form. */
-  :where([data-faifo-design]) [data-ui="modal-sheet"][data-relation-dialog="browse"] {
+  :where([data-faifo-design]) .fd-modal-sheet[data-relation-dialog="browse"] {
     --faifo-modal-fixed-height: min(36rem, calc(100dvh - var(--faifo-space-12)));
   }
-  :where([data-faifo-design]) [data-ui="modal-sheet"][data-relation-dialog] > [data-ui="modal-body"] {
+  :where([data-faifo-design]) .fd-modal-sheet[data-relation-dialog] > .fd-modal-body {
     display: flex;
     flex-direction: column;
     padding: 0;
     overflow: hidden;
   }
   /* The record being edited, beside the verb that names the dialog. */
-  :where([data-faifo-design]) [data-ui="relation-dialog-subject"] {
+  :where([data-faifo-design]) .fd-relation-dialog-subject {
     color: var(--faifo-text-secondary);
     font-weight: var(--faifo-weight-normal);
   }
-  :where([data-faifo-design]) [data-ui="relation-dialog-toolbar"] {
+  :where([data-faifo-design]) .fd-relation-dialog-toolbar {
     display: flex;
     flex: none;
     align-items: center;
@@ -337,24 +327,24 @@
     padding: var(--faifo-space-3) var(--faifo-surface-inset);
     border-block-end: 1px solid var(--faifo-color-line);
   }
-  :where([data-faifo-design]) [data-ui="relation-dialog-toolbar"] [data-ui="relation-search-field"] {
+  :where([data-faifo-design]) .fd-relation-dialog-toolbar .fd-relation-search-field {
     flex: 1 1 auto;
   }
-  /* Own box, own icon: the field itself is a plain [data-ui="field-control"] (the
+  /* Own box, own icon: the field itself is a plain .fd-field-control (the
      same portable box every other design-system text input uses — this used to be
      the application-only "form-control" hook, which had no styling once relation-select
      moved somewhere the application's own stylesheet is not loaded), with a leading glyph
      that needs the input's own inline-start padding pushed over to make room. */
-  :where([data-faifo-design]) [data-ui="relation-search-field"] {
+  :where([data-faifo-design]) .fd-relation-search-field {
     position: relative;
     display: flex;
     align-items: center;
     min-inline-size: 0;
   }
-  :where([data-faifo-design]) [data-ui="relation-search-field"] > input {
+  :where([data-faifo-design]) .fd-relation-search-field > input {
     padding-inline-start: calc(var(--faifo-space-2-5) + 1rem + var(--faifo-space-2));
   }
-  :where([data-faifo-design]) [data-ui="relation-search-icon"] {
+  :where([data-faifo-design]) .fd-relation-search-icon {
     position: absolute;
     inset-inline-start: var(--faifo-space-2-5);
     display: inline-grid;
@@ -364,13 +354,13 @@
     color: var(--faifo-text-muted);
     pointer-events: none;
   }
-  :where([data-faifo-design]) [data-ui="relation-search-icon"] svg {
+  :where([data-faifo-design]) .fd-relation-search-icon svg {
     inline-size: 100%;
     block-size: 100%;
   }
   /* What scrolls: the list, or the form. Rows are inset by a small gutter so their hover
      fill has rounded ends; the form and a notice take the sheet's own inset. */
-  :where([data-faifo-design]) [data-ui="relation-dialog-content"] {
+  :where([data-faifo-design]) .fd-relation-dialog-content {
     display: flex;
     min-block-size: 0;
     flex: 1 1 auto;
@@ -379,18 +369,18 @@
     overflow: auto;
     overscroll-behavior: contain;
   }
-  :where([data-faifo-design]) [data-ui="relation-dialog-content"] > [data-ui="notice"],
-  :where([data-faifo-design]) [data-ui="relation-dialog-content"] > [data-ui="relation-editor"] {
+  :where([data-faifo-design]) .fd-relation-dialog-content > .fd-notice,
+  :where([data-faifo-design]) .fd-relation-dialog-content > .fd-relation-editor {
     margin: calc(var(--faifo-surface-inset) - var(--faifo-space-2));
   }
-  :where([data-faifo-design]) [data-ui="relation-dialog-content"] > [data-ui="notice"] {
+  :where([data-faifo-design]) .fd-relation-dialog-content > .fd-notice {
     flex: none;
   }
-  :where([data-faifo-design]) [data-ui="relation-dialog-content"] > [data-ui="relation-empty"] {
+  :where([data-faifo-design]) .fd-relation-dialog-content > .fd-relation-empty {
     margin-block: auto;
     padding: var(--faifo-space-8) var(--faifo-space-4);
   }
-  :where([data-faifo-design]) [data-ui="relation-dialog-list"] {
+  :where([data-faifo-design]) .fd-relation-dialog-list {
     display: grid;
     gap: var(--faifo-space-0-5);
     margin: 0;
@@ -399,12 +389,10 @@
     transition: opacity var(--faifo-motion-normal);
   }
   /* A search or a removal on its way keeps the rows it is replacing, held back. */
-  :where([data-faifo-design])
-    [data-ui="relation-dialog-content"][aria-busy="true"]
-    > [data-ui="relation-dialog-list"] {
+  :where([data-faifo-design]) .fd-relation-dialog-content[aria-busy="true"] > .fd-relation-dialog-list {
     opacity: 0.6;
   }
-  :where([data-faifo-design]) [data-ui="relation-dialog-row"] {
+  :where([data-faifo-design]) .fd-relation-dialog-row {
     display: grid;
     min-inline-size: 0;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -414,17 +402,17 @@
     border-radius: var(--faifo-radius-sm);
     transition: background-color var(--faifo-motion-fast);
   }
-  :where([data-faifo-design]) [data-ui="relation-dialog-row"]:is(:hover, :focus-within) {
+  :where([data-faifo-design]) .fd-relation-dialog-row:is(:hover, :focus-within) {
     background: var(--faifo-interactive-hover);
   }
-  :where([data-faifo-design]) [data-ui="relation-dialog-row"][data-selected="true"] {
+  :where([data-faifo-design]) .fd-relation-dialog-row[data-selected="true"] {
     background: var(--faifo-accent-subtle);
   }
   /* Asked to confirm a removal, the row itself turns to the danger tint. */
-  :where([data-faifo-design]) [data-ui="relation-dialog-row"][data-pending="true"] {
+  :where([data-faifo-design]) .fd-relation-dialog-row[data-pending="true"] {
     background: var(--faifo-danger-bg);
   }
-  :where([data-faifo-design]) [data-ui="relation-dialog-main"] {
+  :where([data-faifo-design]) .fd-relation-dialog-main {
     display: grid;
     min-inline-size: 0;
     min-block-size: calc(var(--faifo-control-height) + var(--faifo-space-2));
@@ -440,19 +428,19 @@
     text-align: start;
     cursor: pointer;
   }
-  :where([data-faifo-design]) [data-ui="relation-dialog-main"]:focus-visible {
+  :where([data-faifo-design]) .fd-relation-dialog-main:focus-visible {
     outline-offset: -2px;
     box-shadow: none;
   }
-  :where([data-faifo-design]) [data-ui="relation-dialog-main"] > strong {
+  :where([data-faifo-design]) .fd-relation-dialog-main > strong {
     font-weight: var(--faifo-weight-medium);
     overflow-wrap: anywhere;
   }
-  :where([data-faifo-design]) [data-ui="relation-dialog-main"] > strong > [data-ui="icon"] {
+  :where([data-faifo-design]) .fd-relation-dialog-main > strong > .fd-icon {
     color: var(--faifo-accent-text);
     vertical-align: text-bottom;
   }
-  :where([data-faifo-design]) [data-ui="relation-dialog-meta"] {
+  :where([data-faifo-design]) .fd-relation-dialog-meta {
     overflow: hidden;
     color: var(--faifo-text-muted);
     font-size: var(--faifo-text-xs);
@@ -460,7 +448,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  :where([data-faifo-design]) [data-ui="relation-dialog-actions"] {
+  :where([data-faifo-design]) .fd-relation-dialog-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
@@ -468,31 +456,31 @@
   }
   /* A row's other commands sit behind one "more" button; its panel hangs from that button's
      end edge, and opens upward near the end of the list, where the scroller would cut it. */
-  :where([data-faifo-design]) [data-ui="relation-row-menu"] {
+  :where([data-faifo-design]) .fd-relation-row-menu {
     position: relative;
     display: inline-flex;
   }
-  :where([data-faifo-design]) [data-ui="relation-row-more"] {
+  :where([data-faifo-design]) .fd-relation-row-more {
     inline-size: 1rem;
     block-size: 1rem;
     fill: currentColor;
   }
-  :where([data-faifo-design]) [data-ui="relation-row-menu"] > [data-ui="menu-panel"] {
+  :where([data-faifo-design]) .fd-relation-row-menu > .fd-menu-panel {
     right: 0;
     left: auto;
     /* Two short words: the panel is as wide as its longest command, not a menu's usual width. */
     min-width: 5rem;
   }
-  :where([data-faifo-design]) [data-ui="relation-row-menu"][data-placement="top"] > [data-ui="menu-panel"] {
+  :where([data-faifo-design]) .fd-relation-row-menu[data-placement="top"] > .fd-menu-panel {
     top: auto;
     bottom: calc(100% + var(--faifo-space-1));
   }
   /* The form is the dialog's body: one column of fields, no frame of its own. */
-  :where([data-faifo-design]) [data-ui="relation-editor"] {
+  :where([data-faifo-design]) .fd-relation-editor {
     display: grid;
     gap: var(--faifo-space-3);
   }
-  :where([data-faifo-design]) [data-ui="relation-empty"] {
+  :where([data-faifo-design]) .fd-relation-empty {
     margin: 0;
     padding: var(--faifo-space-3);
     color: var(--faifo-text-muted);
@@ -502,7 +490,7 @@
      the input that searches. The box is one field control (stroke, fill, focus ring,
      invalid and disabled states as every other control); chips and input share its
      line and wrap together. */
-  :where([data-faifo-design]) [data-presentation="tags"] [data-ui="relation-control"] {
+  :where([data-faifo-design]) [data-presentation="tags"] .fd-relation-control {
     --faifo-relation-stroke: var(--faifo-field-border, var(--faifo-border-strong));
     display: flex;
     flex-wrap: wrap;
@@ -521,16 +509,16 @@
     line-height: var(--faifo-input-line-height);
     cursor: text;
   }
-  :where([data-faifo-design]) [data-presentation="tags"] [data-ui="relation-control"]:focus-within {
+  :where([data-faifo-design]) [data-presentation="tags"] .fd-relation-control:focus-within {
     --faifo-relation-stroke: var(--faifo-input-border-focus, var(--faifo-focus-border));
     box-shadow:
       inset 0 0 0 1px var(--faifo-relation-stroke),
       var(--faifo-input-ring, 0 0 0 3px var(--faifo-color-focus-ring));
   }
-  :where([data-faifo-design]) [data-presentation="tags"] [data-ui="relation-control"][data-invalid="true"] {
+  :where([data-faifo-design]) [data-presentation="tags"] .fd-relation-control[data-invalid="true"] {
     --faifo-relation-stroke: var(--faifo-color-danger);
   }
-  :where([data-faifo-design]) [data-presentation="tags"] [data-ui="relation-control"][data-disabled="true"] {
+  :where([data-faifo-design]) [data-presentation="tags"] .fd-relation-control[data-disabled="true"] {
     --faifo-relation-stroke: var(--faifo-panel-border);
     background: var(--faifo-interactive-disabled);
     color: var(--faifo-text-disabled);
@@ -538,18 +526,18 @@
   }
   /* A Field's action row keeps a short entry compact; a tag picker holds a list, so it
      takes the row's width and its action (remove, say) stays at the end. */
-  :where([data-faifo-design]) [data-ui="field-row"] > :first-child:has([data-presentation="tags"]) {
+  :where([data-faifo-design]) .fd-field-row > :first-child:has([data-presentation="tags"]) {
     max-inline-size: none;
   }
   /* The list keeps its semantics; its chips join the control's own flex line. */
-  :where([data-faifo-design]) [data-presentation="tags"] [data-ui="relation-chips"] {
+  :where([data-faifo-design]) [data-presentation="tags"] .fd-relation-chips {
     display: contents;
   }
-  :where([data-faifo-design]) [data-presentation="tags"] [data-ui="relation-chip"] {
+  :where([data-faifo-design]) [data-presentation="tags"] .fd-relation-chip {
     padding-block: 0;
     min-block-size: calc(var(--faifo-control-height) - var(--faifo-space-2));
   }
-  :where([data-faifo-design]) [data-ui="relation-input"] {
+  :where([data-faifo-design]) .fd-relation-input {
     flex: 1 1 4rem;
     min-inline-size: 4rem;
     min-block-size: calc(var(--faifo-control-height) - var(--faifo-space-1));
@@ -562,18 +550,18 @@
     outline: none;
   }
   /* The control box draws the focus ring; the input inside it draws none of its own. */
-  :where([data-faifo-design]) [data-ui="relation-input"]:is(:focus, :focus-visible) {
+  :where([data-faifo-design]) .fd-relation-input:is(:focus, :focus-visible) {
     box-shadow: none;
     outline: none;
   }
-  :where([data-faifo-design]) [data-ui="relation-input"]::placeholder {
+  :where([data-faifo-design]) .fd-relation-input::placeholder {
     color: var(--faifo-text-muted);
     opacity: 1;
   }
-  :where([data-faifo-design]) [data-ui="relation-input"]:disabled {
+  :where([data-faifo-design]) .fd-relation-input:disabled {
     cursor: not-allowed;
   }
-  :where([data-faifo-design]) [data-ui="relation-clear-all"] {
+  :where([data-faifo-design]) .fd-relation-clear-all {
     display: inline-grid;
     place-items: center;
     flex: none;
@@ -588,12 +576,12 @@
     line-height: 1;
     cursor: pointer;
   }
-  :where([data-faifo-design]) [data-ui="relation-clear-all"]:hover {
+  :where([data-faifo-design]) .fd-relation-clear-all:hover {
     color: var(--faifo-text-main);
   }
   /* The option, or the create command after the matches, that the arrow keys stand on. */
-  :where([data-faifo-design]) [data-ui="relation-option"][data-active="true"],
-  :where([data-faifo-design]) [data-ui="relation-footer"] [data-ui="action"][data-active="true"] {
+  :where([data-faifo-design]) .fd-relation-option[data-active="true"],
+  :where([data-faifo-design]) .fd-relation-footer .fd-action[data-active="true"] {
     background: var(--faifo-interactive-hover);
   }
 }

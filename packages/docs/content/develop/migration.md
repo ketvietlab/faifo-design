@@ -1,6 +1,6 @@
 ---
 title: "Migrating to faifo-design"
-description: "Upgrade from 0.7.1 to 0.8.0, and every rename from the former package name."
+description: "Upgrade to 0.9.0, earlier releases, and every rename from the former package name."
 group: "Project"
 order: 9
 ---
@@ -36,6 +36,73 @@ These are defined by another project and keep its spelling:
 - the protocol of a KetJS host that some components speak to: the fragment attributes
   `data-ket-slot`, `data-ket-reload` and `data-ket-preserve-context`, the events
   `ket:navigation-start` and `ket:navigation-complete`, and the `_ket/fn` route.
+
+## Upgrade from 0.8.3 to 0.9.0
+
+**This release breaks markup you write yourself.** The stylesheets select a component by the class
+`fd-<hook>` and no longer by `data-ui`. Components render both, so an application that only calls
+components changes nothing.
+
+| This loses its style | Do this |
+| --- | --- |
+| Your own markup with a hook of this package, such as `<button data-ui="action">` | Add the class: `<button class="fd-action" data-ui="action">` |
+| HTML stored or cached from 0.8 and served with the 0.9 stylesheet, including fragments from a server still on 0.8 | Render it again with 0.9; upgrade server and stylesheet together |
+| Component HTML that passes a sanitizer or a template that drops `class` | Keep `class` |
+| A script that assigns `element.className` on a component's element | Use `classList.add` and `classList.remove` |
+
+`data-ui` stays in the markup. Selectors in your scripts, tests and stylesheets keep matching, and a
+rule written with `.fd-<hook>` has the specificity the attribute selector had.
+
+### Run the codemod
+
+Commit first, then run it over the folders that hold markup and stylesheets:
+
+```bash
+npx faifo-design-migrate-classes src styles
+```
+
+It edits only what the text alone decides:
+
+- a `[data-ui="x"]` selector in a stylesheet becomes `.fd-x`;
+- a lowercase HTML or JSX tag, also inside a string, with a literal `data-ui`, no spread or template hole, and
+  no class or a literal one, gets the class beside `data-ui`.
+
+It touches only hooks of this package, and a second run changes nothing. Type-check and read the diff.
+
+### Find what is left
+
+Every other place is left as it is and listed with its file, line and the class it needs: an attribute object
+with a `data-ui` key, a component, a computed hook or class, a tag with a spread, a script that sets
+`dataset.ui` or `data-ui`, and a selector that matches several hooks (`[data-ui^="x"]` or a bare
+`[data-ui]`). Change those by hand. Then check, which writes nothing and exits 1 while something is left:
+
+```bash
+npx faifo-design-migrate-classes --check src styles
+```
+
+It reads `.js`, `.ts`, `.jsx`, `.tsx`, `.html`, `.vue`, `.svelte`, `.astro`, `.css`, `.scss` and `.less`
+files, and skips `node_modules`, `dist` and `build`. Markup in other template languages, or built from
+pieces of strings, is yours to find.
+
+A place counts as done when it names its class: in the tag's `class`, in the object's `class` after any
+spread, or in `classList.add` on the line after the script sets the hook. For a place that needs no class,
+such as a type that only describes `data-ui`, or one whose class is added elsewhere, say why on the line
+above it:
+
+```ts
+// faifo-migrate-ignore: a type, no element
+type BadgeHook = { 'data-ui': 'badge' }
+```
+
+**The codemod cannot catch code that compares rendered HTML as a string.** A regular expression, a
+`replace` or a snapshot that expects `<div data-ui="inline"` stops matching, because the tag now begins
+with its class. Such code fails silently, so look for it: search for `data-ui` and `dataset.ui`, and
+match the attribute wherever it sits in the tag. In the browser, this lists the elements that have a hook
+and no class, your own hooks included:
+
+```js
+[...document.querySelectorAll('[data-ui]')].filter((e) => !e.classList.contains(`fd-${e.dataset.ui}`))
+```
 
 ## Upgrade from 0.8.2 to 0.8.3
 

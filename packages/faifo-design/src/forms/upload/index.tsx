@@ -122,6 +122,7 @@ const uploadControl = (props: DropZoneProps, error: string | null, drop: boolean
     // biome-ignore lint/a11y/noStaticElementInteractions: the native input inside stays the keyboard and assistive control; the frame only takes pointer drops for a partial DropZone.
     <div
       data-ui={drop ? 'drop-zone' : 'file-upload'}
+      class={drop ? 'fd-drop-zone' : 'fd-file-upload'}
       data-preview={drop && props.preview !== undefined ? 'true' : null}
       data-drag={drop && props.dragging ? 'true' : null}
       data-disabled={props.disabled ? 'true' : null}
@@ -129,15 +130,21 @@ const uploadControl = (props: DropZoneProps, error: string | null, drop: boolean
       onDrop={picker?.onDrop}
     >
       {drop && props.preview && (
-        <img data-ui="upload-preview" src={props.preview.src} alt={props.preview.alt} />
+        <img
+          data-ui="upload-preview"
+          class="fd-upload-preview"
+          src={props.preview.src}
+          alt={props.preview.alt}
+        />
       )}
       {drop && (
-        <span data-ui="upload-caption" aria-hidden="true">
+        <span data-ui="upload-caption" class="fd-upload-caption" aria-hidden="true">
           {props.label}
         </span>
       )}
       <input
         data-ui="field-control"
+        class="fd-field-control"
         id={props.id}
         type="file"
         name={props.name}
@@ -161,11 +168,13 @@ const uploadControl = (props: DropZoneProps, error: string | null, drop: boolean
         onChange={picker?.onChange}
       />
       {props.status !== undefined && (
-        <div data-ui="upload-status" id={`${props.id}-status`}>
+        <div data-ui="upload-status" class="fd-upload-status" id={`${props.id}-status`}>
           {props.status}
         </div>
       )}
-      {partial && <div data-ui="upload-validation" id={validationId} role="alert" />}
+      {partial && (
+        <div data-ui="upload-validation" class="fd-upload-validation" id={validationId} role="alert" />
+      )}
     </div>
   )
 }
@@ -204,21 +213,28 @@ export const ImageDropZone = (props: {
 }): TemplateResult => (
   <div
     data-ui="image-drop-zone"
+    class="fd-image-drop-zone"
     role="group"
     aria-label={props.label}
     aria-busy={props.busy ? 'true' : undefined}
     data-drag={props.dragging ? 'true' : null}
   >
-    <div data-ui="image-drop-preview">{props.viewer ?? <span>{props.label}</span>}</div>
+    <div data-ui="image-drop-preview" class="fd-image-drop-preview">
+      {props.viewer ?? <span>{props.label}</span>}
+    </div>
     {(props.picker || props.actions) && (
-      <div data-ui="image-drop-actions">
+      <div data-ui="image-drop-actions" class="fd-image-drop-actions">
         {props.picker}
         {props.actions}
       </div>
     )}
-    {props.help && <small data-ui="image-drop-help">{props.help}</small>}
+    {props.help && (
+      <small data-ui="image-drop-help" class="fd-image-drop-help">
+        {props.help}
+      </small>
+    )}
     {props.error && (
-      <small data-ui="image-drop-error" role="alert">
+      <small data-ui="image-drop-error" class="fd-image-drop-error" role="alert">
         {props.error}
       </small>
     )}

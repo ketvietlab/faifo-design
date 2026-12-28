@@ -74,7 +74,7 @@ test('dock presence: the probe answers only from inside a style query, on scopes
 const scene = (placement: 'fixed' | 'embedded' = 'fixed') =>
   renderToString(
     <div data-faifo-design data-test="outer">
-      <main data-ui="app-main">
+      <main data-ui="app-main" class="fd-app-main">
         <div data-faifo-design data-test="inner">
           <p>Page</p>
         </div>

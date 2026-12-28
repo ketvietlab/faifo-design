@@ -26,6 +26,7 @@ export const ReorderList = (props: ReorderListProps): TemplateResult => (
     role="group"
     aria-label={props.label}
     data-ui="reorder-list"
+    class="fd-reorder-list"
     onClick={reorderClick}
     onDragStart={reorderDragStart}
     onDragOver={reorderDragOver}
@@ -33,20 +34,23 @@ export const ReorderList = (props: ReorderListProps): TemplateResult => (
   >
     <input
       data-ui="reorder-list-value"
+      class="fd-reorder-list-value"
       type="hidden"
       name={props.name}
       value={JSON.stringify(props.items.map((item) => item.id))}
       disabled={props.disabled}
       autocomplete="off"
     />
-    <ol data-ui="reorder-list-rows" aria-label={props.label}>
+    <ol data-ui="reorder-list-rows" class="fd-reorder-list-rows" aria-label={props.label}>
       {each(
         props.items,
         (item) => item.id,
         (item, index) => (
-          <li data-ui="reorder-list-row" data-reorder-id={item.id}>
-            <div data-ui="reorder-list-content">{item.content}</div>
-            <div data-ui="reorder-list-controls">
+          <li data-ui="reorder-list-row" class="fd-reorder-list-row" data-reorder-id={item.id}>
+            <div data-ui="reorder-list-content" class="fd-reorder-list-content">
+              {item.content}
+            </div>
+            <div data-ui="reorder-list-controls" class="fd-reorder-list-controls">
               <span data-reorder-handle draggable={!props.disabled}>
                 <Button
                   label={props.labels.drag}

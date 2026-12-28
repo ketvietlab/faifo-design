@@ -23,7 +23,10 @@ test('AppShell preserves its slot contract with and without an app switcher', ()
         assert.equal(html.includes('data-ui="app-switcher"'), applications !== undefined)
         assert.equal(html.includes('data-ui="app-shell-topbar"'), topbar !== undefined)
         assert.equal(html.includes('data-ui="app-right-rail"'), rightRail !== undefined)
-        assert.match(html, /<aside data-ui="app-sidebar">[\s\S]*<main data-ui="app-main">[\s\S]*Main content/)
+        assert.match(
+          html,
+          /<aside data-ui="app-sidebar" class="fd-app-sidebar">[\s\S]*<main data-ui="app-main" class="fd-app-main">[\s\S]*Main content/,
+        )
       }
     }
   }
@@ -33,13 +36,16 @@ test('a location-only header fills the standalone shell and stays in main when t
   const slots = { location: 'Workspace header', sidebar: 'Navigation', main: 'Content' }
   assert.match(
     renderToString(<AppShell {...slots} />),
-    /<div data-ui="app-shell-topbar">[\s\S]*Workspace header[\s\S]*<aside data-ui="app-sidebar">/,
+    /<div data-ui="app-shell-topbar" class="fd-app-shell-topbar">[\s\S]*Workspace header[\s\S]*<aside data-ui="app-sidebar" class="fd-app-sidebar">/,
   )
   for (const shell of [
     <AppShell {...slots} applications={exampleApplications} />,
     <AppShell {...slots} topbar="Global header" />,
   ]) {
-    assert.match(renderToString(shell), /<main data-ui="app-main">[\s\S]*Workspace header[\s\S]*Content/)
+    assert.match(
+      renderToString(shell),
+      /<main data-ui="app-main" class="fd-app-main">[\s\S]*Workspace header[\s\S]*Content/,
+    )
   }
 })
 
@@ -67,7 +73,7 @@ test('sidebarless AppShell renders one SSR app rail and a separate native mobile
   assert.match(markup, /<main[\s\S]*Workspace context[\s\S]*Main content[\s\S]*Context rail/)
   assert.match(
     markup,
-    /<details data-ui="app-navigation"[^>]*>[\s\S]*?<summary[^>]*aria-controls="demo-app-picker"/,
+    /<details data-ui="app-navigation" class="fd-app-navigation"[^>]*>[\s\S]*?<summary[^>]*aria-controls="demo-app-picker"/,
   )
   assert.match(markup, /Choose application[\s\S]*id="demo-app-picker"[\s\S]*aria-label="Close picker"/)
   assert.match(
@@ -85,15 +91,12 @@ test('the standalone shell uses its own desktop tracks and reserves no drawer in
     css,
     /data-has-applications="false"\] \{\s*grid-template-columns: var\(--faifo-sidebar-width\) minmax\(0, 1fr\)/,
   )
+  assert.match(css, /data-has-applications="false"\]\s*> \.fd-app-shell-topbar \{\s*grid-column: 1 \/ -1/)
   assert.match(
     css,
-    /data-has-applications="false"\]\s*> \[data-ui="app-shell-topbar"\] \{\s*grid-column: 1 \/ -1/,
+    /data-has-topbar="true"\]\s*> \.fd-app-sidebar \{\s*top: var\(--faifo-app-topbar-height\);\s*height: calc\(100dvh - var\(--faifo-app-topbar-height\)\)/,
   )
-  assert.match(
-    css,
-    /data-has-topbar="true"\]\s*> \[data-ui="app-sidebar"\] \{\s*top: var\(--faifo-app-topbar-height\);\s*height: calc\(100dvh - var\(--faifo-app-topbar-height\)\)/,
-  )
-  assert.match(css, /app-shell"\]:not\(\[data-has-applications="false"\]\)\s*\[data-ui="navigation-drawer"\]/)
+  assert.match(css, /app-shell:not\(\[data-has-applications="false"\]\)\s*\.fd-navigation-drawer/)
 })
 
 test('the catalogue specimen connects its mobile navigation toggle to the standalone drawer', () => {
@@ -114,9 +117,9 @@ test('the mobile navigation drawer includes safe areas and contains overscroll',
   const css = readFileSync('packages/faifo-design/src/layouts/app-navigation/styles.css', 'utf8')
   assert.match(
     css,
-    /navigation-drawer"\] \{[^}]*box-sizing: border-box;[^}]*padding: env\(safe-area-inset-top\) env\(safe-area-inset-right\) env\(safe-area-inset-bottom\)\s*env\(safe-area-inset-left\);/,
+    /navigation-drawer \{[^}]*box-sizing: border-box;[^}]*padding: env\(safe-area-inset-top\) env\(safe-area-inset-right\) env\(safe-area-inset-bottom\)\s*env\(safe-area-inset-left\);/,
   )
-  assert.match(css, /navigation-groups"\] \{\s*overscroll-behavior: contain;/)
+  assert.match(css, /navigation-groups \{\s*overscroll-behavior: contain;/)
 })
 
 test('a standalone mobile header leaves an intrinsic sidebar row before main', () => {
@@ -127,10 +130,10 @@ test('a standalone mobile header leaves an intrinsic sidebar row before main', (
   )
   assert.match(
     css,
-    /data-has-applications="false"\]\[data-has-topbar="true"\]\s*> \[data-ui="app-sidebar"\] \{\s*height: auto/,
+    /data-has-applications="false"\]\[data-has-topbar="true"\]\s*> \.fd-app-sidebar \{\s*height: auto/,
   )
   assert.match(
     css,
-    /data-has-applications="false"\]\[data-has-topbar="true"\]\s*> \[data-ui="app-main"\] \{\s*grid-row: 3/,
+    /data-has-applications="false"\]\[data-has-topbar="true"\]\s*> \.fd-app-main \{\s*grid-row: 3/,
   )
 })

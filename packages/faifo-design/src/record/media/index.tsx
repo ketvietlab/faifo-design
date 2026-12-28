@@ -17,6 +17,7 @@ export type ThumbnailProps = {
 export const Thumbnail = (props: ThumbnailProps): TemplateResult => (
   <span
     data-ui="thumbnail"
+    class="fd-thumbnail"
     data-size={props.size ?? 'default'}
     data-fit={props.fit ?? 'cover'}
     data-empty={props.src ? null : 'true'}
@@ -51,12 +52,12 @@ export const Attachments = (props: {
   if (props.error) return <Notice title="Attachments unavailable" message={props.error} tone="danger" />
   if (!props.items.length) return <EmptyState title="No attachments" message="No files have been attached." />
   return (
-    <ul data-ui="attachments" aria-label={props.label}>
+    <ul data-ui="attachments" class="fd-attachments" aria-label={props.label}>
       {each(
         props.items,
         (item) => item.id,
         (item) => (
-          <li data-ui="attachment">
+          <li data-ui="attachment" class="fd-attachment">
             {item.redacted || !item.href ? (
               <span>{props.redactedLabel ?? item.name}</span>
             ) : (
@@ -87,12 +88,12 @@ export const MediaGallery = (props: {
   if (!props.items.length)
     return <EmptyState title={props.emptyTitle ?? 'No media'} message="No media is available." />
   return (
-    <div data-ui="media-gallery" role="group" aria-label={props.label}>
+    <div data-ui="media-gallery" class="fd-media-gallery" role="group" aria-label={props.label}>
       {each(
         props.items,
         (item) => item.id,
         (item) => (
-          <figure data-ui="media-item">
+          <figure data-ui="media-item" class="fd-media-item">
             {item.redacted || !item.src ? (
               <div role="img" aria-label={props.redactedLabel ?? 'Media redacted'}>
                 Restricted

@@ -1,12 +1,12 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="data-grid-scroll"] {
+  :where([data-faifo-design]) .fd-data-grid-scroll {
     max-width: 100%;
     overflow: auto;
     border: 1px solid var(--faifo-panel-border);
     border-radius: var(--faifo-radius-sm);
   }
 
-  :where([data-faifo-design]) [data-ui="data-grid"] {
+  :where([data-faifo-design]) .fd-data-grid {
     width: 100%;
     min-width: max-content;
     border-collapse: separate;
@@ -15,7 +15,7 @@
     line-height: var(--faifo-line-sm);
   }
 
-  :where([data-faifo-design]) [data-ui="data-grid-cap"] {
+  :where([data-faifo-design]) .fd-data-grid-cap {
     position: sticky;
     left: 0;
     margin: 0;
@@ -24,7 +24,7 @@
     color: var(--faifo-color-warning);
   }
 
-  :where([data-faifo-design]) [data-ui="data-grid"] :is(th, [data-ui="data-grid-cell"]) {
+  :where([data-faifo-design]) .fd-data-grid :is(th, .fd-data-grid-cell) {
     height: var(--faifo-table-row-height);
     padding: var(--faifo-space-2) var(--faifo-space-3);
     border-right: 1px solid var(--faifo-panel-border);
@@ -34,15 +34,15 @@
     white-space: nowrap;
   }
 
-  :where([data-faifo-design]) [data-ui="data-grid-cell"][data-pinned="start"],
-  :where([data-faifo-design]) [data-ui="data-grid"] th[data-pinned="start"] {
+  :where([data-faifo-design]) .fd-data-grid-cell[data-pinned="start"],
+  :where([data-faifo-design]) .fd-data-grid th[data-pinned="start"] {
     position: sticky;
     z-index: var(--faifo-layer-local-raised);
     left: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="data-grid-cell"][data-pinned="end"],
-  :where([data-faifo-design]) [data-ui="data-grid"] th[data-pinned="end"] {
+  :where([data-faifo-design]) .fd-data-grid-cell[data-pinned="end"],
+  :where([data-faifo-design]) .fd-data-grid th[data-pinned="end"] {
     position: sticky;
     z-index: var(--faifo-layer-local-raised);
     right: 0;

@@ -458,6 +458,7 @@ export function createTimelineBoardView(
     const reached = at?.row.id === row.id && at.stop.bar === bar.id
     const shared = {
       'data-ui': 'timeline-board-bar',
+      class: 'fd-timeline-board-bar',
       'data-tone': bar.tone ?? 'neutral',
       'data-appearance': bar.appearance ?? 'solid',
       'data-clip': clip,
@@ -555,6 +556,7 @@ export function createTimelineBoardView(
         <div role="row" data-timeline-row="group" data-row={row.id} aria-rowindex={place}>
           <div
             data-ui="timeline-board-corner"
+            class="fd-timeline-board-corner"
             role="rowheader"
             aria-colindex="1"
             aria-colspan={String(count + 1)}
@@ -575,17 +577,28 @@ export function createTimelineBoardView(
     }
     return (
       <div role="row" data-timeline-row="resource" data-row={row.id} aria-rowindex={place}>
-        <div data-ui="timeline-board-row-header" role="rowheader" aria-colindex="1" title={row.title}>
+        <div
+          data-ui="timeline-board-row-header"
+          class="fd-timeline-board-row-header"
+          role="rowheader"
+          aria-colindex="1"
+          title={row.title}
+        >
           {row.status ? (
             <span
               data-ui="timeline-board-status"
+              class="fd-timeline-board-status"
               data-tone={row.status.tone}
               role="img"
               aria-label={row.status.label}
             />
           ) : null}
           <strong>{row.name}</strong>
-          {row.detail ? <span data-ui="timeline-board-row-detail">{row.detail}</span> : null}
+          {row.detail ? (
+            <span data-ui="timeline-board-row-detail" class="fd-timeline-board-row-detail">
+              {row.detail}
+            </span>
+          ) : null}
         </div>
         {each(
           row.bars.filter((bar) => inColumns(bar, count)),
@@ -605,7 +618,7 @@ export function createTimelineBoardView(
   const perColumn = (
     cell: (column: TimelineBoardColumn, index: number) => TemplateResult,
   ): TemplateResult => (
-    <div data-ui="timeline-board-cells">
+    <div data-ui="timeline-board-cells" class="fd-timeline-board-cells">
       {each(
         columns(),
         (column) => column.id,
@@ -663,6 +676,7 @@ export function createTimelineBoardView(
     return (
       <div
         data-ui="timeline-board"
+        class="fd-timeline-board"
         id={id}
         role="grid"
         aria-label={label}
@@ -687,17 +701,24 @@ export function createTimelineBoardView(
       >
         <div
           data-ui="timeline-board-grid"
+          class="fd-timeline-board-grid"
           data-current={current >= 0 ? 'true' : null}
           style={[`--timeline-board-now: ${Math.max(0, current)}`, ...bands].join('; ')}
         >
-          <div data-ui="timeline-board-head" role="rowgroup">
+          <div data-ui="timeline-board-head" class="fd-timeline-board-head" role="rowgroup">
             <div role="row" data-timeline-row="head" aria-rowindex="1">
-              <div data-ui="timeline-board-corner" role="columnheader" aria-colindex="1">
+              <div
+                data-ui="timeline-board-corner"
+                class="fd-timeline-board-corner"
+                role="columnheader"
+                aria-colindex="1"
+              >
                 {labels.corner}
               </div>
               {perColumn((column, index) => (
                 <div
                   data-ui="timeline-board-column"
+                  class="fd-timeline-board-column"
                   role="columnheader"
                   aria-colindex={String(index + 2)}
                   aria-label={column.label ?? null}
@@ -714,12 +735,18 @@ export function createTimelineBoardView(
               (summary) => summary.id,
               (summary, order) => (
                 <div role="row" data-timeline-row="summary" aria-rowindex={String(order + 2)}>
-                  <div data-ui="timeline-board-corner" role="rowheader" aria-colindex="1">
+                  <div
+                    data-ui="timeline-board-corner"
+                    class="fd-timeline-board-corner"
+                    role="rowheader"
+                    aria-colindex="1"
+                  >
                     {summary.name}
                   </div>
                   {perColumn((column, index) => (
                     <div
                       data-ui="timeline-board-total"
+                      class="fd-timeline-board-total"
                       role="gridcell"
                       aria-colindex={String(index + 2)}
                       {...mark(column)}
@@ -733,7 +760,12 @@ export function createTimelineBoardView(
           </div>
           {loading ? (
             <div role="row" data-timeline-row="loading">
-              <div data-ui="timeline-board-corner" role="rowheader" aria-colspan={String(all.length + 1)}>
+              <div
+                data-ui="timeline-board-corner"
+                class="fd-timeline-board-corner"
+                role="rowheader"
+                aria-colspan={String(all.length + 1)}
+              >
                 {labels.loading}
               </div>
             </div>

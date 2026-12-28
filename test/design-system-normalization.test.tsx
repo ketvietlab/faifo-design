@@ -51,12 +51,12 @@ const render = (view: Parameters<typeof renderToString>[0]) =>
 
 test('both table implementations share contextual flattening without changing scrolling or row dividers', () => {
   const css = readFileSync('packages/faifo-design/src/layouts/layering/styles.css', 'utf8')
-  const rule = css.split('}').find((rule) => rule.includes('[data-ui="ft-scroll"]'))!
+  const rule = css.split('}').find((rule) => rule.includes('.fd-ft-scroll'))!
   assert.ok(rule, 'FaifoTable must participate in the shared table layering rule')
   for (const owner of ['surface', 'modal-sheet', 'dialog', 'popover-panel', 'record-page-aside']) {
-    assert.ok(rule.includes(`[data-ui="${owner}"]`), `missing containing level: ${owner}`)
+    assert.ok(rule.includes(`.fd-${owner}`), `missing containing level: ${owner}`)
   }
-  assert.ok(rule.includes('[data-ui="table-scroll"][data-pattern="data-table"]'))
+  assert.ok(rule.includes('.fd-table-scroll[data-pattern="data-table"]'))
   assert.match(rule, /border: 0;/)
   assert.match(rule, /border-radius: 0;/)
   assert.match(rule, /background: transparent;/)
@@ -84,7 +84,7 @@ test('typography separates visual role, semantic heading and numeric content', (
   )
   assert.match(
     render(<Text tone="muted">Legacy</Text>),
-    /<span data-ui="text" data-tone="muted">Legacy<\/span>/,
+    /<span data-ui="text" class="fd-text" data-tone="muted">Legacy<\/span>/,
   )
 })
 
@@ -169,7 +169,7 @@ test('specialized inputs preserve native semantics and precision without value c
   assert.match(money, /step="1"/)
   assert.match(money, /inputmode="decimal"/)
   assert.match(money, /data-align="end"/)
-  assert.match(money, /data-ui="field-affix">VND/)
+  assert.match(money, /data-ui="field-affix" class="fd-field-affix">VND/)
   assert.match(
     render(<TextArea id="notes" name="notes" label="Notes" rows={4} resize="none" />),
     /rows="4" data-resize="none"/,
@@ -228,9 +228,15 @@ test('status and tags separate information, live announcements and native comman
     render(<Badge label="Order" progress="partiallyComplete" progressLabel="Partially fulfilled" />),
     /Partially fulfilled/,
   )
-  assert.match(render(<Tag label="A" removeHref="/?remove=a" />), /<a data-ui="tag-remove" href=/)
+  assert.match(
+    render(<Tag label="A" removeHref="/?remove=a" />),
+    /<a data-ui="tag-remove" class="fd-tag-remove" href=/,
+  )
   const command = render(<Tag label="A" removeCommand={{ name: 'remove', value: 'a', form: 'order' }} />)
-  assert.match(command, /<button data-ui="tag-remove" type="submit" name="remove" value="a" form="order"/)
+  assert.match(
+    command,
+    /<button data-ui="tag-remove" class="fd-tag-remove" type="submit" name="remove" value="a" form="order"/,
+  )
   assert.match(command, /data-ui="icon"/)
   assert.doesNotMatch(render(<Tag label="A" href="/a" removeHref="/remove" disabled />), /href=/)
 })
@@ -238,15 +244,15 @@ test('status and tags separate information, live announcements and native comman
 test('identity and feedback reuse primitives with explicit announcement policy', () => {
   const avatar = render(<Avatar name="Nguyễn Minh Châu" src="/avatar.jpg" decorative={false} />)
   assert.match(avatar, /role="img" aria-label="Nguyễn Minh Châu"/)
-  assert.match(avatar, /data-ui="avatar-initials">MC/)
-  assert.match(avatar, /data-ui="avatar-image" src="\/avatar.jpg" alt=""/)
+  assert.match(avatar, /data-ui="avatar-initials" class="fd-avatar-initials">MC/)
+  assert.match(avatar, /data-ui="avatar-image" class="fd-avatar-image" src="\/avatar.jpg" alt=""/)
   const notice = render(<Notice title="Saved" message="Changes saved" tone="positive" announcement="off" />)
   assert.doesNotMatch(notice, /role="(?:status|alert)"/)
   assert.match(notice, /data-ui="icon"/)
   assert.match(notice, /data-ui="text"/)
   const loading = render(<LoadingState label="Loading" />)
   assert.equal([...loading.matchAll(/role="status"/g)].length, 1)
-  assert.match(loading, /data-ui="skeleton" aria-hidden="true"/)
+  assert.match(loading, /data-ui="skeleton" class="fd-skeleton" aria-hidden="true"/)
   assert.match(render(<Spinner label="Wait" />), /role="status"/)
   assert.equal(
     [...render(<Skeleton label="Loading" lines={Infinity} />).matchAll(/data-ui="skeleton-line"/g)].length,
@@ -273,14 +279,14 @@ test('layout exposes token roles and tooltip associates the actual focus target 
     />,
   )
   assert.match(tooltip, /<button[^>]*aria-describedby="hint"/)
-  assert.doesNotMatch(tooltip, /<span data-ui="tooltip-trigger" aria-describedby/)
+  assert.doesNotMatch(tooltip, /<span data-ui="tooltip-trigger" class="fd-tooltip-trigger" aria-describedby/)
 })
 
 test('a table scroll region is the boundary, so a wrapping Stack keeps its cells at their own width', () => {
   // The region contains its inline size: its table scrolls inside it instead of widening the page.
   for (const [file, selector] of [
-    ['interactions/faifo-table/styles.css', '[data-ui="ft-scroll"] {'],
-    ['patterns/data-table/styles.css', '[data-ui="table-scroll"][data-pattern="data-table"] {'],
+    ['interactions/faifo-table/styles.css', '.fd-ft-scroll {'],
+    ['patterns/data-table/styles.css', '.fd-table-scroll[data-pattern="data-table"] {'],
   ]) {
     const css = readFileSync(`packages/faifo-design/src/${file}`, 'utf8')
     const region = css.split('}').find((rule) => rule.includes(selector))
@@ -290,10 +296,10 @@ test('a table scroll region is the boundary, so a wrapping Stack keeps its cells
   }
   // Shrinking the Stack instead takes the min-content of a two-line cell, so its lines collapse and overlap.
   const layout = readFileSync('packages/faifo-design/src/layouts/layout/styles.css', 'utf8')
-  const stack = layout.split('}').find((rule) => rule.includes('[data-ui="stack"][data-pattern="stack"] {'))
+  const stack = layout.split('}').find((rule) => rule.includes('.fd-stack[data-pattern="stack"] {'))
   assert.ok(stack, 'the public Stack must own its layout')
   assert.doesNotMatch(stack, /grid-template-columns/)
-  assert.doesNotMatch(layout, /\[data-ui="stack"\]\[data-pattern="stack"\] > \*/)
+  assert.doesNotMatch(layout, /\.fd-stack\[data-pattern="stack"\] > \*/)
   const specimen = readFileSync('packages/faifo-design/src/catalogue/specimens.tsx', 'utf8')
   assert.ok(specimen.includes("id: 'stack-scroll-boundary'"))
 })
@@ -302,9 +308,9 @@ test('EmptyState preserves long search terms without widening or clipping a narr
   const value = 'W'.repeat(100)
   const markup = render(<EmptyState title={value} message={`No match for ${value}`} />)
   assert.ok(markup.includes(value), 'the reader must still see the complete search term')
-  assert.match(markup, /data-ui="empty" data-visual="empty" role="status"/)
+  assert.match(markup, /data-ui="empty" class="fd-empty" data-visual="empty" role="status"/)
   const css = readFileSync('packages/faifo-design/src/primitives/feedback/styles.css', 'utf8')
-  const rule = css.split('}').find((rule) => rule.includes('[data-ui="empty"][data-visual] {'))!
+  const rule = css.split('}').find((rule) => rule.includes('.fd-empty[data-visual] {'))!
   assert.match(rule, /grid-template-columns: minmax\(0, 1fr\);/)
   assert.match(rule, /overflow-wrap: anywhere;/)
   assert.doesNotMatch(rule, /overflow:\s*(hidden|clip)/)
@@ -321,9 +327,7 @@ test('stacked data tables override desktop fixed row height at the owning select
     .replace(/\s+/g, ' ')
     .split('}')
     .find((rule) =>
-      rule.includes(
-        '[data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"] [data-ui="row"] {',
-      ),
+      rule.includes('.fd-table-scroll[data-pattern="data-table"][data-responsive="stack"] .fd-row {'),
     )
   assert.ok(row, 'mobile selector must outrank the desktop data-table row selector')
   assert.match(row, /height: auto;/)
@@ -335,7 +339,7 @@ test('a stacked data table gives a progress bar the whole row, as it does a fiel
   const full = css
     .replace(/\s+/g, ' ')
     .split('}')
-    .find((rule) => rule.includes('[role="combobox"], [data-ui="progress"] ) {'))
+    .find((rule) => rule.includes('[role="combobox"], .fd-progress ) {'))
   // A bar has no width of its own: in a flex cell it shrank to the width of the percent beside it.
   assert.ok(full, 'the full-row rule must name progress bars beside editable values')
   assert.match(full, /display: grid;/)
@@ -360,7 +364,7 @@ test('a mobile location shell reserves no grid height for its closed navigation'
   assert.doesNotMatch(html, /data-has-topbar="true"/)
   assert.match(
     html,
-    /<aside data-ui="app-sidebar">Navigation<\/aside><main data-ui="app-main">LocationContent/,
+    /<aside data-ui="app-sidebar" class="fd-app-sidebar">Navigation<\/aside><main data-ui="app-main" class="fd-app-main">LocationContent/,
   )
   const css = readFileSync('packages/faifo-design/src/layouts/shell/styles.css', 'utf8')
   // A zero-height sidebar still occupies an implicit auto grid row. Its track
@@ -368,6 +372,6 @@ test('a mobile location shell reserves no grid height for its closed navigation'
   // An explicit legacy topbar keeps its own two-row layout.
   assert.match(
     css,
-    /@media \(width < 48rem\) \{\s*:where\(\[data-faifo-design\]\)\s*\[data-ui="app-shell"\]\[data-has-location="true"\]:not\(\[data-has-topbar="true"\]\)\s*\{(?:\s|\/\*[\s\S]*?\*\/)*grid-template-rows: 0 minmax\(0, 1fr\);/,
+    /@media \(width < 48rem\) \{\s*:where\(\[data-faifo-design\]\)\s*\.fd-app-shell\[data-has-location="true"\]:not\(\[data-has-topbar="true"\]\)\s*\{(?:\s|\/\*[\s\S]*?\*\/)*grid-template-rows: 0 minmax\(0, 1fr\);/,
   )
 })

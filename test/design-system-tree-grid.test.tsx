@@ -36,7 +36,7 @@ test('TreeGrid rowHref makes the whole row one link in the hierarchy cell, witho
   const linked = renderToString(<TreeGrid {...props} rowHref={(r) => `/c/${r.id}`} />)
   assert.match(
     linked,
-    /<th scope="row"[^>]*data-linked="true"[^>]*>(?:<!--[^>]*-->)*<a data-ui="tree-grid-link" href="\/c\/b">/,
+    /<th scope="row"[^>]*data-linked="true"[^>]*>(?:<!--[^>]*-->)*<a data-ui="tree-grid-link" class="fd-tree-grid-link" href="\/c\/b">/,
   )
   assert.equal((linked.match(/data-ui="tree-grid-link"/g) || []).length, 2)
   assert.equal((linked.match(/<td>/g) || []).length, 2, 'metadata cells stay plain')

@@ -377,16 +377,18 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
 
   const root = make('div', {
     'data-ui': 'faifo-grid',
+    class: 'fd-faifo-grid',
     'data-density': options.density ?? 'default',
     'data-editable': editableGrid ? 'true' : 'false',
   })
   const instructions = make(
     'div',
-    { 'data-ui': 'visually-hidden', id: `${prefix}-help` },
+    { 'data-ui': 'visually-hidden', class: 'fd-visually-hidden', id: `${prefix}-help` },
     labels.instructions,
   )
   const viewport = make('div', {
     'data-ui': 'fg-viewport',
+    class: 'fd-fg-viewport',
     role: 'grid',
     'aria-label': options.label,
     'aria-describedby': instructions.id,
@@ -398,36 +400,58 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
     viewport.style.height = options.height
     root.dataset.fixedHeight = 'true'
   }
-  const header = make('div', { 'data-ui': 'fg-header', role: 'rowgroup' })
+  const header = make('div', { 'data-ui': 'fg-header', class: 'fd-fg-header', role: 'rowgroup' })
   const headerRow = make('div', {
     'data-ui': 'fg-row',
+    class: 'fd-fg-row',
     role: 'row',
     'aria-rowindex': '1',
     'data-kind': 'header',
   })
   header.append(headerRow)
-  const body = make('div', { 'data-ui': 'fg-body', role: 'rowgroup' })
-  const topSpacer = make('div', { 'data-ui': 'fg-spacer', 'aria-hidden': 'true' })
-  const bottomSpacer = make('div', { 'data-ui': 'fg-spacer', 'aria-hidden': 'true' })
-  const emptyRow = make('div', { 'data-ui': 'fg-empty', role: 'row' })
+  const body = make('div', { 'data-ui': 'fg-body', class: 'fd-fg-body', role: 'rowgroup' })
+  const topSpacer = make('div', { 'data-ui': 'fg-spacer', class: 'fd-fg-spacer', 'aria-hidden': 'true' })
+  const bottomSpacer = make('div', { 'data-ui': 'fg-spacer', class: 'fd-fg-spacer', 'aria-hidden': 'true' })
+  const emptyRow = make('div', { 'data-ui': 'fg-empty', class: 'fd-fg-empty', role: 'row' })
   const emptyCell = make('div', { role: 'gridcell', 'aria-colspan': String(columns.length) }, labels.empty)
   emptyRow.append(emptyCell)
-  const dropLine = make('div', { 'data-ui': 'fg-drop', 'aria-hidden': 'true', hidden: '' })
+  const dropLine = make('div', {
+    'data-ui': 'fg-drop',
+    class: 'fd-fg-drop',
+    'aria-hidden': 'true',
+    hidden: '',
+  })
   body.append(topSpacer, bottomSpacer, dropLine)
-  const footer = make('div', { 'data-ui': 'fg-footer', role: 'rowgroup' })
-  const footerRow = make('div', { 'data-ui': 'fg-row', role: 'row', 'data-kind': 'footer' })
+  const footer = make('div', { 'data-ui': 'fg-footer', class: 'fd-fg-footer', role: 'rowgroup' })
+  const footerRow = make('div', {
+    'data-ui': 'fg-row',
+    class: 'fd-fg-row',
+    role: 'row',
+    'data-kind': 'footer',
+  })
   footer.append(footerRow)
   viewport.append(header, body)
   if (hasFooter) viewport.append(footer)
-  const message = make('div', { 'data-ui': 'fg-message', id: `${prefix}-message`, hidden: '' })
-  const tools = make('div', { 'data-ui': 'fg-tools' })
-  const status = make('div', { 'data-ui': 'fg-status' })
-  const live = make('div', { 'data-ui': 'visually-hidden', role: 'status', 'aria-live': 'polite' })
+  const message = make('div', {
+    'data-ui': 'fg-message',
+    class: 'fd-fg-message',
+    id: `${prefix}-message`,
+    hidden: '',
+  })
+  const tools = make('div', { 'data-ui': 'fg-tools', class: 'fd-fg-tools' })
+  const status = make('div', { 'data-ui': 'fg-status', class: 'fd-fg-status' })
+  const live = make('div', {
+    'data-ui': 'visually-hidden',
+    class: 'fd-visually-hidden',
+    role: 'status',
+    'aria-live': 'polite',
+  })
   // A text field kept out of sight rather than a hidden input: forms that look for unsaved edits skip
   // hidden inputs, and the grid's changes are the reader's. Its default value is "no changes".
   const hidden = options.name
     ? make('input', {
         'data-ui': 'fg-value',
+        class: 'fd-fg-value',
         type: 'text',
         hidden: '',
         tabindex: '-1',
@@ -521,10 +545,12 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
   // ---- Header and footer -----------------------------------------------------------------------
 
   const headerCells: HTMLElement[] = []
-  if (reorderable) headerRow.append(make('div', { 'data-ui': 'fg-handle', 'aria-hidden': 'true' }))
+  if (reorderable)
+    headerRow.append(make('div', { 'data-ui': 'fg-handle', class: 'fd-fg-handle', 'aria-hidden': 'true' }))
   columns.forEach((column, col) => {
     const cell = make('div', {
       'data-ui': 'fg-header-cell',
+      class: 'fd-fg-header-cell',
       role: 'columnheader',
       'aria-colindex': String(col + 1),
       'data-kg-key': column.key,
@@ -533,20 +559,23 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
       tabindex: '-1',
       title: column.hint,
     })
-    cell.append(make('span', { 'data-ui': 'fg-header-label' }, column.label))
+    cell.append(make('span', { 'data-ui': 'fg-header-label', class: 'fd-fg-header-label' }, column.label))
     if (column.sortable) {
-      const sort = make('span', { 'data-ui': 'fg-sort', 'aria-hidden': 'true' })
+      const sort = make('span', { 'data-ui': 'fg-sort', class: 'fd-fg-sort', 'aria-hidden': 'true' })
       cell.append(sort)
     }
-    if (column.resizable) cell.append(make('span', { 'data-ui': 'fg-resize', 'aria-hidden': 'true' }))
+    if (column.resizable)
+      cell.append(make('span', { 'data-ui': 'fg-resize', class: 'fd-fg-resize', 'aria-hidden': 'true' }))
     headerCells.push(cell)
     headerRow.append(cell)
   })
   const footerCells: HTMLElement[] = []
-  if (reorderable) footerRow.append(make('div', { 'data-ui': 'fg-handle', 'aria-hidden': 'true' }))
+  if (reorderable)
+    footerRow.append(make('div', { 'data-ui': 'fg-handle', class: 'fd-fg-handle', 'aria-hidden': 'true' }))
   columns.forEach((column, col) => {
     const cell = make('div', {
       'data-ui': 'fg-cell',
+      class: 'fd-fg-cell',
       role: 'gridcell',
       'aria-colindex': String(col + 1),
       'data-kg-key': column.key,
@@ -562,8 +591,13 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
   const measure = (): void => {
     root.style.setProperty('--kg-viewport-width', `${viewport.clientWidth}px`)
     root.style.setProperty('--kg-pin-start', `${reorderable ? handleWidth : 0}px`)
-    const probe = make('div', { 'data-ui': 'fg-row', 'data-kind': 'probe', 'aria-hidden': 'true' })
-    probe.append(make('div', { 'data-ui': 'fg-cell' }, 'M'))
+    const probe = make('div', {
+      'data-ui': 'fg-row',
+      class: 'fd-fg-row',
+      'data-kind': 'probe',
+      'aria-hidden': 'true',
+    })
+    probe.append(make('div', { 'data-ui': 'fg-cell', class: 'fd-fg-cell' }, 'M'))
     body.append(probe)
     rowHeight = probe.getBoundingClientRect().height || rowHeight
     probe.remove()
@@ -643,9 +677,14 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
   const handleIcon = iconMarkup(iconGripVertical)
 
   const makeRow = (entry: GridEntry<Row>): RowView => {
-    const el = make('div', { 'data-ui': 'fg-row', role: 'row' })
+    const el = make('div', { 'data-ui': 'fg-row', class: 'fd-fg-row', role: 'row' })
     if (reorderable) {
-      const handle = make('div', { 'data-ui': 'fg-handle', 'aria-hidden': 'true', title: labels.dragHandle })
+      const handle = make('div', {
+        'data-ui': 'fg-handle',
+        class: 'fd-fg-handle',
+        'aria-hidden': 'true',
+        title: labels.dragHandle,
+      })
       handle.innerHTML = handleIcon
       el.append(handle)
     }
@@ -654,6 +693,7 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
     if (full) {
       const cell = make('div', {
         'data-ui': 'fg-cell',
+        class: 'fd-fg-cell',
         role: 'gridcell',
         'aria-colindex': '1',
         'aria-colspan': String(columns.length),
@@ -661,13 +701,14 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
         'data-kg-key': full.key,
         tabindex: '-1',
       })
-      cell.append(make('span', { 'data-ui': 'fg-cell-value' }))
+      cell.append(make('span', { 'data-ui': 'fg-cell-value', class: 'fd-fg-cell-value' }))
       el.append(cell)
       for (let col = 0; col < columns.length; col += 1) cells.push(cell)
     } else
       columns.forEach((column, col) => {
         const cell = make('div', {
           'data-ui': 'fg-cell',
+          class: 'fd-fg-cell',
           role: 'gridcell',
           'aria-colindex': String(col + 1),
           'data-kg-key': column.key,
@@ -676,8 +717,10 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
           tabindex: '-1',
         })
         if (column.type === 'checkbox')
-          cell.append(make('input', { 'data-ui': 'fg-check', type: 'checkbox', tabindex: '-1' }))
-        else cell.append(make('span', { 'data-ui': 'fg-cell-value' }))
+          cell.append(
+            make('input', { 'data-ui': 'fg-check', class: 'fd-fg-check', type: 'checkbox', tabindex: '-1' }),
+          )
+        else cell.append(make('span', { 'data-ui': 'fg-cell-value', class: 'fd-fg-cell-value' }))
         pinCell(cell, column.key)
         cells.push(cell)
         el.append(cell)
@@ -733,7 +776,7 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
     let flag = cell.querySelector<HTMLElement>('[data-ui="fg-flag"]')
     if (issue) {
       if (!flag) {
-        flag = make('span', { 'data-ui': 'fg-flag', 'aria-hidden': 'true' })
+        flag = make('span', { 'data-ui': 'fg-flag', class: 'fd-fg-flag', 'aria-hidden': 'true' })
         cell.append(flag)
       }
       if (flag.dataset.tone !== issue.tone) {
@@ -855,12 +898,17 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
     }
     message.hidden = false
     message.dataset.tone = tone ?? 'danger'
-    const icon = make('span', { 'data-ui': 'fg-flag', 'data-tone': tone ?? 'danger', 'aria-hidden': 'true' })
+    const icon = make('span', {
+      'data-ui': 'fg-flag',
+      class: 'fd-fg-flag',
+      'data-tone': tone ?? 'danger',
+      'aria-hidden': 'true',
+    })
     icon.innerHTML = flagIcon[tone === 'warning' ? 'warning' : 'danger']
     const words = make('span', {}, text)
     message.replaceChildren(icon, words)
     if (issue?.tone === 'warning' && !editorError) {
-      const actions = make('span', { 'data-ui': 'fg-message-actions' })
+      const actions = make('span', { 'data-ui': 'fg-message-actions', class: 'fd-fg-message-actions' })
       actions.innerHTML =
         markup(Button({ label: labels.keepMine, variant: 'tertiary', name: 'fg-resolve', value: 'mine' })) +
         markup(
@@ -1353,6 +1401,7 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
     const original = editText(value, column.spec)
     const input = make('input', {
       'data-ui': 'fg-editor',
+      class: 'fd-fg-editor',
       type: column.type === 'date' ? 'date' : 'text',
       'aria-label': column.label,
       autocomplete: 'off',
@@ -1445,11 +1494,17 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
     original: string,
   ): ChoiceList => {
     const listId = `${prefix}-options`
-    const popup = make('div', { 'data-ui': 'fg-popup' })
+    const popup = make('div', { 'data-ui': 'fg-popup', class: 'fd-fg-popup' })
     if (supportsPopover) popup.setAttribute('popover', 'manual')
-    const note = make('div', { 'data-ui': 'fg-options-status', role: 'status', hidden: '' })
+    const note = make('div', {
+      'data-ui': 'fg-options-status',
+      class: 'fd-fg-options-status',
+      role: 'status',
+      hidden: '',
+    })
     const list = make('div', {
       'data-ui': 'fg-options',
+      class: 'fd-fg-options',
       role: 'listbox',
       id: listId,
       'aria-label': column.label,
@@ -1473,14 +1528,23 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
         ...results.map((option, at) => {
           const item = make('div', {
             'data-ui': 'fg-option',
+            class: 'fd-fg-option',
             role: 'option',
             id: `${listId}-${at}`,
             'aria-selected': at === highlighted ? 'true' : 'false',
             'data-current': !isBlank(currentValue) && option.value === String(currentValue) ? 'true' : null,
           })
-          item.append(make('span', { 'data-ui': 'fg-option-label' }, option.label))
+          item.append(
+            make('span', { 'data-ui': 'fg-option-label', class: 'fd-fg-option-label' }, option.label),
+          )
           if (option.description)
-            item.append(make('span', { 'data-ui': 'fg-option-description' }, option.description))
+            item.append(
+              make(
+                'span',
+                { 'data-ui': 'fg-option-description', class: 'fd-fg-option-description' },
+                option.description,
+              ),
+            )
           return item
         }),
       )

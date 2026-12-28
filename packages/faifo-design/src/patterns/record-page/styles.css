@@ -2,7 +2,7 @@
   /* RecordPage is the canonical public record surface. FormPage keeps this same
      rhythm as a compatibility adapter, but the hooks must remain distinct so
      application audits can tell new record screens from legacy form screens. */
-  :where([data-faifo-design]) [data-ui="record-page"] {
+  :where([data-faifo-design]) .fd-record-page {
     display: grid;
     min-width: 0;
     background: var(--faifo-page-content-bg);
@@ -10,14 +10,12 @@
     container: record-page / inline-size;
   }
 
-  :where([data-faifo-design]) [data-ui="record-page"][data-variant="operational"] {
+  :where([data-faifo-design]) .fd-record-page[data-variant="operational"] {
     gap: 0;
     padding: 0 0 var(--faifo-space-10);
   }
 
-  :where([data-faifo-design])
-    [data-ui="record-page"][data-variant="operational"]
-    [data-ui="record-page-context"] {
+  :where([data-faifo-design]) .fd-record-page[data-variant="operational"] .fd-record-page-context {
     display: flex;
     min-width: 0;
     min-height: var(--faifo-table-header-height);
@@ -27,7 +25,7 @@
     background: var(--faifo-page-chrome-bg);
   }
 
-  :where([data-faifo-design]) [data-ui="record-page-header"] {
+  :where([data-faifo-design]) .fd-record-page-header {
     display: grid;
     min-width: 0;
     gap: var(--faifo-space-2);
@@ -35,13 +33,11 @@
     border-bottom: 1px solid var(--faifo-panel-divider);
   }
 
-  :where([data-faifo-design])
-    [data-ui="record-page"][data-variant="operational"]
-    [data-ui="record-page-header"] {
+  :where([data-faifo-design]) .fd-record-page[data-variant="operational"] .fd-record-page-header {
     background: var(--faifo-page-chrome-bg);
   }
 
-  :where([data-faifo-design]) [data-ui="record-page-title-row"] {
+  :where([data-faifo-design]) .fd-record-page-title-row {
     display: grid;
     min-width: 0;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -49,13 +45,13 @@
     gap: var(--faifo-space-4);
   }
 
-  :where([data-faifo-design]) [data-ui="record-page-heading"] {
+  :where([data-faifo-design]) .fd-record-page-heading {
     display: grid;
     min-width: 0;
     gap: var(--faifo-space-1);
   }
 
-  :where([data-faifo-design]) [data-ui="record-page-title"] {
+  :where([data-faifo-design]) .fd-record-page-title {
     margin: 0;
     overflow-wrap: anywhere;
     color: var(--faifo-text-main);
@@ -65,13 +61,13 @@
     line-height: var(--faifo-page-title-line);
   }
 
-  :where([data-faifo-design]) [data-ui="record-page-status"] {
+  :where([data-faifo-design]) .fd-record-page-status {
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
   }
 
-  :where([data-faifo-design]) [data-ui="record-page-subline"] {
+  :where([data-faifo-design]) .fd-record-page-subline {
     display: flex;
     min-width: 0;
     flex-wrap: wrap;
@@ -79,7 +75,7 @@
     gap: var(--faifo-space-2);
   }
 
-  :where([data-faifo-design]) [data-ui="record-page-actions"] {
+  :where([data-faifo-design]) .fd-record-page-actions {
     display: flex;
     min-width: 0;
     flex-wrap: wrap;
@@ -90,63 +86,59 @@
 
   /* Room for one row of commands, kept with or without any in it: beside the title it holds the title's
      row, and on a narrow page the row of its own. */
-  :where([data-faifo-design])
-    [data-ui="record-page"][data-action-size="default"]
-    [data-ui="record-page-actions"] {
+  :where([data-faifo-design]) .fd-record-page[data-action-size="default"] .fd-record-page-actions {
     min-block-size: var(--faifo-control-height);
   }
 
-  :where([data-faifo-design])
-    [data-ui="record-page"][data-action-size="large"]
-    [data-ui="record-page-actions"] {
+  :where([data-faifo-design]) .fd-record-page[data-action-size="large"] .fd-record-page-actions {
     min-block-size: var(--faifo-control-height-large);
   }
 
-  :where([data-faifo-design]) [data-ui="record-page-meta"],
-  :where([data-faifo-design]) [data-ui="record-page-path"] {
+  :where([data-faifo-design]) .fd-record-page-meta,
+  :where([data-faifo-design]) .fd-record-page-path {
     min-width: 0;
   }
 
   /* A held row is as tall as what will fill it: a line of the title, a badge, a control, a line of
      facts, a stage path. The line inside is centred in it. */
-  :where([data-faifo-design]) [data-ui="record-page-placeholder"] {
+  :where([data-faifo-design]) .fd-record-page-placeholder {
     display: grid;
     align-content: center;
     inline-size: min(100%, 14rem);
     block-size: var(--faifo-line-sm);
   }
 
-  :where([data-faifo-design]) [data-ui="record-page-placeholder"][data-slot="title"] {
+  :where([data-faifo-design]) .fd-record-page-placeholder[data-slot="title"] {
     block-size: 1lh;
   }
 
-  :where([data-faifo-design]) [data-ui="record-page-placeholder"][data-slot="status"] {
+  :where([data-faifo-design]) .fd-record-page-placeholder[data-slot="status"] {
     inline-size: 6rem;
     /* The least height of a Badge. */
     block-size: 1.4rem;
   }
 
-  :where([data-faifo-design]) [data-ui="record-page-placeholder"][data-slot="actions"] {
+  :where([data-faifo-design]) .fd-record-page-placeholder[data-slot="actions"] {
     inline-size: 8rem;
     block-size: var(--faifo-control-height);
   }
 
-  :where([data-faifo-design]) [data-ui="record-page-placeholder"][data-slot="path"] {
+  :where([data-faifo-design]) .fd-record-page-placeholder[data-slot="path"] {
     inline-size: 100%;
     block-size: var(--faifo-control-height-md);
   }
 
-  :where([data-faifo-design]) [data-ui="record-page-controller"] {
+  :where([data-faifo-design]) .fd-record-page-controller {
     min-width: 0;
     padding-inline: var(--faifo-page-padding-x);
     background: var(--faifo-page-bg);
   }
 
-  :where([data-faifo-design]) [data-ui="record-page-controller"]:empty {
+  :where([data-faifo-design]) .fd-record-page-controller:empty {
     display: none;
   }
 
-  :where([data-faifo-design]) [data-ui="record-page-navigation"] {
+  :where([data-faifo-design]) .fd-record-page-navigation {
     min-width: 0;
     padding-inline: var(--faifo-page-padding-x);
     border-bottom: 1px solid var(--faifo-panel-divider);
@@ -155,7 +147,7 @@
 
   /* With a rail, the record column keeps the wide measure and the rail sits outside it at a
      fixed width: the page grows by the rail instead of squeezing the record. */
-  :where([data-faifo-design]) [data-ui="record-page-layout"] {
+  :where([data-faifo-design]) .fd-record-page-layout {
     display: grid;
     min-width: 0;
     grid-template-columns: minmax(0, calc(68.75rem + var(--faifo-page-padding-x) * 2)) var(
@@ -164,17 +156,17 @@
     align-items: start;
   }
 
-  :where([data-faifo-design]) [data-ui="record-page"][data-has-aside="false"] [data-ui="record-page-layout"] {
+  :where([data-faifo-design]) .fd-record-page[data-has-aside="false"] .fd-record-page-layout {
     grid-template-columns: minmax(0, 56rem);
   }
 
   :where([data-faifo-design])
-    [data-ui="record-page"][data-has-aside="false"][data-width="wide"]
-    [data-ui="record-page-layout"] {
+    .fd-record-page[data-has-aside="false"][data-width="wide"]
+    .fd-record-page-layout {
     grid-template-columns: minmax(0, calc(68.75rem + var(--faifo-page-padding-x) * 2));
   }
 
-  :where([data-faifo-design]) [data-ui="record-page-body"] {
+  :where([data-faifo-design]) .fd-record-page-body {
     display: grid;
     min-width: 0;
     gap: var(--faifo-gap-section);
@@ -182,7 +174,7 @@
     background: var(--faifo-page-content-bg);
   }
 
-  :where([data-faifo-design]) [data-ui="record-page-aside"] {
+  :where([data-faifo-design]) .fd-record-page-aside {
     position: sticky;
     top: 0;
     display: grid;
@@ -196,28 +188,24 @@
   }
 
   /* A leading rail comes first in the document; a wide page still draws it in the rail column. */
-  :where([data-faifo-design])
-    [data-ui="record-page"][data-aside-stacked="before"]
-    [data-ui="record-page-body"] {
+  :where([data-faifo-design]) .fd-record-page[data-aside-stacked="before"] .fd-record-page-body {
     grid-row: 1;
     grid-column: 1;
   }
 
-  :where([data-faifo-design])
-    [data-ui="record-page"][data-aside-stacked="before"]
-    [data-ui="record-page-aside"] {
+  :where([data-faifo-design]) .fd-record-page[data-aside-stacked="before"] .fd-record-page-aside {
     grid-row: 1;
     grid-column: 2;
   }
 
   /* Stack the rail once the record column would fall below 40rem beside it. */
   @container record-page (max-width: 61.25rem) {
-    :where([data-faifo-design]) [data-ui="record-page-layout"] {
+    :where([data-faifo-design]) .fd-record-page-layout {
       grid-template-columns: minmax(0, 1fr);
       row-gap: var(--faifo-space-5);
     }
 
-    :where([data-faifo-design]) [data-ui="record-page-aside"] {
+    :where([data-faifo-design]) .fd-record-page-aside {
       position: static;
       max-height: none;
       padding-top: var(--faifo-space-5);
@@ -228,25 +216,17 @@
 
     /* A leading rail sits between the header and the record, closed by one hairline; the
        record's own inset is the gap after it. */
-    :where([data-faifo-design])
-      [data-ui="record-page"][data-aside-stacked="before"]
-      [data-ui="record-page-layout"] {
+    :where([data-faifo-design]) .fd-record-page[data-aside-stacked="before"] .fd-record-page-layout {
       row-gap: 0;
     }
 
-    :where([data-faifo-design])
-      [data-ui="record-page"][data-aside-stacked="before"]
-      [data-ui="record-page-body"],
-    :where([data-faifo-design])
-      [data-ui="record-page"][data-aside-stacked="before"]
-      [data-ui="record-page-aside"] {
+    :where([data-faifo-design]) .fd-record-page[data-aside-stacked="before"] .fd-record-page-body,
+    :where([data-faifo-design]) .fd-record-page[data-aside-stacked="before"] .fd-record-page-aside {
       grid-row: auto;
       grid-column: auto;
     }
 
-    :where([data-faifo-design])
-      [data-ui="record-page"][data-aside-stacked="before"]
-      [data-ui="record-page-aside"] {
+    :where([data-faifo-design]) .fd-record-page[data-aside-stacked="before"] .fd-record-page-aside {
       padding-bottom: var(--faifo-space-5);
       border-top: 0;
       border-bottom: 1px solid var(--faifo-panel-divider);
@@ -254,7 +234,7 @@
 
     /* A stacked rail has the page's width: its cards sit side by side in as many 16rem columns as
        fit, instead of one narrow column beside an empty row. A phone keeps one column. */
-    :where([data-faifo-design]) [data-ui="record-page-aside"] > [data-ui="stack"][data-pattern="stack"] {
+    :where([data-faifo-design]) .fd-record-page-aside > .fd-stack[data-pattern="stack"] {
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
       align-items: start;
       column-gap: var(--faifo-space-8);
@@ -271,23 +251,21 @@
      doubled and tripled attributes keep the weight of the `:is(…, :has(…))` condition these rules
      replace, so they win over the same rules as before. */
   :where([data-faifo-design])
-  [data-ui="record-page"][data-has-aside="true"]:has(
-    [data-ui="record-page-body"] [data-ui="faifo-grid-island"]
-  ) {
+  .fd-record-page[data-has-aside="true"]:has(.fd-record-page-body .fd-faifo-grid-island) {
     --faifo-record-page-measure: wide;
   }
 
   @container record-page (max-width: 91.5rem) {
     :where([data-faifo-design])
-      [data-ui="record-page"][data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"]
-      [data-ui="record-page-layout"] {
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"]
+      .fd-record-page-layout {
       grid-template-columns: minmax(0, calc(68.75rem + var(--faifo-page-padding-x) * 2));
       row-gap: var(--faifo-space-5);
     }
 
     :where([data-faifo-design])
-      [data-ui="record-page"][data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"]
-      [data-ui="record-page-aside"] {
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"]
+      .fd-record-page-aside {
       position: static;
       max-height: none;
       padding-top: var(--faifo-space-5);
@@ -297,33 +275,33 @@
     }
 
     :where([data-faifo-design])
-      [data-ui="record-page"][data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"][data-aside-stacked="before"]
-      [data-ui="record-page-layout"] {
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"][data-aside-stacked="before"]
+      .fd-record-page-layout {
       row-gap: 0;
     }
 
     :where([data-faifo-design])
-      [data-ui="record-page"][data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"][data-aside-stacked="before"]
-      [data-ui="record-page-body"],
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"][data-aside-stacked="before"]
+      .fd-record-page-body,
     :where([data-faifo-design])
-      [data-ui="record-page"][data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"][data-aside-stacked="before"]
-      [data-ui="record-page-aside"] {
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"][data-aside-stacked="before"]
+      .fd-record-page-aside {
       grid-row: auto;
       grid-column: auto;
     }
 
     :where([data-faifo-design])
-      [data-ui="record-page"][data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"][data-aside-stacked="before"]
-      [data-ui="record-page-aside"] {
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"][data-aside-stacked="before"]
+      .fd-record-page-aside {
       padding-bottom: var(--faifo-space-5);
       border-top: 0;
       border-bottom: 1px solid var(--faifo-panel-divider);
     }
 
     :where([data-faifo-design])
-      [data-ui="record-page"][data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"]
-      [data-ui="record-page-aside"]
-      > [data-ui="stack"][data-pattern="stack"] {
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"]
+      .fd-record-page-aside
+      > .fd-stack[data-pattern="stack"] {
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
       align-items: start;
       column-gap: var(--faifo-space-8);
@@ -332,15 +310,15 @@
 
   @container record-page (max-width: 91.5rem) and style(--faifo-record-page-measure: wide) {
     :where([data-faifo-design])
-      [data-ui="record-page"][data-has-aside="true"][data-has-aside="true"][data-has-aside="true"]
-      [data-ui="record-page-layout"] {
+      .fd-record-page[data-has-aside="true"][data-has-aside="true"][data-has-aside="true"]
+      .fd-record-page-layout {
       grid-template-columns: minmax(0, calc(68.75rem + var(--faifo-page-padding-x) * 2));
       row-gap: var(--faifo-space-5);
     }
 
     :where([data-faifo-design])
-      [data-ui="record-page"][data-has-aside="true"][data-has-aside="true"][data-has-aside="true"]
-      [data-ui="record-page-aside"] {
+      .fd-record-page[data-has-aside="true"][data-has-aside="true"][data-has-aside="true"]
+      .fd-record-page-aside {
       position: static;
       max-height: none;
       padding-top: var(--faifo-space-5);
@@ -350,33 +328,33 @@
     }
 
     :where([data-faifo-design])
-      [data-ui="record-page"][data-has-aside="true"][data-has-aside="true"][data-has-aside="true"][data-aside-stacked="before"]
-      [data-ui="record-page-layout"] {
+      .fd-record-page[data-has-aside="true"][data-has-aside="true"][data-has-aside="true"][data-aside-stacked="before"]
+      .fd-record-page-layout {
       row-gap: 0;
     }
 
     :where([data-faifo-design])
-      [data-ui="record-page"][data-has-aside="true"][data-has-aside="true"][data-has-aside="true"][data-aside-stacked="before"]
-      [data-ui="record-page-body"],
+      .fd-record-page[data-has-aside="true"][data-has-aside="true"][data-has-aside="true"][data-aside-stacked="before"]
+      .fd-record-page-body,
     :where([data-faifo-design])
-      [data-ui="record-page"][data-has-aside="true"][data-has-aside="true"][data-has-aside="true"][data-aside-stacked="before"]
-      [data-ui="record-page-aside"] {
+      .fd-record-page[data-has-aside="true"][data-has-aside="true"][data-has-aside="true"][data-aside-stacked="before"]
+      .fd-record-page-aside {
       grid-row: auto;
       grid-column: auto;
     }
 
     :where([data-faifo-design])
-      [data-ui="record-page"][data-has-aside="true"][data-has-aside="true"][data-has-aside="true"][data-aside-stacked="before"]
-      [data-ui="record-page-aside"] {
+      .fd-record-page[data-has-aside="true"][data-has-aside="true"][data-has-aside="true"][data-aside-stacked="before"]
+      .fd-record-page-aside {
       padding-bottom: var(--faifo-space-5);
       border-top: 0;
       border-bottom: 1px solid var(--faifo-panel-divider);
     }
 
     :where([data-faifo-design])
-      [data-ui="record-page"][data-has-aside="true"][data-has-aside="true"][data-has-aside="true"]
-      [data-ui="record-page-aside"]
-      > [data-ui="stack"][data-pattern="stack"] {
+      .fd-record-page[data-has-aside="true"][data-has-aside="true"][data-has-aside="true"]
+      .fd-record-page-aside
+      > .fd-stack[data-pattern="stack"] {
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
       align-items: start;
       column-gap: var(--faifo-space-8);
@@ -390,55 +368,51 @@
      that the same elements also carry. */
   @container record-page (max-width: 47.9375rem) {
     :where([data-faifo-design])
-      [data-ui="record-page-header"]
-      :is([data-ui="record-page-heading"], [data-ui="record-page-title-row"]) {
+      .fd-record-page-header
+      :is(.fd-record-page-heading, .fd-record-page-title-row) {
       display: contents;
     }
 
-    :where([data-faifo-design]) [data-ui="record-page-header"] [data-ui="record-page-actions"] {
+    :where([data-faifo-design]) .fd-record-page-header .fd-record-page-actions {
       order: 1;
       justify-content: flex-start;
       margin-top: var(--faifo-space-1);
     }
 
-    :where([data-faifo-design]) [data-ui="record-page"][data-title-lines="2"] [data-ui="record-page-title"] {
+    :where([data-faifo-design]) .fd-record-page[data-title-lines="2"] .fd-record-page-title {
       min-block-size: 2lh;
     }
   }
 
   @media (max-width: 42rem) {
-    :where([data-faifo-design]) [data-ui="record-page"][data-variant="operational"] {
+    :where([data-faifo-design]) .fd-record-page[data-variant="operational"] {
       padding-bottom: var(--faifo-space-8);
     }
 
-    :where([data-faifo-design])
-      [data-ui="record-page"][data-variant="operational"]
-      [data-ui="record-page-context"] {
+    :where([data-faifo-design]) .fd-record-page[data-variant="operational"] .fd-record-page-context {
       min-height: 2.75rem;
       padding-inline: var(--faifo-page-padding-x);
     }
 
-    :where([data-faifo-design]) [data-ui="record-page-header"] {
+    :where([data-faifo-design]) .fd-record-page-header {
       padding: var(--faifo-space-4) var(--faifo-page-padding-x) var(--faifo-space-3);
     }
 
-    :where([data-faifo-design])
-      [data-ui="record-page-actions"]
-      > :is([data-ui="action-group"], [data-ui="form-cluster"]) {
+    :where([data-faifo-design]) .fd-record-page-actions > :is(.fd-action-group, .fd-form-cluster) {
       width: 100%;
     }
 
-    :where([data-faifo-design]) [data-ui="record-page-meta"] {
+    :where([data-faifo-design]) .fd-record-page-meta {
       padding-left: 0;
     }
 
-    :where([data-faifo-design]) [data-ui="record-page-navigation"] {
+    :where([data-faifo-design]) .fd-record-page-navigation {
       padding-inline: var(--faifo-page-padding-x);
     }
 
-    :where([data-faifo-design]) [data-ui="record-page-body"],
-    :where([data-faifo-design]) [data-ui="record-page-aside"],
-    :where([data-faifo-design]) [data-ui="record-page-controller"] {
+    :where([data-faifo-design]) .fd-record-page-body,
+    :where([data-faifo-design]) .fd-record-page-aside,
+    :where([data-faifo-design]) .fd-record-page-controller {
       padding-inline: var(--faifo-page-padding-x);
     }
   }

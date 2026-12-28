@@ -3,7 +3,7 @@
    component's own geometry; the quiet zone is part of the drawing, not padding. */
 
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="qr-code"] {
+  :where([data-faifo-design]) .fd-qr-code {
     --faifo-qr-code-size: 10rem;
     display: inline-grid;
     justify-items: center;
@@ -12,15 +12,15 @@
     margin: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="qr-code"][data-size="small"] {
+  :where([data-faifo-design]) .fd-qr-code[data-size="small"] {
     --faifo-qr-code-size: 7.5rem;
   }
 
-  :where([data-faifo-design]) [data-ui="qr-code"][data-size="large"] {
+  :where([data-faifo-design]) .fd-qr-code[data-size="large"] {
     --faifo-qr-code-size: 13rem;
   }
 
-  :where([data-faifo-design]) [data-ui="qr-code-symbol"] {
+  :where([data-faifo-design]) .fd-qr-code-symbol {
     display: block;
     inline-size: min(var(--faifo-qr-code-size), 100%);
     block-size: auto;
@@ -34,7 +34,7 @@
   /* A symbol drawn elsewhere has no quiet zone we can count on, so the plate adds one: four modules
      of a version 3 symbol (29 modules plus 8 of margin) on each side. A margin already in the
      image only widens it. Modules stay square-edged when the image is scaled. */
-  :where([data-faifo-design]) [data-ui="qr-code-symbol"][data-source="image"] {
+  :where([data-faifo-design]) .fd-qr-code-symbol[data-source="image"] {
     box-sizing: border-box;
     padding: calc(min(var(--faifo-qr-code-size), 100%) * 4 / 37);
     object-fit: contain;
@@ -43,7 +43,7 @@
 
   /* An account number is read whole: the caption takes the figure's width and breaks a word only
      when nothing else fits. */
-  :where([data-faifo-design]) [data-ui="qr-code-caption"] {
+  :where([data-faifo-design]) .fd-qr-code-caption {
     max-inline-size: 100%;
     color: var(--faifo-color-ink-secondary);
     font-size: var(--faifo-text-sm);
@@ -53,7 +53,7 @@
   }
 
   @media print {
-    :where([data-faifo-design]) [data-ui="qr-code-symbol"] {
+    :where([data-faifo-design]) .fd-qr-code-symbol {
       print-color-adjust: exact;
     }
   }

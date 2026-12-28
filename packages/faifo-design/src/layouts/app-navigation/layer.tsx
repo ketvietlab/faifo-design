@@ -7,15 +7,22 @@ export const NavigationLayer = (props: {
   closeLabel: string
   children: JSXChild
 }): TemplateResult => (
-  <div data-ui="navigation-layer">
+  <div data-ui="navigation-layer" class="fd-navigation-layer">
     <button
       data-ui="navigation-backdrop"
+      class="fd-navigation-backdrop"
       type="button"
       aria-label={props.closeLabel}
       aria-hidden="true"
       tabIndex={-1}
     />
-    <div data-ui="navigation-drawer" id={props.id} data-navigation-label={props.label} tabIndex={-1}>
+    <div
+      data-ui="navigation-drawer"
+      class="fd-navigation-drawer"
+      id={props.id}
+      data-navigation-label={props.label}
+      tabIndex={-1}
+    >
       {props.children}
     </div>
   </div>

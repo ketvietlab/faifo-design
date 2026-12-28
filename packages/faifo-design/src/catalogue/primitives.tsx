@@ -94,12 +94,14 @@ export const primitiveSections = [
 ] as const
 
 const Row = (props: { label: string; detail: string; children: JSXChild }): TemplateResult => (
-  <div data-ui="primitive-row">
-    <div data-ui="primitive-caption">
+  <div data-ui="primitive-row" class="fd-primitive-row">
+    <div data-ui="primitive-caption" class="fd-primitive-caption">
       <h3>{props.label}</h3>
       <p>{props.detail}</p>
     </div>
-    <div data-ui="primitive-sample">{props.children}</div>
+    <div data-ui="primitive-sample" class="fd-primitive-sample">
+      {props.children}
+    </div>
   </div>
 )
 
@@ -786,7 +788,7 @@ export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): TemplateRes
     ),
   }
   return (
-    <div data-ui="primitive-harness">
+    <div data-ui="primitive-harness" class="fd-primitive-harness">
       <Tabs
         label="Primitive families"
         items={primitiveSections.map((section) => ({
@@ -801,10 +803,11 @@ export const PrimitiveHarness = (props: PrimitiveHarnessProps = {}): TemplateRes
         (section, index) => (
           <section
             data-ui="primitive-section"
+            class="fd-primitive-section"
             id={`primitive-${section.id}`}
             aria-labelledby={`primitive-${section.id}-title`}
           >
-            <header data-ui="primitive-section-head">
+            <header data-ui="primitive-section-head" class="fd-primitive-section-head">
               <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
               <h2 id={`primitive-${section.id}-title`}>{section.label}</h2>
               <span>{section.components.join(' · ')}</span>

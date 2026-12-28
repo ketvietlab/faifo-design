@@ -106,9 +106,9 @@ export type AppSwitcherProps = {
 
 /** The same screen-owned HelpDrawer trigger for Suite rails and standalone app navigation. */
 export const AppSwitcherHelp = (props: { label: string }): TemplateResult => (
-  <button type="button" data-ui="app-switcher-help" aria-label={props.label}>
+  <button type="button" data-ui="app-switcher-help" class="fd-app-switcher-help" aria-label={props.label}>
     <Icon icon={iconCircleHelp} />
-    <span data-ui="app-switcher-tooltip" aria-hidden="true">
+    <span data-ui="app-switcher-tooltip" class="fd-app-switcher-tooltip" aria-hidden="true">
       {props.label}
     </span>
   </button>
@@ -116,9 +116,9 @@ export const AppSwitcherHelp = (props: { label: string }): TemplateResult => (
 
 /** Persistent app navigation; destinations and translated names belong to the host. */
 export const AppSwitcher = (props: AppSwitcherProps): TemplateResult => (
-  <nav data-ui="app-switcher" aria-label={props.label}>
+  <nav data-ui="app-switcher" class="fd-app-switcher" aria-label={props.label}>
     {props.brand && (
-      <div data-ui="app-switcher-brand">
+      <div data-ui="app-switcher-brand" class="fd-app-switcher-brand">
         <AppBrand {...props.brand} variant="mark" />
       </div>
     )}
@@ -126,20 +126,22 @@ export const AppSwitcher = (props: AppSwitcherProps): TemplateResult => (
       <button
         type="button"
         data-ui="app-switcher-expand"
+        class="fd-app-switcher-expand"
         aria-controls={props.navigation.controls}
         aria-label={props.navigation.label}
         aria-expanded="true"
       >
         <Icon icon={iconChevronRight} />
-        <span data-ui="app-switcher-tooltip" aria-hidden="true">
+        <span data-ui="app-switcher-tooltip" class="fd-app-switcher-tooltip" aria-hidden="true">
           {props.navigation.label}
         </span>
       </button>
     )}
-    <div data-ui="app-switcher-list">
+    <div data-ui="app-switcher-list" class="fd-app-switcher-list">
       {props.items.map((item) => (
         <a
           data-ui="app-switcher-item"
+          class="fd-app-switcher-item"
           data-app-id={item.id}
           data-active={item.id === props.activeId ? 'true' : null}
           aria-current={item.id === props.activeId ? 'page' : null}
@@ -152,24 +154,29 @@ export const AppSwitcher = (props: AppSwitcherProps): TemplateResult => (
           data-ket-reload={item.href && item.sameTab ? '' : null}
         >
           <Icon icon={item.icon} />
-          <span data-ui="app-switcher-tooltip" aria-hidden="true">
+          <span data-ui="app-switcher-tooltip" class="fd-app-switcher-tooltip" aria-hidden="true">
             {item.href ? item.label : `${item.label} · ${item.unavailableLabel ?? item.label}`}
           </span>
         </a>
       ))}
     </div>
-    <footer data-ui="app-switcher-footer">
+    <footer data-ui="app-switcher-footer" class="fd-app-switcher-footer">
       {props.helpSlot ? (
-        <div data-ui="app-switcher-help-slot" data-ket-slot={props.helpSlot}>
+        <div
+          data-ui="app-switcher-help-slot"
+          class="fd-app-switcher-help-slot"
+          data-ket-slot={props.helpSlot}
+        >
           {props.helpLabel && <AppSwitcherHelp label={props.helpLabel} />}
         </div>
       ) : (
         props.helpLabel && <AppSwitcherHelp label={props.helpLabel} />
       )}
       {props.settings?.href !== undefined && (
-        <div data-ui="app-switcher-settings">
+        <div data-ui="app-switcher-settings" class="fd-app-switcher-settings">
           <a
             data-ui="app-switcher-settings-link"
+            class="fd-app-switcher-settings-link"
             id={props.settings.id}
             href={props.settings.href}
             aria-label={props.settings.label}
@@ -177,14 +184,14 @@ export const AppSwitcher = (props: AppSwitcherProps): TemplateResult => (
             data-active={props.settings.current ? 'true' : null}
           >
             <Icon icon={iconSettings} />
-            <span data-ui="app-switcher-tooltip" aria-hidden="true">
+            <span data-ui="app-switcher-tooltip" class="fd-app-switcher-tooltip" aria-hidden="true">
               {props.settings.label}
             </span>
           </a>
         </div>
       )}
       {props.settings?.items !== undefined && (
-        <div data-ui="app-switcher-settings">
+        <div data-ui="app-switcher-settings" class="fd-app-switcher-settings">
           <Menu
             id={props.settings.id}
             label={props.settings.label}
@@ -193,7 +200,7 @@ export const AppSwitcher = (props: AppSwitcherProps): TemplateResult => (
             trigger={
               <>
                 <Icon icon={iconSettings} />
-                <span data-ui="app-switcher-tooltip" aria-hidden="true">
+                <span data-ui="app-switcher-tooltip" class="fd-app-switcher-tooltip" aria-hidden="true">
                   {props.settings.label}
                 </span>
               </>
@@ -236,15 +243,21 @@ export const AppShell = (props: {
         {props.main}
       </>
     ) : (
-      <div data-ui="app-main-layout">
-        <div data-ui="app-right-rail-tools" data-close-label={labels.close}>
+      <div data-ui="app-main-layout" class="fd-app-main-layout">
+        <div data-ui="app-right-rail-tools" class="fd-app-right-rail-tools" data-close-label={labels.close}>
           <Button label={labels.open} size="compact" expanded={false} controls={props.rightRailId} />
         </div>
-        <div data-ui="app-main-content">
+        <div data-ui="app-main-content" class="fd-app-main-content">
           {location}
           {props.main}
         </div>
-        <section data-ui="app-right-rail" id={props.rightRailId} aria-label={labels.panel} tabIndex={-1}>
+        <section
+          data-ui="app-right-rail"
+          class="fd-app-right-rail"
+          id={props.rightRailId}
+          aria-label={labels.panel}
+          tabIndex={-1}
+        >
           {props.rightRail}
         </section>
       </div>
@@ -252,6 +265,7 @@ export const AppShell = (props: {
   return (
     <div
       data-ui="app-shell"
+      class="fd-app-shell"
       data-has-applications={standalone ? 'false' : null}
       data-has-sidebar={hasSidebar ? null : 'false'}
       data-has-right-rail={String(props.rightRail !== undefined)}
@@ -260,7 +274,7 @@ export const AppShell = (props: {
       data-mode={props.mode ?? 'viewport'}
     >
       {!hasSidebar && props.applications && (
-        <details data-ui="app-navigation" data-variant="applications">
+        <details data-ui="app-navigation" class="fd-app-navigation" data-variant="applications">
           <NavigationTrigger
             controls={mobileDrawerId}
             label={props.mobileApplications?.openLabel ?? 'Switch applications'}
@@ -275,12 +289,24 @@ export const AppShell = (props: {
         </details>
       )}
       {props.applications && <AppSwitcher {...props.applications} />}
-      {topbar !== undefined && <div data-ui="app-shell-topbar">{topbar}</div>}
-      {hasSidebar && <aside data-ui="app-sidebar">{props.sidebar}</aside>}
+      {topbar !== undefined && (
+        <div data-ui="app-shell-topbar" class="fd-app-shell-topbar">
+          {topbar}
+        </div>
+      )}
+      {hasSidebar && (
+        <aside data-ui="app-sidebar" class="fd-app-sidebar">
+          {props.sidebar}
+        </aside>
+      )}
       {props.mode === 'embedded' ? (
-        <div data-ui="app-main">{content}</div>
+        <div data-ui="app-main" class="fd-app-main">
+          {content}
+        </div>
       ) : (
-        <main data-ui="app-main">{content}</main>
+        <main data-ui="app-main" class="fd-app-main">
+          {content}
+        </main>
       )}
     </div>
   )
@@ -297,6 +323,7 @@ export const AppBrand = (props: {
 }): TemplateResult => (
   <a
     data-ui="app-brand"
+    class="fd-app-brand"
     data-image-fit={props.imageFit}
     data-variant={props.variant}
     href={props.href}
@@ -338,6 +365,7 @@ export const AppTopbar = (props: {
   const form = (
     <form
       data-ui="global-search"
+      class="fd-global-search"
       role="search"
       aria-label={props.search.label}
       action={props.search.action}
@@ -346,6 +374,7 @@ export const AppTopbar = (props: {
       {props.search.locale ? <input type="hidden" name="lang" value={props.search.locale} /> : null}
       <input
         data-ui="global-search-input"
+        class="fd-global-search-input"
         type="search"
         name="q"
         value={props.search.query ?? ''}
@@ -356,6 +385,7 @@ export const AppTopbar = (props: {
       />
       <button
         data-ui="global-search-submit"
+        class="fd-global-search-submit"
         type="submit"
         aria-label={props.search.submitLabel}
         title={props.search.submitLabel}
@@ -366,17 +396,34 @@ export const AppTopbar = (props: {
   )
   return (
     <>
-      <header data-ui={props.location !== undefined ? 'app-location-bar' : 'app-topbar'}>
+      <header
+        data-ui={props.location !== undefined ? 'app-location-bar' : 'app-topbar'}
+        class={props.location !== undefined ? 'fd-app-location-bar' : 'fd-app-topbar'}
+      >
         {props.navigation}
         {props.brand && (
-          <a data-ui="app-topbar-brand" href={props.brand.href} aria-label={props.brand.label}>
+          <a
+            data-ui="app-topbar-brand"
+            class="fd-app-topbar-brand"
+            href={props.brand.href}
+            aria-label={props.brand.label}
+          >
             {props.brand.image ? <img src={props.brand.image} alt={props.brand.label} /> : props.brand.label}
           </a>
         )}
-        {props.location !== undefined && <div data-ui="app-location-context">{props.location}</div>}
-        {props.context != null && <div data-ui="app-topbar-context">{props.context}</div>}
+        {props.location !== undefined && (
+          <div data-ui="app-location-context" class="fd-app-location-context">
+            {props.location}
+          </div>
+        )}
+        {props.context != null && (
+          <div data-ui="app-topbar-context" class="fd-app-topbar-context">
+            {props.context}
+          </div>
+        )}
         <a
           data-ui="global-search-trigger"
+          class="fd-global-search-trigger"
           href={href}
           aria-label={props.search.label}
           aria-haspopup={props.search.mode === 'link' ? null : 'dialog'}
@@ -385,15 +432,22 @@ export const AppTopbar = (props: {
           title={props.search.label}
         >
           <Icon icon={iconSearch} />
-          <span data-ui="global-search-trigger-label">{props.search.triggerLabel ?? props.search.label}</span>
-          <kbd data-ui="global-search-shortcut" hidden>
+          <span data-ui="global-search-trigger-label" class="fd-global-search-trigger-label">
+            {props.search.triggerLabel ?? props.search.label}
+          </span>
+          <kbd data-ui="global-search-shortcut" class="fd-global-search-shortcut" hidden>
             Ctrl K
           </kbd>
         </a>
         {props.tools}
       </header>
       {props.search.mode !== 'link' && (
-        <dialog data-ui="global-search-dialog" id={id} aria-labelledby={`${id}-sheet-title`}>
+        <dialog
+          data-ui="global-search-dialog"
+          class="fd-global-search-dialog"
+          id={id}
+          aria-labelledby={`${id}-sheet-title`}
+        >
           {form}
           <template>
             <ModalSheet
@@ -416,7 +470,7 @@ export const AppTopbar = (props: {
 export type PageHeaderProps = Omit<PageIdentityProps, 'context' | 'description'>
 
 export const PageHeader = (props: PageHeaderProps): TemplateResult => (
-  <header data-ui="page-header" data-faifo-page-identity="header">
+  <header data-ui="page-header" class="fd-page-header" data-faifo-page-identity="header">
     {pageIdentityContent('page', props)}
   </header>
 )
@@ -428,22 +482,30 @@ export type PageProps = Omit<PageIdentityProps, 'description'> & {
 export const Page = (props: Omit<PageProps, 'body'> & BodySlot): TemplateResult => {
   const { body, children, ...identity } = props
   return (
-    <section data-ui="page">
+    <section data-ui="page" class="fd-page">
       {pageIdentity('page', identity)}
-      <div data-ui="page-body">{body !== undefined ? body : children}</div>
+      <div data-ui="page-body" class="fd-page-body">
+        {body !== undefined ? body : children}
+      </div>
     </section>
   )
 }
 
 export const RecordCanvas = (props: { body: JSXChild }): TemplateResult => (
-  <div data-ui="record-canvas">
-    <div data-ui="record-content">{props.body}</div>
+  <div data-ui="record-canvas" class="fd-record-canvas">
+    <div data-ui="record-content" class="fd-record-content">
+      {props.body}
+    </div>
   </div>
 )
 
 export const RecordSection = (props: { body: JSXChild; title?: string | null }): TemplateResult => (
-  <section data-ui="record-section">
-    {!!props.title && <h2 data-ui="record-section-title">{props.title}</h2>}
+  <section data-ui="record-section" class="fd-record-section">
+    {!!props.title && (
+      <h2 data-ui="record-section-title" class="fd-record-section-title">
+        {props.title}
+      </h2>
+    )}
     {props.body}
   </section>
 )

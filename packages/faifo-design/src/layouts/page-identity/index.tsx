@@ -28,19 +28,20 @@ export type PageIdentityProps = {
  */
 export const pageIdentityContent = (kind: PageIdentityKind, props: PageIdentityProps): TemplateResult => (
   <>
-    <div data-ui={`${kind}-heading`} data-faifo-page-identity="heading">
+    <div data-ui={`${kind}-heading`} class={`fd-${kind}-heading`} data-faifo-page-identity="heading">
       {!!props.eyebrow && (
-        <p data-ui={`${kind}-eyebrow`} data-faifo-page-identity="eyebrow">
+        <p data-ui={`${kind}-eyebrow`} class={`fd-${kind}-eyebrow`} data-faifo-page-identity="eyebrow">
           {props.eyebrow}
         </p>
       )}
-      <div data-ui={`${kind}-title-row`} data-faifo-page-identity="title-row">
-        <h1 data-ui={`${kind}-title`} data-faifo-page-identity="title">
+      <div data-ui={`${kind}-title-row`} class={`fd-${kind}-title-row`} data-faifo-page-identity="title-row">
+        <h1 data-ui={`${kind}-title`} class={`fd-${kind}-title`} data-faifo-page-identity="title">
           {props.titleContent ?? props.title}
         </h1>
         {props.actions !== undefined && (
           <div
             data-ui={`${kind}-actions`}
+            class={`fd-${kind}-actions`}
             data-faifo-page-identity="actions"
             hidden={props.actionsHidden === true}
           >
@@ -49,20 +50,24 @@ export const pageIdentityContent = (kind: PageIdentityKind, props: PageIdentityP
         )}
       </div>
       {props.description !== undefined && props.description !== null && props.description !== '' && (
-        <p data-ui={`${kind}-description`} data-faifo-page-identity="description">
+        <p
+          data-ui={`${kind}-description`}
+          class={`fd-${kind}-description`}
+          data-faifo-page-identity="description"
+        >
           {props.description}
         </p>
       )}
       {props.status !== undefined && (
-        <div data-ui={`${kind}-subline`} data-faifo-page-identity="subline">
-          <span data-ui={`${kind}-status`} data-faifo-page-identity="status">
+        <div data-ui={`${kind}-subline`} class={`fd-${kind}-subline`} data-faifo-page-identity="subline">
+          <span data-ui={`${kind}-status`} class={`fd-${kind}-status`} data-faifo-page-identity="status">
             {props.status}
           </span>
         </div>
       )}
     </div>
     {props.meta !== undefined && (
-      <div data-ui={`${kind}-meta`} data-faifo-page-identity="meta">
+      <div data-ui={`${kind}-meta`} class={`fd-${kind}-meta`} data-faifo-page-identity="meta">
         {props.meta}
       </div>
     )}
@@ -72,11 +77,11 @@ export const pageIdentityContent = (kind: PageIdentityKind, props: PageIdentityP
 export const pageIdentity = (kind: PageIdentityKind, props: PageIdentityProps): TemplateResult => (
   <>
     {props.context != null && (
-      <div data-ui={`${kind}-context`} data-faifo-page-identity="context">
+      <div data-ui={`${kind}-context`} class={`fd-${kind}-context`} data-faifo-page-identity="context">
         {props.context}
       </div>
     )}
-    <header data-ui={`${kind}-header`} data-faifo-page-identity="header">
+    <header data-ui={`${kind}-header`} class={`fd-${kind}-header`} data-faifo-page-identity="header">
       {pageIdentityContent(kind, props)}
     </header>
   </>

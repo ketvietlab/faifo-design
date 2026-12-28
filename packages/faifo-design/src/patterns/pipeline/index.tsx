@@ -34,22 +34,26 @@ export type PipelineStep = {
  * states, which is why the arrow carries no text to announce.
  */
 export const Pipeline = (props: { label: string; steps: readonly PipelineStep[] }): TemplateResult => (
-  <ol data-ui="pipeline" aria-label={props.label}>
+  <ol data-ui="pipeline" class="fd-pipeline" aria-label={props.label}>
     {each(
       props.steps,
       (step) => step.id,
       (step) => (
-        <li data-ui="pipeline-step" data-tone={step.tone ?? 'neutral'}>
-          <span data-ui="pipeline-arrow" aria-hidden="true" />
+        <li data-ui="pipeline-step" class="fd-pipeline-step" data-tone={step.tone ?? 'neutral'}>
+          <span data-ui="pipeline-arrow" class="fd-pipeline-arrow" aria-hidden="true" />
           {step.href ? (
-            <a data-ui="pipeline-step-label" href={step.href}>
+            <a data-ui="pipeline-step-label" class="fd-pipeline-step-label" href={step.href}>
               {step.label}
             </a>
           ) : (
-            <span data-ui="pipeline-step-label">{step.label}</span>
+            <span data-ui="pipeline-step-label" class="fd-pipeline-step-label">
+              {step.label}
+            </span>
           )}
-          <span data-ui="pipeline-step-value">{String(step.value)}</span>
-          <span data-ui="pipeline-step-node" aria-hidden="true" />
+          <span data-ui="pipeline-step-value" class="fd-pipeline-step-value">
+            {String(step.value)}
+          </span>
+          <span data-ui="pipeline-step-node" class="fd-pipeline-step-node" aria-hidden="true" />
         </li>
       ),
     )}

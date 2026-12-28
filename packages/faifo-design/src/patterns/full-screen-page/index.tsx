@@ -17,8 +17,12 @@ export type FullScreenPageProps = {
  * no page header of its own, so the title is its visually hidden heading.
  */
 export const FullScreenPage = (props: FullScreenPageProps): TemplateResult => (
-  <section data-ui="full-screen-page">
-    <h1 data-ui="visually-hidden">{props.title}</h1>
-    <div data-ui="full-screen-page-body">{props.body}</div>
+  <section data-ui="full-screen-page" class="fd-full-screen-page">
+    <h1 data-ui="visually-hidden" class="fd-visually-hidden">
+      {props.title}
+    </h1>
+    <div data-ui="full-screen-page-body" class="fd-full-screen-page-body">
+      {props.body}
+    </div>
   </section>
 )

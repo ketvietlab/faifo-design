@@ -45,7 +45,7 @@ for (const [route, page] of pages) {
 
   // Links and sources the site itself wrote. Markup inside an example stage belongs to
   // the specimen, which links to places of its own imaginary application.
-  const own = page.html.replace(/<div class="demo-stage"[^>]*>[\s\S]*?<details class="demo-code">/gu, '')
+  const own = page.html.replace(/<div class="demo-stage[ "][^>]*>[\s\S]*?<details class="demo-code">/gu, '')
   for (const match of own.matchAll(/\s(?:href|src)="([^"]+)"/gu)) {
     const target = decode(/** @type {string} */ (match[1]))
     if (/^(?:https?:|mailto:|data:|#$)/u.test(target)) continue

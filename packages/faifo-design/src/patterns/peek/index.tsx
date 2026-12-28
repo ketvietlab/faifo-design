@@ -98,33 +98,44 @@ const step = (item: PeekStep, icon: IconData): TemplateResult =>
 export const Peek = (props: PeekProps): TemplateResult => (
   <aside
     data-ui="peek"
+    class="fd-peek"
     aria-labelledby={`${props.id}-title`}
     aria-busy={props.loading ? 'true' : null}
     tabindex="-1"
   >
-    <header data-ui="peek-head">
+    <header data-ui="peek-head" class="fd-peek-head">
       {/* Announced when another item replaces the content while focus stays in the view. */}
-      <div data-ui="peek-heading" aria-live="polite">
-        {!!props.eyebrow && <p data-ui="peek-eyebrow">{props.eyebrow}</p>}
-        <h2 data-ui="peek-title" id={`${props.id}-title`}>
+      <div data-ui="peek-heading" class="fd-peek-heading" aria-live="polite">
+        {!!props.eyebrow && (
+          <p data-ui="peek-eyebrow" class="fd-peek-eyebrow">
+            {props.eyebrow}
+          </p>
+        )}
+        <h2 data-ui="peek-title" class="fd-peek-title" id={`${props.id}-title`}>
           {props.title}
         </h2>
       </div>
-      <div data-ui="peek-tools">
+      <div data-ui="peek-tools" class="fd-peek-tools">
         {props.previous ? step(props.previous, iconChevronLeft) : null}
         {props.next ? step(props.next, iconChevronRight) : null}
         {tool({ label: props.record.label, icon: iconMaximize2, href: props.record.href })}
         {props.closeControl ??
           tool({ id: `${props.id}-close`, label: props.closeLabel, icon: iconX, href: props.closeHref })}
       </div>
-      {props.status !== undefined && !props.loading && <div data-ui="peek-status">{props.status}</div>}
+      {props.status !== undefined && !props.loading && (
+        <div data-ui="peek-status" class="fd-peek-status">
+          {props.status}
+        </div>
+      )}
     </header>
-    <div data-ui="peek-body">
+    <div data-ui="peek-body" class="fd-peek-body">
       {props.loading ? <Skeleton label={props.loading.label} lines={6} /> : props.body}
     </div>
     {props.actions !== undefined && !props.loading && (
-      <footer data-ui="peek-foot">
-        <div data-ui="peek-actions">{props.actions}</div>
+      <footer data-ui="peek-foot" class="fd-peek-foot">
+        <div data-ui="peek-actions" class="fd-peek-actions">
+          {props.actions}
+        </div>
       </footer>
     )}
   </aside>
@@ -150,9 +161,16 @@ export type PeekLayoutProps = {
 
 /** Docks a Peek beside its view from 64rem, and over its lower part below that. */
 export const PeekLayout = (props: PeekLayoutProps): TemplateResult => (
-  <div data-ui="peek-layout" data-peek-id={props.peekId} data-mode={props.mode ?? 'docked'}>
-    <div data-ui="peek-layout-main">{props.main}</div>
-    <div data-ui="peek-layout-aside" id={props.peekId}>
+  <div
+    data-ui="peek-layout"
+    class="fd-peek-layout"
+    data-peek-id={props.peekId}
+    data-mode={props.mode ?? 'docked'}
+  >
+    <div data-ui="peek-layout-main" class="fd-peek-layout-main">
+      {props.main}
+    </div>
+    <div data-ui="peek-layout-aside" class="fd-peek-layout-aside" id={props.peekId}>
       {props.peek}
     </div>
   </div>

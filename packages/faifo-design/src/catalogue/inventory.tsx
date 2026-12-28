@@ -67,38 +67,42 @@ export const InventoryPage = (props: InventoryPageProps = {}): TemplateResult =>
   )
 
   return (
-    <main data-faifo-design data-ui="inventory-page" data-theme="light">
-      <aside data-ui="inventory-rail">
+    <main data-faifo-design data-ui="inventory-page" class="fd-inventory-page" data-theme="light">
+      <aside data-ui="inventory-rail" class="fd-inventory-rail">
         <CatalogueBrand href="/" />
-        <p data-ui="catalogue-kicker">Version {designSystemInventory.version}</p>
-        <nav data-ui="inventory-nav" aria-label="Design system documentation">
+        <p data-ui="catalogue-kicker" class="fd-catalogue-kicker">
+          Version {designSystemInventory.version}
+        </p>
+        <nav data-ui="inventory-nav" class="fd-inventory-nav" aria-label="Design system documentation">
           <a href="/">Components</a>
           <a href="/surfaces?kind=record&theme=light">Page patterns</a>
           <a href="/inventory" aria-current="page">
             Inventory
           </a>
         </nav>
-        <div data-ui="inventory-rail-note">
+        <div data-ui="inventory-rail-note" class="fd-inventory-rail-note">
           <span>Wave 0</span>
           <p>Generated from public exports, compatibility exports, catalogue specimens and tests.</p>
         </div>
       </aside>
 
-      <div data-ui="inventory-main">
-        <header data-ui="inventory-hero">
-          <p data-ui="catalogue-kicker">Governance / component registry</p>
+      <div data-ui="inventory-main" class="fd-inventory-main">
+        <header data-ui="inventory-hero" class="fd-inventory-hero">
+          <p data-ui="catalogue-kicker" class="fd-catalogue-kicker">
+            Governance / component registry
+          </p>
           <h1>Design-system inventory</h1>
           <p>
             One review surface for deciding what stays public, what moves out of compatibility, and what must
             remain a domain composition.
           </p>
-          <div data-ui="inventory-revision">
+          <div data-ui="inventory-revision" class="fd-inventory-revision">
             <span>Deterministic snapshot</span>
             <code>{designSystemInventory.schemaVersion}</code>
           </div>
         </header>
 
-        <section data-ui="inventory-summary" aria-label="Inventory summary">
+        <section data-ui="inventory-summary" class="fd-inventory-summary" aria-label="Inventory summary">
           <article>
             <span>Public exports</span>
             <strong>{String(designSystemInventory.summary.publicExports)}</strong>
@@ -121,15 +125,17 @@ export const InventoryPage = (props: InventoryPageProps = {}): TemplateResult =>
           </article>
         </section>
 
-        <section data-ui="inventory-section" id="decisions">
-          <header data-ui="inventory-section-head">
+        <section data-ui="inventory-section" class="fd-inventory-section" id="decisions">
+          <header data-ui="inventory-section-head" class="fd-inventory-section-head">
             <div>
-              <p data-ui="catalogue-kicker">Admission decisions</p>
+              <p data-ui="catalogue-kicker" class="fd-catalogue-kicker">
+                Admission decisions
+              </p>
               <h2>What happens to each capability</h2>
             </div>
             <p>Counts include runtime and type exports. Use the registry below for the owning source.</p>
           </header>
-          <div data-ui="inventory-decisions">
+          <div data-ui="inventory-decisions" class="fd-inventory-decisions">
             {each(
               inventoryDecisions.filter((item) => item !== 'all'),
               (item) => item,
@@ -147,15 +153,17 @@ export const InventoryPage = (props: InventoryPageProps = {}): TemplateResult =>
           </div>
         </section>
 
-        <section data-ui="inventory-section" id="registry">
-          <header data-ui="inventory-section-head">
+        <section data-ui="inventory-section" class="fd-inventory-section" id="registry">
+          <header data-ui="inventory-section-head" class="fd-inventory-section-head">
             <div>
-              <p data-ui="catalogue-kicker">Export registry</p>
+              <p data-ui="catalogue-kicker" class="fd-catalogue-kicker">
+                Export registry
+              </p>
               <h2>{String(rows.length)} entries in this view</h2>
             </div>
             <a href="/inventory">Reset filters</a>
           </header>
-          <form data-ui="inventory-filters" action="/inventory" method="get">
+          <form data-ui="inventory-filters" class="fd-inventory-filters" action="/inventory" method="get">
             <label>
               <span>Search</span>
               <input name="q" value={props.query ?? ''} placeholder="Component, owner, source or task" />
@@ -205,8 +213,8 @@ export const InventoryPage = (props: InventoryPageProps = {}): TemplateResult =>
             <button type="submit">Apply</button>
           </form>
 
-          <div data-ui="inventory-table-wrap">
-            <table data-ui="inventory-table">
+          <div data-ui="inventory-table-wrap" class="fd-inventory-table-wrap">
+            <table data-ui="inventory-table" class="fd-inventory-table">
               <thead>
                 <tr>
                   <th scope="col">Export</th>
@@ -229,7 +237,7 @@ export const InventoryPage = (props: InventoryPageProps = {}): TemplateResult =>
                         </span>
                       </th>
                       <td data-label="Decision">
-                        <span data-ui="inventory-chip" data-decision={row.decision}>
+                        <span data-ui="inventory-chip" class="fd-inventory-chip" data-decision={row.decision}>
                           {label(row.decision)}
                         </span>
                         <small>Wave {String(row.wave)}</small>
@@ -255,14 +263,16 @@ export const InventoryPage = (props: InventoryPageProps = {}): TemplateResult =>
           </div>
         </section>
 
-        <section data-ui="inventory-section" id="delivery">
-          <header data-ui="inventory-section-head">
+        <section data-ui="inventory-section" class="fd-inventory-section" id="delivery">
+          <header data-ui="inventory-section-head" class="fd-inventory-section-head">
             <div>
-              <p data-ui="catalogue-kicker">Runtime boundary</p>
+              <p data-ui="catalogue-kicker" class="fd-catalogue-kicker">
+                Runtime boundary
+              </p>
               <h2>CSS and JavaScript delivery</h2>
             </div>
           </header>
-          <div data-ui="inventory-delivery">
+          <div data-ui="inventory-delivery" class="fd-inventory-delivery">
             <article>
               <span>01 / CSS</span>
               <h3>Component-owned source, one production entry</h3>
@@ -290,15 +300,17 @@ export const InventoryPage = (props: InventoryPageProps = {}): TemplateResult =>
           </div>
         </section>
 
-        <section data-ui="inventory-section" id="css">
-          <header data-ui="inventory-section-head">
+        <section data-ui="inventory-section" class="fd-inventory-section" id="css">
+          <header data-ui="inventory-section-head" class="fd-inventory-section-head">
             <div>
-              <p data-ui="catalogue-kicker">Selector ownership</p>
+              <p data-ui="catalogue-kicker" class="fd-catalogue-kicker">
+                Selector ownership
+              </p>
               <h2>Stylesheet ledger</h2>
             </div>
             <p>Compatibility files remain visible until their consumers reach zero.</p>
           </header>
-          <div data-ui="inventory-css-grid">
+          <div data-ui="inventory-css-grid" class="fd-inventory-css-grid">
             {each(
               designSystemInventory.cssFiles,
               (file) => file.file,

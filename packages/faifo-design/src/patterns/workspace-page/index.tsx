@@ -53,25 +53,30 @@ export const workspacePage = (
   return (
     <section
       data-ui={kind}
+      class={`fd-${kind}`}
       data-variant={props.variant ?? null}
       data-layout={props.layout ?? 'flow'}
       data-pattern="workspace"
     >
       {pageIdentity(kind, props)}
       {props.controls !== undefined && (
-        <div data-ui={`${kind}-toolbar`}>
-          <div data-ui={`${kind}-controls`}>{props.controls}</div>
+        <div data-ui={`${kind}-toolbar`} class={`fd-${kind}-toolbar`}>
+          <div data-ui={`${kind}-controls`} class={`fd-${kind}-controls`}>
+            {props.controls}
+          </div>
         </div>
       )}
-      <div data-ui={`${kind}-body`}>
+      <div data-ui={`${kind}-body`} class={`fd-${kind}-body`}>
         {props.master === undefined ? (
           props.body
         ) : (
-          <div data-ui="workspace-split">
-            <section data-ui="workspace-master" aria-label={props.masterLabel}>
+          <div data-ui="workspace-split" class="fd-workspace-split">
+            <section data-ui="workspace-master" class="fd-workspace-master" aria-label={props.masterLabel}>
               {props.master}
             </section>
-            <div data-ui="workspace-detail">{props.body}</div>
+            <div data-ui="workspace-detail" class="fd-workspace-detail">
+              {props.body}
+            </div>
           </div>
         )}
       </div>

@@ -2,7 +2,7 @@
   /* Faifo Design visual contract L7: a field stacks its label above its control at every width and
      in every container, with help and error below the control on the label's start edge. A lone
      checkbox or switch keeps its label beside the control. */
-  :where([data-faifo-design]) [data-ui="field"] {
+  :where([data-faifo-design]) .fd-field {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
@@ -18,7 +18,7 @@
    * The box sits on the label's first line, so a label that wraps hangs below it. One line still
    * sits in the middle of the control height, level with the inputs beside it.
    */
-  :where([data-faifo-design]) [data-ui="field"][data-kind="checkbox"] {
+  :where([data-faifo-design]) .fd-field[data-kind="checkbox"] {
     min-height: var(--faifo-control-height);
     grid-template-columns: 1rem minmax(0, 1fr);
     align-items: start;
@@ -26,67 +26,62 @@
     column-gap: var(--faifo-gap-control);
   }
 
-  :where([data-faifo-design]) [data-ui="field"][data-kind="checkbox"] > [data-ui="field-label"] {
+  :where([data-faifo-design]) .fd-field[data-kind="checkbox"] > .fd-field-label {
     grid-column: 2;
     grid-row: 1;
   }
 
-  :where([data-faifo-design]) [data-ui="field"][data-kind="checkbox"] > [data-ui="field-control"] {
+  :where([data-faifo-design]) .fd-field[data-kind="checkbox"] > .fd-field-control {
     grid-column: 1;
     grid-row: 1;
   }
 
-  :where([data-faifo-design]) [data-ui="field"][data-kind="group"] {
+  :where([data-faifo-design]) .fd-field[data-kind="group"] {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--faifo-space-2);
   }
 
   /* A switch keeps its label beside it from tablet width up, as it did before labels went above. */
-  :where([data-faifo-design]) [data-ui="field"][data-kind="switch"] {
+  :where([data-faifo-design]) .fd-field[data-kind="switch"] {
     grid-template-columns: minmax(0, min(35%, 9rem)) minmax(0, 1fr);
   }
 
-  :where([data-faifo-design]) [data-ui="field"] > [data-ui="field-label"] {
+  :where([data-faifo-design]) .fd-field > .fd-field-label {
     grid-column: 1;
     min-width: 0;
     overflow-wrap: anywhere;
   }
 
   :where([data-faifo-design])
-    [data-ui="field"]
-    > :is(
-      [data-ui="field-control"],
-      [data-ui="field-options"],
-      [data-ui="field-input"],
-      [data-ui="field-row"]
-    ) {
+    .fd-field
+    > :is(.fd-field-control, .fd-field-options, .fd-field-input, .fd-field-row) {
     grid-column: 1;
   }
 
   /* Every part of a stacked field (its own control, a date picker, a combobox, a relation picker, an
      upload) takes the one column in source order: label, control, then help and error. */
-  :where([data-faifo-design]) [data-ui="field"]:not([data-kind="checkbox"], [data-kind="switch"]) > * {
+  :where([data-faifo-design]) .fd-field:not([data-kind="checkbox"], [data-kind="switch"]) > * {
     grid-column: 1 / -1;
     grid-row: auto;
   }
 
   /* A short value needs a short control (`width`): the control keeps to the start of its column at the
      length its value takes, and never past the column. Label, help and error keep their own tracks. */
-  :where([data-faifo-design]) [data-ui="field"][data-width] {
+  :where([data-faifo-design]) .fd-field[data-width] {
     --faifo-field-width: 100%;
   }
-  :where([data-faifo-design]) [data-ui="field"][data-width="xs"] {
+  :where([data-faifo-design]) .fd-field[data-width="xs"] {
     --faifo-field-width: 7rem;
   }
-  :where([data-faifo-design]) [data-ui="field"][data-width="sm"] {
+  :where([data-faifo-design]) .fd-field[data-width="sm"] {
     --faifo-field-width: 11rem;
   }
-  :where([data-faifo-design]) [data-ui="field"][data-width="md"] {
+  :where([data-faifo-design]) .fd-field[data-width="md"] {
     --faifo-field-width: 18rem;
   }
   :where([data-faifo-design])
-    [data-ui="field"][data-width]
-    > :not([data-ui="field-label"], [data-ui="field-help"], [data-ui="field-error"], [data-ui="icon"]) {
+    .fd-field[data-width]
+    > :not(.fd-field-label, .fd-field-help, .fd-field-error, .fd-icon) {
     justify-self: start;
     inline-size: 100%;
     max-inline-size: var(--faifo-field-width);
@@ -94,52 +89,50 @@
   /* In a row (a toolbar, a quantity between its minus and plus) there is no column to fill: the field
      starts at its width rather than at what a percent-wide input measures, which is next to nothing, and
      gives way only when the row runs out of room. */
-  :where([data-faifo-design]) [data-ui="inline"] > [data-ui="field"][data-width] {
+  :where([data-faifo-design]) .fd-inline > .fd-field[data-width] {
     flex: 0 1 var(--faifo-field-width);
     min-inline-size: min(4rem, 100%);
   }
 
   /* A short entry with its command (`action`): the entry stays compact and the command follows it at
      the action gap, so it never drifts to the far edge of a wide form. */
-  :where([data-faifo-design]) [data-ui="field-row"] {
+  :where([data-faifo-design]) .fd-field-row {
     display: flex;
     align-items: center;
     gap: var(--faifo-space-2);
     min-width: 0;
   }
-  :where([data-faifo-design]) [data-ui="field-row"] > :first-child {
+  :where([data-faifo-design]) .fd-field-row > :first-child {
     flex: 1 1 auto;
     min-width: 0;
     max-inline-size: 20rem;
   }
-  :where([data-faifo-design]) [data-ui="field-row"] > :not(:first-child) {
+  :where([data-faifo-design]) .fd-field-row > :not(:first-child) {
     flex: none;
   }
 
-  :where([data-faifo-design]) [data-ui="field"] > :is([data-ui="field-help"], [data-ui="field-error"]) {
+  :where([data-faifo-design]) .fd-field > :is(.fd-field-help, .fd-field-error) {
     grid-column: 1;
     min-width: 0;
     overflow-wrap: anywhere;
   }
 
-  :where([data-faifo-design])
-    [data-ui="field"][data-kind="switch"]
-    > :is([data-ui="field-help"], [data-ui="field-error"]) {
+  :where([data-faifo-design]) .fd-field[data-kind="switch"] > :is(.fd-field-help, .fd-field-error) {
     grid-column: 2;
   }
 
-  :where([data-faifo-design]) [data-ui="field-label"] {
+  :where([data-faifo-design]) .fd-field-label {
     color: var(--faifo-text-secondary);
     font-size: var(--faifo-label-font-size);
     line-height: var(--faifo-line-sm);
     font-weight: var(--faifo-weight-medium);
   }
 
-  :where([data-faifo-design]) [data-ui="field-required"] {
+  :where([data-faifo-design]) .fd-field-required {
     color: var(--faifo-color-danger);
   }
 
-  :where([data-faifo-design]) [data-ui="field-control"] {
+  :where([data-faifo-design]) .fd-field-control {
     width: 100%;
     min-width: 0;
     min-height: var(--faifo-control-height);
@@ -157,33 +150,33 @@
       box-shadow var(--faifo-motion-fast);
   }
 
-  :where([data-faifo-design]) [data-ui="field-control"]::placeholder {
+  :where([data-faifo-design]) .fd-field-control::placeholder {
     color: var(--faifo-input-placeholder);
   }
 
   /* Native date/time editors can add an internal inset to the line box. Keep
      every single-line field on the same border box as its adjacent button. */
-  :where([data-faifo-design]) :is(input:not([type="checkbox"]), select)[data-ui="field-control"] {
+  :where([data-faifo-design]) :is(input:not([type="checkbox"]), select).fd-field-control {
     height: var(--faifo-control-height);
   }
 
-  :where([data-faifo-design]) [data-ui="field-control"]::-webkit-datetime-edit {
+  :where([data-faifo-design]) .fd-field-control::-webkit-datetime-edit {
     padding: 0;
   }
 
   /* Keep the native select and its keyboard/picker behaviour; the field owns
      the chevron so its inset, colour and alignment match the other controls. */
-  :where([data-faifo-design]) select[data-ui="field-control"]:has(+ [data-ui="icon"]) {
+  :where([data-faifo-design]) select.fd-field-control:has(+ .fd-icon) {
     appearance: none;
     padding-inline-end: var(--faifo-space-8);
     text-overflow: ellipsis;
   }
 
-  :where([data-faifo-design]) [data-ui="field"][data-kind="select"] > select[data-ui="field-control"] {
+  :where([data-faifo-design]) .fd-field[data-kind="select"] > select.fd-field-control {
     grid-row: 2;
   }
 
-  :where([data-faifo-design]) [data-ui="field"][data-kind="select"] > select + [data-ui="icon"] {
+  :where([data-faifo-design]) .fd-field[data-kind="select"] > select + .fd-icon {
     grid-column: 1;
     grid-row: 2;
     justify-self: end;
@@ -194,23 +187,23 @@
   }
 
   /* A sized select keeps its chevron at its own end, not at the end of the column. */
-  :where([data-faifo-design]) [data-ui="field"][data-kind="select"][data-width] > select + [data-ui="icon"] {
+  :where([data-faifo-design]) .fd-field[data-kind="select"][data-width] > select + .fd-icon {
     justify-self: start;
     margin-inline: calc(min(100%, var(--faifo-field-width)) - var(--faifo-space-3) - var(--faifo-space-4)) 0;
   }
 
-  :where([data-faifo-design]) [data-ui="field"][data-kind="select"] > select:disabled + [data-ui="icon"] {
+  :where([data-faifo-design]) .fd-field[data-kind="select"] > select:disabled + .fd-icon {
     color: var(--faifo-text-disabled);
   }
 
-  :where([data-faifo-design]) [data-ui="field-control"]:hover:not(:focus-visible, :disabled) {
+  :where([data-faifo-design]) .fd-field-control:hover:not(:focus-visible, :disabled) {
     --faifo-field-stroke: var(--faifo-input-border-hover);
     background: var(--faifo-input-bg-hover);
   }
 
   /* The focused frame reads its stroke and halo from the field, so an invalid field keeps
      its danger edge while the user is correcting it. */
-  :where([data-faifo-design]) [data-ui="field-control"]:focus-visible {
+  :where([data-faifo-design]) .fd-field-control:focus-visible {
     --faifo-field-stroke: var(--faifo-input-border-focus);
     background: var(--faifo-input-bg-focus);
     box-shadow:
@@ -219,19 +212,19 @@
     outline: none;
   }
 
-  :where([data-faifo-design]) [data-ui="field-control"]:disabled {
+  :where([data-faifo-design]) .fd-field-control:disabled {
     --faifo-field-stroke: var(--faifo-panel-border);
     background: var(--faifo-interactive-disabled);
     color: var(--faifo-text-disabled);
     cursor: not-allowed;
   }
 
-  :where([data-faifo-design]) textarea[data-ui="field-control"] {
+  :where([data-faifo-design]) textarea.fd-field-control {
     min-height: var(--faifo-control-height);
     resize: vertical;
   }
 
-  :where([data-faifo-design]) input[type="checkbox"][data-ui="field-control"] {
+  :where([data-faifo-design]) input[type="checkbox"].fd-field-control {
     width: 1rem;
     min-height: 1rem;
     padding: 0;
@@ -241,23 +234,23 @@
   }
 
   /* A checkbox has no frame to recolour, so keyboard focus keeps the outline ring. */
-  :where([data-faifo-design]) input[type="checkbox"][data-ui="field-control"]:focus-visible {
+  :where([data-faifo-design]) input[type="checkbox"].fd-field-control:focus-visible {
     outline: 2px solid var(--faifo-color-focus);
     outline-offset: 2px;
   }
 
-  :where([data-faifo-design]) input[type="color"][data-ui="field-control"] {
+  :where([data-faifo-design]) input[type="color"].fd-field-control {
     min-width: 3rem;
     padding: var(--faifo-space-1);
   }
 
-  :where([data-faifo-design]) [data-ui="field"][data-invalid="true"] > [data-ui="field-control"],
-  :where([data-faifo-design]) [data-ui="field-control"][aria-invalid="true"]:not(:disabled) {
+  :where([data-faifo-design]) .fd-field[data-invalid="true"] > .fd-field-control,
+  :where([data-faifo-design]) .fd-field-control[aria-invalid="true"]:not(:disabled) {
     --faifo-field-stroke: var(--faifo-color-danger);
     --faifo-field-ring: var(--faifo-focus-ring-danger);
   }
 
-  :where([data-faifo-design]) [data-ui="field-options"] {
+  :where([data-faifo-design]) .fd-field-options {
     display: flex;
     min-width: 0;
     min-height: var(--faifo-control-height);
@@ -267,19 +260,18 @@
   }
 
   /* One option per line beside the shared label; the first option aligns with the label row. */
-  :where([data-faifo-design]) [data-ui="field-options"][data-orientation="vertical"] {
+  :where([data-faifo-design]) .fd-field-options[data-orientation="vertical"] {
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: flex-start;
     justify-content: flex-start;
   }
 
-  :where([data-faifo-design])
-    [data-ui="field"]:has(> [data-ui="field-options"][data-orientation="vertical"]) {
+  :where([data-faifo-design]) .fd-field:has(> .fd-field-options[data-orientation="vertical"]) {
     align-items: start;
   }
 
-  :where([data-faifo-design]) [data-ui="field-option"] {
+  :where([data-faifo-design]) .fd-field-option {
     display: inline-flex;
     align-items: flex-start;
     gap: var(--faifo-space-2);
@@ -288,7 +280,7 @@
     line-height: var(--faifo-line-sm);
   }
 
-  :where([data-faifo-design]) [data-ui="field-option-input"] {
+  :where([data-faifo-design]) .fd-field-option-input {
     width: 1rem;
     min-height: 1rem;
     padding: 0;
@@ -298,19 +290,17 @@
     accent-color: var(--faifo-color-accent);
   }
 
-  :where([data-faifo-design]) [data-ui="field-help"] {
+  :where([data-faifo-design]) .fd-field-help {
     color: var(--faifo-color-ink-muted);
     font-size: var(--faifo-text-xs);
     line-height: var(--faifo-line-xs);
   }
 
-  :where([data-faifo-design])
-    [data-ui="field"][data-kind="checkbox"]
-    :is([data-ui="field-help"], [data-ui="field-error"]) {
+  :where([data-faifo-design]) .fd-field[data-kind="checkbox"] :is(.fd-field-help, .fd-field-error) {
     grid-column: 2;
   }
 
-  :where([data-faifo-design]) [data-ui="field-error"] {
+  :where([data-faifo-design]) .fd-field-error {
     color: var(--faifo-color-danger);
     font-size: var(--faifo-text-xs);
     line-height: var(--faifo-line-xs);
@@ -321,28 +311,25 @@
      switch moves its label above itself in a column narrower than 28rem, and a two-column grid of fields
      narrower than that gives each field a whole row. A field never measures itself. */
   :where([data-faifo-design])
-  :has(> [data-ui="field"]):not([data-ui="date-inputs"]):not([data-ui="date-range"]):not(
-    [data-ui="date-time-picker"]
-  ) {
+  :has(> .fd-field):not(.fd-date-inputs):not(.fd-date-range):not(.fd-date-time-picker) {
     container-type: inline-size;
   }
   /* A row whose fields all hide their label has no label to place, and a row sized by what it holds (a
      quantity between its minus and plus buttons, at the end of a card) would measure nothing as a
      container: it stays an ordinary box. */
-  :where([data-faifo-design])
-  [data-ui="inline"][data-ui]:not(:has(> [data-ui="field"]:not([data-label-hidden="true"]))) {
+  :where([data-faifo-design]) .fd-inline.fd-inline:not(:has(> .fd-field:not([data-label-hidden="true"]))) {
     container-type: normal;
   }
 
   @media (max-width: 47.9375rem) {
-    :where([data-faifo-design]) [data-ui="field"][data-kind="switch"] > * {
+    :where([data-faifo-design]) .fd-field[data-kind="switch"] > * {
       grid-column: 1 / -1;
       grid-row: auto;
     }
   }
 
   @container (max-width: 28rem) {
-    :where([data-faifo-design]) [data-ui="field"][data-kind="switch"] > * {
+    :where([data-faifo-design]) .fd-field[data-kind="switch"] > * {
       grid-column: 1 / -1;
       grid-row: auto;
     }
@@ -352,33 +339,33 @@
        field restyles that field only. The form grid's hook is named twice so both rules keep the weight
        of the one rule they replace. Kept as two rules: one selector list for both made every
        form-state change restyle more in Chromium. */
-    :where([data-faifo-design]) [data-ui="form-grid"][data-ui="form-grid"]:not([data-columns="3"]) > * {
+    :where([data-faifo-design]) .fd-form-grid.fd-form-grid:not([data-columns="3"]) > * {
       grid-column: 1 / -1;
     }
 
     :where([data-faifo-design])
-      [data-ui="grid"][data-columns="2"]
+      .fd-grid[data-columns="2"]
       > :is(
-        [data-ui="field"],
-        [data-ui="date-picker"],
-        :where([data-ui="field"], [data-ui="date-picker"]) ~ *,
-        :has(~ :is([data-ui="field"], [data-ui="date-picker"]))
+        .fd-field,
+        .fd-date-picker,
+        :where(.fd-field, .fd-date-picker) ~ *,
+        :has(~ :is(.fd-field, .fd-date-picker))
       ) {
       grid-column: 1 / -1;
     }
   }
 
-  :where([data-faifo-design]) [data-ui="field-control"][data-appearance="embedded"] {
+  :where([data-faifo-design]) .fd-field-control[data-appearance="embedded"] {
     min-height: var(--faifo-control-height);
     border: 0;
     border-radius: 0;
     background: transparent;
     box-shadow: none;
   }
-  :where([data-faifo-design]) [data-ui="field"][data-label-hidden="true"] {
+  :where([data-faifo-design]) .fd-field[data-label-hidden="true"] {
     grid-template-columns: minmax(0, 1fr);
   }
-  :where([data-faifo-design]) [data-ui="field"][data-label-hidden="true"] > [data-ui="field-label"] {
+  :where([data-faifo-design]) .fd-field[data-label-hidden="true"] > .fd-field-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -387,38 +374,33 @@
     white-space: nowrap;
   }
   :where([data-faifo-design])
-    [data-ui="field"][data-label-hidden="true"][data-kind="select"]
-    > select[data-ui="field-control"],
-  :where([data-faifo-design]) [data-ui="field"][data-label-hidden="true"] > [data-ui="field-control"],
-  :where([data-faifo-design])
-    [data-ui="field"][data-label-hidden="true"][data-kind="select"]
-    > select
-    + [data-ui="icon"] {
+    .fd-field[data-label-hidden="true"][data-kind="select"]
+    > select.fd-field-control,
+  :where([data-faifo-design]) .fd-field[data-label-hidden="true"] > .fd-field-control,
+  :where([data-faifo-design]) .fd-field[data-label-hidden="true"][data-kind="select"] > select + .fd-icon {
     grid-column: 1;
     grid-row: 1;
   }
-  :where([data-faifo-design])
-    [data-ui="field"][data-selection-hidden="true"]
-    > select[data-ui="field-control"] {
+  :where([data-faifo-design]) .fd-field[data-selection-hidden="true"] > select.fd-field-control {
     color: transparent;
     padding-inline: 0;
     text-overflow: clip;
   }
-  :where([data-faifo-design]) [data-ui="field"][data-selection-hidden="true"] > select > option {
+  :where([data-faifo-design]) .fd-field[data-selection-hidden="true"] > select > option {
     color: var(--faifo-input-text);
     background: var(--faifo-input-bg);
   }
   :where([data-faifo-design])
-    [data-ui="field"][data-selection-hidden="true"][data-kind="select"]
+    .fd-field[data-selection-hidden="true"][data-kind="select"]
     > select
-    + [data-ui="icon"] {
+    + .fd-icon {
     justify-self: center;
     margin-inline-end: 0;
   }
 }
 
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="field-input"] {
+  :where([data-faifo-design]) .fd-field-input {
     display: flex;
     min-width: 0;
     align-items: center;
@@ -432,7 +414,7 @@
       background-color var(--faifo-motion-fast),
       box-shadow var(--faifo-motion-fast);
   }
-  :where([data-faifo-design]) [data-ui="field-input"] > [data-ui="field-control"] {
+  :where([data-faifo-design]) .fd-field-input > .fd-field-control {
     flex: 1;
     width: 0;
     border-radius: 0;
@@ -442,40 +424,38 @@
   }
   /* The frame is the control: hovering the entry or its unit shades the whole frame, and the
      entry keeps clear of the shade its own hover would paint inside the padding. */
-  :where([data-faifo-design]) [data-ui="field-input"]:hover:not(:focus-within, [data-disabled="true"]) {
+  :where([data-faifo-design]) .fd-field-input:hover:not(:focus-within, [data-disabled="true"]) {
     background: var(--faifo-input-bg-hover);
   }
   :where([data-faifo-design])
-    [data-ui="field-input"]:hover:not(:focus-within, [data-disabled="true"], [data-invalid="true"]) {
+    .fd-field-input:hover:not(:focus-within, [data-disabled="true"], [data-invalid="true"]) {
     --faifo-field-stroke: var(--faifo-input-border-hover);
   }
-  :where([data-faifo-design])
-    [data-ui="field-input"]
-    > [data-ui="field-control"]:hover:not(:focus-visible, :disabled) {
+  :where([data-faifo-design]) .fd-field-input > .fd-field-control:hover:not(:focus-visible, :disabled) {
     background: transparent;
   }
-  :where([data-faifo-design]) [data-ui="field-input"]:focus-within {
+  :where([data-faifo-design]) .fd-field-input:focus-within {
     --faifo-field-stroke: var(--faifo-input-border-focus);
     box-shadow:
       inset 0 0 0 1px var(--faifo-field-stroke),
       var(--faifo-field-ring, var(--faifo-input-ring));
   }
-  :where([data-faifo-design]) [data-ui="field-input"][data-invalid="true"] {
+  :where([data-faifo-design]) .fd-field-input[data-invalid="true"] {
     --faifo-field-stroke: var(--faifo-color-danger);
     --faifo-field-ring: var(--faifo-focus-ring-danger);
   }
-  :where([data-faifo-design]) [data-ui="field-input"][data-disabled="true"] {
+  :where([data-faifo-design]) .fd-field-input[data-disabled="true"] {
     background: var(--faifo-interactive-disabled);
     color: var(--faifo-text-disabled);
   }
-  :where([data-faifo-design]) [data-ui="field-affix"] {
+  :where([data-faifo-design]) .fd-field-affix {
     display: inline-flex;
     flex: none;
     color: var(--faifo-text-secondary);
     font-size: var(--faifo-text-sm);
     line-height: var(--faifo-line-sm);
   }
-  :where([data-faifo-design]) [data-ui="field-clear"] {
+  :where([data-faifo-design]) .fd-field-clear {
     display: inline-grid;
     place-items: center;
     flex: none;
@@ -488,37 +468,32 @@
     color: var(--faifo-text-secondary);
     cursor: pointer;
   }
-  :where([data-faifo-design]) [data-ui="field-clear"]:hover:not(:disabled) {
+  :where([data-faifo-design]) .fd-field-clear:hover:not(:disabled) {
     background: var(--faifo-interactive-hover);
   }
-  :where([data-faifo-design]) [data-ui="field-clear"]:disabled {
+  :where([data-faifo-design]) .fd-field-clear:disabled {
     color: var(--faifo-text-disabled);
     cursor: not-allowed;
   }
-  :where([data-faifo-design]) [data-ui="field-input"] [type="search"]::-webkit-search-cancel-button {
+  :where([data-faifo-design]) .fd-field-input [type="search"]::-webkit-search-cancel-button {
     appearance: none;
   }
-  :where([data-faifo-design]) [data-ui="field-control"][data-align="end"] {
+  :where([data-faifo-design]) .fd-field-control[data-align="end"] {
     text-align: end;
     font-variant-numeric: tabular-nums;
   }
-  :where([data-faifo-design]) [data-ui="field-control"][data-align="center"] {
+  :where([data-faifo-design]) .fd-field-control[data-align="center"] {
     text-align: center;
   }
-  :where([data-faifo-design]) textarea[data-ui="field-control"][data-resize="none"] {
+  :where([data-faifo-design]) textarea.fd-field-control[data-resize="none"] {
     resize: none;
   }
   :where([data-faifo-design])
-    [data-ui="field"][data-label-hidden="true"]
-    > :is(
-      [data-ui="field-input"],
-      [data-ui="field-help"],
-      [data-ui="field-error"],
-      [data-ui="field-options"]
-    ) {
+    .fd-field[data-label-hidden="true"]
+    > :is(.fd-field-input, .fd-field-help, .fd-field-error, .fd-field-options) {
     grid-column: 1;
   }
-  :where([data-faifo-design]) [data-ui="field"][data-label-hidden="true"] > [data-ui="field-input"] {
+  :where([data-faifo-design]) .fd-field[data-label-hidden="true"] > .fd-field-input {
     grid-row: 1;
   }
 }
@@ -528,26 +503,21 @@
 @layer faifo.app {
   @media (forced-colors: active) {
     :where([data-faifo-design])
-      :is(
-        [data-ui="field-control"]:not([type="checkbox"], [data-appearance="embedded"]),
-        [data-ui="field-input"]
-      ) {
+      :is(.fd-field-control:not([type="checkbox"], [data-appearance="embedded"]), .fd-field-input) {
       outline: 1px solid FieldText;
       outline-offset: -1px;
     }
-    :where([data-faifo-design]) [data-ui="field-input"] > [data-ui="field-control"] {
+    :where([data-faifo-design]) .fd-field-input > .fd-field-control {
       outline: none;
     }
-    :where([data-faifo-design])
-      :is([data-ui="field-control"]:focus-visible, [data-ui="field-input"]:focus-within) {
+    :where([data-faifo-design]) :is(.fd-field-control:focus-visible, .fd-field-input:focus-within) {
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
-    :where([data-faifo-design]) [data-ui="field-input"] > [data-ui="field-control"]:focus-visible {
+    :where([data-faifo-design]) .fd-field-input > .fd-field-control:focus-visible {
       outline: none;
     }
-    :where([data-faifo-design])
-      :is([data-ui="field-control"]:disabled, [data-ui="field-input"][data-disabled="true"]) {
+    :where([data-faifo-design]) :is(.fd-field-control:disabled, .fd-field-input[data-disabled="true"]) {
       outline-color: GrayText;
     }
   }

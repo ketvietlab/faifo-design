@@ -9,6 +9,10 @@ Every element a component renders carries a `data-ui` value. That value is publi
 application behaviour and other tools may select it, and it does not change without a changelog
 entry. What is not public is the look of that element.
 
+The same element carries the class `fd-<hook>`, which is what the stylesheets select. Keep both in
+markup you write with a hook: `data-ui` names the element for behaviour, the class styles it.
+`hookClass('badge')` from `faifo-design/contract` returns `fd-badge`.
+
 ```ts
 import { HOOKS, OWNERS } from 'faifo-design/contract'
 

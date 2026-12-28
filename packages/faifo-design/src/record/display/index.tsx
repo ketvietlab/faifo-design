@@ -15,9 +15,13 @@ export const HOOKS = [
 
 export type KeyValueProps = { label: JSXChild; value: JSXChild; emptyLabel?: string }
 export const KeyValue = (props: KeyValueProps): TemplateResult => (
-  <div data-ui="key-value">
-    <dt data-ui="key-value-label">{props.label}</dt>
-    <dd data-ui="key-value-value">{props.value ?? props.emptyLabel ?? '—'}</dd>
+  <div data-ui="key-value" class="fd-key-value">
+    <dt data-ui="key-value-label" class="fd-key-value-label">
+      {props.label}
+    </dt>
+    <dd data-ui="key-value-value" class="fd-key-value-value">
+      {props.value ?? props.emptyLabel ?? '—'}
+    </dd>
   </div>
 )
 
@@ -36,6 +40,7 @@ export const DescriptionList = (props: {
 }): TemplateResult => (
   <dl
     data-ui="description-list"
+    class="fd-description-list"
     aria-label={props.label}
     data-columns={String(props.columns ?? 2)}
     data-layout={props.layout === 'strip' ? 'strip' : null}
@@ -57,9 +62,9 @@ export type PersonProps = {
   size?: 'small' | 'default' | 'large'
 }
 export const Person = (props: PersonProps): TemplateResult => (
-  <span data-ui="person" data-pattern="person">
+  <span data-ui="person" class="fd-person" data-pattern="person">
     <Avatar name={props.name} size={props.size} />
-    <span data-ui="person-body">
+    <span data-ui="person-body" class="fd-person-body">
       {props.href ? <a href={props.href}>{props.name}</a> : <strong>{props.name}</strong>}
       {props.detail !== undefined && <small>{props.detail}</small>}
     </span>
@@ -74,7 +79,7 @@ export const AvatarGroup = (props: {
   const visible = props.people.slice(0, props.max ?? 4)
   const remaining = props.people.length - visible.length
   return (
-    <span data-ui="avatar-group" role="group" aria-label={props.label}>
+    <span data-ui="avatar-group" class="fd-avatar-group" role="group" aria-label={props.label}>
       {each(
         visible,
         (person) => person.id,
@@ -92,7 +97,7 @@ export const AvatarGroup = (props: {
 }
 
 export const Status = (props: { label: string; tone?: Tone; detail?: string }): TemplateResult => (
-  <span data-ui="status" title={props.detail}>
+  <span data-ui="status" class="fd-status" title={props.detail}>
     <Badge label={props.label} tone={props.tone} />
   </span>
 )

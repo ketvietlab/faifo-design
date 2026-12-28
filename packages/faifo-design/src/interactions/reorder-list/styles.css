@@ -1,19 +1,19 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="reorder-list"] {
+  :where([data-faifo-design]) .fd-reorder-list {
     display: grid;
     gap: var(--faifo-space-3);
   }
-  :where([data-faifo-design]) [data-ui="reorder-list-value"] {
+  :where([data-faifo-design]) .fd-reorder-list-value {
     display: none;
   }
-  :where([data-faifo-design]) [data-ui="reorder-list-rows"] {
+  :where([data-faifo-design]) .fd-reorder-list-rows {
     display: grid;
     gap: var(--faifo-space-2);
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  :where([data-faifo-design]) [data-ui="reorder-list-row"] {
+  :where([data-faifo-design]) .fd-reorder-list-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -21,11 +21,11 @@
     border-bottom: 1px solid var(--faifo-panel-divider);
     padding-block: var(--faifo-space-2);
   }
-  :where([data-faifo-design]) [data-ui="reorder-list-content"] {
+  :where([data-faifo-design]) .fd-reorder-list-content {
     flex: 1 1 16rem;
     min-width: 0;
   }
-  :where([data-faifo-design]) [data-ui="reorder-list-controls"] {
+  :where([data-faifo-design]) .fd-reorder-list-controls {
     display: flex;
     flex-wrap: wrap;
     gap: var(--faifo-space-1);

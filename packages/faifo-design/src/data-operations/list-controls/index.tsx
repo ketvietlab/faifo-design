@@ -39,7 +39,7 @@ export type SearchBarProps = {
 }
 
 export const SearchBar = (props: SearchBarProps): TemplateResult => (
-  <form data-ui="search-bar" action={props.action} method="get" role="search">
+  <form data-ui="search-bar" class="fd-search-bar" action={props.action} method="get" role="search">
     {each(
       Object.entries(props.hidden ?? {}),
       ([name]) => name,
@@ -74,12 +74,13 @@ export type FilterBarProps = {
 
 export const FilterBar = (props: FilterBarProps): TemplateResult =>
   props.action === undefined ? (
-    <section data-ui="filter-bar" aria-label={props.label ?? 'Filters'}>
+    <section data-ui="filter-bar" class="fd-filter-bar" aria-label={props.label ?? 'Filters'}>
       {props.filters}
     </section>
   ) : (
     <form
       data-ui="filter-bar"
+      class="fd-filter-bar"
       aria-label={props.label ?? 'Filters'}
       action={props.action}
       method="get"
@@ -104,13 +105,14 @@ export const AppliedFilters = (props: {
   clearHref?: string
   clearLabel?: string
 }): TemplateResult => (
-  <nav data-ui="applied-filters" aria-label={props.label ?? 'Applied filters'}>
+  <nav data-ui="applied-filters" class="fd-applied-filters" aria-label={props.label ?? 'Applied filters'}>
     {each(
       props.filters,
       (filter) => filter.id,
       (filter) => (
         <a
           data-ui="applied-filter"
+          class="fd-applied-filter"
           href={filter.removeHref}
           aria-label={`Remove ${filter.label}: ${filter.value}`}
         >
@@ -144,12 +146,17 @@ export const SortMenu = (props: {
 
 export type SavedView = { id: string; label: string; href: string; active?: boolean; description?: string }
 export const SavedViews = (props: { label?: string; views: readonly SavedView[] }): TemplateResult => (
-  <nav data-ui="saved-views" aria-label={props.label ?? 'Saved views'}>
+  <nav data-ui="saved-views" class="fd-saved-views" aria-label={props.label ?? 'Saved views'}>
     {each(
       props.views,
       (view) => view.id,
       (view) => (
-        <a data-ui="saved-view" href={view.href} aria-current={view.active ? 'page' : null}>
+        <a
+          data-ui="saved-view"
+          class="fd-saved-view"
+          href={view.href}
+          aria-current={view.active ? 'page' : null}
+        >
           <strong>{view.label}</strong>
           {view.description && <small>{view.description}</small>}
         </a>
@@ -167,11 +174,11 @@ export const ViewSettings = (props: {
   version?: string
   submitLabel?: string
 }): TemplateResult => (
-  <details data-ui="view-settings">
+  <details data-ui="view-settings" class="fd-view-settings">
     <summary>{props.label ?? 'View settings'}</summary>
     <form action={props.action} method="post">
       {props.version && <input type="hidden" name="version" value={props.version} />}
-      <div data-ui="view-settings-options">
+      <div data-ui="view-settings-options" class="fd-view-settings-options">
         {each(
           props.settings,
           (setting) => setting.id,

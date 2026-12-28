@@ -49,13 +49,13 @@ export const ActivityTimeline = (props: FeedProps): TemplateResult => {
   const placeholder = state(props)
   if (placeholder) return placeholder
   return (
-    <ol data-ui="activity-timeline" aria-label={props.label}>
+    <ol data-ui="activity-timeline" class="fd-activity-timeline" aria-label={props.label}>
       {each(
         props.items,
         (item) => item.id,
         (item) => (
-          <li data-ui="activity-item">
-            <span data-ui="activity-marker" aria-hidden="true" />
+          <li data-ui="activity-item" class="fd-activity-item">
+            <span data-ui="activity-marker" class="fd-activity-marker" aria-hidden="true" />
             <div>
               <Person name={item.actor} detail={item.actorDetail} size="small" />
               <p>{item.redacted ? (props.redactedLabel ?? 'Details redacted') : item.action}</p>
@@ -73,12 +73,12 @@ export const AuditLog = (props: FeedProps): TemplateResult => {
   const placeholder = state(props)
   if (placeholder) return placeholder
   return (
-    <ol data-ui="audit-log" aria-label={props.label}>
+    <ol data-ui="audit-log" class="fd-audit-log" aria-label={props.label}>
       {each(
         props.items,
         (item) => item.id,
         (item) => (
-          <li data-ui="audit-item">
+          <li data-ui="audit-item" class="fd-audit-item">
             <time datetime={item.datetime}>{item.timeLabel}</time>
             <strong>{item.actor}</strong>
             <span>{item.redacted ? (props.redactedLabel ?? 'Change redacted') : item.action}</span>

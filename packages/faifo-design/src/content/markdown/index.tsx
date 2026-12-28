@@ -66,16 +66,24 @@ export const MermaidDiagram = (props: {
 }): TemplateResult => (
   <figure
     data-ui="mermaid"
+    class="fd-mermaid"
     data-state="source"
     data-error-label={props.labels.error}
     data-loading-label={props.labels.loading}
   >
     <figcaption>{props.labels.diagram}</figcaption>
-    <p data-ui="mermaid-status" role="status" hidden>
+    <p data-ui="mermaid-status" class="fd-mermaid-status" role="status" hidden>
       {props.labels.loading}
     </p>
-    <div data-ui="mermaid-canvas" role="region" aria-label={props.labels.diagram} tabindex="0" hidden />
-    <details data-ui="mermaid-source" open>
+    <div
+      data-ui="mermaid-canvas"
+      class="fd-mermaid-canvas"
+      role="region"
+      aria-label={props.labels.diagram}
+      tabindex="0"
+      hidden
+    />
+    <details data-ui="mermaid-source" class="fd-mermaid-source" open>
       <summary>{props.labels.source}</summary>
       <pre>
         <code>{props.source}</code>
@@ -171,7 +179,13 @@ export const MarkdownContent = (props: MarkdownContentProps): TemplateResult => 
         }
         case 'table':
           return (
-            <div data-ui="markdown-table" role="region" aria-label={props.labels.table} tabindex="0">
+            <div
+              data-ui="markdown-table"
+              class="fd-markdown-table"
+              role="region"
+              aria-label={props.labels.table}
+              tabindex="0"
+            >
               <table>
                 <thead>
                   <tr>
@@ -200,5 +214,9 @@ export const MarkdownContent = (props: MarkdownContentProps): TemplateResult => 
           return token.raw ?? token.text ?? ''
       }
     })
-  return <article data-ui="markdown">{render(props.lexer(props.source))}</article>
+  return (
+    <article data-ui="markdown" class="fd-markdown">
+      {render(props.lexer(props.source))}
+    </article>
+  )
 }

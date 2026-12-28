@@ -148,7 +148,7 @@ test('DateRangePicker exposes seven Vietnamese presets without extra submitted v
   assert.doesNotMatch(html, /data-selection-hidden="true"/)
   assert.equal((html.match(/type="hidden"/g) ?? []).length, 2)
   assert.equal((html.match(/type="text"/g) ?? []).length, 1)
-  assert.match(html, /<div data-ui="date-range" id="range"/)
+  assert.match(html, /<div data-ui="date-range" class="fd-date-range" id="range"/)
   assert.match(html, /for="range-input">(?:<span[^>]*>)*Báo cáo(?:<\/span>)*<\/label>/)
   assert.match(html, /id="range-range-error" role="alert" hidden/)
   assert.doesNotMatch(html, /type="submit"/)
@@ -185,10 +185,10 @@ test('DatePicker localizes Japanese commands and declares controlled civil dates
 
 test('calendar hooks, runtime ownership and catalogue examples stay in the public contract', () => {
   const css = readFileSync('packages/faifo-design/src/forms/date-time/styles.css', 'utf8')
-  for (const hook of HOOKS) assert.ok(css.includes(`[data-ui="${hook}"]`), hook)
+  for (const hook of HOOKS) assert.match(css, new RegExp(`\\.fd-${hook}(?![\\w-])`), hook)
   assert.match(css, /:popover-open/)
   assert.match(css, /height: 100dvh/)
-  assert.match(css, /data-ui="date-field-control"/)
+  assert.match(css, /\.fd-date-field-control/)
   assert.match(css, /grid-template-rows: auto minmax\(0, 1fr\) auto/)
   assert.match(css, /env\(safe-area-inset-bottom\)/)
   assert.match(css, /data-in-range="true"/)
@@ -256,7 +256,7 @@ test('record date fields dispatch to the shared picker; datetime keeps one nativ
   assert.match(html, /data-date-mode="datetime"/)
   assert.match(html, /type="datetime-local" name="dueAt" value="2026-10-04T09:00"/)
   assert.equal((html.match(/name="dueAt"/g) ?? []).length, 1)
-  assert.match(html, /data-ui="date-time-parts" hidden/)
+  assert.match(html, /data-ui="date-time-parts" class="fd-date-time-parts" hidden/)
   assert.match(html, /type="date" name="" value="2026-10-04"[^>]*disabled/)
   assert.match(html, /type="time" name="" value="09:00"[^>]*disabled/)
   assert.match(render(<Field id="day" name="day" label="Ngày" type="date" />), /data-date-mode="single"/)
@@ -283,7 +283,7 @@ test('a record date field uses its resolved screen locale for both date and date
 // A compound control spans a form row, while its children own their internal grid.
 test('record form full-span rules do not reach into date/time parts', () => {
   const css = readFileSync('packages/faifo-design/src/patterns/record-form/styles.css', 'utf8')
-  assert.doesNotMatch(css, /\[data-ui="form-grid"\] \[data-ui="field"\]/)
+  assert.doesNotMatch(css, /\.fd-form-grid \.fd-field/)
 })
 
 test('#1676 days are written and typed in the order of the language the reader chose', () => {
@@ -318,7 +318,10 @@ test('#1676 an English DatePicker renders its typed field month first, hidden un
     <DatePicker id="due" name="due" label="Due" value="2026-11-25" locale="en" help="When it is due" />,
   )
   assert.match(html, /<input[^>]*id="due"[^>]*type="date"[^>]*name="due"[^>]*value="2026-11-25"/)
-  const entry = /<span data-ui="date-entry" hidden(?:="true")?>(<input[^>]*>)<\/span>/.exec(html)?.[1] ?? ''
+  const entry =
+    /<span data-ui="date-entry" class="fd-date-entry" hidden(?:="true")?>(<input[^>]*>)<\/span>/.exec(
+      html,
+    )?.[1] ?? ''
   assert.match(entry, /id="due-entry"/)
   assert.match(entry, /type="text"/)
   assert.match(entry, /value="11\/25\/2026"/)

@@ -10,9 +10,12 @@ const bare = (html: string) => html.replace(/<!--[^>]*-->/g, '')
 
 test('a full-screen page is the screen: a hidden heading and a body holding the native content', () => {
   const html = bare(renderToString(<FullScreenPage title="Inbox" body={<p data-test="thread">Thread</p>} />))
-  assert.match(html, /^<section data-ui="full-screen-page">/)
-  assert.match(html, /<h1 data-ui="visually-hidden">Inbox<\/h1>/)
-  assert.match(html, /<div data-ui="full-screen-page-body"><p data-test="thread">Thread<\/p><\/div>/)
+  assert.match(html, /^<section data-ui="full-screen-page" class="fd-full-screen-page">/)
+  assert.match(html, /<h1 data-ui="visually-hidden" class="fd-visually-hidden">Inbox<\/h1>/)
+  assert.match(
+    html,
+    /<div data-ui="full-screen-page-body" class="fd-full-screen-page-body"><p data-test="thread">Thread<\/p><\/div>/,
+  )
   assert.doesNotMatch(html, /<iframe/)
   assert.match(
     String(HtmlFullScreenPage({ title: 'Inbox', body: 'Thread' })),
@@ -32,7 +35,10 @@ test('the shell lays a full-screen page out under its location bar', () => {
     ),
   )
   assert.match(html, /data-mode="viewport"/)
-  assert.match(html, /<main data-ui="app-main"><span>Inbox<\/span><section data-ui="full-screen-page">/)
+  assert.match(
+    html,
+    /<main data-ui="app-main" class="fd-app-main"><span>Inbox<\/span><section data-ui="full-screen-page" class="fd-full-screen-page">/,
+  )
 })
 
 test('a full-screen page takes exactly what the bars leave and keeps the document from scrolling', () => {
@@ -49,14 +55,12 @@ test('a full-screen page takes exactly what the bars leave and keeps the documen
   // A viewport shell is one viewport high, so the main column's grid row has a definite height
   // whatever the location bar's height: no fixed bar token is subtracted.
   const shell = rule(
-    String.raw`[data-ui="app-shell"][data-mode="viewport"]:has(> [data-ui="app-main"] > [data-ui="full-screen-page"], > [data-ui="app-main"] > * > [data-ui="full-screen-page"])`,
+    String.raw`.fd-app-shell[data-mode="viewport"]:has(> .fd-app-main > .fd-full-screen-page, > .fd-app-main > * > .fd-full-screen-page)`,
   )
   assert.match(shell, /[{;] block-size: 100dvh;/)
   assert.match(shell, /min-block-size: 0;/)
   assert.doesNotMatch(css, /--faifo-app-topbar-height/)
-  const main = rule(
-    String.raw`[data-ui="app-main"]:has(> [data-ui="full-screen-page"], > * > [data-ui="full-screen-page"])`,
-  )
+  const main = rule(String.raw`.fd-app-main:has(> .fd-full-screen-page, > * > .fd-full-screen-page)`)
   for (const declaration of [
     'display: flex;',
     'flex-direction: column;',
@@ -65,13 +69,13 @@ test('a full-screen page takes exactly what the bars leave and keeps the documen
   ]) {
     assert.ok(main.includes(declaration), `main column lacks ${declaration}`)
   }
-  const slot = rule(String.raw`[data-ui="app-main"] > :has(> [data-ui="full-screen-page"])`)
+  const slot = rule(String.raw`.fd-app-main > :has(> .fd-full-screen-page)`)
   assert.match(slot, /flex: 1 1 auto;[^}]*min-block-size: 0;/)
-  const page = rule('[data-ui="full-screen-page"]')
+  const page = rule('.fd-full-screen-page')
   for (const declaration of ['display: flex;', 'flex: 1;', 'min-block-size: 0;', 'overflow: hidden;']) {
     assert.ok(page.includes(declaration), `page lacks ${declaration}`)
   }
-  assert.match(rule('[data-ui="full-screen-page-body"]'), /flex: 1;[^}]*min-block-size: 0;/)
+  assert.match(rule('.fd-full-screen-page-body'), /flex: 1;[^}]*min-block-size: 0;/)
   const all = readFileSync('packages/faifo-design/src/styles.css', 'utf8')
   assert.match(all, /@import "\.\/patterns\/full-screen-page\/styles\.css";/)
 })

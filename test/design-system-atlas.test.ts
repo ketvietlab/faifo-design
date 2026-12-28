@@ -29,7 +29,7 @@ test('design system: KetAtlas materialization is complete and reproducible', () 
       files: Array<{ path: string; sha256: string }>
     }
 
-    assert.match(css, /data-ui="action"/u)
+    assert.match(css, /\.fd-action(?![\w-])/u)
     assert.doesNotMatch(css, /^@import\s+["']/mu)
     assert.match(contracts, /window\["ATLAS_DESIGN_SYSTEM"\]\["templates"\]/u)
     assert.match(runtime, /window\["ATLAS_DESIGN_SYSTEM"\]\["attach"\] = attachDesignSystemInteractions/u)

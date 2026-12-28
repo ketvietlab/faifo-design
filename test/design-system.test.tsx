@@ -197,7 +197,7 @@ test('design system: constrained fields and invalid nested groups preserve their
 })
 
 test('design system: every component hook has an explicit stylesheet rule', () => {
-  const missing = HOOKS.filter((hook) => !css.includes(`[data-ui="${hook}"]`))
+  const missing = HOOKS.filter((hook) => !new RegExp(`\\.fd-${hook}(?![\\w-])`).test(css))
   assert.deepEqual(missing, [])
 })
 
@@ -245,17 +245,17 @@ test('design system: bar chart keeps every number as text on one scale', () => {
       value={(bar) => `${bar.value} deals`}
     />,
   )
-  assert.match(plain, /data-ui="bar-chart-rows" aria-label="Lost reasons"/)
+  assert.match(plain, /data-ui="bar-chart-rows" class="fd-bar-chart-rows" aria-label="Lost reasons"/)
   assert.equal([...plain.matchAll(/data-ui="bar-chart-row"/g)].length, 2)
   assert.match(
     plain,
-    /href="\/lost\?reason=price"[^>]*>(?:<!--k\[?-->)*Price[\s\S]*?data-ui="bar-chart-caption">(?:<!--k\[?-->)*42.9%/,
+    /href="\/lost\?reason=price"[^>]*>(?:<!--k\[?-->)*Price[\s\S]*?data-ui="bar-chart-caption" class="fd-bar-chart-caption">(?:<!--k\[?-->)*42.9%/,
   )
   // 9 against a ceiling of 10, not against itself.
   assert.match(plain, /data-series="1" style="inline-size: 90.00%"/)
   // One series, one colour: the second bar does not get a hue of its own.
   assert.match(plain, /data-series="1" style="inline-size: 60.00%"/)
-  assert.match(plain, /data-ui="bar-chart-value">(?:<!--k\[?-->)*9 deals/)
+  assert.match(plain, /data-ui="bar-chart-value" class="fd-bar-chart-value">(?:<!--k\[?-->)*9 deals/)
 
   const rate = renderToString(
     <BarChart
@@ -288,14 +288,23 @@ test('design system: bar chart keeps every number as text on one scale', () => {
       value={(bar) => String(bar.value)}
     />,
   )
-  assert.match(stacked, /data-ui="bar-chart" data-stacked="true"/)
-  assert.match(stacked, /data-ui="bar-chart-legend-item" data-series="2"[\s\S]*?New/)
-  assert.match(stacked, /data-ui="bar-chart-segment" data-series="1" style="inline-size: 25.00%"/)
-  assert.match(stacked, /data-ui="bar-chart-segment" data-series="2" style="inline-size: 75.00%"/)
+  assert.match(stacked, /data-ui="bar-chart" class="fd-bar-chart" data-stacked="true"/)
+  assert.match(
+    stacked,
+    /data-ui="bar-chart-legend-item" class="fd-bar-chart-legend-item" data-series="2"[\s\S]*?New/,
+  )
+  assert.match(
+    stacked,
+    /data-ui="bar-chart-segment" class="fd-bar-chart-segment" data-series="1" style="inline-size: 25.00%"/,
+  )
+  assert.match(
+    stacked,
+    /data-ui="bar-chart-segment" class="fd-bar-chart-segment" data-series="2" style="inline-size: 75.00%"/,
+  )
 
   assert.match(
     renderToString(<BarChart label="None" bars={[]} value={() => ''} empty="No data" />),
-    /data-ui="bar-chart-empty">(?:<!--k\[?-->)*No data/,
+    /data-ui="bar-chart-empty" class="fd-bar-chart-empty">(?:<!--k\[?-->)*No data/,
   )
 })
 
@@ -315,23 +324,38 @@ test('design system: column chart reads each period as text on a zero-based scal
     />,
   )
   assert.match(plain, /<figure data-ui="column-chart"/)
-  assert.match(plain, /data-ui="column-chart-columns" aria-label="Daily spend"/)
+  assert.match(
+    plain,
+    /data-ui="column-chart-columns" class="fd-column-chart-columns" aria-label="Daily spend"/,
+  )
   // Every period stays a column, a zero one included, so the time axis keeps its spacing.
   assert.equal([...plain.matchAll(/data-ui="column-chart-column"/g)].length, 3)
   // 16 and the 14 reference against a round ceiling of 20.
   assert.match(
     plain,
-    /data-ui="column-chart-bar" aria-hidden="true" data-series="1" style="block-size: 80.00%"/,
+    /data-ui="column-chart-bar" class="fd-column-chart-bar" aria-hidden="true" data-series="1" style="block-size: 80.00%"/,
   )
   assert.match(
     plain,
-    /data-ui="column-chart-bar" aria-hidden="true" data-series="1" style="block-size: 40.00%"/,
+    /data-ui="column-chart-bar" class="fd-column-chart-bar" aria-hidden="true" data-series="1" style="block-size: 40.00%"/,
   )
-  assert.match(plain, /data-ui="column-chart-reference" style="inset-block-end: 70.00%"/)
-  assert.match(plain, /data-ui="column-chart-reference-label">(?:<!--k\[?-->)*Daily budget 14m ₫/)
-  assert.match(plain, /data-ui="column-chart-reading">(?:<!--k\[?-->)*13\/10 · 16m ₫/)
-  assert.match(plain, /data-ui="column-chart-tick" style="inset-block-end: 100%">(?:<!--k\[?-->)*20m/)
-  assert.match(plain, /data-ui="column-chart-labels" aria-hidden="true"/)
+  assert.match(
+    plain,
+    /data-ui="column-chart-reference" class="fd-column-chart-reference" style="inset-block-end: 70.00%"/,
+  )
+  assert.match(
+    plain,
+    /data-ui="column-chart-reference-label" class="fd-column-chart-reference-label">(?:<!--k\[?-->)*Daily budget 14m ₫/,
+  )
+  assert.match(
+    plain,
+    /data-ui="column-chart-reading" class="fd-column-chart-reading">(?:<!--k\[?-->)*13\/10 · 16m ₫/,
+  )
+  assert.match(
+    plain,
+    /data-ui="column-chart-tick" class="fd-column-chart-tick" style="inset-block-end: 100%">(?:<!--k\[?-->)*20m/,
+  )
+  assert.match(plain, /data-ui="column-chart-labels" class="fd-column-chart-labels" aria-hidden="true"/)
   // Labels count back from the latest period, which is always printed.
   assert.match(plain, /data-printed="true">(?:<!--k\[?-->)*11\/10/)
   assert.match(plain, /data-printed="false">(?:<!--k\[?-->)*12\/10/)
@@ -340,7 +364,7 @@ test('design system: column chart reads each period as text on a zero-based scal
   const chartCss = readFileSync('packages/faifo-design/src/data-display/column-chart/styles.css', 'utf8')
   assert.match(
     chartCss,
-    /\[data-ui="column-chart-columns"\],\s*:where\(\[data-faifo-design\]\) \[data-ui="column-chart-labels"\] \{\s*display: grid;\s*grid-auto-columns: minmax\(0, 4rem\);\s*grid-auto-flow: column;\s*justify-content: space-evenly;/,
+    /\.fd-column-chart-columns,\s*:where\(\[data-faifo-design\]\) \.fd-column-chart-labels \{\s*display: grid;\s*grid-auto-columns: minmax\(0, 4rem\);\s*grid-auto-flow: column;\s*justify-content: space-evenly;/,
   )
 
   const stacked = renderToString(
@@ -365,11 +389,23 @@ test('design system: column chart reads each period as text on a zero-based scal
       max={80}
     />,
   )
-  assert.match(stacked, /data-ui="column-chart" data-stacked="true"/)
-  assert.match(stacked, /data-ui="column-chart-legend-item" data-series="2"[\s\S]*?Chat/)
-  assert.match(stacked, /data-ui="column-chart-bar" aria-hidden="true" style="block-size: 50.00%"/)
-  assert.match(stacked, /data-ui="column-chart-segment" data-series="1" style="block-size: 25.00%"/)
-  assert.match(stacked, /data-ui="column-chart-segment" data-series="2" style="block-size: 75.00%"/)
+  assert.match(stacked, /data-ui="column-chart" class="fd-column-chart" data-stacked="true"/)
+  assert.match(
+    stacked,
+    /data-ui="column-chart-legend-item" class="fd-column-chart-legend-item" data-series="2"[\s\S]*?Chat/,
+  )
+  assert.match(
+    stacked,
+    /data-ui="column-chart-bar" class="fd-column-chart-bar" aria-hidden="true" style="block-size: 50.00%"/,
+  )
+  assert.match(
+    stacked,
+    /data-ui="column-chart-segment" class="fd-column-chart-segment" data-series="1" style="block-size: 25.00%"/,
+  )
+  assert.match(
+    stacked,
+    /data-ui="column-chart-segment" class="fd-column-chart-segment" data-series="2" style="block-size: 75.00%"/,
+  )
 
   assert.match(
     renderToString(
@@ -380,7 +416,7 @@ test('design system: column chart reads each period as text on a zero-based scal
         empty="No data"
       />,
     ),
-    /data-ui="column-chart-empty">(?:<!--k\[?-->)*No data/,
+    /data-ui="column-chart-empty" class="fd-column-chart-empty">(?:<!--k\[?-->)*No data/,
   )
 })
 
@@ -395,17 +431,20 @@ test('design system: metric change states direction in words, arrow and tone', (
   )
   assert.match(
     html,
-    /data-ui="metric-value">(?:<!--k\[?-->)*171,429 ₫(?:<!--k\[?-->)*<\/p>(?:<!--k\[?-->)*<p data-ui="metric-change" data-direction="up" data-tone="danger">/,
+    /data-ui="metric-value" class="fd-metric-value">(?:<!--k\[?-->)*171,429 ₫(?:<!--k\[?-->)*<\/p>(?:<!--k\[?-->)*<p data-ui="metric-change" class="fd-metric-change" data-direction="up" data-tone="danger">/,
   )
   assert.match(
     html,
-    /data-ui="metric-change"[^>]*>(?:<!--k\[?-->)*<svg data-ui="icon" data-size="small"[^>]*aria-hidden="true"/,
+    /data-ui="metric-change"[^>]*>(?:<!--k\[?-->)*<svg data-ui="icon" class="fd-icon" data-size="small"[^>]*aria-hidden="true"/,
   )
   assert.match(html, /\+8.2% vs previous 7 days/)
   const flat = renderToString(
     <Metric label="Orders" value="12" change={{ label: '0% vs previous 7 days', direction: 'flat' }} />,
   )
-  assert.match(flat, /data-ui="metric-change" data-direction="flat" data-tone="neutral"/)
+  assert.match(
+    flat,
+    /data-ui="metric-change" class="fd-metric-change" data-direction="flat" data-tone="neutral"/,
+  )
   assert.doesNotMatch(renderToString(<Metric label="Orders" value="12" />), /metric-change/)
 })
 
@@ -424,21 +463,21 @@ test('design system: timeframe filter keeps every period a link beside its range
       note="Asia/Ho_Chi_Minh"
     />,
   )
-  assert.match(html, /data-ui="timeframe" role="group" aria-label="Kỳ báo cáo"/)
-  assert.match(html, /data-ui="timeframe-value">(?:<!--k\[?-->)*30 ngày qua/)
+  assert.match(html, /data-ui="timeframe" class="fd-timeframe" role="group" aria-label="Kỳ báo cáo"/)
+  assert.match(html, /data-ui="timeframe-value" class="fd-timeframe-value">(?:<!--k\[?-->)*30 ngày qua/)
   assert.match(html, /href="\?period=today"/)
   assert.match(html, /data-active="true" aria-current="true" href="\?period=last_30_days"/)
-  assert.match(html, /data-ui="timeframe-range">(?:<!--k\[?-->)*06\/08 → 04\/09/)
-  assert.match(html, /data-ui="timeframe-asof">(?:<!--k\[?-->)*Cập nhật 09:40/)
+  assert.match(html, /data-ui="timeframe-range" class="fd-timeframe-range">(?:<!--k\[?-->)*06\/08 → 04\/09/)
+  assert.match(html, /data-ui="timeframe-asof" class="fd-timeframe-asof">(?:<!--k\[?-->)*Cập nhật 09:40/)
 })
 
 test('design system: a stretched grid gives side-by-side blocks one row height', () => {
   assert.match(
     renderToString(<Grid columns={2} align="stretch" items={['A', 'B']} />),
-    /data-ui="grid" data-columns="2" data-align="stretch"/,
+    /data-ui="grid" class="fd-grid" data-columns="2" data-align="stretch"/,
   )
   assert.doesNotMatch(renderToString(<Grid columns={2} items={['A', 'B']} />), /data-align/)
-  assert.match(layoutCss, /\[data-ui="grid"\]\[data-align="stretch"\]\s*\{\s*align-items: stretch;/)
+  assert.match(layoutCss, /\.fd-grid\[data-align="stretch"\]\s*\{\s*align-items: stretch;/)
 })
 
 test('design system: a described surface keeps title and description inside one card', () => {
@@ -446,7 +485,7 @@ test('design system: a described surface keeps title and description inside one 
   assert.equal([...card.matchAll(/data-ui="surface"/g)].length, 1)
   assert.match(
     card,
-    /data-ui="surface-head"[\s\S]*data-ui="surface-heading"[\s\S]*SLA[\s\S]*data-ui="surface-description">(?:<!--k\[?-->)*206 requests[\s\S]*data-ui="surface-actions"[\s\S]*Bars/,
+    /data-ui="surface-head"[\s\S]*data-ui="surface-heading"[\s\S]*SLA[\s\S]*data-ui="surface-description" class="fd-surface-description">(?:<!--k\[?-->)*206 requests[\s\S]*data-ui="surface-actions"[\s\S]*Bars/,
   )
   assert.doesNotMatch(renderToString(<Surface title="SLA" body="Bars" />), /surface-heading/)
 })
@@ -454,12 +493,12 @@ test('design system: a described surface keeps title and description inside one 
 test('design system: section headings are unframed across page patterns', () => {
   const layouts = layoutCss
   const patterns = patternCss
-  const heading = layouts.match(/\[data-ui="section-head"\]\s*\{([^}]+)\}/)?.[1]
+  const heading = layouts.match(/\.fd-section-head\s*\{([^}]+)\}/)?.[1]
   assert.ok(heading)
   assert.match(heading, /align-items: flex-start/)
   assert.doesNotMatch(heading, /border|padding/)
-  assert.doesNotMatch(patterns, /\[data-ui="section-head"\]/)
-  assert.doesNotMatch(patterns, /\[data-ui="section"\]\s*\{[^}]*(?:border|padding)/)
+  assert.doesNotMatch(patterns, /\.fd-section-head/)
+  assert.doesNotMatch(patterns, /\.fd-section\s*\{[^}]*(?:border|padding)/)
 })
 
 test('design system: titled forms and tables own one surface with an internal heading', () => {
@@ -484,8 +523,11 @@ test('design system: titled forms and tables own one surface with an internal he
     assert.match(table, /data-ui="surface-title"[\s\S]*Orders/)
     assert.match(table, /data-ui="surface-actions"/)
     if (rows.length) {
-      assert.match(table, /data-ui="table-scroll" data-pattern="data-table" data-framed="false"/)
-      assert.match(table, /data-ui="table" aria-label="Orders"/)
+      assert.match(
+        table,
+        /data-ui="table-scroll" class="fd-table-scroll" data-pattern="data-table" data-framed="false"/,
+      )
+      assert.match(table, /data-ui="table" class="fd-table" aria-label="Orders"/)
     } else assert.match(table, /data-ui="empty"/)
   }
   const plain = renderToString(<DataTable rows={[{ id: 'A' }]} id={(row) => row.id} columns={[]} />)
@@ -494,7 +536,7 @@ test('design system: titled forms and tables own one surface with an internal he
   const labelled = renderToString(
     <DataTable label="Parameters" rows={[{ id: 'A' }]} id={(row) => row.id} columns={[]} />,
   )
-  assert.match(labelled, /data-ui="table" aria-label="Parameters"/)
+  assert.match(labelled, /data-ui="table" class="fd-table" aria-label="Parameters"/)
   assert.doesNotMatch(labelled, /data-ui="surface"|<caption/)
   const captioned = renderToString(
     <DataTable label="Ignored" caption="Headers" rows={[{ id: 'A' }]} id={(row) => row.id} columns={[]} />,
@@ -511,7 +553,10 @@ test('design system: titled forms and tables own one surface with an internal he
       columns={[]}
     />,
   ).replace(/<!--k[^>]*-->/g, '')
-  assert.match(described, /<p data-ui="surface-description">Any one is accepted\.<\/p>/)
+  assert.match(
+    described,
+    /<p data-ui="surface-description" class="fd-surface-description">Any one is accepted\.<\/p>/,
+  )
   assert.match(described, /data-padding="none"/)
   assert.match(described, /data-framed="false"/)
   assert.doesNotMatch(
@@ -554,7 +599,7 @@ test('design system: flat workspace is opt-in and keeps sidebar styling independ
     /--faifo-flat-bg: var\(--faifo-ref-white\)/,
   )
   assert.match(flat, /border-radius: 0/)
-  assert.doesNotMatch(flat, /\[data-ui="app-sidebar"\]/)
+  assert.doesNotMatch(flat, /\.fd-app-sidebar/)
   const entry = readFileSync('packages/faifo-design/src/styles.css', 'utf8')
   assert.match(entry, /layouts\/flat\/styles\.css/)
 })
@@ -565,7 +610,7 @@ test('design system: a label sits above its control at every width and in every 
   const css = readFileSync('packages/faifo-design/src/primitives/field/styles.css', 'utf8')
   assert.match(
     css,
-    /\[data-ui="field"\] \{\s+display: grid;\s+grid-template-columns: minmax\(0, 1fr\);/u,
+    /\.fd-field \{\s+display: grid;\s+grid-template-columns: minmax\(0, 1fr\);/u,
     'a field is one column',
   )
   // A label reads one pixel under the input it names, following the input size at every width.
@@ -574,10 +619,10 @@ test('design system: a label sits above its control at every width and in every 
   // Below tablet width the 16px input does not drag the label up: it stays at the small text size.
   const phone = tokens.slice(tokens.indexOf('@media (max-width: 47.9375rem)'))
   assert.match(phone, /--faifo-input-font-size: 1rem;[^}]*--faifo-label-font-size: var\(--faifo-text-sm\);/u)
-  assert.match(css, /\[data-ui="field-label"\] \{[^}]*font-size: var\(--faifo-label-font-size\);/u)
+  assert.match(css, /\.fd-field-label \{[^}]*font-size: var\(--faifo-label-font-size\);/u)
   assert.match(
     css,
-    /\[data-ui="field"\]:not\(\[data-kind="checkbox"\], \[data-kind="switch"\]\) > \* \{\s+grid-column: 1 \/ -1;\s+grid-row: auto;/u,
+    /\.fd-field:not\(\[data-kind="checkbox"\], \[data-kind="switch"\]\) > \* \{\s+grid-column: 1 \/ -1;\s+grid-row: auto;/u,
     'every part of a stacked field takes that column in source order',
   )
   // No viewport or container decides where a label goes any more, and no explicit inline layout keeps a
@@ -592,18 +637,18 @@ test('design system: a label sits above its control at every width and in every 
   const narrow = css.slice(css.indexOf('@container (max-width: 28rem)'))
   assert.match(
     narrow,
-    /\[data-ui="form-grid"\]\[data-ui="form-grid"\]:not\(\[data-columns="3"\]\) > \* \{\s+grid-column: 1 \/ -1;\s+\}\s+:where\(\[data-faifo-design\]\)\s+\[data-ui="grid"\]\[data-columns="2"\]\s+> :is\(\s*\[data-ui="field"\],\s*\[data-ui="date-picker"\],\s*:where\(\[data-ui="field"\], \[data-ui="date-picker"\]\) ~ \*,\s*:has\(~ :is\(\[data-ui="field"\], \[data-ui="date-picker"\]\)\)\s*\) \{\s+grid-column: 1 \/ -1;\s+\}/u,
+    /\.fd-form-grid\.fd-form-grid:not\(\[data-columns="3"\]\) > \* \{\s+grid-column: 1 \/ -1;\s+\}\s+:where\(\[data-faifo-design\]\)\s+\.fd-grid\[data-columns="2"\]\s+> :is\(\s*\.fd-field,\s*\.fd-date-picker,\s*:where\(\.fd-field, \.fd-date-picker\) ~ \*,\s*:has\(~ :is\(\.fd-field, \.fd-date-picker\)\)\s*\) \{\s+grid-column: 1 \/ -1;\s+\}/u,
   )
   // Form columns no longer give a full-row field a label track.
   const recordForm = readFileSync('packages/faifo-design/src/patterns/record-form/styles.css', 'utf8')
-  assert.doesNotMatch(recordForm, /9rem|35%|56\.75rem|\[data-ui="field-label"\]/u)
+  assert.doesNotMatch(recordForm, /9rem|35%|56\.75rem|\.fd-field-label/u)
   for (const path of [
     'packages/faifo-design/src/forms/date-time/styles.css',
     'packages/faifo-design/src/forms/combobox/styles.css',
     'packages/faifo-design/src/forms/upload/styles.css',
   ])
     assert.doesNotMatch(
-      readFileSync(path, 'utf8').replace(/\[data-ui="kg-[^{]+\{[^}]*\}/gu, ''),
+      readFileSync(path, 'utf8').replace(/\.fd-kg-[^{]+\{[^}]*\}/gu, ''),
       /grid-column: 2;/u,
       `${path}: a control in a label's second column`,
     )
@@ -614,10 +659,10 @@ test('design system: a form with only a button keeps its width beside other form
   // (an activity's complete, reschedule and cancel) the cancel form shrank to nothing and
   // its button spilled out of the card.
   const css = readFileSync('packages/faifo-design/src/patterns/record-form/styles.css', 'utf8')
-  assert.match(css, /\[data-ui="record-form"\] \{[^}]*container-type: inline-size;/u)
+  assert.match(css, /\.fd-record-form \{[^}]*container-type: inline-size;/u)
   assert.match(
     css,
-    /\[data-ui="record-form"\]\[data-layout="inline"\]\[data-has-fields="false"\] \{\s+container-type: normal;\s+\}/u,
+    /\.fd-record-form\[data-layout="inline"\]\[data-has-fields="false"\] \{\s+container-type: normal;\s+\}/u,
   )
 })
 
@@ -631,7 +676,7 @@ test('design system: single checkboxes keep the box beside a full-width label', 
   assert.match(css, /\[data-kind="checkbox"\] \{[^}]*grid-template-columns: 1rem minmax\(0, 1fr\);/u)
   assert.match(
     css,
-    /\[data-kind="checkbox"\] > \[data-ui="field-label"\] \{\s+grid-column: 2;\s+grid-row: 1;/u,
+    /\[data-kind="checkbox"\] > \.fd-field-label \{\s+grid-column: 2;\s+grid-row: 1;/u,
     'the label shares the box row',
   )
   // A full-row DropZone hides its label: its help sits under the zone.
@@ -652,7 +697,7 @@ test('design system: a fixed FaifoTable truncates one-line cells without hiding 
     /\s+/gu,
     ' ',
   )
-  const cell = String.raw`\[data-ui="faifo-table"\]\[data-layout="fixed"\] \[data-ui="ft-cell"\]:not\(\[data-wrap="true"\], :has\(\[data-ui="menu"\], \[data-ui="popover"\]\)\)`
+  const cell = String.raw`\.fd-faifo-table\[data-layout="fixed"\] \.fd-ft-cell:not\(\[data-wrap="true"\], :has\(\.fd-menu, \.fd-popover\)\)`
   assert.match(css, new RegExp(`${cell} \\{ overflow: hidden; text-overflow: ellipsis; \\}`, 'u'))
   assert.match(
     css,
@@ -665,7 +710,7 @@ test('design system: a fixed FaifoTable truncates one-line cells without hiding 
   assert.match(
     css,
     new RegExp(
-      `${cell} > \\[data-ui="stack"\\] > \\* \\{ min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; \\}`,
+      `${cell} > \\.fd-stack > \\* \\{ min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; \\}`,
       'u',
     ),
   )
@@ -678,10 +723,10 @@ test('design system: a fixed FaifoTable truncates one-line cells without hiding 
   )
   assert.match(
     css,
-    /\[data-ui="faifo-table"\]\[data-responsive="stack"\]\[data-layout="fixed"\] :is\(\[data-ui="ft-cell"\], \[data-ui="ft-cell"\] > \[data-ui="stack"\] > \*\) \{ overflow: visible; \}/u,
+    /\.fd-faifo-table\[data-responsive="stack"\]\[data-layout="fixed"\] :is\(\.fd-ft-cell, \.fd-ft-cell > \.fd-stack > \*\) \{ overflow: visible; \}/u,
   )
   // The row link's overlay is positioned against the row; a positioned cell would clip it.
-  assert.doesNotMatch(css, /\[data-ui="ft-cell"\] \{[^}]*position:/u)
+  assert.doesNotMatch(css, /\.fd-ft-cell \{[^}]*position:/u)
 })
 
 test('design system: on a phone the page commands follow its identity and meta', () => {
@@ -720,43 +765,37 @@ test('design system: grouped workspace keeps a grey canvas and borderless contex
   assert.match(grouped, /--faifo-page-chrome-bg: var\(--faifo-page-bg\)/)
   // Presentation may change colour, never the shared geometry roles.
   assert.doesNotMatch(grouped, /--faifo-(?:page-padding-x|surface-inset|surface-head-gap):/)
-  assert.match(
-    grouped,
-    /\[data-ui="table-scroll"\]\[data-framed="false"\] \{\s*width: auto;\s*margin-inline: 0/,
-  )
+  assert.match(grouped, /\.fd-table-scroll\[data-framed="false"\] \{\s*width: auto;\s*margin-inline: 0/)
   // The rail's contents render flat through the layering rules, like any white region's.
   assert.match(
     readFileSync('packages/faifo-design/src/layouts/layering/styles.css', 'utf8'),
-    /\[data-presentation="grouped"\] \[data-ui="record-page-aside"\] \[data-ui="metric"\]/,
+    /\[data-presentation="grouped"\] \.fd-record-page-aside \.fd-metric/,
   )
   assert.match(
     grouped,
-    /\[data-ui="record-page-aside"\] \{[\s\S]*?margin: var\(--faifo-gap-section\) var\(--faifo-page-padding-x\) var\(--faifo-gap-section\) 0;[\s\S]*?border-radius: var\(--faifo-radius-md\)/,
+    /\.fd-record-page-aside \{[\s\S]*?margin: var\(--faifo-gap-section\) var\(--faifo-page-padding-x\) var\(--faifo-gap-section\) 0;[\s\S]*?border-radius: var\(--faifo-radius-md\)/,
   )
-  assert.doesNotMatch(grouped, /\[data-ui="app-sidebar"\]/)
+  assert.doesNotMatch(grouped, /\.fd-app-sidebar/)
   assert.match(readFileSync('packages/faifo-design/src/styles.css', 'utf8'), /layouts\/grouped\/styles\.css/)
 })
 
 test('design system: titled tables use the shared surface inset', () => {
   const layouts = layoutCss
   const patterns = patternCss
+  assert.match(layouts, /\.fd-surface\[data-padding="none"\]\[data-has-heading="true"\] \{\s*padding: 0;/)
   assert.match(
     layouts,
-    /\[data-ui="surface"\]\[data-padding="none"\]\[data-has-heading="true"\] \{\s*padding: 0;/,
-  )
-  assert.match(
-    layouts,
-    /\[data-padding="none"\]\[data-has-heading="true"\]\s*>\s*\[data-ui="surface-head"\] \{\s*padding: var\(--faifo-surface-inset\);\s*margin-bottom: 0;/,
+    /\[data-padding="none"\]\[data-has-heading="true"\]\s*>\s*\.fd-surface-head \{\s*padding: var\(--faifo-surface-inset\);\s*margin-bottom: 0;/,
   )
   assert.match(
     patterns,
-    /\[data-ui="table-scroll"\]\[data-pattern="data-table"\]\[data-framed="false"\][\s\S]*?width: auto;\s*margin-inline: 0/,
+    /\.fd-table-scroll\[data-pattern="data-table"\]\[data-framed="false"\][\s\S]*?width: auto;\s*margin-inline: 0/,
   )
 })
 
 test('design system: card surfaces use the shared radius scale', () => {
   const layouts = layoutCss
-  const metricRule = layouts.match(/\[data-ui="metric"\]\s*\{(?<body>[^}]+)\}/)?.groups?.body ?? ''
+  const metricRule = layouts.match(/\.fd-metric\s*\{(?<body>[^}]+)\}/)?.groups?.body ?? ''
   assert.match(metricRule, /border-radius: var\(--faifo-radius-md\)/)
   assert.doesNotMatch(metricRule, /border-radius:\s*0/)
 })
@@ -764,7 +803,7 @@ test('design system: card surfaces use the shared radius scale', () => {
 test('design system: application regions are square while independent objects are rounded', () => {
   const shellCss = readFileSync('packages/faifo-design/src/layouts/shell/styles.css', 'utf8')
   for (const hook of ['app-sidebar', 'app-main', 'app-right-rail']) {
-    const rule = shellCss.match(new RegExp(`\\[data-ui="${hook}"\\]\\s*\\{(?<body>[^}]+)\\}`))?.groups?.body
+    const rule = shellCss.match(new RegExp(`\\.fd-${hook}\\s*\\{(?<body>[^}]+)\\}`))?.groups?.body
     assert.match(rule ?? '', /border-radius: var\(--faifo-radius-app-region\)/)
   }
 
@@ -983,22 +1022,21 @@ test('design system: standalone navigation items keep nested accordion groups in
 test('design system: application navigation stays dense enough for operational menus', () => {
   const navigationCss = readFileSync('packages/faifo-design/src/layouts/app-navigation/styles.css', 'utf8')
   const itemRule =
-    navigationCss.match(
-      /:is\(\[data-ui="navigation-item"\], \[data-ui="navigation-branch-trigger"\]\)\s*\{(?<body>[^}]+)\}/,
-    )?.groups?.body ?? ''
+    navigationCss.match(/:is\(\.fd-navigation-item, \.fd-navigation-branch-trigger\)\s*\{(?<body>[^}]+)\}/)
+      ?.groups?.body ?? ''
   assert.match(itemRule, /min-height: var\(--faifo-sidebar-item-height\)/)
   assert.match(itemRule, /padding: var\(--faifo-space-1\) var\(--faifo-space-2\)/)
   assert.match(itemRule, /font-size: var\(--faifo-text-md\)/)
-  assert.match(navigationCss, /\[data-ui="navigation-children"\][\s\S]*border-left/)
+  assert.match(navigationCss, /\.fd-navigation-children[\s\S]*border-left/)
   // Without a leading icon the children do not indent past an icon column that is not there.
   const iconlessChildren =
     navigationCss.match(
-      /\[data-ui="navigation-branch"\]\s*> \[data-ui="navigation-children"\]:not\(\s*\[data-ui="navigation-branch-trigger"\]:has\(> \[data-ui="navigation-item-leading"\]\) ~ \*,\s*:has\(~ \[data-ui="navigation-branch-trigger"\] > \[data-ui="navigation-item-leading"\]\)\s*\) \{(?<body>[^}]+)\}/,
+      /\.fd-navigation-branch\s*> \.fd-navigation-children:not\(\s*\.fd-navigation-branch-trigger:has\(> \.fd-navigation-item-leading\) ~ \*,\s*:has\(~ \.fd-navigation-branch-trigger > \.fd-navigation-item-leading\)\s*\) \{(?<body>[^}]+)\}/,
     )?.groups?.body ?? ''
   assert.match(iconlessChildren, /padding-left: 0/)
   assert.match(iconlessChildren, /margin-left: var\(--faifo-space-2\)/)
   const leadingRule =
-    navigationCss.match(/\[data-ui="navigation-item-leading"\]\s*\{(?<body>[^}]+)\}/)?.groups?.body ?? ''
+    navigationCss.match(/\.fd-navigation-item-leading\s*\{(?<body>[^}]+)\}/)?.groups?.body ?? ''
   assert.match(leadingRule, /width: var\(--faifo-sidebar-icon-size\)/)
   assert.match(leadingRule, /font-size: var\(--faifo-sidebar-icon-size\)/)
   assert.match(leadingRule, /line-height: 1/)
@@ -1007,38 +1045,37 @@ test('design system: application navigation stays dense enough for operational m
     /@media \(width < 48rem\) \{(?<body>[\s\S]+?)\n {2}\}\n\n {2}@keyframes/,
   )?.groups?.body
   assert.match(mobileLayer ?? '', /grid-template-columns: min\(20rem, 86vw\) minmax\(0, 1fr\)/)
-  assert.match(mobileLayer ?? '', /\[data-ui="navigation-drawer"\] \{\s*grid-column: 1/)
-  assert.match(mobileLayer ?? '', /\[data-ui="navigation-backdrop"\] \{\s*display: block;\s*grid-column: 2/)
+  assert.match(mobileLayer ?? '', /\.fd-navigation-drawer \{\s*grid-column: 1/)
+  assert.match(mobileLayer ?? '', /\.fd-navigation-backdrop \{\s*display: block;\s*grid-column: 2/)
 })
 
 test('design system: a stacked FormPage rail keeps space above its content', () => {
   assert.match(
     css,
-    /@media \(max-width: 63\.9375rem\)[\s\S]*?\[data-ui="form-page-aside"\][\s\S]*?padding-top: var\(--faifo-space-5\)/,
+    /@media \(max-width: 63\.9375rem\)[\s\S]*?\.fd-form-page-aside[\s\S]*?padding-top: var\(--faifo-space-5\)/,
   )
 })
 
 test('design system: operational ListPage owns one toolbar-to-result gap and an unframed result count', () => {
   const patterns = patternCss
   const rule =
-    patterns.match(
-      /\[data-ui="list-page"\]\[data-variant="operational"\]\s*\[data-ui="list-page-body"\]\s*\{(?<body>[^}]+)\}/,
-    )?.groups?.body ?? ''
+    patterns.match(/\.fd-list-page\[data-variant="operational"\]\s*\.fd-list-page-body\s*\{(?<body>[^}]+)\}/)
+      ?.groups?.body ?? ''
   assert.match(rule, /padding-top: var\(--faifo-gap-section\)/)
   const toolbar =
     patterns.match(
-      /\[data-ui="list-page"\]\[data-variant="operational"\]\s*\[data-ui="list-page-toolbar"\]\s*\{(?<body>[^}]+)\}/,
+      /\.fd-list-page\[data-variant="operational"\]\s*\.fd-list-page-toolbar\s*\{(?<body>[^}]+)\}/,
     )?.groups?.body ?? ''
   assert.match(toolbar, /padding: var\(--faifo-space-3\) var\(--faifo-page-padding-x\) 0/)
   const footer =
     patterns.match(
-      /\[data-ui="list-page"\]\[data-variant="operational"\]\s*\[data-ui="list-page-footer"\]\s*\{(?<body>[^}]+)\}/,
+      /\.fd-list-page\[data-variant="operational"\]\s*\.fd-list-page-footer\s*\{(?<body>[^}]+)\}/,
     )?.groups?.body ?? ''
   assert.match(footer, /border: 0/)
   assert.match(footer, /background: transparent/)
   const mobile = readFileSync('packages/faifo-design/src/patterns/list-page/responsive.css', 'utf8')
   assert.match(mobile, /padding: var\(--faifo-space-3\) var\(--faifo-page-padding-x\) 0/)
-  assert.match(mobile, /\[data-ui="list-page-footer"\]\s*\{\s*padding: 0/)
+  assert.match(mobile, /\.fd-list-page-footer\s*\{\s*padding: 0/)
 })
 
 test('design system: canonical page titles share one dense hierarchy', () => {
@@ -1046,21 +1083,20 @@ test('design system: canonical page titles share one dense hierarchy', () => {
   const kinds = ['list-page', 'record-page', 'form-page', 'dashboard-page', 'board-page']
   for (const kind of kinds) {
     const hook = `${kind}-title`
-    const rule = patterns.match(new RegExp(`\\[data-ui="${hook}"\\]\\s*\\{(?<body>[^}]+)\\}`))?.groups?.body
+    const rule = patterns.match(new RegExp(`\\.fd-${hook}\\s*\\{(?<body>[^}]+)\\}`))?.groups?.body
     assert.match(rule ?? '', /font-size: var\(--faifo-page-title-size\)/, hook)
     assert.match(rule ?? '', /margin: 0/, hook)
     assert.match(rule ?? '', /line-height: var\(--faifo-page-title-line\)/, hook)
 
-    const heading = patterns.match(new RegExp(`\\[data-ui="${kind}-heading"\\]\\s*\\{(?<body>[^}]+)\\}`))
-      ?.groups?.body
+    const heading = patterns.match(new RegExp(`\\.fd-${kind}-heading\\s*\\{(?<body>[^}]+)\\}`))?.groups?.body
     assert.match(heading ?? '', /gap: var\(--faifo-space-1\)/, `${kind}-heading`)
 
     // Operational list pages may carry one muted guidance line below the title;
     // other page identities stay compact and do not expose that hook.
     if (kind === 'list-page') {
-      assert.match(patterns, new RegExp(`data-ui="${kind}-description"`), `${kind}-description`)
+      assert.match(patterns, new RegExp(`\\.fd-${kind}-description`), `${kind}-description`)
     } else {
-      assert.doesNotMatch(patterns, new RegExp(`data-ui="${kind}-description"`), `${kind}-description`)
+      assert.doesNotMatch(patterns, new RegExp(`\\.fd-${kind}-description`), `${kind}-description`)
     }
   }
 })
@@ -1093,7 +1129,7 @@ test('design system: page titles share the desktop and compact identity scale', 
 
   // `Page` included: no pattern gives its title another size at any width.
   const titleHook =
-    /\[data-ui="(?:page|list-page|record-page|form-page|dashboard-page|board-page)-title"\]|\[data-faifo-page-identity="title"\]/
+    /\.fd-(?:page|list-page|record-page|form-page|dashboard-page|board-page)-title|\[data-faifo-page-identity="title"\]/
   for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     if (!titleHook.test(selector ?? '')) continue
     for (const [declaration] of (body ?? '').matchAll(/font-size:[^;]+/g)) {
@@ -1106,9 +1142,9 @@ test('design system: responsive control dimensions are owned by tokens', () => {
   // Components consume responsive size tokens; module-local media rules must not
   // invent button/input heights. Navigation touch targets remain separate.
   const touchRow =
-    /navigation-(?:item|branch-trigger|trigger)"\]|menu-item"\]|ft-selection-target"\]|-context"\]|global-search"\]/
+    /\.fd-(?:navigation-(?:item|branch-trigger|trigger)|menu-item|ft-selection-target|[\w-]+-context|global-search)(?![\w-])/
   const control =
-    /\[data-ui="action"\]|\b(?:button|summary|select|input)\b|-(?:trigger|toggle|close|remove|submit|action)"\]/
+    /\.fd-action|\b(?:button|summary|select|input)\b|-(?:trigger|toggle|close|remove|submit|action)(?![\w-])/
   const size = /^(?:min-|max-)?(?:height|width|block-size|inline-size)$/
   for (const path of globSync('packages/faifo-design/src/**/*.css')) {
     if (path.includes('/catalogue/')) continue
@@ -1130,7 +1166,7 @@ test('design system: responsive control dimensions are owned by tokens', () => {
           if (!size.test(property) || touchRow.test(selector)) continue
           const where = `${path}: ${selector.replace(/\s+/g, ' ').trim()} { ${property}: ${value} }`
           assert.ok(!/--faifo-touch-target|2\.75rem/.test(value), where)
-          assert.ok(!/\[data-ui="action"\]/.test(selector) || !/height|block-size/.test(property), where)
+          assert.ok(!/\.fd-action/.test(selector) || !/height|block-size/.test(property), where)
           assert.ok(!control.test(selector) || !/rem|px/.test(value), where)
         }
       }
@@ -1148,7 +1184,7 @@ test('design system: canonical page headers share compact responsive padding', (
 test('design system: compact operational pages share one header band at every width', () => {
   const shell = readFileSync('packages/faifo-design/src/patterns/page-shell/styles.css', 'utf8')
   const compact = shell.match(
-    /:where\(\[data-faifo-design\]\[data-density="compact"\]\)\s+\[data-variant="operational"\]\s+> :is\(\[data-faifo-page-identity="header"\], \[data-ui="record-page-header"\]\) \{\s+padding-block: var\(--faifo-space-2\);\s+\}/u,
+    /:where\(\[data-faifo-design\]\[data-density="compact"\]\)\s+\[data-variant="operational"\]\s+> :is\(\[data-faifo-page-identity="header"\], \.fd-record-page-header\) \{\s+padding-block: var\(--faifo-space-2\);\s+\}/u,
   )
   assert.ok(compact, 'page-shell owns the compact operational header padding')
   // Declared after the mobile reflow, so the compact band holds below 42rem too.
@@ -1158,7 +1194,7 @@ test('design system: compact operational pages share one header band at every wi
   assert.doesNotMatch(patternCss, /\[data-density="compact"\]\)[^{]*-page-header"\]\s*\{/u)
   assert.doesNotMatch(
     patternCss,
-    /\[data-ui="list-page"\]\[data-variant="operational"\]\s+\[data-ui="list-page-header"\]\s*\{[^}]*padding/u,
+    /\.fd-list-page\[data-variant="operational"\]\s+\.fd-list-page-header\s*\{[^}]*padding/u,
   )
 
   // The shared rule selects a direct child, so every operational page must render its header there.
@@ -1188,7 +1224,7 @@ test('design system: compact operational pages share one header band at every wi
     assert.match(
       renderToString(page).replace(/<!--[\s\S]*?-->/gu, ''),
       new RegExp(
-        `data-ui="${kind}"[^>]*data-variant="operational"[^>]*><div data-ui="${kind}-context"[^>]*>Front office</div><header data-ui="${kind}-header"`,
+        `data-ui="${kind}" class="fd-${kind}"[^>]*data-variant="operational"[^>]*><div data-ui="${kind}-context" class="fd-${kind}-context"[^>]*>Front office</div><header data-ui="${kind}-header"`,
         'u',
       ),
       kind,
@@ -1198,12 +1234,12 @@ test('design system: compact operational pages share one header band at every wi
 
 test('design system: a flow workspace toolbar sits on the page gutter', () => {
   const toolbar = patternCss.match(
-    /\[data-ui="dashboard-page"\]\[data-variant="operational"\]\s+\[data-ui="dashboard-page-toolbar"\] \{\s+padding: var\(--faifo-space-3\) var\(--faifo-page-padding-x\) 0;/u,
+    /\.fd-dashboard-page\[data-variant="operational"\]\s+\.fd-dashboard-page-toolbar \{\s+padding: var\(--faifo-space-3\) var\(--faifo-page-padding-x\) 0;/u,
   )
   assert.ok(toolbar, 'operational flow toolbar is inset like the list toolbar')
   assert.match(
     patternCss,
-    /\[data-density="compact"\]\)\s+\[data-ui="dashboard-page"\]\[data-variant="operational"\]\s+\[data-ui="dashboard-page-toolbar"\] \{\s+padding-top: var\(--faifo-space-2\);/u,
+    /\[data-density="compact"\]\)\s+\.fd-dashboard-page\[data-variant="operational"\]\s+\.fd-dashboard-page-toolbar \{\s+padding-top: var\(--faifo-space-2\);/u,
   )
 })
 
@@ -1220,33 +1256,30 @@ test('design system: light page surfaces use component roles without changing th
     for (const region of ['context', 'header']) {
       const rule = patterns.match(
         new RegExp(
-          `\\[data-ui="${kind}"\\]\\[data-variant="operational"\\]\\s*\\[data-ui="${kind}-${region}"\\]\\s*\\{([^}]+)\\}`,
+          `\\.fd-${kind}\\[data-variant="operational"\\]\\s*\\.fd-${kind}-${region}\\s*\\{([^}]+)\\}`,
         ),
       )?.[1]
       assert.match(rule ?? '', /background: var\(--faifo-page-chrome-bg\)/, `${kind}-${region}`)
     }
   }
   for (const kind of ['record-page', 'form-page']) {
-    const rule = patterns.match(new RegExp(`\\[data-ui="${kind}-body"\\]\\s*\\{([^}]+)\\}`))?.[1]
+    const rule = patterns.match(new RegExp(`\\.fd-${kind}-body\\s*\\{([^}]+)\\}`))?.[1]
     assert.match(rule ?? '', /background: var\(--faifo-page-content-bg\)/, `${kind}-body`)
   }
-  assert.match(patterns, /\[data-ui="form-page-aside"\]\s*\{[^}]*background: var\(--faifo-panel-bg-subtle\)/)
-  assert.doesNotMatch(
-    patterns,
-    /\[data-ui="form-page-body"\] \[data-ui="surface"\]\s*\{[^}]*background: transparent/,
-  )
+  assert.match(patterns, /\.fd-form-page-aside\s*\{[^}]*background: var\(--faifo-panel-bg-subtle\)/)
+  assert.doesNotMatch(patterns, /\.fd-form-page-body \.fd-surface\s*\{[^}]*background: transparent/)
 })
 
 test('design system: workspace canvas stays grey between independent white surfaces', () => {
   const patterns = patternCss
   const layouts = layoutCss
   for (const hook of ['dashboard-page', 'dashboard-page-body', 'board-page']) {
-    const rule = patterns.match(new RegExp(`\\[data-ui="${hook}"\\]\\s*\\{([^}]+)\\}`))?.[1]
+    const rule = patterns.match(new RegExp(`\\.fd-${hook}\\s*\\{([^}]+)\\}`))?.[1]
     assert.match(rule ?? '', /background: var\(--faifo-page-bg\)/, hook)
     assert.doesNotMatch(rule ?? '', /background: var\(--faifo-page-content-bg\)/, hook)
   }
   for (const hook of ['surface', 'content-card', 'metric']) {
-    const rule = layouts.match(new RegExp(`\\[data-ui="${hook}"\\]\\s*\\{([^}]+)\\}`))?.[1]
+    const rule = layouts.match(new RegExp(`\\.fd-${hook}\\s*\\{([^}]+)\\}`))?.[1]
     assert.match(rule ?? '', /background: var\(--faifo-panel-bg\)/, hook)
   }
 })
@@ -1264,16 +1297,13 @@ test('design system: stacked tables own labels and release fixed desktop row hei
   assert.match(scrolling, /data-responsive="scroll"/)
   assert.doesNotMatch(scrolling, /data-label=/)
   for (const hook of ['row', 'cell']) {
-    assert.match(
-      css,
-      new RegExp(`\\[data-responsive="stack"\\]\\s+\\[data-ui="${hook}"\\]\\s*\\{[^}]*height: auto`),
-    )
+    assert.match(css, new RegExp(`\\[data-responsive="stack"\\]\\s+\\.fd-${hook}\\s*\\{[^}]*height: auto`))
   }
 })
 
 test('design system: stacked table rules outrank the table rules they replace', () => {
   const tableCss = readFileSync('packages/faifo-design/src/patterns/data-table/styles.css', 'utf8')
-  const pattern = '[data-ui="table-scroll"][data-pattern="data-table"]'
+  const pattern = '.fd-table-scroll[data-pattern="data-table"]'
   // Scoped to the stack flag alone, a rule loses to the pattern-scoped table rule for
   // the same hook: cells kept their fixed row height and drew over the next row.
   const stack = tableCss.slice(tableCss.indexOf('@media (max-width: 47.9375rem)'))
@@ -1289,27 +1319,24 @@ test('design system: stacked table rules outrank the table rules they replace', 
     assert.doesNotMatch(readFileSync(path, 'utf8'), /(?<!:not\()\[data-responsive="stack"\]/, path)
   }
   // With selection the first cell is the checkbox, so the row's title is the cell after it.
-  assert.match(stack, /\[data-ui="select-cell"\]\s+\+\s+\[data-ui="cell"\]::before \{\s*display: none;/)
+  assert.match(stack, /\.fd-select-cell\s+\+\s+\.fd-cell::before \{\s*display: none;/)
 })
 
 test('design system: a list toolbar wraps on a phone instead of pushing facets off screen', () => {
   const chrome = readFileSync('packages/faifo-design/src/patterns/list-chrome/styles.css', 'utf8')
   const phone = chrome.slice(chrome.indexOf('@media (max-width: 47.9375rem)'))
   assert.match(chrome, /\[data-row="query"\] \{\s*flex-wrap: wrap;/)
-  assert.match(phone, /\[data-ui="list-search"\] \{\s*flex-basis: 100%;/)
+  assert.match(phone, /\.fd-list-search \{\s*flex-basis: 100%;/)
   assert.match(phone, /\[data-row="filters"\] \{\s*flex: 1 1 100%;/)
   // The last line starts with the actions and ends with the pager, and wraps rather than overflowing.
   assert.match(phone, /\[data-row="meta"\] \{\s*flex: 1 1 100%;\s*flex-wrap: wrap;/)
-  assert.match(phone, /\[data-row="meta"\]\s*> \[data-ui="pager-bar"\] \{\s*margin-left: auto;/)
+  assert.match(phone, /\[data-row="meta"\]\s*> \.fd-pager-bar \{\s*margin-left: auto;/)
   // A pager button is as tall as the controls beside it, which grow on a phone.
-  assert.match(
-    chrome,
-    /\[data-ui="pager-link"\],[^{]*\[data-ui="pager-page"\] \{[^}]*height: var\(--faifo-control-height\);/,
-  )
+  assert.match(chrome, /\.fd-pager-link,[^{]*\.fd-pager-page \{[^}]*height: var\(--faifo-control-height\);/)
   // No other stylesheet lays out the toolbar rows: a second phone layout once moved the pager above the facets.
   for (const path of globSync('packages/faifo-design/src/**/*.css')) {
     if (path.endsWith('list-chrome/styles.css')) continue
-    assert.doesNotMatch(readFileSync(path, 'utf8'), /\[data-ui="list-chrome-row"\]/, path)
+    assert.doesNotMatch(readFileSync(path, 'utf8'), /\.fd-list-chrome-row/, path)
   }
 })
 
@@ -1328,7 +1355,7 @@ test('design system: a list toolbar folds its filters into one disclosure on a p
   assert.match(folded, /data-ui="list-chrome"[^>]*data-filters="collapsible"/)
   assert.match(
     folded,
-    /<details data-ui="list-filters" data-active="true"><summary data-ui="list-filters-toggle" role="button">Filters<span data-ui="list-filters-count">2<\/span><\/summary><div data-ui="list-chrome-row" data-row="filters">[\s\S]*data-ui="list-facets"[\s\S]*<\/details>[\s\S]*data-ui="pager-bar"/,
+    /<details data-ui="list-filters" class="fd-list-filters" data-active="true"><summary data-ui="list-filters-toggle" class="fd-list-filters-toggle" role="button">Filters<span data-ui="list-filters-count" class="fd-list-filters-count">2<\/span><\/summary><div data-ui="list-chrome-row" class="fd-list-chrome-row" data-row="filters">[\s\S]*data-ui="list-facets"[\s\S]*<\/details>[\s\S]*data-ui="pager-bar"/,
   )
   const idle = renderToString(<ListChrome facets={facets} filtersToggle={{ label: 'Filters' }} />)
   assert.doesNotMatch(idle, /"list-filters" data-active|list-filters-count/)
@@ -1347,18 +1374,18 @@ test('design system: a list toolbar folds its filters into one disclosure on a p
   // Wide screens keep the filters in the row; a browser without ::details-content keeps the toggle.
   assert.match(
     wide,
-    /@supports selector\(::details-content\) \{[\s\S]*\[data-ui="list-filters-toggle"\] \{\s*display: none;/,
+    /@supports selector\(::details-content\) \{[\s\S]*\.fd-list-filters-toggle \{\s*display: none;/,
   )
-  assert.match(wide, /\[data-ui="list-filters"\]::details-content \{\s*content-visibility: visible;/)
+  assert.match(wide, /\.fd-list-filters::details-content \{\s*content-visibility: visible;/)
   const phone = chrome.slice(chrome.indexOf('@media (max-width: 47.9375rem)'))
   assert.match(
     phone,
-    /\[data-filters="collapsible"\]\s*\[data-ui="list-chrome-row"\]\[data-row="tail"\] \{\s*display: contents;/,
+    /\[data-filters="collapsible"\]\s*\.fd-list-chrome-row\[data-row="tail"\] \{\s*display: contents;/,
   )
-  assert.match(phone, /\[data-filters="collapsible"\]\s*\[data-ui="list-search"\] \{\s*flex: 1 1 8rem;/)
+  assert.match(phone, /\[data-filters="collapsible"\]\s*\.fd-list-search \{\s*flex: 1 1 8rem;/)
   assert.match(
     phone,
-    /\[data-ui="list-filters"\]\s*> \[data-row="filters"\] \{\s*position: absolute;\s*z-index: var\(--faifo-layer-menu\);/,
+    /\.fd-list-filters\s*> \[data-row="filters"\] \{\s*position: absolute;\s*z-index: var\(--faifo-layer-menu\);/,
   )
 })
 
@@ -1377,8 +1404,11 @@ test('design system: a header folds a secondary action into its overflow menu on
       <Button label="Create" viewport="wide" />
     </>,
   ).replace(/<!--k\[?-->/g, '')
-  assert.match(html, /<a data-ui="menu-item" data-viewport="phone"[^>]*href="\/new"/)
-  assert.doesNotMatch(html.match(/<a data-ui="menu-item"[^>]*href="\/archive"/)?.[0] ?? '', /data-viewport/)
+  assert.match(html, /<a data-ui="menu-item" class="fd-menu-item" data-viewport="phone"[^>]*href="\/new"/)
+  assert.doesNotMatch(
+    html.match(/<a data-ui="menu-item" class="fd-menu-item"[^>]*href="\/archive"/)?.[0] ?? '',
+    /data-viewport/,
+  )
   assert.match(
     html,
     /<button[^>]*data-ui="action"[^>]*data-viewport="wide"|<button[^>]*data-viewport="wide"[^>]*data-ui="action"/,
@@ -1391,14 +1421,14 @@ test('design system: a header folds a secondary action into its overflow menu on
     assert.match(
       css(path),
       new RegExp(
-        `@media \\(max-width: 47\\.9375rem\\) \\{\\s*:where\\(\\[data-faifo-design\\]\\) \\[data-ui="${hook}"\\]\\[data-viewport="wide"\\][,\\s][^{]*\\{\\s*display: none;`,
+        `@media \\(max-width: 47\\.9375rem\\) \\{\\s*:where\\(\\[data-faifo-design\\]\\) \\.fd-${hook}\\[data-viewport="wide"\\][,\\s][^{]*\\{\\s*display: none;`,
       ),
       path,
     )
     assert.match(
       css(path),
       new RegExp(
-        `@media \\(min-width: 48rem\\) \\{\\s*:where\\(\\[data-faifo-design\\]\\) \\[data-ui="${hook}"\\]\\[data-viewport="phone"\\][,\\s][^{]*\\{\\s*display: none;`,
+        `@media \\(min-width: 48rem\\) \\{\\s*:where\\(\\[data-faifo-design\\]\\) \\.fd-${hook}\\[data-viewport="phone"\\][,\\s][^{]*\\{\\s*display: none;`,
       ),
       path,
     )
@@ -1410,7 +1440,7 @@ test('design system: a header folds a secondary action into its overflow menu on
   )
   assert.match(
     wide,
-    /^[^}]*\[data-viewport="phone"\]:first-child\s+\+ \[data-ui="menu-separator"\],[^}]*\[data-ui="menu-separator"\]:has\(\+ \[data-ui="menu-item"\]\[data-viewport="phone"\]:last-child\) \{\s*display: none;/,
+    /^[^}]*\[data-viewport="phone"\]:first-child\s+\+ \.fd-menu-separator,[^}]*\.fd-menu-separator:has\(\+ \.fd-menu-item\[data-viewport="phone"\]:last-child\) \{\s*display: none;/,
   )
   // Every operational page, not only a list, gives the primary action the room left beside the menu.
   const phone = css('patterns/page-shell/styles.css').slice(
@@ -1418,13 +1448,13 @@ test('design system: a header folds a secondary action into its overflow menu on
   )
   assert.match(
     phone,
-    /\[data-variant="operational"\]\s*\[data-faifo-page-identity="actions"\]\s*\[data-ui="action"\]\[data-variant="primary"\] \{\s*flex: 1 1 auto;/,
+    /\[data-variant="operational"\]\s*\[data-faifo-page-identity="actions"\]\s*\.fd-action\[data-variant="primary"\] \{\s*flex: 1 1 auto;/,
   )
 })
 
 test('design system: short table values do not break across lines', () => {
   const tableCss = readFileSync('packages/faifo-design/src/patterns/data-table/styles.css', 'utf8')
-  const rule = tableCss.match(/\[data-ui="cell"\]:is\(([^)]*)\),[^{]*\[data-ui="badge"\] \{([^}]*)\}/)
+  const rule = tableCss.match(/\.fd-cell:is\(([^)]*)\),[^{]*\.fd-badge \{([^}]*)\}/)
   assert.ok(rule, 'one rule covers the short kinds and badges')
   for (const kind of ['status', 'date', 'identifier', 'number', 'currency', 'person']) {
     assert.match(rule[1] ?? '', new RegExp(`\\[data-kind="${kind}"\\]`), kind)
@@ -1432,7 +1462,7 @@ test('design system: short table values do not break across lines', () => {
   assert.match(rule[2] ?? '', /white-space: nowrap;\s*overflow-wrap: normal;/)
   // The column widths the API offers are drawn, not ignored.
   for (const width of ['narrow', 'medium', 'wide']) {
-    assert.match(tableCss, new RegExp(`\\[data-ui="col"\\]\\[data-width="${width}"\\] \\{`), width)
+    assert.match(tableCss, new RegExp(`\\.fd-col\\[data-width="${width}"\\] \\{`), width)
   }
 })
 
@@ -1486,7 +1516,7 @@ test('design system: operational tables expose sort, selection, grouping and row
   assert.doesNotMatch(table, /data-col="total"/)
 
   const selectRule =
-    [...patternCss.matchAll(/\[data-ui="select-cell"\]\s*\{(?<body>[^}]+)\}/g)]
+    [...patternCss.matchAll(/\.fd-select-cell\s*\{(?<body>[^}]+)\}/g)]
       .map((match) => match.groups?.body ?? '')
       .find((body) => body.includes('padding:')) ?? ''
   assert.match(selectRule, /min-width: 3\.5rem/)
@@ -1509,7 +1539,7 @@ test('design system: grouped FaifoTable pages each leaf without dropping later r
   assert.match(html, /data-ui="ft-group-pager"[\s\S]*?1–1 \/ 2/)
   assert.match(html, /data-ui="ft-pager-button"[^>]*data-direction="prev"[^>]*disabled/)
   assert.match(html, /data-ui="ft-pager-button"[^>]*data-direction="next"/)
-  assert.match(css, /\[data-ui="ft-group-pager"\] td\s*\{[^}]*padding: var\(--faifo-space-2\)/)
+  assert.match(css, /\.fd-ft-group-pager td\s*\{[^}]*padding: var\(--faifo-space-2\)/)
 })
 
 test('design system: ListChrome assembles URL-driven collection controls', () => {
@@ -1563,13 +1593,13 @@ test('design system: ListChrome assembles URL-driven collection controls', () =>
   const patterns = patternCss
   // Search, filters and pager share a line while they fit; otherwise a whole group wraps.
   assert.match(patterns, /\[data-row="query"\] \{\s*flex-wrap: wrap;\s*align-items: center/)
-  assert.match(patterns, /\[data-ui="list-search"\] \{\s*display: flex;\s*flex: 1 1 16rem/)
+  assert.match(patterns, /\.fd-list-search \{\s*display: flex;\s*flex: 1 1 16rem/)
   assert.match(patterns, /max-width: 32rem/)
   assert.match(patterns, /\[data-row="filters"\] \{\s*flex: 0 1 auto;\s*min-width: 0/)
   assert.match(patterns, /\[data-row="tail"\] \{[^}]*flex: 1 1 auto;\s*flex-wrap: wrap;/)
   assert.match(patterns, /\[data-row="meta"\] \{\s*flex: 0 0 auto/)
-  assert.match(patterns, /\[data-ui="pager-bar"\] \{\s*display: flex;\s*flex-wrap: nowrap/)
-  assert.match(patterns, /\[data-ui="bulk-actions"\]:not\(\[data-has-selection="true"\]\) \{\s*display: none/)
+  assert.match(patterns, /\.fd-pager-bar \{\s*display: flex;\s*flex-wrap: nowrap/)
+  assert.match(patterns, /\.fd-bulk-actions:not\(\[data-has-selection="true"\]\) \{\s*display: none/)
 })
 
 test('design system: a ListChrome query slot leads the row and keeps views and actions level with its search bar', () => {
@@ -1579,7 +1609,11 @@ test('design system: a ListChrome query slot leads the row and keeps views and a
   ]
   const chrome = renderToString(
     <ListChrome
-      query={<div data-ui="search-filter">Search orders</div>}
+      query={
+        <div data-ui="search-filter" class="fd-search-filter">
+          Search orders
+        </div>
+      }
       search={{ action: '/orders' }}
       views={views}
       actions={<Button label="Edit saved filter" />}
@@ -1600,16 +1634,16 @@ test('design system: a ListChrome query slot leads the row and keeps views and a
   assert.match(patternCss, /\[data-row="query"\]\[data-query="slot"\] \{\s*align-items: flex-start;/)
   assert.match(
     patternCss,
-    /\[data-ui="list-query"\] \{\s*flex: 1 1 32rem;\s*min-inline-size: min\(100%, 20rem\);\s*max-inline-size: 48rem;/,
+    /\.fd-list-query \{\s*flex: 1 1 32rem;\s*min-inline-size: min\(100%, 20rem\);\s*max-inline-size: 48rem;/,
   )
   assert.match(
     patternCss,
-    /\[data-query="slot"\]\s*> \[data-ui="list-chrome-row"\]\[data-row="tail"\] \{[^}]*flex: 0 1 auto;\s*margin-inline-start: auto;/,
+    /\[data-query="slot"\]\s*> \.fd-list-chrome-row\[data-row="tail"\] \{[^}]*flex: 0 1 auto;\s*margin-inline-start: auto;/,
   )
   // On a phone the tail takes its own full line again, as without the slot.
   assert.match(
     patternCss,
-    /@media \(max-width: 47\.9375rem\)[\s\S]*\[data-query="slot"\]\s*> \[data-ui="list-chrome-row"\]\[data-row="tail"\] \{\s*flex: 1 1 100%;\s*margin-inline-start: 0;/,
+    /@media \(max-width: 47\.9375rem\)[\s\S]*\[data-query="slot"\]\s*> \.fd-list-chrome-row\[data-row="tail"\] \{\s*flex: 1 1 100%;\s*margin-inline-start: 0;/,
   )
 })
 
@@ -1642,8 +1676,10 @@ test('design system: a pager step that reaches the end stays the same link, disa
   assert.deepEqual(read(names), ['/list?page=3', 'next', null, null, null, null, 'Next page'])
   // The server renders the end alike: a disabled link with no address to follow.
   assert.equal(
-    renderToString(pager(null)).match(/<a data-ui="pager-link"[^>]*aria-label="Next page"[^>]*>/)?.[0],
-    '<a data-ui="pager-link" data-disabled="true" role="link" aria-disabled="true" tabindex="-1" aria-label="Next page">',
+    renderToString(pager(null)).match(
+      /<a data-ui="pager-link" class="fd-pager-link"[^>]*aria-label="Next page"[^>]*>/,
+    )?.[0],
+    '<a data-ui="pager-link" class="fd-pager-link" data-disabled="true" role="link" aria-disabled="true" tabindex="-1" aria-label="Next page">',
   )
 })
 
@@ -1656,7 +1692,10 @@ test('design system: FormPage does not nest a second main landmark inside AppShe
     />,
   )
   assert.equal([...html.matchAll(/<main\b/g)].length, 1)
-  assert.match(html, /<div data-ui="form-page-body">[\s\S]*Partner fields[\s\S]*<\/div>/)
+  assert.match(
+    html,
+    /<div data-ui="form-page-body" class="fd-form-page-body">[\s\S]*Partner fields[\s\S]*<\/div>/,
+  )
 })
 
 test('design system: RecordPage renders a record surface rather than the form compatibility hook', () => {
@@ -1671,7 +1710,7 @@ test('design system: RecordPage renders a record surface rather than the form co
       asideLabel="Customer context"
     />,
   )
-  assert.match(recordPage, /<section data-ui="record-page"[^>]*data-pattern="record"/)
+  assert.match(recordPage, /<section data-ui="record-page" class="fd-record-page"[^>]*data-pattern="record"/)
   assert.match(recordPage, /data-ui="record-page-title-row"[\s\S]*?data-ui="record-page-actions"/)
   assert.match(recordPage, /data-ui="record-page-layout"[\s\S]*?data-ui="record-page-aside"/)
   assert.doesNotMatch(recordPage, /data-ui="form-page"/)
@@ -1735,7 +1774,7 @@ test('design system: controls preserve their native semantics and accessible sta
   assert.match(disclosure, / open/)
   assert.match(
     disclosure,
-    /<summary data-ui="disclosure-summary">[\s\S]*?Permission provenance[\s\S]*?<\/summary>/,
+    /<summary data-ui="disclosure-summary" class="fd-disclosure-summary">[\s\S]*?Permission provenance[\s\S]*?<\/summary>/,
   )
   assert.doesNotMatch(disclosure, /disclosure-(?:label|meta)/, 'a plain summary keeps its markup')
   // Meta says what the closed line is about, beside its label and before the toggle.
@@ -1744,11 +1783,11 @@ test('design system: controls preserve their native semantics and accessible sta
   )
   assert.match(
     withMeta,
-    /<summary data-ui="disclosure-summary">[\s\S]*?<span data-ui="disclosure-label">[\s\S]*?Sales[\s\S]*?<span data-ui="disclosure-meta">[\s\S]*?View only[\s\S]*?<\/summary>/,
+    /<summary data-ui="disclosure-summary" class="fd-disclosure-summary">[\s\S]*?<span data-ui="disclosure-label" class="fd-disclosure-label">[\s\S]*?Sales[\s\S]*?<span data-ui="disclosure-meta" class="fd-disclosure-meta">[\s\S]*?View only[\s\S]*?<\/summary>/,
   )
   const css = readFileSync('packages/faifo-design/src/layouts/layout/styles.css', 'utf8')
-  assert.match(css, /\[data-ui="disclosure-label"\] \{[^}]*flex: 1 1 auto;[^}]*min-width: 0;/)
-  assert.match(css, /\[data-ui="disclosure-meta"\] \{[^}]*display: inline-flex;/)
+  assert.match(css, /\.fd-disclosure-label \{[^}]*flex: 1 1 auto;[^}]*min-width: 0;/)
+  assert.match(css, /\.fd-disclosure-meta \{[^}]*display: inline-flex;/)
 })
 
 test('design system: fields cover operational form controls and nested groups', () => {
@@ -1788,7 +1827,10 @@ test('design system: fields cover operational form controls and nested groups', 
       ]}
     />,
   )
-  assert.match(verticalGroup, /<div data-ui="field-options" data-orientation="vertical" role="group"/)
+  assert.match(
+    verticalGroup,
+    /<div data-ui="field-options" class="fd-field-options" data-orientation="vertical" role="group"/,
+  )
   const verticalRadio = renderToString(
     <Field
       id="shift"
@@ -1803,10 +1845,13 @@ test('design system: fields cover operational form controls and nested groups', 
       ]}
     />,
   )
-  assert.match(verticalRadio, /<div data-ui="field-options" data-orientation="vertical" role="radiogroup"/)
+  assert.match(
+    verticalRadio,
+    /<div data-ui="field-options" class="fd-field-options" data-orientation="vertical" role="radiogroup"/,
+  )
   assert.match(
     primitiveCss,
-    /\[data-ui="field-options"\]\[data-orientation="vertical"\] \{[^}]*flex-direction: column;/,
+    /\.fd-field-options\[data-orientation="vertical"\] \{[^}]*flex-direction: column;/,
   )
   assert.match(checkboxGroup, /data-ui="field-option-input"[^>]*type="checkbox"/)
 
@@ -1832,7 +1877,14 @@ test('design system: fields cover operational form controls and nested groups', 
       id="partner"
       name="partner"
       label="Partner"
-      control={<faifo-relation-picker data-ui="field-control" name="partner" value="CUS-0042" />}
+      control={
+        <faifo-relation-picker
+          data-ui="field-control"
+          class="fd-field-control"
+          name="partner"
+          value="CUS-0042"
+        />
+      }
     />,
   )
   assert.match(custom, /<faifo-relation-picker/)
@@ -1868,25 +1920,25 @@ test('design system: modal sheets expose route metadata and become fullscreen on
 
   assert.match(
     css,
-    /@media \(max-width: 47\.9375rem\)[\s\S]*?\[data-ui="modal-sheet"\]\[data-size\][\s\S]*?height: 100dvh/,
+    /@media \(max-width: 47\.9375rem\)[\s\S]*?\.fd-modal-sheet\[data-size\][\s\S]*?height: 100dvh/,
   )
   assert.match(
     css,
-    /@media \(max-width: 47\.9375rem\)[\s\S]*?\[data-ui="modal-sheet"\]\[data-size\][\s\S]*?border-radius: 0/,
+    /@media \(max-width: 47\.9375rem\)[\s\S]*?\.fd-modal-sheet\[data-size\][\s\S]*?border-radius: 0/,
   )
 
   const phoneConfirm =
     css.match(
-      /@media \(max-width: 47\.9375rem\)[\s\S]*?\[data-kind="confirm"\][\s\S]*?\[data-ui="modal-sheet"\]\[data-size\]\s*\{(?<body>[^}]+)\}/,
+      /@media \(max-width: 47\.9375rem\)[\s\S]*?\[data-kind="confirm"\][\s\S]*?\.fd-modal-sheet\[data-size\]\s*\{(?<body>[^}]+)\}/,
     )?.groups?.body ?? ''
   assert.match(phoneConfirm, /height:\s*auto/, 'phone confirmations remain a small centred card')
   assert.match(phoneConfirm, /border-radius:\s*var\(--faifo-radius-lg\)/)
   assert.match(phoneConfirm, /max-height:\s*calc\(100dvh - var\(--faifo-space-8\)\)/)
-  assert.match(css, /\[data-ui="confirm-dialog-message"\] \+ \* \{\s*margin-top: var\(--faifo-space-4\)/)
+  assert.match(css, /\.fd-confirm-dialog-message \+ \* \{\s*margin-top: var\(--faifo-space-4\)/)
 
   const largeDialog =
     css.match(
-      /\[data-ui="modal-layer"\]\[data-presentation="dialog"\]\s+\[data-ui="modal-sheet"\]\[data-size="large"\]\s*\{(?<body>[^}]+)\}/,
+      /\.fd-modal-layer\[data-presentation="dialog"\]\s+\.fd-modal-sheet\[data-size="large"\]\s*\{(?<body>[^}]+)\}/,
     )?.groups?.body ?? ''
   assert.match(largeDialog, /width: min\(75rem, 100%\)/)
   assert.match(largeDialog, /height: auto/)
@@ -1909,7 +1961,7 @@ test('design system: modal sheets expose route metadata and become fullscreen on
   assert.doesNotMatch(fixed, /style="[^"]+"/)
   const fixedDialog =
     css.match(
-      /\[data-ui="modal-layer"\]\[data-presentation="dialog"\]\s+\[data-ui="modal-sheet"\]\[data-height="fixed"\]\s*\{(?<body>[^}]+)\}/,
+      /\.fd-modal-layer\[data-presentation="dialog"\]\s+\.fd-modal-sheet\[data-height="fixed"\]\s*\{(?<body>[^}]+)\}/,
     )?.groups?.body ?? ''
   assert.match(
     fixedDialog,
@@ -1949,7 +2001,7 @@ test('design system: modal sheets expose route metadata and become fullscreen on
 
 test('design system: action labels leave room for Vietnamese diacritics while truncating', () => {
   const primitives = primitiveCss
-  const rule = primitives.match(/\[data-ui="action-label"\]\s*\{(?<body>[^}]+)\}/)?.groups?.body ?? ''
+  const rule = primitives.match(/\.fd-action-label\s*\{(?<body>[^}]+)\}/)?.groups?.body ?? ''
   assert.match(rule, /min-width: 0/)
   assert.match(rule, /overflow: hidden/)
   assert.match(rule, /line-height: inherit;/)
@@ -1968,7 +2020,7 @@ test('design system: generic patterns need no translator or application domain',
       footer="End of results"
     />,
   )
-  assert.match(listPage, /<section data-ui="list-page"[^>]*data-pattern="list"[^>]*>/)
+  assert.match(listPage, /<section data-ui="list-page" class="fd-list-page"[^>]*data-pattern="list"[^>]*>/)
   assert.match(listPage, /<section[^>]*data-ket-preserve-context=""/)
   assert.match(listPage, /data-ui="list-page-eyebrow"[^>]*>[\s\S]*?Catalogue/)
   assert.match(listPage, /data-ui="list-page-title"[^>]*>[\s\S]*?Products/)
@@ -2057,7 +2109,7 @@ test('design system: generic patterns need no translator or application domain',
       asideLabel="Partner context"
     />,
   )
-  assert.match(formPage, /<section data-ui="form-page"[^>]*data-has-aside="true"[^>]*>/)
+  assert.match(formPage, /<section data-ui="form-page" class="fd-form-page"[^>]*data-has-aside="true"[^>]*>/)
   assert.match(formPage, /data-ui="form-page-title-row"[\s\S]*?data-ui="form-page-actions"/)
   assert.match(formPage, /data-ui="form-page-layout"[\s\S]*?data-ui="form-page-aside"/)
   assert.match(formPage, /aria-label="Partner context"/)
@@ -2106,7 +2158,7 @@ test('design system: generic patterns need no translator or application domain',
       ]}
     />,
   )
-  assert.match(table, /<table data-ui="table">/)
+  assert.match(table, /<table data-ui="table" class="fd-table">/)
   assert.match(table, /data-row="one"/)
 
   const selected = renderToString(
@@ -2143,7 +2195,7 @@ test('design system: navigation and progress expose semantic state', () => {
       label="Views"
       items={[{ id: 'all', label: 'All', href: '/all', active: true }]}
       extension={
-        <a data-ui="tab" href="/custom">
+        <a data-ui="tab" class="fd-tab" href="/custom">
           Custom
         </a>
       }
@@ -2188,12 +2240,12 @@ test('design system: navigation and progress expose semantic state', () => {
   assert.doesNotMatch(tabbed, /role="tablist"|role="tab"/)
 
   const navigationCss = readFileSync('packages/faifo-design/src/primitives/navigation/styles.css', 'utf8')
-  const panelRule = navigationCss.match(/\[data-ui="tab-panel"\] \{(?<body>[^}]+)\}/u)?.groups?.body ?? ''
+  const panelRule = navigationCss.match(/\.fd-tab-panel \{(?<body>[^}]+)\}/u)?.groups?.body ?? ''
   assert.match(panelRule, /overflow: auto/u)
   assert.match(panelRule, /overscroll-behavior: contain/u)
   assert.match(panelRule, /padding-inline: 0/u)
   const modalCss = readFileSync('packages/faifo-design/src/patterns/modal-sheet/styles.css', 'utf8')
-  assert.match(modalCss, /\[data-ui="modal-body"\]:has\(> \[data-ui="tabbed-view"\]\)/u)
+  assert.match(modalCss, /\.fd-modal-body:has\(> \.fd-tabbed-view\)/u)
 
   const pageTabs = renderToString(
     <TabbedView
@@ -2204,17 +2256,15 @@ test('design system: navigation and progress expose semantic state', () => {
       body="Long page content"
     />,
   )
-  assert.match(pageTabs, /data-ui="tabbed-view" data-scroll="page"/)
-  assert.match(pageTabs, /data-ui="tab-panel" data-scroll="page"/)
+  assert.match(pageTabs, /data-ui="tabbed-view" class="fd-tabbed-view" data-scroll="page"/)
+  assert.match(pageTabs, /data-ui="tab-panel" class="fd-tab-panel" data-scroll="page"/)
   assert.match(pageTabs, /aria-labelledby="settings-tabs-details-tab"/)
   const pagePanelRule =
-    navigationCss.match(/\[data-ui="tab-panel"\]\[data-scroll="page"\] \{(?<body>[^}]+)\}/u)?.groups?.body ??
-    ''
+    navigationCss.match(/\.fd-tab-panel\[data-scroll="page"\] \{(?<body>[^}]+)\}/u)?.groups?.body ?? ''
   assert.match(pagePanelRule, /overflow: visible/u)
   assert.match(pagePanelRule, /overscroll-behavior: auto/u)
   const pageViewRule =
-    navigationCss.match(/\[data-ui="tabbed-view"\]\[data-scroll="page"\] \{(?<body>[^}]+)\}/u)?.groups
-      ?.body ?? ''
+    navigationCss.match(/\.fd-tabbed-view\[data-scroll="page"\] \{(?<body>[^}]+)\}/u)?.groups?.body ?? ''
   assert.match(pageViewRule, /height: auto/u)
   assert.match(pageViewRule, /overflow: visible/u)
 
@@ -2225,7 +2275,7 @@ test('design system: navigation and progress expose semantic state', () => {
 
   const iconAction = renderToString(<IconButton name="theme" label="Toggle theme" icon="moon" pressed />)
   assert.match(iconAction, /^<button/)
-  assert.match(iconAction, /data-ui="action" data-icon-only="true"/)
+  assert.match(iconAction, /data-ui="action" class="fd-action" data-icon-only="true"/)
   assert.match(iconAction, /type="button" name="theme"/)
   assert.match(iconAction, /aria-label="Toggle theme" aria-pressed="true"/)
   assert.doesNotMatch(iconAction, /data-ui="action-label"/)
@@ -2271,7 +2321,11 @@ test('design system: a grouped menu names each set of commands and separates the
       ]}
     />,
   ).replace(/<!--[\s\S]*?-->/gu, '')
-  const groups = [...grouped.matchAll(/<div data-ui="menu-group" role="group" aria-labelledby="([^"]+)">/gu)]
+  const groups = [
+    ...grouped.matchAll(
+      /<div data-ui="menu-group" class="fd-menu-group" role="group" aria-labelledby="([^"]+)">/gu,
+    ),
+  ]
   assert.deepEqual(
     groups.map((match) => match[1]),
     ['stay-guest-label', 'stay-cashier-label', 'stay-room-label'],
@@ -2283,7 +2337,9 @@ test('design system: a grouped menu names each set of commands and separates the
   ])
     assert.match(
       grouped,
-      new RegExp(`<span data-ui="menu-label" id="${id}" role="presentation">${label}</span>`),
+      new RegExp(
+        `<span data-ui="menu-label" class="fd-menu-label" id="${id}" role="presentation">${label}</span>`,
+      ),
     )
   // Items keep their roles inside the group, so the runtime and the panel style still reach them.
   assert.match(
@@ -2297,12 +2353,15 @@ test('design system: a grouped menu names each set of commands and separates the
   assert.doesNotMatch(panel, /role="menu"[^>]*><hr/, 'the first group opens the panel')
   assert.match(
     panel,
-    /<\/div><hr data-ui="menu-separator"\/?><div data-ui="menu-group"[^>]*stay-cashier-label/,
+    /<\/div><hr data-ui="menu-separator" class="fd-menu-separator"\/?><div data-ui="menu-group" class="fd-menu-group"[^>]*stay-cashier-label/,
   )
-  assert.match(panel, /<\/div><hr data-ui="menu-separator"\/?><div data-ui="menu-group"[^>]*stay-room-label/)
+  assert.match(
+    panel,
+    /<\/div><hr data-ui="menu-separator" class="fd-menu-separator"\/?><div data-ui="menu-group" class="fd-menu-group"[^>]*stay-room-label/,
+  )
   assert.match(
     css,
-    /\[data-ui="menu-group"\]\s*\{\s*display: grid;\s*min-width: 0;\s*\}/,
+    /\.fd-menu-group\s*\{\s*display: grid;\s*min-width: 0;\s*\}/,
     'a group stacks like the panel and adds no inset',
   )
 })
@@ -2338,7 +2397,7 @@ test('design system: interaction essentials preserve native and accessible fallb
   assert.match(upward, /data-ui="menu"[^>]*data-placement="top"/)
   assert.match(
     css,
-    /\[data-ui="menu"\]\[data-placement="top"\] \[data-ui="menu-panel"\]\s*\{\s*top: auto;\s*bottom: calc\(100% \+ var\(--faifo-space-1\)\);/,
+    /\.fd-menu\[data-placement="top"\] \.fd-menu-panel\s*\{\s*top: auto;\s*bottom: calc\(100% \+ var\(--faifo-space-1\)\);/,
   )
 
   // A filter that picks people: an icon trigger at the facets' height, a count of
@@ -2367,15 +2426,21 @@ test('design system: interaction essentials preserve native and accessible fallb
   ).replaceAll(/<!--k[[\]]?-->/gu, '')
   assert.match(
     people,
-    /data-row="filters"><div data-ui="list-filter-menus"><details[^>]*data-size="compact"[^>]*data-active="true"/,
+    /data-row="filters"><div data-ui="list-filter-menus" class="fd-list-filter-menus"><details[^>]*data-size="compact"[^>]*data-active="true"/,
   )
   assert.match(people, /list-filter-menus[\s\S]*data-ui="list-facets"/, 'menus lead the facets')
   assert.match(people, /<summary[^>]*aria-label="Filter by assignee" title="Filter by assignee"/)
-  assert.match(people, /data-ui="menu-trigger-count">2</)
-  assert.match(people, /<form data-ui="menu-search" role="search" method="get" action="\/followups">/)
+  assert.match(people, /data-ui="menu-trigger-count" class="fd-menu-trigger-count">2</)
+  assert.match(
+    people,
+    /<form data-ui="menu-search" class="fd-menu-search" role="search" method="get" action="\/followups">/,
+  )
   assert.match(people, /type="hidden" name="bucket" value="due"/)
   assert.match(people, /type="hidden" name="assignee" value="u1,u2"/)
-  assert.match(people, /data-ui="menu-search-input" type="search" name="assigneeQ" value="ng"/)
+  assert.match(
+    people,
+    /data-ui="menu-search-input" class="fd-menu-search-input" type="search" name="assigneeQ" value="ng"/,
+  )
   const quiet = renderToString(<Menu id="plain" label="Plain" items={[]} count={0} />)
   assert.doesNotMatch(quiet, /menu-trigger-count|data-active|data-size|aria-label="Plain" title/)
 
@@ -2427,7 +2492,7 @@ test('design system: interaction essentials preserve native and accessible fallb
     />,
   )
   assert.match(confirm, /role="dialog"[^>]*aria-modal="true"/)
-  assert.match(confirm, /^<div data-ui="dialog" data-kind="confirm">/)
+  assert.match(confirm, /^<div data-ui="dialog" class="fd-dialog" data-kind="confirm">/)
   assert.match(confirm, /data-presentation="dialog"/)
   assert.match(confirm, /data-ui="modal-sheet"[^>]*data-size="small"/, 'a confirmation is small by default')
   assert.match(
@@ -2445,7 +2510,7 @@ test('design system: interaction essentials preserve native and accessible fallb
       size="small"
     />,
   )
-  assert.match(plain, /^<div data-ui="dialog">/)
+  assert.match(plain, /^<div data-ui="dialog" class="fd-dialog">/)
   assert.match(plain, /data-ui="modal-sheet"[^>]*data-size="small"/)
   assert.match(confirm, /type="submit"[^>]*value="confirm"[^>]*form="archive-form"/)
 
@@ -2476,17 +2541,17 @@ test('design system: interaction essentials preserve native and accessible fallb
   assert.match(running, /data-ui="toast"[^>]*role="status"/)
   assert.match(
     running,
-    /data-ui="toast-progress" aria-live="off">[\s\S]*role="progressbar" aria-label="180 of 450 rows"[^>]*aria-valuenow="100"/,
+    /data-ui="toast-progress" class="fd-toast-progress" aria-live="off">[\s\S]*role="progressbar" aria-label="180 of 450 rows"[^>]*aria-valuenow="100"/,
   )
   // Two actions take their own row under the copy instead of squeezing it.
   assert.match(
     css,
-    /\[data-ui="toast"\]:has\(> \[data-ui="toast-actions"\] :is\(a, button\) ~ :is\(a, button\)\)\s*> :is\(\[data-ui="toast-copy"\], \[data-ui="toast-actions"\]\) \{\s*grid-column: 1 \/ -1;/,
+    /\.fd-toast:has\(> \.fd-toast-actions :is\(a, button\) ~ :is\(a, button\)\)\s*> :is\(\.fd-toast-copy, \.fd-toast-actions\) \{\s*grid-column: 1 \/ -1;/,
   )
   // A modal dialog makes the page inert; the page's toasts then sit under the dialog layer.
   assert.match(
     css,
-    /:where\(\[inert\]\) \[data-ui="toast-region"\],\s*:where\(\[data-faifo-design\]\) \[data-ui="toast-region"\]:where\(\[inert\]\) \{\s*z-index: calc\(var\(--faifo-layer-dialog\) - 1\);/,
+    /:where\(\[inert\]\) \.fd-toast-region,\s*:where\(\[data-faifo-design\]\) \.fd-toast-region:where\(\[inert\]\) \{\s*z-index: calc\(var\(--faifo-layer-dialog\) - 1\);/,
   )
   assert.match(renderToString(<Spinner label="Saving" />), /role="status"/)
   assert.match(
@@ -2552,13 +2617,22 @@ test('design system: typed form controls preserve native values and controlled p
   assert.match(combo, /role="listbox"/)
   assert.match(combo, /role="option" aria-selected="true"/)
   // The toggle is named in the page's language; English is only the default.
-  assert.match(combo, /data-ui="combobox-toggle" href="\?owner=" aria-label="Close options"/)
+  assert.match(
+    combo,
+    /data-ui="combobox-toggle" class="fd-combobox-toggle" href="\?owner=" aria-label="Close options"/,
+  )
   const toggle = (open: boolean) =>
     renderToString(
       <Combobox {...comboProps} open={open} openLabel="Mở danh sách" closeLabel="Đóng danh sách" />,
     )
-  assert.match(toggle(false), /data-ui="combobox-toggle" href="\?owner=open" aria-label="Mở danh sách"/)
-  assert.match(toggle(true), /data-ui="combobox-toggle" href="\?owner=" aria-label="Đóng danh sách"/)
+  assert.match(
+    toggle(false),
+    /data-ui="combobox-toggle" class="fd-combobox-toggle" href="\?owner=open" aria-label="Mở danh sách"/,
+  )
+  assert.match(
+    toggle(true),
+    /data-ui="combobox-toggle" class="fd-combobox-toggle" href="\?owner=" aria-label="Đóng danh sách"/,
+  )
   const multi = renderToString(
     <MultiCombobox {...comboProps} values={['linh']} removeHref={() => '?remove=linh'} />,
   )
@@ -2735,7 +2809,7 @@ test('design system: auto description columns fill the row with at most four 12r
     .replace(/\( /gu, '(')
     .replace(/ \)/gu, ')')
   const rule = css.match(
-    /:where\(\[data-faifo-design\]\) \[data-ui="description-list"\]\[data-columns="auto"\] \{([^}]*)\}/u,
+    /:where\(\[data-faifo-design\]\) \.fd-description-list\[data-columns="auto"\] \{([^}]*)\}/u,
   )
   assert.ok(rule, 'the auto description list has its own track rule')
   // auto-fill keeps empty tracks, so two lists of one width share their columns.
@@ -2826,9 +2900,14 @@ test('design system: catalogue renders every registered specimen', () => {
   assert.match(catalogue, /data-faifo-design/)
   assert.match(catalogue, /data-theme="dark"/)
   assert.match(catalogue, /data-density="compact"/)
-  const brand = catalogue.match(/<a data-ui="catalogue-brand"[^>]*>(.*?)<\/a>/s)?.[1]
+  const brand = catalogue.match(
+    /<a data-ui="catalogue-brand" class="fd-catalogue-brand"[^>]*>(.*?)<\/a>/s,
+  )?.[1]
   // The link is named in text; the mark and the outlined wordmark inside it are decoration.
-  assert.match(catalogue, /<a data-ui="catalogue-brand"[^>]* aria-label="Faifo Design"/)
+  assert.match(
+    catalogue,
+    /<a data-ui="catalogue-brand" class="fd-catalogue-brand"[^>]* aria-label="Faifo Design"/,
+  )
   assert.match(brand ?? '', /<img src="\/design-system\/brand\/faifo-design-mark-96\.png" alt=""/)
   assert.match(
     brand ?? '',
@@ -2839,7 +2918,7 @@ test('design system: catalogue renders every registered specimen', () => {
   // The full-resolution app icon is the master of the marks; it stays out of the published package.
   assert.ok(existsSync('packages/faifo-design/brand/faifo-app-icon.png'))
   assert.equal(
-    catalogue.match(/<p data-ui="catalogue-kicker">([^<]*)<\/p>/)?.[1],
+    catalogue.match(/<p data-ui="catalogue-kicker" class="fd-catalogue-kicker">([^<]*)<\/p>/)?.[1],
     `Version ${designSystemVersion}`,
   )
   assert.match(catalogue, /public components/)
@@ -2946,14 +3025,11 @@ test('design system: the pager range keeps its reserved width against the shared
     body: m[2] as string,
   }))
   const pager = rules.filter((rule) =>
-    rule.selector.split(',').some((part) => part.trim().endsWith('[data-ui="pager-summary"]')),
+    rule.selector.split(',').some((part) => part.trim().endsWith('.fd-pager-summary')),
   )
   const reserving = pager.filter((rule) => /min-width:\s*14ch/u.test(rule.body))
   assert.equal(reserving.length, 1, 'one rule reserves the range width')
-  assert.match(
-    reserving[0]!.selector,
-    /\[data-ui="list-chrome"\]\[data-pattern="list-chrome"\] \[data-ui="pager-summary"\]$/u,
-  )
+  assert.match(reserving[0]!.selector, /\.fd-list-chrome\[data-pattern="list-chrome"\] \.fd-pager-summary$/u)
   for (const rule of pager)
     assert.doesNotMatch(
       rule.body,
@@ -2969,7 +3045,7 @@ test('design system: root navigation sections read one weight step above their c
   )
   assert.match(
     css,
-    /:is\(\[data-ui="navigation-item"\], \[data-ui="navigation-branch-trigger"\]\):not\( \[data-ui="navigation-children"\] \* \) \{ color: var\(--faifo-text-main\); font-weight: var\(--faifo-weight-medium\); \}/u,
+    /:is\(\.fd-navigation-item, \.fd-navigation-branch-trigger\):not\(\.fd-navigation-children \*\) \{ color: var\(--faifo-text-main\); font-weight: var\(--faifo-weight-medium\); \}/u,
   )
 })
 
@@ -2980,7 +3056,7 @@ test('design system: table selection checkboxes sit at 14px', () => {
   )
   const rule =
     css.match(
-      /\[data-ui="select-all"\], :where\(\[data-faifo-design\]\) \[data-ui="table-scroll"\]\[data-pattern="data-table"\] \[data-ui="row-select"\] \{[^}]*\}/u,
+      /\.fd-select-all, :where\(\[data-faifo-design\]\) \.fd-table-scroll\[data-pattern="data-table"\] \.fd-row-select \{[^}]*\}/u,
     )?.[0] ?? ''
   assert.match(rule, /width: 0\.875rem;/u)
   assert.match(rule, /height: 0\.875rem;/u)
@@ -2993,15 +3069,12 @@ test('design system: data table status, date and title cells stay readable', () 
   )
   const rule =
     css.match(
-      /\[data-ui="cell"\]:is\([^)]*\[data-kind="status"\][^)]*\[data-kind="date"\][^)]*\),[^{]*\{[^}]*\}/u,
+      /\.fd-cell:is\([^)]*\[data-kind="status"\][^)]*\[data-kind="date"\][^)]*\),[^{]*\{[^}]*\}/u,
     )?.[0] ?? ''
-  assert.match(
-    rule,
-    /\[data-ui="cell"\] \[data-ui="badge"\] \{ white-space: nowrap; overflow-wrap: normal; \}/u,
-  )
+  assert.match(rule, /\.fd-cell \.fd-badge \{ white-space: nowrap; overflow-wrap: normal; \}/u)
   assert.match(
     css,
-    /\[data-pattern="data-table"\]:not\(\[data-responsive="stack"\]\) \[data-ui="cell"\]\[data-priority="primary"\] \{ min-width: 12rem; \}/u,
+    /\[data-pattern="data-table"\]:not\(\[data-responsive="stack"\]\) \.fd-cell\[data-priority="primary"\] \{ min-width: 12rem; \}/u,
   )
 })
 
@@ -3014,7 +3087,7 @@ test('design system: pages share the responsive layout gutter on every side of a
   assert.match(mobile, /--faifo-surface-inset: var\(--faifo-space-3\);/u)
   for (const pattern of ['record-page', 'form-page']) {
     const css = readFileSync(`packages/faifo-design/src/patterns/${pattern}/styles.css`, 'utf8')
-    const body = css.match(new RegExp(`\\[data-ui="${pattern}-body"\\] \\{[^}]*\\}`, 'u'))?.[0] ?? ''
+    const body = css.match(new RegExp(`\\.fd-${pattern}-body \\{[^}]*\\}`, 'u'))?.[0] ?? ''
     assert.match(body, /padding: var\(--faifo-gap-section\) var\(--faifo-page-padding-x\);/u, pattern)
   }
 })
@@ -3025,16 +3098,16 @@ test('design system: a record rail sits beside the wide record column and stacks
     ' ',
   )
   const rule = (selector: string) => css.match(new RegExp(`${selector} \\{[^}]*\\}`, 'u'))?.[0] ?? ''
-  assert.match(rule('\\[data-ui="record-page"\\]'), /container: record-page \/ inline-size;/u)
+  assert.match(rule('\\.fd-record-page'), /container: record-page \/ inline-size;/u)
   assert.match(
-    rule('\\[data-ui="record-page-layout"\\]'),
+    rule('\\.fd-record-page-layout'),
     /grid-template-columns: minmax\(0, calc\(68\.75rem \+ var\(--faifo-page-padding-x\) \* 2\)\) var\( ?--faifo-right-rail-width ?\);/u,
   )
   // The page's own width decides, so a navigation sidebar beside it counts.
   const stack = css.slice(css.indexOf('@container record-page (max-width: 61.25rem)'))
   assert.match(
     stack,
-    /^@container record-page \(max-width: 61\.25rem\) \{ :where\(\[data-faifo-design\]\) \[data-ui="record-page-layout"\] \{ grid-template-columns: minmax\(0, 1fr\);/u,
+    /^@container record-page \(max-width: 61\.25rem\) \{ :where\(\[data-faifo-design\]\) \.fd-record-page-layout \{ grid-template-columns: minmax\(0, 1fr\);/u,
   )
   assert.doesNotMatch(css, /@media \(max-width: 63\.9375rem\)/u)
   const grouped = readFileSync('packages/faifo-design/src/layouts/grouped/styles.css', 'utf8').replace(
@@ -3043,7 +3116,7 @@ test('design system: a record rail sits beside the wide record column and stacks
   )
   assert.match(
     grouped,
-    /@container record-page \(max-width: 61\.25rem\) \{ \[data-faifo-design\]\[data-presentation="grouped"\] \[data-ui="record-page-aside"\]/u,
+    /@container record-page \(max-width: 61\.25rem\) \{ \[data-faifo-design\]\[data-presentation="grouped"\] \.fd-record-page-aside/u,
   )
 })
 
@@ -3053,11 +3126,14 @@ test('design system: a leading rail comes before the record in the document and 
       <RecordPage title="Order" body="Record fields" aside="Blockers" asideWhenStacked={asideWhenStacked} />,
     ).replace(/<!--k\[?-->/gu, '')
   const leading = page('before')
-  assert.match(leading, /<section data-ui="record-page"[^>]*data-aside-stacked="before"/u)
+  assert.match(
+    leading,
+    /<section data-ui="record-page" class="fd-record-page"[^>]*data-aside-stacked="before"/u,
+  )
   // Focus and reading order follow the document, so the rail must precede the body there.
   assert.match(
     leading,
-    /data-ui="record-page-layout"><aside data-ui="record-page-aside"[\s\S]*?data-ui="record-page-body"/u,
+    /data-ui="record-page-layout" class="fd-record-page-layout"><aside data-ui="record-page-aside"[\s\S]*?data-ui="record-page-body"/u,
   )
   for (const trailing of [page(), page('after')]) {
     assert.doesNotMatch(trailing, /data-aside-stacked/u)
@@ -3073,7 +3149,7 @@ test('design system: a leading rail comes before the record in the document and 
     ' ',
   )
   const leadingRule = (hook: string) =>
-    `:where\\(\\[data-faifo-design\\]\\) \\[data-ui="record-page"\\]\\[data-aside-stacked="before"\\] \\[data-ui="${hook}"\\]`
+    `:where\\(\\[data-faifo-design\\]\\) \\.fd-record-page\\[data-aside-stacked="before"\\] \\.fd-${hook}`
   // A wide page still draws the rail in the rail column.
   const wide = css.slice(0, css.indexOf('@container record-page (max-width: 61.25rem)'))
   assert.match(
@@ -3101,7 +3177,7 @@ test('design system: a leading rail comes before the record in the document and 
   )
   assert.match(
     grouped,
-    /\[data-faifo-design\]\[data-presentation="grouped"\] \[data-ui="record-page"\]\[data-aside-stacked="before"\] \[data-ui="record-page-aside"\] \{ margin: var\(--faifo-gap-section\) var\(--faifo-page-padding-x\) 0;/u,
+    /\[data-faifo-design\]\[data-presentation="grouped"\] \.fd-record-page\[data-aside-stacked="before"\] \.fd-record-page-aside \{ margin: var\(--faifo-gap-section\) var\(--faifo-page-padding-x\) 0;/u,
   )
 })
 
@@ -3118,15 +3194,15 @@ test('design system: a record holding a FaifoGrid keeps the wide measure and sta
   // reads it, so no ancestor `:has()` makes a change in the record restyle all of it.
   assert.match(
     css,
-    /:where\(\[data-faifo-design\]\) \[data-ui="record-page"\]\[data-has-aside="true"\]:has\( ?\[data-ui="record-page-body"\] \[data-ui="faifo-grid-island"\] ?\) \{ --faifo-record-page-measure: wide; \}/u,
+    /:where\(\[data-faifo-design\]\) \.fd-record-page\[data-has-aside="true"\]:has\( ?\.fd-record-page-body \.fd-faifo-grid-island ?\) \{ --faifo-record-page-measure: wide; \}/u,
   )
   const paths = [
     {
-      page: '\\[data-ui="record-page"\\]\\[data-has-aside="true"\\]\\[data-aside-breakpoint="wide"\\]\\[data-aside-breakpoint="wide"\\]',
+      page: '\\.fd-record-page\\[data-has-aside="true"\\]\\[data-aside-breakpoint="wide"\\]\\[data-aside-breakpoint="wide"\\]',
       condition: '',
     },
     {
-      page: '\\[data-ui="record-page"\\]\\[data-has-aside="true"\\]\\[data-has-aside="true"\\]\\[data-has-aside="true"\\]',
+      page: '\\.fd-record-page\\[data-has-aside="true"\\]\\[data-has-aside="true"\\]\\[data-has-aside="true"\\]',
       condition: ' and style\\(--faifo-record-page-measure: wide\\)',
     },
   ]
@@ -3142,14 +3218,14 @@ test('design system: a record holding a FaifoGrid keeps the wide measure and sta
     assert.match(
       query,
       new RegExp(
-        `^ :where\\(\\[data-faifo-design\\]\\) ${page} \\[data-ui="record-page-layout"\\] \\{ grid-template-columns: minmax\\(0, calc\\(68\\.75rem \\+ var\\(--faifo-page-padding-x\\) \\* 2\\)\\); row-gap: var\\(--faifo-space-5\\); \\}`,
+        `^ :where\\(\\[data-faifo-design\\]\\) ${page} \\.fd-record-page-layout \\{ grid-template-columns: minmax\\(0, calc\\(68\\.75rem \\+ var\\(--faifo-page-padding-x\\) \\* 2\\)\\); row-gap: var\\(--faifo-space-5\\); \\}`,
         'u',
       ),
     )
     assert.match(
       query,
       new RegExp(
-        `${page} \\[data-ui="record-page-aside"\\] \\{ position: static; max-height: none; padding-top: var\\(--faifo-space-5\\); overflow: visible; border-top: 1px solid var\\(--faifo-panel-divider\\); border-left: 0; \\}`,
+        `${page} \\.fd-record-page-aside \\{ position: static; max-height: none; padding-top: var\\(--faifo-space-5\\); overflow: visible; border-top: 1px solid var\\(--faifo-panel-divider\\); border-left: 0; \\}`,
         'u',
       ),
     )
@@ -3157,14 +3233,14 @@ test('design system: a record holding a FaifoGrid keeps the wide measure and sta
     assert.match(
       query,
       new RegExp(
-        `${page}\\[data-aside-stacked="before"\\] \\[data-ui="record-page-layout"\\] \\{ row-gap: 0; \\}`,
+        `${page}\\[data-aside-stacked="before"\\] \\.fd-record-page-layout \\{ row-gap: 0; \\}`,
         'u',
       ),
     )
     assert.match(
       query,
       new RegExp(
-        `${page}\\[data-aside-stacked="before"\\] \\[data-ui="record-page-aside"\\] \\{ padding-bottom: var\\(--faifo-space-5\\); border-top: 0; border-bottom: 1px solid var\\(--faifo-panel-divider\\); \\}`,
+        `${page}\\[data-aside-stacked="before"\\] \\.fd-record-page-aside \\{ padding-bottom: var\\(--faifo-space-5\\); border-top: 0; border-bottom: 1px solid var\\(--faifo-panel-divider\\); \\}`,
         'u',
       ),
     )
@@ -3173,14 +3249,14 @@ test('design system: a record holding a FaifoGrid keeps the wide measure and sta
     assert.match(
       grouped,
       new RegExp(
-        `@container record-page \\(max-width: 91\\.5rem\\)${condition} \\{ \\[data-faifo-design\\]\\[data-presentation="grouped"\\] ${page} \\[data-ui="record-page-aside"\\] \\{ margin: 0 var\\(--faifo-page-padding-x\\) var\\(--faifo-gap-section\\); padding: var\\(--faifo-surface-inset\\); border: 1px solid var\\(--faifo-panel-border\\); \\}`,
+        `@container record-page \\(max-width: 91\\.5rem\\)${condition} \\{ \\[data-faifo-design\\]\\[data-presentation="grouped"\\] ${page} \\.fd-record-page-aside \\{ margin: 0 var\\(--faifo-page-padding-x\\) var\\(--faifo-gap-section\\); padding: var\\(--faifo-surface-inset\\); border: 1px solid var\\(--faifo-panel-border\\); \\}`,
         'u',
       ),
     )
     assert.match(
       grouped,
       new RegExp(
-        `${page}\\[data-aside-stacked="before"\\] \\[data-ui="record-page-aside"\\] \\{ margin: var\\(--faifo-gap-section\\) var\\(--faifo-page-padding-x\\) 0; padding: var\\(--faifo-surface-inset\\); border: 1px solid var\\(--faifo-panel-border\\); \\}`,
+        `${page}\\[data-aside-stacked="before"\\] \\.fd-record-page-aside \\{ margin: var\\(--faifo-gap-section\\) var\\(--faifo-page-padding-x\\) 0; padding: var\\(--faifo-surface-inset\\); border: 1px solid var\\(--faifo-panel-border\\); \\}`,
         'u',
       ),
     )
@@ -3195,7 +3271,7 @@ test('design system: a stacked record rail lays the cards of its Stack in 16rem 
   // One column on a phone (min(100%, 16rem)); as many 16rem columns as fit on a wider stacked page.
   const columns =
     '\\{ grid-template-columns: repeat\\(auto-fit, minmax\\(min\\(100%, 16rem\\), 1fr\\)\\); align-items: start; column-gap: var\\(--faifo-space-8\\); \\}'
-  const stack = '\\[data-ui="record-page-aside"\\] > \\[data-ui="stack"\\]\\[data-pattern="stack"\\]'
+  const stack = '\\.fd-record-page-aside > \\.fd-stack\\[data-pattern="stack"\\]'
   const body = (width: string) =>
     css.match(new RegExp(`@container record-page \\(max-width: ${width}\\) \\{(?<body>.*?\\}) \\}`, 'u'))
       ?.groups?.body ?? ''
@@ -3204,20 +3280,20 @@ test('design system: a stacked record rail lays the cards of its Stack in 16rem 
   // A record that keeps the wide measure stacks its rail earlier, with the same columns, whether the
   // page asks for it or holds a FaifoGrid.
   const wide =
-    '\\[data-ui="record-page"\\]\\[data-has-aside="true"\\]\\[data-aside-breakpoint="wide"\\]\\[data-aside-breakpoint="wide"\\]'
+    '\\.fd-record-page\\[data-has-aside="true"\\]\\[data-aside-breakpoint="wide"\\]\\[data-aside-breakpoint="wide"\\]'
   assert.match(body('91\\.5rem'), new RegExp(`${wide} ${stack} ${columns}`, 'u'))
   const grid = css.match(
     /@container record-page \(max-width: 91\.5rem\) and style\(--faifo-record-page-measure: wide\) \{(?<body>.*?\}) \}/u,
   )?.groups?.body
   const page =
-    '\\[data-ui="record-page"\\]\\[data-has-aside="true"\\]\\[data-has-aside="true"\\]\\[data-has-aside="true"\\]'
+    '\\.fd-record-page\\[data-has-aside="true"\\]\\[data-has-aside="true"\\]\\[data-has-aside="true"\\]'
   assert.match(grid ?? '', new RegExp(`${page} ${stack} ${columns}`, 'u'))
   // A rail beside the record keeps its single column: the rule lives only in the stacked queries.
   const outside = css.replace(
     /@container record-page \(max-width: [\d.]+rem\)( and style\([^)]*\))? \{.*?\} \}/gu,
     '',
   )
-  assert.doesNotMatch(outside, /\[data-ui="record-page-aside"\] > \[data-ui="stack"\]/u)
+  assert.doesNotMatch(outside, /\.fd-record-page-aside > \.fd-stack/u)
 })
 
 test('design system: record commands follow the record identity on the page width, not the viewport', () => {
@@ -3234,11 +3310,11 @@ test('design system: record commands follow the record identity on the page widt
   // the commands come last, so a status never reads as a caption of the buttons.
   assert.match(
     narrow,
-    /\[data-ui="record-page-header"\] :is\(\[data-ui="record-page-heading"\], \[data-ui="record-page-title-row"\]\) \{ display: contents; \}/u,
+    /\.fd-record-page-header :is\(\.fd-record-page-heading, \.fd-record-page-title-row\) \{ display: contents; \}/u,
   )
   assert.match(
     narrow,
-    /\[data-ui="record-page-header"\] \[data-ui="record-page-actions"\] \{ order: 1; justify-content: flex-start; margin-top: var\(--faifo-space-1\); \}/u,
+    /\.fd-record-page-header \.fd-record-page-actions \{ order: 1; justify-content: flex-start; margin-top: var\(--faifo-space-1\); \}/u,
   )
   // The phone media block no longer restates the stack; it only widens the command group.
   const phone = css.slice(css.indexOf('@media (max-width: 42rem)'))
@@ -3249,7 +3325,7 @@ test('design system: record commands follow the record identity on the page widt
 test('design system: Faifo Blue text uses the readable role instead of the primary fill', () => {
   assert.doesNotMatch(css, /^\s+color: var\(--faifo-(?:color-accent|accent)\);/m)
   const actions = readFileSync('packages/faifo-design/src/primitives/actions/styles.css', 'utf8')
-  const logo = actions.split('[data-ui="action"][data-logo="true"] {')[1]?.split('}')[0] ?? ''
+  const logo = actions.split('.fd-action[data-logo="true"] {')[1]?.split('}')[0] ?? ''
   assert.match(logo, /--faifo-accent-text: var\(--faifo-action-logo-selection\)/)
   assert.match(logo, /background: var\(--faifo-action-logo-stage\)/)
   const tokens = readFileSync('packages/faifo-design/src/foundations/tokens.css', 'utf8')
@@ -3304,14 +3380,14 @@ test('design system: Faifo Blue preserves text and focus contrast in both themes
 test('design system: badges and tags share the pill radius', () => {
   const status = readFileSync('packages/faifo-design/src/primitives/status/styles.css', 'utf8')
   for (const hook of ['badge', 'tag', 'count-badge']) {
-    const rule = status.split(`[data-ui="${hook}"]`)[1]?.split('}')[0] ?? ''
+    const rule = status.split(`.fd-${hook}`)[1]?.split('}')[0] ?? ''
     assert.match(rule, /border-radius: var\(--faifo-radius-full\)/)
   }
 })
 
 test('design system: badges keep intrinsic width in stretching layouts and wrap within their container', () => {
   const status = readFileSync('packages/faifo-design/src/primitives/status/styles.css', 'utf8')
-  const rule = status.split('[data-ui="badge"][data-pattern="badge"] {')[1]?.split('}')[0] ?? ''
+  const rule = status.split('.fd-badge[data-pattern="badge"] {')[1]?.split('}')[0] ?? ''
   assert.match(rule, /inline-size: fit-content;/, 'Grid and column Flex must not stretch short labels')
   assert.match(rule, /max-width: 100%;/, 'long labels stay within the containing cell')
   assert.match(rule, /white-space: normal;/)
@@ -3319,22 +3395,19 @@ test('design system: badges keep intrinsic width in stretching layouts and wrap 
 })
 
 test('design system: modal and section headings retain distinct type levels', () => {
-  const section = layoutCss.split('[data-ui="section-title"]')[1]?.split('}')[0] ?? ''
+  const section = layoutCss.split('.fd-section-title')[1]?.split('}')[0] ?? ''
   const nested =
     readFileSync('packages/faifo-design/src/layouts/layering/styles.css', 'utf8')
-      .split('[data-ui="surface-title"] {')[1]
+      .split('.fd-surface-title {')[1]
       ?.split('}')[0] ?? ''
   const modal =
     readFileSync('packages/faifo-design/src/patterns/modal-sheet/styles.css', 'utf8')
-      .split('[data-ui="modal-title"] {')[1]
+      .split('.fd-modal-title {')[1]
       ?.split('}')[0] ?? ''
   // A group heading is 14/20/600 on the canvas as in a modal; a group nested in a group is an
   // item heading one step down, on the canvas too.
   assert.match(section, /font-size: var\(--faifo-text-md\);\s*line-height: var\(--faifo-line-md\)/)
-  const item =
-    layoutCss
-      .split('[data-ui="section"] [data-ui="section"] [data-ui="section-title"] {')[1]
-      ?.split('}')[0] ?? ''
+  const item = layoutCss.split('.fd-section .fd-section .fd-section-title {')[1]?.split('}')[0] ?? ''
   assert.match(item, /font-size: var\(--faifo-text-sm\);\s*line-height: var\(--faifo-line-sm\)/)
   assert.match(nested, /font-size: var\(--faifo-text-sm\)/)
   assert.match(modal, /font-size: var\(--faifo-text-xl\)/)
@@ -3347,20 +3420,17 @@ test('design system: a modal group heading is one step above its body and an ite
   const rules = layering.slice(start).split('}')
   const group = rules[0] ?? ''
   const item = rules[1] ?? ''
-  assert.match(group, /\[data-ui="modal-sheet"\], \[data-ui="dialog"\]\) \[data-ui="section-title"\]/)
-  assert.match(group, /\[data-ui="surface"\]\s+\[data-ui="surface-title"\]/)
+  assert.match(group, /\.fd-modal-sheet, \.fd-dialog\) \.fd-section-title/)
+  assert.match(group, /\.fd-surface\s+\.fd-surface-title/)
   assert.match(group, /font-size: var\(--faifo-text-md\)/)
   assert.match(group, /line-height: var\(--faifo-line-md\)/)
-  assert.match(
-    item,
-    /:is\(\[data-ui="section"\], \[data-ui="surface"\]\)\s+:is\(\[data-ui="section"\], \[data-ui="surface"\]\)/,
-  )
+  assert.match(item, /:is\(\.fd-section, \.fd-surface\)\s+:is\(\.fd-section, \.fd-surface\)/)
   assert.match(item, /font-size: var\(--faifo-text-sm\)/)
 })
 
 test('design system: Stack gap variants own their gap above legacy backend styles', () => {
   for (const variant of ['compact', 'loose']) {
-    const selector = `[data-ui="stack"][data-pattern="stack"][data-gap="${variant}"]`
+    const selector = `.fd-stack[data-pattern="stack"][data-gap="${variant}"]`
     const rule = css.slice(css.indexOf(selector)).split('}')[0] ?? ''
     assert.match(rule, /gap: var\(--faifo-stack-gap\);/)
   }
@@ -3368,18 +3438,18 @@ test('design system: Stack gap variants own their gap above legacy backend style
 
 test('design system: grouped page bodies preserve explicit Stack spacing', () => {
   const grouped = readFileSync('packages/faifo-design/src/layouts/grouped/styles.css', 'utf8')
-  assert.doesNotMatch(grouped, /\[data-ui="(?:stack|grid)"\]/)
+  assert.doesNotMatch(grouped, /\.fd-(?:stack|grid)/)
   for (const kind of ['record', 'form', 'dashboard', 'board']) {
     const styles = readFileSync(`packages/faifo-design/src/patterns/${kind}-page/styles.css`, 'utf8')
     const css = styles.replace(/\/\*.*?\*\//gsu, '').replace(/\s+/gu, ' ')
-    const rules = [...css.matchAll(/([^{}]*>\s*\[data-ui="?stack"?\][^{}]*)\{([^}]*)\}/gu)]
+    const rules = [...css.matchAll(/([^{}]*>\s*\.fd-stack[^{}]*)\{([^}]*)\}/gu)]
     // Only the stacked record rails lay their Stack in columns (the ordinary one, and the wide-measure
     // one asked for by the attribute or by a FaifoGrid), each rule naming exactly one of them; no page
     // changes the Stack's own gap.
     const rails = [
-      ':where([data-faifo-design]) [data-ui="record-page-aside"] > [data-ui="stack"][data-pattern="stack"]',
-      ':where([data-faifo-design]) [data-ui="record-page"][data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"] [data-ui="record-page-aside"] > [data-ui="stack"][data-pattern="stack"]',
-      ':where([data-faifo-design]) [data-ui="record-page"][data-has-aside="true"][data-has-aside="true"][data-has-aside="true"] [data-ui="record-page-aside"] > [data-ui="stack"][data-pattern="stack"]',
+      ':where([data-faifo-design]) .fd-record-page-aside > .fd-stack[data-pattern="stack"]',
+      ':where([data-faifo-design]) .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"] .fd-record-page-aside > .fd-stack[data-pattern="stack"]',
+      ':where([data-faifo-design]) .fd-record-page[data-has-aside="true"][data-has-aside="true"][data-has-aside="true"] .fd-record-page-aside > .fd-stack[data-pattern="stack"]',
     ]
     for (const [, selector = '', body = ''] of rules) {
       assert.equal(kind, 'record', selector)
@@ -3394,7 +3464,7 @@ test('design system: bulk action visibility belongs to the component outside Lis
   const styles = readFileSync('packages/faifo-design/src/patterns/list-chrome/styles.css', 'utf8')
   assert.match(
     styles,
-    /:where\(\[data-faifo-design\]\) \[data-ui="bulk-actions"\]:not\(\[data-has-selection="true"\]\) \{\s*display: none/,
+    /:where\(\[data-faifo-design\]\) \.fd-bulk-actions:not\(\[data-has-selection="true"\]\) \{\s*display: none/,
   )
 })
 
@@ -3410,10 +3480,10 @@ test('design system: empty Kanban lanes retain an accessible drop target', () =>
     />,
   )
   assert.match(empty, /data-drop-target="won"[^>]*role="group"[^>]*aria-label="Move to won"/)
-  assert.match(empty, /data-ui="kanban-empty">[\s\S]*No records yet/)
+  assert.match(empty, /data-ui="kanban-empty" class="fd-kanban-empty">[\s\S]*No records yet/)
   assert.match(
     layoutCss,
-    /\[data-ui="kanban"\]\[data-drop-target\]\s*\{[^}]*min-block-size: 12rem;[^}]*align-content: start;/,
+    /\.fd-kanban\[data-drop-target\]\s*\{[^}]*min-block-size: 12rem;[^}]*align-content: start;/,
   )
   const populated = renderToString(
     <KanbanGrid
@@ -3435,24 +3505,21 @@ test('design system: empty Kanban lanes retain an accessible drop target', () =>
 test('design system: an interactive KanbanCard is pressed anywhere and dragged as itself', () => {
   const card = renderToString(<KanbanCard id="a" title="Work" draggable href="#record" note="Due today" />)
   // The title link covers the card; it is not itself a drag source.
-  assert.match(card, /data-ui="kanban-title">(<!--k\[-->)?<a href="#record" draggable="false">/)
   assert.match(
-    layoutCss,
-    /\[data-ui="kanban-card"\]\[data-interactive="true"\]\s*\{\s*position: relative;\s*\}/,
+    card,
+    /data-ui="kanban-title" class="fd-kanban-title">(<!--k\[-->)?<a href="#record" draggable="false">/,
   )
+  assert.match(layoutCss, /\.fd-kanban-card\[data-interactive="true"\]\s*\{\s*position: relative;\s*\}/)
   assert.match(
     layoutCss,
-    /\[data-ui="kanban-title"\] a::after\s*\{[^}]*position: absolute;[^}]*inset: 0;[^}]*content: "";/,
+    /\.fd-kanban-title a::after\s*\{[^}]*position: absolute;[^}]*inset: 0;[^}]*content: "";/,
   )
   // Other controls in the card stay pressable above the covering link.
   assert.match(
     layoutCss,
-    /\[data-ui="kanban-card"\]\s*:is\(a, button, summary, input, select, textarea\):not\(\[data-ui="kanban-title"\] a\)\s*\{\s*position: relative;\s*z-index: var\(--faifo-layer-local-raised\);/,
+    /\.fd-kanban-card\s*:is\(a, button, summary, input, select, textarea\):not\(\.fd-kanban-title a\)\s*\{\s*position: relative;\s*z-index: var\(--faifo-layer-local-raised\);/,
   )
-  assert.match(
-    layoutCss,
-    /\[data-ui="kanban-card"\]:has\(\[data-ui="kanban-title"\] a:focus-visible\)\s*\{\s*outline:/,
-  )
+  assert.match(layoutCss, /\.fd-kanban-card:has\(\.fd-kanban-title a:focus-visible\)\s*\{\s*outline:/)
 })
 
 test('design system: a ContentCard with a link is pressed anywhere, its other controls stay pressable', () => {
@@ -3460,21 +3527,18 @@ test('design system: a ContentCard with a link is pressed anywhere, its other co
   assert.match(card, /data-ui="content-card"[^>]*data-interactive="true"/)
   assert.match(card, /data-ui="card-title"[^>]*>(<!--k\[-->)?<a href="#listings">/)
   assert.match(renderToString(<ContentCard title="Static" />), /data-interactive="false"/)
+  assert.match(layoutCss, /\.fd-content-card\[data-interactive="true"\]\s*\{\s*position: relative;\s*\}/)
   assert.match(
     layoutCss,
-    /\[data-ui="content-card"\]\[data-interactive="true"\]\s*\{\s*position: relative;\s*\}/,
+    /\.fd-content-card\[data-interactive="true"\]\s*\.fd-card-title\s*a::after\s*\{[^}]*position: absolute;[^}]*inset: 0;[^}]*content: "";/,
   )
   assert.match(
     layoutCss,
-    /\[data-ui="content-card"\]\[data-interactive="true"\]\s*\[data-ui="card-title"\]\s*a::after\s*\{[^}]*position: absolute;[^}]*inset: 0;[^}]*content: "";/,
+    /\.fd-content-card\[data-interactive="true"\]\s*:is\(a, button, summary, input, select, textarea, label\):not\(\.fd-card-title a\)\s*\{\s*position: relative;\s*z-index: var\(--faifo-layer-local-raised\);/,
   )
   assert.match(
     layoutCss,
-    /\[data-ui="content-card"\]\[data-interactive="true"\]\s*:is\(a, button, summary, input, select, textarea, label\):not\(\[data-ui="card-title"\] a\)\s*\{\s*position: relative;\s*z-index: var\(--faifo-layer-local-raised\);/,
-  )
-  assert.match(
-    layoutCss,
-    /\[data-ui="content-card"\]\[data-interactive="true"\]:has\(\[data-ui="card-title"\] a:focus-visible\)\s*\{\s*outline:/,
+    /\.fd-content-card\[data-interactive="true"\]:has\(\.fd-card-title a:focus-visible\)\s*\{\s*outline:/,
   )
 })
 
@@ -3508,7 +3572,7 @@ test('design system: three-column RecordForm preserves native field and submit s
   }
   const body = renderToString(<RecordForm {...props} columns={3} />)
   assert.match(body, /<form[^>]*action="\/purchase\/lines"[^>]*method="post"/u)
-  assert.match(body, /data-ui="form-grid" data-columns="3"/u)
+  assert.match(body, /data-ui="form-grid" class="fd-form-grid" data-columns="3"/u)
   for (const name of ['product', 'quantity', 'price']) {
     assert.match(body, new RegExp(`for="purchase-${name}"`, 'u'))
     assert.match(body, new RegExp(`name="${name}"`, 'u'))
@@ -3517,7 +3581,7 @@ test('design system: three-column RecordForm preserves native field and submit s
   assert.doesNotMatch(renderToString(<RecordForm {...props} />), /data-columns="3"/u)
   const css = readFileSync('packages/faifo-design/src/patterns/record-form/styles.css', 'utf8')
   assert.match(css, /@container record-form \(min-width: 56rem\)/u)
-  assert.match(css, /\[data-ui="form-grid"\]\[data-columns="3"\] \{[^}]*repeat\(3, minmax\(0, 1fr\)\)/u)
+  assert.match(css, /\.fd-form-grid\[data-columns="3"\] \{[^}]*repeat\(3, minmax\(0, 1fr\)\)/u)
 })
 
 test('design system: a caller-owned form closes with the record form action row, and a step back skips required checks', () => {
@@ -3532,7 +3596,7 @@ test('design system: a caller-owned form closes with the record form action row,
   ).replace(/<!--k\[?-->/gu, '')
   assert.match(
     row,
-    /^<div data-ui="form-actions"><div data-ui="action-group" role="group" aria-label="Steps">/u,
+    /^<div data-ui="form-actions" class="fd-form-actions"><div data-ui="action-group" class="fd-action-group" role="group" aria-label="Steps">/u,
   )
   // The primary command comes first: Enter submits a native form's first submit button.
   assert.ok(row.indexOf('Continue') < row.indexOf('Back'))
@@ -3543,7 +3607,10 @@ test('design system: a caller-owned form closes with the record form action row,
   const form = renderToString(
     <RecordForm action="/save" fields={[]} submitLabel="Save" cancelHref="/" />,
   ).replace(/<!--k\[?-->/gu, '')
-  assert.match(form, /<div data-ui="form-actions"><div data-ui="action-group" role="group">/u)
+  assert.match(
+    form,
+    /<div data-ui="form-actions" class="fd-form-actions"><div data-ui="action-group" class="fd-action-group" role="group">/u,
+  )
 })
 
 test('design system: a section of a larger form lays three fields per row on its own width', () => {
@@ -3558,7 +3625,10 @@ test('design system: a section of a larger form lays three fields per row on its
       ]}
     />,
   ).replace(/<!--k\[?-->/gu, '')
-  assert.match(body, /^<div data-ui="form-fields"><div data-ui="form-grid" data-columns="3">/u)
+  assert.match(
+    body,
+    /^<div data-ui="form-fields" class="fd-form-fields"><div data-ui="form-grid" class="fd-form-grid" data-columns="3">/u,
+  )
   assert.equal(body.match(/data-ui="field"/gu)?.length, 3)
   assert.doesNotMatch(body, /<form/u)
   assert.doesNotMatch(renderToString(<FormGrid items={[]} />), /data-columns/u)
@@ -3566,18 +3636,18 @@ test('design system: a section of a larger form lays three fields per row on its
     /\s+/gu,
     ' ',
   )
-  assert.match(css, /\[data-ui="form-fields"\] \{[^}]*container: form-fields \/ inline-size;/u)
+  assert.match(css, /\.fd-form-fields \{[^}]*container: form-fields \/ inline-size;/u)
   // A default-size dialog's body (56rem less its inset) takes three columns; a phone keeps one.
   assert.match(
     css,
-    /@media \(min-width: 48rem\) \{ @container form-fields \(min-width: 52rem\) \{ :where\(\[data-faifo-design\]\) \[data-ui="form-fields"\] > \[data-ui="form-grid"\]\[data-columns="3"\] \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/u,
+    /@media \(min-width: 48rem\) \{ @container form-fields \(min-width: 52rem\) \{ :where\(\[data-faifo-design\]\) \.fd-form-fields > \.fd-form-grid\[data-columns="3"\] \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/u,
   )
   // A full-row field of a three-column grid stacks its label like every other field: no label track.
   assert.doesNotMatch(css, /\[data-span="full"\][^{]*\{ grid-template-columns: minmax\(0, min\(9rem/u)
   // A record form still lays three peer fields per row on a wide working region.
   assert.match(
     css,
-    /@container record-form \(min-width: 56rem\) \{ :where\(\[data-faifo-design\]\) \[data-ui="form-grid"\]\[data-columns="3"\] \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/u,
+    /@container record-form \(min-width: 56rem\) \{ :where\(\[data-faifo-design\]\) \.fd-form-grid\[data-columns="3"\] \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/u,
   )
 })
 
@@ -3588,7 +3658,10 @@ test('design system: a section of a larger form takes four columns only from a 6
     <Field id="code-c" name="c" label="Price" width="xs" />,
   ]
   const body = renderToString(<FormGrid columns={4} items={items} />).replace(/<!--k\[?-->/gu, '')
-  assert.match(body, /^<div data-ui="form-fields"><div data-ui="form-grid" data-columns="4">/u)
+  assert.match(
+    body,
+    /^<div data-ui="form-fields" class="fd-form-fields"><div data-ui="form-grid" class="fd-form-grid" data-columns="4">/u,
+  )
   assert.equal(body.match(/data-ui="field"/gu)?.length, 3)
   // The 2 and 3 column markup is unchanged.
   assert.doesNotMatch(renderToString(<FormGrid columns={2} items={items} />), /data-columns/u)
@@ -3597,7 +3670,7 @@ test('design system: a section of a larger form takes four columns only from a 6
     /\s+/gu,
     ' ',
   )
-  const four = '\\[data-ui="form-fields"\\] > \\[data-ui="form-grid"\\]\\[data-columns="4"\\]'
+  const four = '\\.fd-form-fields > \\.fd-form-grid\\[data-columns="4"\\]'
   // Thresholds: 52rem -> three columns, 64rem -> four; both only on desktop.
   assert.match(
     css,
@@ -3621,7 +3694,7 @@ test('design system: a section of a larger form takes four columns only from a 6
   // The narrow rule excludes only data-columns="3": a 4-column group is not an exception.
   assert.match(
     field.replace(/\s+/gu, ' '),
-    /@container \(max-width: 28rem\) \{[^@]*\[data-ui="form-grid"\]\[data-ui="form-grid"\]:not\(\[data-columns="3"\]\) > \* \{ grid-column: 1 \/ -1; \}/u,
+    /@container \(max-width: 28rem\) \{[^@]*\.fd-form-grid\.fd-form-grid:not\(\[data-columns="3"\]\) > \* \{ grid-column: 1 \/ -1; \}/u,
   )
 })
 
@@ -3630,21 +3703,24 @@ test('design system: a section with an id is named by its title', () => {
     /<!--k\[?-->/gu,
     '',
   )
-  assert.match(named, /<section data-ui="section" id="guest-2" aria-labelledby="guest-2-title">/u)
-  assert.match(named, /<h2 data-ui="section-title" id="guest-2-title">/u)
+  assert.match(
+    named,
+    /<section data-ui="section" class="fd-section" id="guest-2" aria-labelledby="guest-2-title">/u,
+  )
+  assert.match(named, /<h2 data-ui="section-title" class="fd-section-title" id="guest-2-title">/u)
   const plain = renderToString(<Section title="Details" body="Fields" />).replace(/<!--k\[?-->/gu, '')
-  assert.match(plain, /<section data-ui="section"><header/u)
+  assert.match(plain, /<section data-ui="section" class="fd-section"><header/u)
   assert.doesNotMatch(plain, /aria-labelledby|id="/u)
 })
 
 test('design system: SearchFilter bounds the whole group and lets narrow content wrap', () => {
   const css = readFileSync('packages/faifo-design/src/interactions/search-filter/styles.css', 'utf8')
-  const root = css.match(/\[data-ui="search-filter"\] \{[^}]*\}/u)?.[0] ?? ''
+  const root = css.match(/\.fd-search-filter \{[^}]*\}/u)?.[0] ?? ''
   assert.match(root, /inline-size: 100%;/u)
   assert.match(root, /max-inline-size: 48rem;/u)
   assert.match(root, /min-inline-size: 0;/u)
-  assert.match(css, /\[data-ui="search-filter-facets"\] \{[^}]*flex-wrap: wrap;/u)
-  assert.match(css, /\[data-ui="search-filter-facet"\] \{[^}]*max-inline-size: 100%;/u)
+  assert.match(css, /\.fd-search-filter-facets \{[^}]*flex-wrap: wrap;/u)
+  assert.match(css, /\.fd-search-filter-facet \{[^}]*max-inline-size: 100%;/u)
 })
 
 test('design system: image DropZone keeps one focusable native target over its preview', () => {
@@ -3664,8 +3740,11 @@ test('design system: image DropZone keeps one focusable native target over its p
     ),
   )
   assert.match(html, /data-kind="drop-zone"[^>]*data-label-hidden="true"/)
-  assert.match(html, /data-ui="drop-zone" data-preview="true" data-drag="true" data-disabled="true"/)
-  assert.match(html, /data-ui="upload-preview" src="\/photo.png" alt="Product"/)
+  assert.match(
+    html,
+    /data-ui="drop-zone" class="fd-drop-zone" data-preview="true" data-drag="true" data-disabled="true"/,
+  )
+  assert.match(html, /data-ui="upload-preview" class="fd-upload-preview" src="\/photo.png" alt="Product"/)
   assert.match(html, /type="file" name="photo" accept="image\/\*" disabled/)
   assert.match(html, /aria-invalid="true" aria-describedby="photo-error photo-status"/)
   assert.doesNotMatch(html, /type="file"[^>]*(?:hidden|tabindex="-1")/)
@@ -3706,9 +3785,9 @@ test('design system: navigation groups can expand all branches independently', (
   const navigation = renderToString(
     <AppNavigation id="all" label="Menu" groups={[{ id: 'work', exclusive: false, items }]} />,
   )
-  const branches = [...navigation.matchAll(/<details data-ui="navigation-branch"[^>]*>/g)].map(
-    (match) => match[0],
-  )
+  const branches = [
+    ...navigation.matchAll(/<details data-ui="navigation-branch" class="fd-navigation-branch"[^>]*>/g),
+  ].map((match) => match[0])
   assert.equal(branches.length, 3)
   assert.ok(branches.every((tag) => tag.includes('open="true"') && !tag.includes('name=')))
   assert.match(navigation, /href="\/stock"[^>]*aria-current="page"/)
@@ -3747,7 +3826,7 @@ test('design system: a caret navigation group marks branches without an icon and
     const carets = [...caret.matchAll(/data-caret="true"/g)]
     assert.equal(carets.length, 1, 'only the branch without its own icon gets a caret, never a leaf link')
     const branch = caret.match(
-      /(<details data-ui="navigation-branch"[^>]*>)<summary data-ui="navigation-branch-trigger"><span data-ui="navigation-item-leading" data-caret="true" aria-hidden="true">(<svg data-ui="icon"[^>]*>.*?<\/svg>)<\/span>/s,
+      /(<details data-ui="navigation-branch" class="fd-navigation-branch"[^>]*>)<summary data-ui="navigation-branch-trigger" class="fd-navigation-branch-trigger"><span data-ui="navigation-item-leading" class="fd-navigation-item-leading" data-caret="true" aria-hidden="true">(<svg data-ui="icon" class="fd-icon"[^>]*>.*?<\/svg>)<\/span>/s,
     )
     assert.ok(branch, 'the native branch trigger contains a decorative SVG caret')
     assert.equal(/\sopen(?:=|\s|>)/.test(branch[1]), expanded)
@@ -3756,7 +3835,7 @@ test('design system: a caret navigation group marks branches without an icon and
     assert.match(branch[2], /aria-hidden="true"/)
     assert.doesNotMatch(
       caret,
-      /<a data-ui="navigation-item"[^>]*><span data-ui="navigation-item-leading" data-caret/,
+      /<a data-ui="navigation-item" class="fd-navigation-item"[^>]*><span data-ui="navigation-item-leading" class="fd-navigation-item-leading" data-caret/,
     )
   }
   const plain = render(
@@ -3769,7 +3848,7 @@ test('design system: a caret navigation group marks branches without an icon and
   )
   assert.match(
     css,
-    /\[data-ui="navigation-branch"\]\[open\] > \[data-ui="navigation-branch-trigger"\] > \[data-ui="navigation-item-leading"\]\[data-caret="true"\] \[data-ui="icon"\] \{ rotate: 90deg;/,
+    /\.fd-navigation-branch\[open\] > \.fd-navigation-branch-trigger > \.fd-navigation-item-leading\[data-caret="true"\] \.fd-icon \{ rotate: 90deg;/,
   )
   assert.match(css, /transition: rotate var\(--faifo-motion-fast\)/)
   assert.match(
@@ -3785,16 +3864,16 @@ test('design system: modal bands stay toolbar-dense and a checkbox hangs from it
     assert.notEqual(start, -1, selector)
     return source.slice(start, source.indexOf('}', start))
   }
-  const head = rule(modal, ':where([data-faifo-design]) [data-ui="modal-head"]')
+  const head = rule(modal, ':where([data-faifo-design]) .fd-modal-head')
   assert.match(
     head,
     /padding: var\(--faifo-space-3\) var\(--faifo-space-3\) var\(--faifo-space-3\) var\(--faifo-surface-inset\)/,
   )
   assert.match(
-    rule(modal, ':where([data-faifo-design]) [data-ui="modal-actions"]'),
+    rule(modal, ':where([data-faifo-design]) .fd-modal-actions'),
     /padding: var\(--faifo-space-3\) var\(--faifo-surface-inset\)/,
   )
-  const close = rule(modal, ':where([data-faifo-design]) [data-ui="modal-close"]')
+  const close = rule(modal, ':where([data-faifo-design]) .fd-modal-close')
   assert.match(close, /height: var\(--faifo-control-height-sm\)/)
   assert.match(
     close,
@@ -3803,15 +3882,13 @@ test('design system: modal bands stay toolbar-dense and a checkbox hangs from it
   )
 
   const field = readFileSync('packages/faifo-design/src/primitives/field/styles.css', 'utf8')
-  const checkbox = rule(field, ':where([data-faifo-design]) [data-ui="field"][data-kind="checkbox"]')
+  const checkbox = rule(field, ':where([data-faifo-design]) .fd-field[data-kind="checkbox"]')
   assert.match(checkbox, /align-items: start/)
   assert.match(checkbox, /align-content: center/, 'a one-line checkbox stays level with the inputs beside it')
   const box = 'margin: calc((var(--faifo-line-sm) - 1rem) / 2) 0 0'
-  assert.ok(
-    rule(field, ':where([data-faifo-design]) input[type="checkbox"][data-ui="field-control"]').includes(box),
-  )
-  assert.match(rule(field, ':where([data-faifo-design]) [data-ui="field-option"]'), /align-items: flex-start/)
-  assert.ok(rule(field, ':where([data-faifo-design]) [data-ui="field-option-input"]').includes(box))
+  assert.ok(rule(field, ':where([data-faifo-design]) input[type="checkbox"].fd-field-control').includes(box))
+  assert.match(rule(field, ':where([data-faifo-design]) .fd-field-option'), /align-items: flex-start/)
+  assert.ok(rule(field, ':where([data-faifo-design]) .fd-field-option-input').includes(box))
 })
 
 test('design system: component text aligns to the reading direction, not a physical side', () => {
@@ -3825,8 +3902,8 @@ test('design system: component text aligns to the reading direction, not a physi
     assert.doesNotMatch(readFileSync(path, 'utf8'), /text-align: (?:left|right)\b/u, path)
   }
   const table = readFileSync('packages/faifo-design/src/interactions/faifo-table/styles.css', 'utf8')
-  assert.match(table, /\[data-ui="ft-col"\]\[data-align="end"\] \{\s*text-align: end;/u)
-  assert.match(table, /\[data-ui="ft-cell"\]\[data-align="end"\] \{\s*text-align: end;/u)
+  assert.match(table, /\.fd-ft-col\[data-align="end"\] \{\s*text-align: end;/u)
+  assert.match(table, /\.fd-ft-cell\[data-align="end"\] \{\s*text-align: end;/u)
 })
 
 test('design system: first and last page destinations keep their anchors when disabled', () => {
@@ -3895,5 +3972,5 @@ test('design system: a bounded table keeps scrolling and headings in the table o
   assert.doesNotMatch(plain, /data-bounded="true"/)
   const css = readFileSync('packages/faifo-design/src/interactions/faifo-table/styles.css', 'utf8')
   assert.match(css, /\[data-bounded="true"\][^{]*\{[^}]*overflow-y: auto/s)
-  assert.match(css, /\[data-bounded="true"\][^{]*\[data-ui="ft-col"\][^{]*\{[^}]*position: sticky/s)
+  assert.match(css, /\[data-bounded="true"\][^{]*\.fd-ft-col[^{]*\{[^}]*position: sticky/s)
 })

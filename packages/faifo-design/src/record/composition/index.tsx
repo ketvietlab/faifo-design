@@ -16,8 +16,8 @@ export type RecordSummaryProps = {
 }
 
 export const RecordSummary = (props: RecordSummaryProps): TemplateResult => (
-  <header data-ui="record-summary">
-    <div data-ui="record-summary-main">
+  <header data-ui="record-summary" class="fd-record-summary">
+    <div data-ui="record-summary-main" class="fd-record-summary-main">
       <h2>{props.title}</h2>
       {props.subtitle !== undefined && <p>{props.subtitle}</p>}
       {props.person && <Person {...props.person} />}
@@ -28,7 +28,7 @@ export const RecordSummary = (props: RecordSummaryProps): TemplateResult => (
 )
 
 export const RecordActions = (props: { label?: string; actions: readonly JSXChild[] }): TemplateResult => (
-  <nav data-ui="record-actions" aria-label={props.label ?? 'Record actions'}>
+  <nav data-ui="record-actions" class="fd-record-actions" aria-label={props.label ?? 'Record actions'}>
     <ActionGroup actions={props.actions} />
   </nav>
 )
@@ -38,7 +38,7 @@ export const RecordRail = (props: {
   label?: string
   sections: readonly RecordRailSection[]
 }): TemplateResult => (
-  <aside data-ui="record-rail" aria-label={props.label ?? 'Record context'}>
+  <aside data-ui="record-rail" class="fd-record-rail" aria-label={props.label ?? 'Record context'}>
     {each(
       props.sections,
       (section) => section.id,

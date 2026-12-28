@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { cssHooks } from './design-css-hooks.mjs'
 
 /** @typedef {{ name: string, imported: string, kind: 'runtime' | 'type', source: string }} ExportEntry */
 /** @typedef {{ owner: string, maturity?: string, decision: string, target?: string, wave?: number, gapTask: string }} ModulePolicy */
@@ -246,7 +247,7 @@ export function collectDesignSystemInventory() {
       layer,
       file: slash(relative(root, path)),
       lines: lineCount(source),
-      hooks: unique([...source.matchAll(/data-ui(?:[~|^$*]?=)["']([^"']+)["']/gu)].map((match) => match[1])),
+      hooks: unique(cssHooks(source)),
     }
   })
 

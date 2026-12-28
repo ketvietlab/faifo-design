@@ -2,7 +2,7 @@
   /* One record's place in its process. Each chevron is the label's ::before, so the
      shape never clips the label's focus ring and a link step fills itself on hover.
      The path measures its own width: in a narrow column it folds like on a phone. */
-  :where([data-faifo-design]) [data-ui="stage-path"] {
+  :where([data-faifo-design]) .fd-stage-path {
     display: flex;
     min-width: 0;
     margin: 0;
@@ -12,13 +12,13 @@
     container: stage-path / inline-size;
   }
 
-  :where([data-faifo-design]) [data-ui="stage-path-step"] {
+  :where([data-faifo-design]) .fd-stage-path-step {
     display: flex;
     flex: 1 1 0;
     min-width: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="stage-path-label"] {
+  :where([data-faifo-design]) .fd-stage-path-label {
     position: relative;
     isolation: isolate;
     display: flex;
@@ -39,7 +39,7 @@
 
   /* A notch on the left and a point on the right, 0.625rem deep; the ends stay square
      and keep the radius, so the path reads as one bar. */
-  :where([data-faifo-design]) [data-ui="stage-path-label"]::before {
+  :where([data-faifo-design]) .fd-stage-path-label::before {
     position: absolute;
     z-index: var(--faifo-layer-local-below);
     inset: 0;
@@ -56,79 +56,69 @@
     content: "";
   }
 
-  :where([data-faifo-design]) [data-ui="stage-path-step"]:first-child [data-ui="stage-path-label"]::before {
+  :where([data-faifo-design]) .fd-stage-path-step:first-child .fd-stage-path-label::before {
     clip-path: polygon(0 0, calc(100% - 0.625rem) 0, 100% 50%, calc(100% - 0.625rem) 100%, 0 100%);
   }
 
-  :where([data-faifo-design]) [data-ui="stage-path-step"]:last-child [data-ui="stage-path-label"]::before {
+  :where([data-faifo-design]) .fd-stage-path-step:last-child .fd-stage-path-label::before {
     clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.625rem 50%);
   }
 
-  :where([data-faifo-design]) [data-ui="stage-path-step"]:only-child [data-ui="stage-path-label"]::before {
+  :where([data-faifo-design]) .fd-stage-path-step:only-child .fd-stage-path-label::before {
     clip-path: none;
   }
 
-  :where([data-faifo-design]) a[data-ui="stage-path-label"]:hover {
+  :where([data-faifo-design]) a.fd-stage-path-label:hover {
     color: var(--faifo-text-main);
   }
 
-  :where([data-faifo-design]) a[data-ui="stage-path-label"]:hover::before {
+  :where([data-faifo-design]) a.fd-stage-path-label:hover::before {
     background: color-mix(in srgb, var(--faifo-text-main) 12%, transparent);
   }
 
-  :where([data-faifo-design]) a[data-ui="stage-path-label"]:focus-visible {
+  :where([data-faifo-design]) a.fd-stage-path-label:focus-visible {
     outline: 2px solid var(--faifo-color-focus);
     outline-offset: -2px;
   }
 
-  :where([data-faifo-design])
-    [data-ui="stage-path-step"][data-state="complete"]
-    [data-ui="stage-path-label"] {
+  :where([data-faifo-design]) .fd-stage-path-step[data-state="complete"] .fd-stage-path-label {
     color: var(--faifo-color-positive);
   }
 
-  :where([data-faifo-design])
-    [data-ui="stage-path-step"][data-state="complete"]
-    [data-ui="stage-path-label"]::before {
+  :where([data-faifo-design]) .fd-stage-path-step[data-state="complete"] .fd-stage-path-label::before {
     background: var(--faifo-color-positive-soft);
   }
 
-  :where([data-faifo-design])
-    [data-ui="stage-path-step"][data-state="complete"]
-    a[data-ui="stage-path-label"]:hover::before {
+  :where([data-faifo-design]) .fd-stage-path-step[data-state="complete"] a.fd-stage-path-label:hover::before {
     background: var(--faifo-positive-border);
   }
 
-  :where([data-faifo-design]) [data-ui="stage-path-step"][data-state="current"] [data-ui="stage-path-label"] {
+  :where([data-faifo-design]) .fd-stage-path-step[data-state="current"] .fd-stage-path-label {
     color: var(--faifo-action-primary-ink);
     font-weight: var(--faifo-weight-semibold);
   }
 
-  :where([data-faifo-design])
-    [data-ui="stage-path-step"][data-state="current"]
-    [data-ui="stage-path-label"]::before {
+  :where([data-faifo-design]) .fd-stage-path-step[data-state="current"] .fd-stage-path-label::before {
     background: var(--faifo-action-primary-bg);
   }
 
-  :where([data-faifo-design])
-    [data-ui="stage-path-step"][data-state="current"][data-tone]
-    [data-ui="stage-path-label"] {
+  :where([data-faifo-design]) .fd-stage-path-step[data-state="current"][data-tone] .fd-stage-path-label {
     color: var(--faifo-action-status-ink);
   }
 
   :where([data-faifo-design])
-    [data-ui="stage-path-step"][data-state="current"][data-tone="positive"]
-    [data-ui="stage-path-label"]::before {
+    .fd-stage-path-step[data-state="current"][data-tone="positive"]
+    .fd-stage-path-label::before {
     background: var(--faifo-color-positive);
   }
 
   :where([data-faifo-design])
-    [data-ui="stage-path-step"][data-state="current"][data-tone="danger"]
-    [data-ui="stage-path-label"]::before {
+    .fd-stage-path-step[data-state="current"][data-tone="danger"]
+    .fd-stage-path-label::before {
     background: var(--faifo-color-danger);
   }
 
-  :where([data-faifo-design]) [data-ui="stage-path-marker"] {
+  :where([data-faifo-design]) .fd-stage-path-marker {
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
@@ -137,41 +127,33 @@
   }
 
   /* Ahead of the record, a step's number only helps once its name is folded away. */
-  :where([data-faifo-design])
-    [data-ui="stage-path-step"][data-state="upcoming"]
-    [data-ui="stage-path-marker"] {
+  :where([data-faifo-design]) .fd-stage-path-step[data-state="upcoming"] .fd-stage-path-marker {
     display: none;
   }
 
-  :where([data-faifo-design]) [data-ui="stage-path-text"] {
+  :where([data-faifo-design]) .fd-stage-path-text {
     min-width: 0;
     overflow-wrap: break-word;
   }
 
   @container stage-path (max-width: 47.9375rem) {
-    :where([data-faifo-design]) [data-ui="stage-path-step"]:not([data-state="current"]) {
+    :where([data-faifo-design]) .fd-stage-path-step:not([data-state="current"]) {
       flex: 0 0 2.75rem;
     }
 
-    :where([data-faifo-design]) [data-ui="stage-path-label"] {
+    :where([data-faifo-design]) .fd-stage-path-label {
       padding-inline: calc(0.625rem + var(--faifo-space-1));
     }
 
-    :where([data-faifo-design])
-      [data-ui="stage-path-step"]:not([data-state="current"])
-      [data-ui="stage-path-label"] {
+    :where([data-faifo-design]) .fd-stage-path-step:not([data-state="current"]) .fd-stage-path-label {
       padding-inline: 0.625rem;
     }
 
-    :where([data-faifo-design])
-      [data-ui="stage-path-step"][data-state="upcoming"]
-      [data-ui="stage-path-marker"] {
+    :where([data-faifo-design]) .fd-stage-path-step[data-state="upcoming"] .fd-stage-path-marker {
       display: inline-flex;
     }
 
-    :where([data-faifo-design])
-      [data-ui="stage-path-step"]:not([data-state="current"])
-      [data-ui="stage-path-text"] {
+    :where([data-faifo-design]) .fd-stage-path-step:not([data-state="current"]) .fd-stage-path-text {
       position: absolute;
       width: 1px;
       height: 1px;

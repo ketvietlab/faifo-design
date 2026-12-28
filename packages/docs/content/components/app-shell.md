@@ -81,4 +81,4 @@ Use `rightRailLabels` to translate the panel name and toggle labels. Set a docum
 assigns a unique ID if the host omits it.
 
 The panel is a named region after the work surface in the reading order. If your integration
-selects the panel, use `[data-ui="app-main-layout"] > [data-ui="app-right-rail"]` inside `app-main`.
+selects the panel, use `.fd-app-main-layout > .fd-app-right-rail` inside `app-main`.

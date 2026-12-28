@@ -1,5 +1,5 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="resource-list"] {
+  :where([data-faifo-design]) .fd-resource-list {
     display: grid;
     margin: 0;
     padding: 0;
@@ -7,7 +7,7 @@
     list-style: none;
   }
 
-  :where([data-faifo-design]) [data-ui="resource-list-item"] {
+  :where([data-faifo-design]) .fd-resource-list-item {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
@@ -18,29 +18,29 @@
   }
 
   /* Without a selection box the link takes the free column, not the leading auto one. */
-  :where([data-faifo-design]) [data-ui="resource-list-item"]:not(:has(> [data-ui="resource-list-select"])) {
+  :where([data-faifo-design]) .fd-resource-list-item:not(:has(> .fd-resource-list-select)) {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  :where([data-faifo-design]) [data-ui="resource-list-item"]:last-child {
+  :where([data-faifo-design]) .fd-resource-list-item:last-child {
     border-bottom: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="resource-list-item"][data-selected="true"] {
+  :where([data-faifo-design]) .fd-resource-list-item[data-selected="true"] {
     background: var(--faifo-nav-selected);
   }
 
   /* The item being worked on: the selected fill and a leading bar, so it does not rely on colour alone. */
-  :where([data-faifo-design]) [data-ui="resource-list-item"][data-current="true"] {
+  :where([data-faifo-design]) .fd-resource-list-item[data-current="true"] {
     background: var(--faifo-nav-selected);
     box-shadow: inset 3px 0 0 var(--faifo-color-accent);
   }
 
-  :where([data-faifo-design]) [data-ui="resource-list-select"] {
+  :where([data-faifo-design]) .fd-resource-list-select {
     accent-color: var(--faifo-color-accent);
   }
 
-  :where([data-faifo-design]) [data-ui="resource-list-link"] {
+  :where([data-faifo-design]) .fd-resource-list-link {
     display: grid;
     min-width: 0;
     gap: 2px;
@@ -48,7 +48,7 @@
     text-decoration: none;
   }
 
-  :where([data-faifo-design]) [data-ui="resource-list-link"] > span {
+  :where([data-faifo-design]) .fd-resource-list-link > span {
     overflow: hidden;
     color: var(--faifo-text-secondary);
     font-size: var(--faifo-text-xs);

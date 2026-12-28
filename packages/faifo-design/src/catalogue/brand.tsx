@@ -9,7 +9,7 @@ const WORDMARK_PATH =
 
 /** The mark and the wordmark of the design system, as the link that leads the catalogue rail. */
 export const CatalogueBrand = (props: { href: string }): TemplateResult => (
-  <a data-ui="catalogue-brand" href={props.href} aria-label="Faifo Design">
+  <a data-ui="catalogue-brand" class="fd-catalogue-brand" href={props.href} aria-label="Faifo Design">
     <img src="/design-system/brand/faifo-design-mark-96.png" alt="" width="32" height="32" decoding="async" />
     <strong>
       <svg viewBox={WORDMARK_BOX} aria-hidden="true" focusable="false">

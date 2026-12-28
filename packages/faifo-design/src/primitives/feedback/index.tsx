@@ -51,6 +51,7 @@ export const Notice = (props: {
 }): TemplateResult => (
   <aside
     data-ui="notice"
+    class="fd-notice"
     data-pattern="notice"
     data-tone={props.tone ?? 'info'}
     role={
@@ -61,18 +62,22 @@ export const Notice = (props: {
           : 'status'
     }
   >
-    <span data-ui="notice-mark" aria-hidden="true">
+    <span data-ui="notice-mark" class="fd-notice-mark" aria-hidden="true">
       <Icon icon={NOTICE_ICONS[props.tone ?? 'info']} size="small" />
     </span>
-    <div data-ui="notice-copy">
-      <p data-ui="notice-title">
+    <div data-ui="notice-copy" class="fd-notice-copy">
+      <p data-ui="notice-title" class="fd-notice-title">
         <Text>{props.title}</Text>
       </p>
-      <p data-ui="notice-message">
+      <p data-ui="notice-message" class="fd-notice-message">
         <Text>{props.message}</Text>
       </p>
     </div>
-    {props.actions !== undefined && <div data-ui="notice-actions">{props.actions}</div>}
+    {props.actions !== undefined && (
+      <div data-ui="notice-actions" class="fd-notice-actions">
+        {props.actions}
+      </div>
+    )}
   </aside>
 )
 
@@ -106,9 +111,15 @@ export const EmptyState = (props: {
 }): TemplateResult => {
   const visual = props.visual ?? 'empty'
   return (
-    <div data-ui="empty" data-visual={visual} role="status">
-      <span data-ui="empty-visual" aria-hidden="true">
-        <svg data-ui="empty-art" viewBox="0 0 120 96" focusable="false" aria-hidden="true">
+    <div data-ui="empty" class="fd-empty" data-visual={visual} role="status">
+      <span data-ui="empty-visual" class="fd-empty-visual" aria-hidden="true">
+        <svg
+          data-ui="empty-art"
+          class="fd-empty-art"
+          viewBox="0 0 120 96"
+          focusable="false"
+          aria-hidden="true"
+        >
           <circle data-part="backdrop" cx="60" cy="50" r="42" />
           <rect
             data-part="sheet-back"
@@ -125,24 +136,30 @@ export const EmptyState = (props: {
           <rect data-part="text" x="47" y="49" width="26" height="4" rx="2" />
           <rect data-part="text" x="47" y="59" width="16" height="4" rx="2" />
         </svg>
-        <span data-ui="empty-mark">
+        <span data-ui="empty-mark" class="fd-empty-mark">
           <Icon icon={props.icon ?? EMPTY_BADGES[visual]} size="small" />
         </span>
       </span>
-      <p data-ui="empty-title">
+      <p data-ui="empty-title" class="fd-empty-title">
         <Text>{props.title}</Text>
       </p>
-      <p data-ui="empty-message">
+      <p data-ui="empty-message" class="fd-empty-message">
         <Text>{props.message}</Text>
       </p>
-      {props.actions !== undefined && <div data-ui="empty-actions">{props.actions}</div>}
+      {props.actions !== undefined && (
+        <div data-ui="empty-actions" class="fd-empty-actions">
+          {props.actions}
+        </div>
+      )}
     </div>
   )
 }
 
 export const LoadingState = (props: { label: string; lines?: number }): TemplateResult => (
-  <div data-ui="loading" role="status" aria-live="polite">
-    <span data-ui="loading-label">{props.label}</span>
+  <div data-ui="loading" class="fd-loading" role="status" aria-live="polite">
+    <span data-ui="loading-label" class="fd-loading-label">
+      {props.label}
+    </span>
     <Skeleton label={props.label} lines={props.lines} decorative />
   </div>
 )

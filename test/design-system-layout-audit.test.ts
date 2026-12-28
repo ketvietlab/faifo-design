@@ -118,3 +118,17 @@ test('runLayoutAudit enforces a config, and a glob that matches nothing fails', 
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+test('owned-hook: a subject written with a design-system class', () => {
+  assert.deepEqual(rules('.panel .fd-surface {\n  padding: 0;\n}'), ['owned-hook:2'])
+  assert.deepEqual(rules('.x :is(.fd-surface, .y) { border: 0 }'), ['owned-hook:1'])
+  assert.deepEqual(rules('.fd-stack > * + * { padding-block-start: 4px }'), ['owned-hook:1'])
+  assert.deepEqual(rules('[class~="fd-surface"] { padding: 4px }'), ['owned-hook:1'])
+  assert.deepEqual(rules('.fd-section-body .product-list { padding: 4px; border: 0 }'), [])
+  assert.deepEqual(rules('.divider:not(.fd-disclosure) { margin: 0 }'), [])
+  assert.deepEqual(rules('.row:has(.fd-badge) { gap: 4px }'), [])
+  assert.deepEqual(rules('.fd-surface { border: 1px solid; border-radius: 4px }'), [
+    'owned-hook:1',
+    'owned-hook:1',
+  ])
+})

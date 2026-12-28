@@ -9,7 +9,10 @@ test('standalone help uses the same named native control and shared runtime hook
   const rail = renderToStaticString(
     AppSwitcher({ label: 'Apps', newTabLabel: 'New tab', activeId: 'chat', items: [], helpLabel: label }),
   )
-  assert.match(standalone, /button type="button" data-ui="app-switcher-help" aria-label="Screen guidance"/)
+  assert.match(
+    standalone,
+    /button type="button" data-ui="app-switcher-help" class="fd-app-switcher-help" aria-label="Screen guidance"/,
+  )
   assert.match(standalone, /data-ui="icon"[^>]*aria-hidden="true"/)
   assert.ok(rail.includes(standalone))
   assert.equal((rail.match(/data-ui="app-switcher-help"/g) || []).length, 1)

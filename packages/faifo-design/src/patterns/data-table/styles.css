@@ -1,5 +1,5 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] {
     width: 100%;
     overflow-x: auto;
     /* The region is the scroll boundary: its table never widens the parents, so a wrapper such as a
@@ -11,7 +11,7 @@
     box-shadow: none;
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="table"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-table {
     width: 100%;
     min-width: 38rem;
     border-collapse: separate;
@@ -21,7 +21,7 @@
     line-height: var(--faifo-line-sm);
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"][data-framed="false"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"][data-framed="false"] {
     width: auto;
     margin-inline: 0;
     border: 0;
@@ -29,7 +29,7 @@
     background: transparent;
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="table-caption"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-table-caption {
     padding: var(--faifo-space-3);
     color: var(--faifo-text-muted);
     font-size: var(--faifo-text-xs);
@@ -37,7 +37,7 @@
     text-align: start;
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="col"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-col {
     height: var(--faifo-table-header-height);
     padding: 0 var(--faifo-space-3);
     border-bottom: 1px solid var(--faifo-table-border);
@@ -52,8 +52,8 @@
     white-space: nowrap;
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="select-col"],
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="select-cell"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-select-col,
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-select-cell {
     width: 3.5rem;
     min-width: 3.5rem;
     max-width: 3.5rem;
@@ -61,14 +61,14 @@
     text-align: center;
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="select-col"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-select-col {
     height: var(--faifo-table-header-height);
     padding: 0 var(--faifo-space-3);
     border-bottom: 1px solid var(--faifo-table-border);
     background: var(--faifo-table-header-bg);
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="select-cell"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-select-cell {
     min-width: 3.5rem;
     height: var(--faifo-row-height);
     padding: var(--faifo-space-1-5) var(--faifo-space-3);
@@ -78,15 +78,15 @@
   }
 
   /* Selection controls sit at the table's text size, not the 16px native default. */
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="select-all"],
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="row-select"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-select-all,
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-row-select {
     width: 0.875rem;
     height: 0.875rem;
     margin: 0;
     accent-color: var(--faifo-color-accent);
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="sort-link"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-sort-link {
     display: inline-flex;
     align-items: center;
     gap: var(--faifo-space-1);
@@ -94,69 +94,57 @@
     text-decoration: none;
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="sort-link"]:hover {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-sort-link:hover {
     color: var(--faifo-accent-text);
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="sort-icon"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-sort-icon {
     color: var(--faifo-accent-text);
     font-size: var(--faifo-text-xs);
     line-height: var(--faifo-line-xs);
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="col"][data-align="end"],
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="cell"][data-align="end"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-col[data-align="end"],
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-cell[data-align="end"] {
     font-variant-numeric: tabular-nums;
     text-align: end;
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="row"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-row {
     position: relative;
     height: var(--faifo-row-height);
     transition: background var(--faifo-motion-fast);
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="row"]:hover {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-row:hover {
     background: transparent;
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="row"]:hover
-    [data-ui="cell"],
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="row"]:hover
-    [data-ui="select-cell"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-row:hover .fd-cell,
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-row:hover .fd-select-cell {
     background: var(--faifo-table-row-hover);
   }
 
   :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="row"][data-selected="true"]:not(:has([data-ui="row-select"]))
-    [data-ui="cell"],
+    .fd-table-scroll[data-pattern="data-table"]
+    .fd-row[data-selected="true"]:not(:has(.fd-row-select))
+    .fd-cell,
   :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="row"]:has([data-ui="row-select"]:checked)
-    [data-ui="cell"],
+    .fd-table-scroll[data-pattern="data-table"]
+    .fd-row:has(.fd-row-select:checked)
+    .fd-cell,
   :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="row"]:has([data-ui="row-select"]:checked)
-    [data-ui="select-cell"] {
+    .fd-table-scroll[data-pattern="data-table"]
+    .fd-row:has(.fd-row-select:checked)
+    .fd-select-cell {
     background: var(--faifo-table-row-selected);
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="group-row"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-group-row {
     height: var(--faifo-table-header-height);
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="group-cell"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-group-cell {
     padding: var(--faifo-space-2) var(--faifo-space-3);
     border-bottom: 1px solid var(--faifo-table-border);
     background: var(--faifo-table-header-bg);
@@ -167,7 +155,7 @@
     text-align: start;
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="group-link"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-group-link {
     display: inline-flex;
     align-items: center;
     min-width: 0;
@@ -176,21 +164,19 @@
     vertical-align: middle;
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    a[data-ui="group-link"]:hover {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] a.fd-group-link:hover {
     color: var(--faifo-accent-text);
     text-decoration: underline;
     text-underline-offset: 0.15em;
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="group-indent"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-group-indent {
     display: inline-block;
     width: calc(var(--faifo-group-depth, 0) * var(--faifo-space-5));
     min-width: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="group-count"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-group-count {
     display: inline-grid;
     min-width: 1.625rem;
     margin-left: var(--faifo-space-2);
@@ -204,7 +190,7 @@
     text-align: center;
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="group-pager"] td {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-group-pager td {
     padding: var(--faifo-space-2) var(--faifo-space-3);
     border-bottom: 1px solid var(--faifo-table-border);
     background: var(--faifo-table-row-bg);
@@ -213,18 +199,13 @@
     line-height: var(--faifo-line-xs);
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="group-pager-actions"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-group-pager-actions {
     display: inline-flex;
     gap: var(--faifo-space-1);
     margin-left: var(--faifo-space-3);
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="group-pager-actions"]
-    a {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-group-pager-actions a {
     display: inline-grid;
     place-items: center;
     width: 1.5rem;
@@ -235,7 +216,7 @@
     text-decoration: none;
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="cell"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-cell {
     max-width: 24rem;
     height: var(--faifo-row-height);
     padding: var(--faifo-space-1-5) var(--faifo-space-3);
@@ -247,9 +228,7 @@
     overflow-wrap: anywhere;
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="cell"][data-priority="primary"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-cell[data-priority="primary"] {
     color: var(--faifo-text-main);
     font-weight: var(--faifo-weight-semibold);
   }
@@ -257,18 +236,16 @@
   /* A scrolling table keeps its title readable instead of breaking it word by word, as FaifoTable does
      for descriptive columns; the table scrolls for the rest. */
   :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]:not([data-responsive="stack"])
-    [data-ui="cell"][data-priority="primary"] {
+    .fd-table-scroll[data-pattern="data-table"]:not([data-responsive="stack"])
+    .fd-cell[data-priority="primary"] {
     min-width: 12rem;
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="cell"][data-linked="true"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-cell[data-linked="true"] {
     padding: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="row-link"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-row-link {
     display: flex;
     min-height: calc(var(--faifo-row-height) - 1px);
     align-items: center;
@@ -277,50 +254,43 @@
     text-decoration: none;
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="cell"]
-    :is(strong, small) {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-cell :is(strong, small) {
     display: block;
     min-width: 0;
   }
 
   /* `strong` defaults to `bolder`, which pushed the semibold primary cell to 800+. */
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="cell"] strong {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-cell strong {
     font-weight: var(--faifo-weight-semibold);
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="cell"] small {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-cell small {
     color: var(--faifo-text-muted);
     font-size: var(--faifo-text-xs);
     line-height: var(--faifo-line-xs);
     font-weight: var(--faifo-weight-normal);
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="row-link"]:has(small) {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-row-link:has(small) {
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
     gap: var(--faifo-space-1);
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="row-link"]:hover {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-row-link:hover {
     color: var(--faifo-accent-text);
     text-decoration: underline;
     text-underline-offset: 0.15em;
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="row-link"]::after {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-row-link::after {
     position: absolute;
     inset: 0;
     content: "";
   }
 
-  :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="row-select"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-row-select {
     position: relative;
     z-index: var(--faifo-layer-local-raised);
   }
@@ -330,42 +300,38 @@
      covers the whole row, so anything else a reader can press has to sit above
      it or the row swallows the click. */
   :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="cell"]
-    :is(a, button, summary, input, select, textarea):not([data-ui="row-link"]):not([aria-hidden="true"]):not(
+    .fd-table-scroll[data-pattern="data-table"]
+    .fd-cell
+    :is(a, button, summary, input, select, textarea):not(.fd-row-link):not([aria-hidden="true"]):not(
       [type="hidden"]
     ) {
     position: relative;
     z-index: var(--faifo-layer-local-raised);
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="row"]:focus-within {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-row:focus-within {
     outline: 2px solid var(--faifo-color-focus);
     outline-offset: -2px;
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="row-link"]:focus-visible {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-row-link:focus-visible {
     outline: none;
     box-shadow: none;
   }
 
   :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="cell"][data-align="end"]
-    [data-ui="row-link"] {
+    .fd-table-scroll[data-pattern="data-table"]
+    .fd-cell[data-align="end"]
+    .fd-row-link {
     justify-content: flex-end;
   }
 
   :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"][data-gutter="compact"]
-    [data-ui="cell"]:not([data-linked="true"]),
+    .fd-table-scroll[data-pattern="data-table"][data-gutter="compact"]
+    .fd-cell:not([data-linked="true"]),
   :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"][data-gutter="compact"]
-    [data-ui="row-link"] {
+    .fd-table-scroll[data-pattern="data-table"][data-gutter="compact"]
+    .fd-row-link {
     padding-block: 0.3125rem;
   }
 
@@ -373,8 +339,8 @@
      broken over two lines reads as two values. They keep their width and the
      text columns wrap instead; past the table's width the viewport scrolls. */
   :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="cell"]:is(
+    .fd-table-scroll[data-pattern="data-table"]
+    .fd-cell:is(
       [data-kind="status"],
       [data-kind="date"],
       [data-kind="identifier"],
@@ -382,10 +348,7 @@
       [data-kind="currency"],
       [data-kind="person"]
     ),
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="cell"]
-    [data-ui="badge"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-cell .fd-badge {
     white-space: nowrap;
     overflow-wrap: normal;
   }
@@ -393,43 +356,34 @@
   /* Row actions stay on one line so every row keeps one height; the table
      scrolls before a row's buttons stack. Stacked phone rows still wrap. */
   @media (min-width: 48rem) {
-    :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"]
-      [data-ui="cell"]
-      > [data-ui="action-group"] {
+    :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-cell > .fd-action-group {
       flex-wrap: nowrap;
     }
   }
 
   /* `width` sizes the column from its header: narrow shrinks to its content,
      medium and wide keep a text column readable beside the fixed ones. */
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="col"][data-width="narrow"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-col[data-width="narrow"] {
     width: 1%;
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="col"][data-width="medium"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-col[data-width="medium"] {
     min-width: 10rem;
   }
 
-  :where([data-faifo-design])
-    [data-ui="table-scroll"][data-pattern="data-table"]
-    [data-ui="col"][data-width="wide"] {
+  :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-col[data-width="wide"] {
     min-width: 16rem;
   }
 
   /* On paper long text wraps within the printable width instead of running past the sheet's edge, and
      a row moves to the next page whole. Chromium already repeats the header row on each page. */
   @media print {
-    :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="cell"] {
+    :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-cell {
       white-space: normal;
       overflow-wrap: anywhere;
     }
 
-    :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"] [data-ui="row"] {
+    :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-row {
       break-inside: avoid;
     }
   }
@@ -438,34 +392,32 @@
      table rules above; scoped to the attribute alone they lost to them, and each
      cell kept its fixed row height and drew over the next. */
   @media (max-width: 47.9375rem) {
-    :where([data-faifo-design]) [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"] {
+    :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"] {
       overflow: hidden;
     }
 
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      > [data-ui="table"] {
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      > .fd-table {
       display: block;
       min-width: 0;
     }
 
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      > [data-ui="table"]
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      > .fd-table
       > thead {
       display: none;
     }
 
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      > [data-ui="table"]
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      > .fd-table
       > tbody {
       display: block;
     }
 
-    :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="row"] {
+    :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"] .fd-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       height: auto;
@@ -474,35 +426,35 @@
     }
 
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="row"]:last-child {
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-row:last-child {
       border-bottom: 0;
     }
 
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="group-row"],
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-group-row,
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="group-pager"] {
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-group-pager {
       display: block;
       height: auto;
     }
 
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="group-cell"],
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-group-cell,
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="group-pager"]
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-group-pager
       td {
       display: block;
       width: 100%;
     }
 
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="cell"] {
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-cell {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -522,13 +474,13 @@
        A bar has no width of its own: it shrank to the percent beside it. The table
        owns its immediate child layout; Field and Progress still own the control. */
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="cell"]:has(
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-cell:has(
         input:not([type="hidden"], [type="checkbox"], [type="radio"]),
         select,
         textarea,
         [role="combobox"],
-        [data-ui="progress"]
+        .fd-progress
       ) {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -537,13 +489,13 @@
     }
 
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="cell"]:has(
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-cell:has(
         input:not([type="hidden"], [type="checkbox"], [type="radio"]),
         select,
         textarea,
         [role="combobox"],
-        [data-ui="progress"]
+        .fd-progress
       )
       > * {
       min-width: 0;
@@ -551,8 +503,8 @@
     }
 
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="cell"]::before {
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-cell::before {
       content: attr(data-label);
       color: var(--faifo-text-muted);
       font-size: var(--faifo-text-sm);
@@ -560,29 +512,29 @@
     }
 
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="cell"]:first-child,
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-cell:first-child,
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="select-cell"]
-      + [data-ui="cell"] {
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-select-cell
+      + .fd-cell {
       display: block;
       font-weight: var(--faifo-weight-semibold);
     }
 
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="cell"]:first-child::before,
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-cell:first-child::before,
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="select-cell"]
-      + [data-ui="cell"]::before {
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-select-cell
+      + .fd-cell::before {
       display: none;
     }
 
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="select-cell"] {
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-select-cell {
       display: flex;
       justify-content: flex-start;
       width: 100%;
@@ -594,14 +546,14 @@
     }
 
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="cell"][data-linked="true"] {
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-cell[data-linked="true"] {
       padding: 0;
     }
 
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="row-link"] {
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-row-link {
       min-height: auto;
       padding: var(--faifo-space-2) 0;
     }
@@ -610,10 +562,10 @@
        relied on the header for its name shows its own label above the control in the type of the
        other cells' names: an entry row's first inputs need it. */
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      :is([data-ui="cell"]:first-child, [data-ui="select-cell"] + [data-ui="cell"])
-      [data-ui="field"][data-label-hidden="true"]
-      > [data-ui="field-label"] {
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      :is(.fd-cell:first-child, .fd-select-cell + .fd-cell)
+      .fd-field[data-label-hidden="true"]
+      > .fd-field-label {
       position: static;
       width: auto;
       height: auto;
@@ -628,37 +580,37 @@
     }
 
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      :is([data-ui="cell"]:first-child, [data-ui="select-cell"] + [data-ui="cell"])
-      [data-ui="field"][data-label-hidden="true"]
-      > :not([data-ui="field-label"]) {
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      :is(.fd-cell:first-child, .fd-select-cell + .fd-cell)
+      .fd-field[data-label-hidden="true"]
+      > :not(.fd-field-label) {
       grid-column: 1 / -1;
       grid-row: auto;
     }
 
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      :is([data-ui="cell"]:first-child, [data-ui="select-cell"] + [data-ui="cell"])
-      [data-ui="field"][data-label-hidden="true"][data-kind="select"]:has(> select)::after,
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      :is(.fd-cell:first-child, .fd-select-cell + .fd-cell)
+      .fd-field[data-label-hidden="true"][data-kind="select"]:has(> select)::after,
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      :is([data-ui="cell"]:first-child, [data-ui="select-cell"] + [data-ui="cell"])
-      [data-ui="field"][data-label-hidden="true"][data-kind="select"]
-      > select[data-ui="field-control"] {
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      :is(.fd-cell:first-child, .fd-select-cell + .fd-cell)
+      .fd-field[data-label-hidden="true"][data-kind="select"]
+      > select.fd-field-control {
       grid-column: 1 / -1;
       grid-row: 2;
     }
 
     /* A row's commands need no column name; they sit at the row's end. */
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="cell"][data-kind="actions"] {
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-cell[data-kind="actions"] {
       justify-content: flex-end;
     }
 
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
-      [data-ui="cell"][data-kind="actions"]::before {
+      .fd-table-scroll[data-pattern="data-table"][data-responsive="stack"]
+      .fd-cell[data-kind="actions"]::before {
       display: none;
     }
   }

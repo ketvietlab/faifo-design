@@ -84,8 +84,13 @@ export type RecordPageProps = {
 }
 
 const Placeholder = (props: { slot: RecordPageLoadingSlot | 'title' }): TemplateResult => (
-  <span data-ui="record-page-placeholder" data-slot={props.slot} aria-hidden="true">
-    <span data-ui="skeleton-line" />
+  <span
+    data-ui="record-page-placeholder"
+    class="fd-record-page-placeholder"
+    data-slot={props.slot}
+    aria-hidden="true"
+  >
+    <span data-ui="skeleton-line" class="fd-skeleton-line" />
   </span>
 )
 
@@ -119,16 +124,22 @@ export const recordPage = (given: RecordPageProps, compatibilityKind?: RecordPag
           ...props,
           titleContent: (
             <>
-              <span data-ui="visually-hidden">{props.loading.label}</span>
+              <span data-ui="visually-hidden" class="fd-visually-hidden">
+                {props.loading.label}
+              </span>
               <Placeholder slot="title" />
             </>
           ),
         }
       : props,
   )
-  const path = props.path !== undefined && <div data-ui={`${kind}-path`}>{props.path}</div>
+  const path = props.path !== undefined && (
+    <div data-ui={`${kind}-path`} class={`fd-${kind}-path`}>
+      {props.path}
+    </div>
+  )
   const aside = props.aside !== undefined && (
-    <aside data-ui={`${kind}-aside`} aria-label={props.asideLabel ?? null}>
+    <aside data-ui={`${kind}-aside`} class={`fd-${kind}-aside`} aria-label={props.asideLabel ?? null}>
       {props.aside}
     </aside>
   )
@@ -145,6 +156,7 @@ export const recordPage = (given: RecordPageProps, compatibilityKind?: RecordPag
   return (
     <section
       data-ui={kind}
+      class={`fd-${kind}`}
       data-scope={props.scope ?? null}
       data-has-aside={String(props.aside !== undefined)}
       data-aside-stacked={props.aside !== undefined && props.asideWhenStacked === 'before' ? 'before' : null}
@@ -156,16 +168,28 @@ export const recordPage = (given: RecordPageProps, compatibilityKind?: RecordPag
       data-pattern="record"
       aria-busy={props.loading ? 'true' : null}
     >
-      {props.context != null && <div data-ui={`${kind}-context`}>{props.context}</div>}
-      <header data-ui={`${kind}-header`} data-ket-slot={props.slots?.header}>
+      {props.context != null && (
+        <div data-ui={`${kind}-context`} class={`fd-${kind}-context`}>
+          {props.context}
+        </div>
+      )}
+      <header data-ui={`${kind}-header`} class={`fd-${kind}-header`} data-ket-slot={props.slots?.header}>
         {identity}
         {path}
       </header>
-      {props.controller !== undefined && <div data-ui={`${kind}-controller`}>{props.controller}</div>}
-      {props.navigation !== undefined && <div data-ui={`${kind}-navigation`}>{props.navigation}</div>}
-      <div data-ui={`${kind}-layout`}>
+      {props.controller !== undefined && (
+        <div data-ui={`${kind}-controller`} class={`fd-${kind}-controller`}>
+          {props.controller}
+        </div>
+      )}
+      {props.navigation !== undefined && (
+        <div data-ui={`${kind}-navigation`} class={`fd-${kind}-navigation`}>
+          {props.navigation}
+        </div>
+      )}
+      <div data-ui={`${kind}-layout`} class={`fd-${kind}-layout`}>
         {leading && aside}
-        <div data-ui={`${kind}-body`} data-ket-slot={props.slots?.body}>
+        <div data-ui={`${kind}-body`} class={`fd-${kind}-body`} data-ket-slot={props.slots?.body}>
           {props.body}
         </div>
         {!leading && aside}

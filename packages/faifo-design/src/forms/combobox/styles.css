@@ -1,20 +1,20 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="combobox"] {
+  :where([data-faifo-design]) .fd-combobox {
     position: relative;
     grid-column: 1;
     min-width: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="combobox-input-row"] {
+  :where([data-faifo-design]) .fd-combobox-input-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--faifo-control-height);
   }
 
-  :where([data-faifo-design]) [data-ui="combobox-input-row"] [data-ui="field-control"] {
+  :where([data-faifo-design]) .fd-combobox-input-row .fd-field-control {
     border-radius: var(--faifo-control-radius) 0 0 var(--faifo-control-radius);
   }
 
-  :where([data-faifo-design]) [data-ui="combobox-toggle"] {
+  :where([data-faifo-design]) .fd-combobox-toggle {
     display: grid;
     place-items: center;
     border: 1px solid var(--faifo-field-border);
@@ -24,7 +24,7 @@
     text-decoration: none;
   }
 
-  :where([data-faifo-design]) [data-ui="combobox-listbox"] {
+  :where([data-faifo-design]) .fd-combobox-listbox {
     position: absolute;
     z-index: var(--faifo-layer-popover);
     top: calc(100% + var(--faifo-space-1));
@@ -44,15 +44,15 @@
      clip without growing the container, and flips above near the viewport
      edge. Browsers without anchor positioning keep the absolute listbox. */
   @supports (anchor-name: --faifo-combobox) {
-    :where([data-faifo-design]) [data-ui="combobox"] {
+    :where([data-faifo-design]) .fd-combobox {
       anchor-scope: --faifo-combobox;
     }
 
-    :where([data-faifo-design]) [data-ui="combobox-input-row"] {
+    :where([data-faifo-design]) .fd-combobox-input-row {
       anchor-name: --faifo-combobox;
     }
 
-    :where([data-faifo-design]) [data-ui="combobox-listbox"] {
+    :where([data-faifo-design]) .fd-combobox-listbox {
       position: fixed;
       position-anchor: --faifo-combobox;
       position-try-fallbacks: flip-block;
@@ -63,7 +63,7 @@
     }
   }
 
-  :where([data-faifo-design]) [data-ui="combobox-option"] {
+  :where([data-faifo-design]) .fd-combobox-option {
     display: grid;
     gap: 2px;
     padding: var(--faifo-space-2);
@@ -73,7 +73,7 @@
   }
 
   /* Server-rendered hosts (LiveView) render options as buttons; they look like the links. */
-  :where([data-faifo-design]) button[data-ui="combobox-option"] {
+  :where([data-faifo-design]) button.fd-combobox-option {
     inline-size: 100%;
     border: 0;
     background: none;
@@ -82,30 +82,30 @@
     cursor: pointer;
   }
 
-  :where([data-faifo-design]) [data-ui="combobox-option"]:hover,
-  :where([data-faifo-design]) [data-ui="combobox-option"][aria-selected="true"] {
+  :where([data-faifo-design]) .fd-combobox-option:hover,
+  :where([data-faifo-design]) .fd-combobox-option[aria-selected="true"] {
     background: var(--faifo-interactive-hover);
   }
 
-  :where([data-faifo-design]) [data-ui="combobox-option-leading"] {
+  :where([data-faifo-design]) .fd-combobox-option-leading {
     display: inline-flex;
     align-items: center;
     vertical-align: middle;
     margin-inline-end: var(--faifo-space-2);
   }
 
-  :where([data-faifo-design]) [data-ui="combobox-empty"] {
+  :where([data-faifo-design]) .fd-combobox-empty {
     margin: 0;
     padding: var(--faifo-space-2);
     color: var(--faifo-text-muted);
   }
 
-  :where([data-faifo-design]) [data-ui="tag-picker"] {
+  :where([data-faifo-design]) .fd-tag-picker {
     display: grid;
     gap: var(--faifo-space-2);
   }
 
-  :where([data-faifo-design]) [data-ui="tag-picker"] > a {
+  :where([data-faifo-design]) .fd-tag-picker > a {
     width: fit-content;
     padding: var(--faifo-space-1) var(--faifo-space-2);
     border-radius: 999px;

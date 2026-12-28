@@ -85,14 +85,14 @@
      it transparent only inside the shared action slot. */
   :where([data-faifo-design])
     [data-faifo-page-identity="actions"]
-    [data-ui="record-form"][data-layout="inline"][data-has-fields="false"] {
+    .fd-record-form[data-layout="inline"][data-has-fields="false"] {
     display: contents;
   }
 
   :where([data-faifo-design])
     [data-faifo-page-identity="actions"]
-    [data-ui="record-form"][data-layout="inline"][data-has-fields="false"]
-    [data-ui="form-actions"] {
+    .fd-record-form[data-layout="inline"][data-has-fields="false"]
+    .fd-form-actions {
     padding-top: 0;
     border-top: 0;
   }
@@ -137,14 +137,14 @@
     :where([data-faifo-design])
       [data-variant="operational"]
       [data-faifo-page-identity="actions"]
-      > [data-ui="action-group"] {
+      > .fd-action-group {
       flex: 1 1 auto;
     }
 
     :where([data-faifo-design])
       [data-variant="operational"]
       [data-faifo-page-identity="actions"]
-      [data-ui="action"][data-variant="primary"] {
+      .fd-action[data-variant="primary"] {
       flex: 1 1 auto;
     }
   }
@@ -155,7 +155,7 @@
      for its slot API, so it is named beside the shared band. */
   :where([data-faifo-design][data-density="compact"])
     [data-variant="operational"]
-    > :is([data-faifo-page-identity="header"], [data-ui="record-page-header"]) {
+    > :is([data-faifo-page-identity="header"], .fd-record-page-header) {
     padding-block: var(--faifo-space-2);
   }
 }

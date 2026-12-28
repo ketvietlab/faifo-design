@@ -47,7 +47,10 @@ test('combobox leading content remains decorative while native value and descrip
       ]}
     />,
   )
-  assert.match(html, /data-ui="combobox-option-leading" aria-hidden="true"/u)
+  assert.match(
+    html,
+    /data-ui="combobox-option-leading" class="fd-combobox-option-leading" aria-hidden="true"/u,
+  )
   assert.match(html, /#closed\?label=vip/u)
   assert.match(
     html.replace(/<!--.*?-->/gs, ''),

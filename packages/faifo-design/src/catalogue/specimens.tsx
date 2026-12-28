@@ -289,8 +289,10 @@ const DemoRail = (props: {
   progress?: number
   items?: readonly JSXChild[]
 }): TemplateResult => (
-  <div data-ui="shell-demo-rail">
-    <p data-ui="catalogue-kicker">Context</p>
+  <div data-ui="shell-demo-rail" class="fd-shell-demo-rail">
+    <p data-ui="catalogue-kicker" class="fd-catalogue-kicker">
+      Context
+    </p>
     <strong>{props.title}</strong>
     <p>{props.detail}</p>
     {props.progress !== undefined && <Progress label={props.title} value={props.progress} />}
@@ -1993,7 +1995,7 @@ export const componentGroups: readonly ComponentGroup[] = [
                 ]}
                 body={<p>The active panel owns vertical rhythm and scrolling, without horizontal padding.</p>}
                 extension={
-                  <a data-ui="tab" href="#navigation-items">
+                  <a data-ui="tab" class="fd-tab" href="#navigation-items">
                     Extension
                   </a>
                 }
@@ -3984,7 +3986,7 @@ export const componentGroups: readonly ComponentGroup[] = [
                   <ImageDropZone
                     label="Product photo"
                     picker={
-                      <label data-ui="image-drop-picker">
+                      <label data-ui="image-drop-picker" class="fd-image-drop-picker">
                         <input
                           id="catalogue-product-photo"
                           type="file"

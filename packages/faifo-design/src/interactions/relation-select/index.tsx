@@ -621,16 +621,24 @@ export function createRelationSelectView(
 
   const editorFormId = `${islandId}-relation-editor`
   const editorActions = (): TemplateResult => (
-    <div data-ui="action-group">
+    <div data-ui="action-group" class="fd-action-group">
       <button
         data-ui="action"
+        class="fd-action"
         data-variant="tertiary"
         type="button"
         onClick={() => (quick() ? closeDialog() : editor.set(null))}
       >
         {labels.cancel}
       </button>
-      <button data-ui="action" data-variant="primary" type="submit" form={editorFormId} disabled={loading()}>
+      <button
+        data-ui="action"
+        class="fd-action"
+        data-variant="primary"
+        type="submit"
+        form={editorFormId}
+        disabled={loading()}
+      >
         {labels.save}
       </button>
     </div>
@@ -640,11 +648,12 @@ export function createRelationSelectView(
   const editorForm = (): TemplateResult => (
     <form
       data-ui="relation-editor"
+      class="fd-relation-editor"
       data-presentation={quick() ? 'plain' : undefined}
       id={editorFormId}
       onSubmit={save}
     >
-      <div data-ui="form-grid" data-columns="1">
+      <div data-ui="form-grid" class="fd-form-grid" data-columns="1">
         {each(array<RelationEditorField>(manager?.fields), (field) => field.name, editorField)}
       </div>
     </form>
@@ -706,9 +715,14 @@ export function createRelationSelectView(
   const rowMenuView = (row: RelationRow, id: string): TemplateResult => {
     const shown = rowMenu()?.id === id
     return (
-      <div data-ui="relation-row-menu" data-placement={shown ? rowMenu()?.placement : undefined}>
+      <div
+        data-ui="relation-row-menu"
+        class="fd-relation-row-menu"
+        data-placement={shown ? rowMenu()?.placement : undefined}
+      >
         <button
           data-ui="action"
+          class="fd-action"
           data-size="compact"
           data-variant="tertiary"
           data-icon-only="true"
@@ -719,17 +733,29 @@ export function createRelationSelectView(
           title={rowMenuLabel}
           onClick={(event: Event) => toggleRowMenu(id, event)}
         >
-          <svg data-ui="relation-row-more" viewBox="0 0 16 16" aria-hidden="true">
+          <svg
+            data-ui="relation-row-more"
+            class="fd-relation-row-more"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+          >
             <circle cx="3" cy="8" r="1.25" />
             <circle cx="8" cy="8" r="1.25" />
             <circle cx="13" cy="8" r="1.25" />
           </svg>
         </button>
         {shown ? (
-          <div data-ui="menu-panel" role="menu" aria-label={rowMenuLabel} onKeyDown={rowMenuKeys}>
+          <div
+            data-ui="menu-panel"
+            class="fd-menu-panel"
+            role="menu"
+            aria-label={rowMenuLabel}
+            onKeyDown={rowMenuKeys}
+          >
             {canEdit ? (
               <button
                 data-ui="menu-item"
+                class="fd-menu-item"
                 role="menuitem"
                 type="button"
                 onClick={() => {
@@ -737,7 +763,7 @@ export function createRelationSelectView(
                   edit({ id, row })
                 }}
               >
-                <span data-ui="menu-item-copy">
+                <span data-ui="menu-item-copy" class="fd-menu-item-copy">
                   <span>{labels.edit}</span>
                 </span>
               </button>
@@ -745,6 +771,7 @@ export function createRelationSelectView(
             {manager?.removeFunction ? (
               <button
                 data-ui="menu-item"
+                class="fd-menu-item"
                 data-destructive="true"
                 role="menuitem"
                 type="button"
@@ -755,7 +782,7 @@ export function createRelationSelectView(
                   focusWithin('[data-ui="relation-dialog-row"][data-pending="true"] [data-ui="action"]')
                 }}
               >
-                <span data-ui="menu-item-copy">
+                <span data-ui="menu-item-copy" class="fd-menu-item-copy">
                   <span>{labels.remove}</span>
                 </span>
               </button>
@@ -773,11 +800,13 @@ export function createRelationSelectView(
     return (
       <li
         data-ui="relation-dialog-row"
+        class="fd-relation-dialog-row"
         data-selected={String(isChosen(id))}
         data-pending={pending ? 'true' : undefined}
       >
         <button
           data-ui="relation-dialog-main"
+          class="fd-relation-dialog-main"
           type="button"
           aria-pressed={multiple ? String(isChosen(id)) : null}
           onClick={() => choose(id, rowLabel(row), description)}
@@ -785,13 +814,18 @@ export function createRelationSelectView(
           <strong>
             {rowLabel(row)} {isChosen(id) && <Icon icon={iconCheck} size="small" tone="muted" />}
           </strong>
-          {description ? <small data-ui="relation-dialog-meta">{description}</small> : null}
+          {description ? (
+            <small data-ui="relation-dialog-meta" class="fd-relation-dialog-meta">
+              {description}
+            </small>
+          ) : null}
         </button>
         {pending ? (
           // Asked to remove, the row answers in place: a way back, and the removal itself.
-          <div data-ui="relation-dialog-actions">
+          <div data-ui="relation-dialog-actions" class="fd-relation-dialog-actions">
             <button
               data-ui="action"
+              class="fd-action"
               data-size="compact"
               data-variant="tertiary"
               type="button"
@@ -801,6 +835,7 @@ export function createRelationSelectView(
             </button>
             <button
               data-ui="action"
+              class="fd-action"
               data-size="compact"
               data-variant="primary"
               data-tone="danger"
@@ -811,9 +846,10 @@ export function createRelationSelectView(
             </button>
           </div>
         ) : (
-          <div data-ui="relation-dialog-actions">
+          <div data-ui="relation-dialog-actions" class="fd-relation-dialog-actions">
             <button
               data-ui="action"
+              class="fd-action"
               data-size="compact"
               data-variant="secondary"
               type="button"
@@ -836,18 +872,28 @@ export function createRelationSelectView(
     if (!editing.id) return labels.createTitle ?? labels.create
     return (
       <>
-        {labels.edit} <span data-ui="relation-dialog-subject">{rowLabel(editing.row)}</span>
+        {labels.edit}{' '}
+        <span data-ui="relation-dialog-subject" class="fd-relation-dialog-subject">
+          {rowLabel(editing.row)}
+        </span>
       </>
     )
   }
 
   const dialogView = (): TemplateResult => (
-    <div data-ui="modal-layer" data-presentation="dialog">
-      <button data-ui="modal-backdrop" type="button" aria-label={labels.close} onClick={closeDialog}>
+    <div data-ui="modal-layer" class="fd-modal-layer" data-presentation="dialog">
+      <button
+        data-ui="modal-backdrop"
+        class="fd-modal-backdrop"
+        type="button"
+        aria-label={labels.close}
+        onClick={closeDialog}
+      >
         <span>{labels.close}</span>
       </button>
       <section
         data-ui="modal-sheet"
+        class="fd-modal-sheet"
         data-size="small"
         data-height={editor() ? undefined : 'fixed'}
         data-relation-dialog={editor() ? 'form' : 'browse'}
@@ -859,12 +905,13 @@ export function createRelationSelectView(
             closeRowMenu()
         }}
       >
-        <header data-ui="modal-head">
-          <h2 data-ui="modal-title" id={`${islandId}-relation-title`}>
+        <header data-ui="modal-head" class="fd-modal-head">
+          <h2 data-ui="modal-title" class="fd-modal-title" id={`${islandId}-relation-title`}>
             {dialogHeading()}
           </h2>
           <button
             data-ui="modal-close"
+            class="fd-modal-close"
             type="button"
             aria-label={labels.close}
             title={labels.close}
@@ -873,15 +920,16 @@ export function createRelationSelectView(
             <Icon icon={iconX} size="small" />
           </button>
         </header>
-        <div data-ui="modal-body">
+        <div data-ui="modal-body" class="fd-modal-body">
           {quick() || editor() ? null : (
-            <div data-ui="relation-dialog-toolbar">
-              <div data-ui="relation-search-field">
-                <span data-ui="relation-search-icon" aria-hidden="true">
+            <div data-ui="relation-dialog-toolbar" class="fd-relation-dialog-toolbar">
+              <div data-ui="relation-search-field" class="fd-relation-search-field">
+                <span data-ui="relation-search-icon" class="fd-relation-search-icon" aria-hidden="true">
                   <Icon icon={iconSearch} size="small" />
                 </span>
                 <input
                   data-ui="field-control"
+                  class="fd-field-control"
                   type="search"
                   value={query()}
                   autocomplete="off"
@@ -893,6 +941,7 @@ export function createRelationSelectView(
               {manager?.saveFunction ? (
                 <button
                   data-ui="action"
+                  class="fd-action"
                   data-variant="secondary"
                   type="button"
                   onClick={() => edit({ id: '', row: manager.saveDefaults ?? {} })}
@@ -903,7 +952,11 @@ export function createRelationSelectView(
               ) : null}
             </div>
           )}
-          <div data-ui="relation-dialog-content" aria-busy={loading() ? 'true' : null}>
+          <div
+            data-ui="relation-dialog-content"
+            class="fd-relation-dialog-content"
+            aria-busy={loading() ? 'true' : null}
+          >
             {error()
               ? refused()
                 ? // A refused save or removal is its own sentence: there is no list to load again.
@@ -913,7 +966,13 @@ export function createRelationSelectView(
                     message: error(),
                     tone: 'danger',
                     actions: (
-                      <button data-ui="action" data-variant="secondary" type="button" onClick={loadRows}>
+                      <button
+                        data-ui="action"
+                        class="fd-action"
+                        data-variant="secondary"
+                        type="button"
+                        onClick={loadRows}
+                      >
                         {labels.retry}
                       </button>
                     ),
@@ -923,17 +982,25 @@ export function createRelationSelectView(
               editorForm()
             ) : rows().length ? (
               // The list stays while a search or a removal is on its way, so the dialog never blinks.
-              <ul data-ui="relation-dialog-list">{each(rows(), rowId, managerRow)}</ul>
+              <ul data-ui="relation-dialog-list" class="fd-relation-dialog-list">
+                {each(rows(), rowId, managerRow)}
+              </ul>
             ) : loading() ? (
-              <p data-ui="relation-empty" role="status">
+              <p data-ui="relation-empty" class="fd-relation-empty" role="status">
                 {labels.loading}
               </p>
             ) : (
-              <p data-ui="relation-empty">{labels.noRecords}</p>
+              <p data-ui="relation-empty" class="fd-relation-empty">
+                {labels.noRecords}
+              </p>
             )}
           </div>
         </div>
-        {editor() ? <footer data-ui="modal-actions">{editorActions()}</footer> : null}
+        {editor() ? (
+          <footer data-ui="modal-actions" class="fd-modal-actions">
+            {editorActions()}
+          </footer>
+        ) : null}
       </section>
     </div>
   )
@@ -1074,6 +1141,7 @@ export function createRelationSelectView(
   const tagsView = (): TemplateResult => (
     <div
       data-ui="relation-select"
+      class="fd-relation-select"
       data-presentation="tags"
       role="group"
       aria-label={config.ariaLabel}
@@ -1082,6 +1150,7 @@ export function createRelationSelectView(
       {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: the off-tab native control preserves form submission and constraint validation while the adjacent input is the accessible interactive control. */}
       <select
         data-ui="relation-native"
+        class="fd-relation-native"
         name={config.name}
         required={config.required === true}
         disabled={disabled()}
@@ -1100,6 +1169,7 @@ export function createRelationSelectView(
       {/* biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: the box only forwards a pointer to the input inside it, which owns the keyboard path (arrows, Enter, Backspace, Escape) and the combobox role. */}
       <div
         data-ui="relation-control"
+        class="fd-relation-control"
         data-disabled={disabled() ? 'true' : undefined}
         data-invalid={config.invalid === true ? 'true' : undefined}
         data-open={String(open())}
@@ -1114,15 +1184,16 @@ export function createRelationSelectView(
         }}
       >
         {chosen().length ? (
-          <ul data-ui="relation-chips" aria-label={labels.chosen}>
+          <ul data-ui="relation-chips" class="fd-relation-chips" aria-label={labels.chosen}>
             {each(
               chosen(),
               (value) => value,
               (value) => (
-                <li data-ui="relation-chip">
+                <li data-ui="relation-chip" class="fd-relation-chip">
                   <span>{labelOf(value)}</span>
                   <button
                     data-ui="relation-chip-clear"
+                    class="fd-relation-chip-clear"
                     type="button"
                     tabindex="-1"
                     aria-label={`${labels.clear}: ${labelOf(value)}`}
@@ -1139,6 +1210,7 @@ export function createRelationSelectView(
         ) : null}
         <input
           data-ui="relation-input"
+          class="fd-relation-input"
           id={inputId}
           type="text"
           role="combobox"
@@ -1160,6 +1232,7 @@ export function createRelationSelectView(
         {chosen().length && !disabled() ? (
           <button
             data-ui="relation-clear-all"
+            class="fd-relation-clear-all"
             type="button"
             tabindex="-1"
             aria-label={labels.clear}
@@ -1172,14 +1245,15 @@ export function createRelationSelectView(
             <Icon icon={iconX} size="small" />
           </button>
         ) : null}
-        <span data-ui="relation-caret" aria-hidden="true">
+        <span data-ui="relation-caret" class="fd-relation-caret" aria-hidden="true">
           <Icon icon={iconChevronDown} size="small" />
         </span>
       </div>
       {open() ? (
-        <div data-ui="relation-menu" id={`${islandId}-relation-menu`}>
+        <div data-ui="relation-menu" class="fd-relation-menu" id={`${islandId}-relation-menu`}>
           <div
             data-ui="relation-options"
+            class="fd-relation-options"
             id={`${islandId}-relation-options`}
             role="listbox"
             aria-label={config.ariaLabel}
@@ -1187,11 +1261,11 @@ export function createRelationSelectView(
             aria-busy={loading() ? 'true' : undefined}
           >
             {manager?.searchInDropdown && loading() ? (
-              <p data-ui="relation-empty" role="status">
+              <p data-ui="relation-empty" class="fd-relation-empty" role="status">
                 {labels.loading}
               </p>
             ) : manager?.searchInDropdown && error() ? (
-              <p data-ui="relation-empty" role="alert">
+              <p data-ui="relation-empty" class="fd-relation-empty" role="alert">
                 {error()}
               </p>
             ) : tagOptions().length ? (
@@ -1201,6 +1275,7 @@ export function createRelationSelectView(
                 ({ entry, index }) => (
                   <button
                     data-ui="relation-option"
+                    class="fd-relation-option"
                     id={optionId(index)}
                     type="button"
                     role="option"
@@ -1216,14 +1291,17 @@ export function createRelationSelectView(
                 ),
               )
             ) : (
-              <p data-ui="relation-empty">{labels.noRecords}</p>
+              <p data-ui="relation-empty" class="fd-relation-empty">
+                {labels.noRecords}
+              </p>
             )}
           </div>
           {canCreate() || manager ? (
-            <footer data-ui="relation-footer">
+            <footer data-ui="relation-footer" class="fd-relation-footer">
               {canCreate() ? (
                 <button
                   data-ui="action"
+                  class="fd-action"
                   data-variant="tertiary"
                   type="button"
                   tabindex="-1"
@@ -1239,6 +1317,7 @@ export function createRelationSelectView(
               {manager?.listFunction ? (
                 <button
                   data-ui="action"
+                  class="fd-action"
                   data-variant="tertiary"
                   type="button"
                   tabindex="-1"
@@ -1263,10 +1342,17 @@ export function createRelationSelectView(
       tags ? (
         tagsView()
       ) : (
-        <div data-ui="relation-select" role="group" aria-label={config.ariaLabel} onKeydown={handleKeydown}>
+        <div
+          data-ui="relation-select"
+          class="fd-relation-select"
+          role="group"
+          aria-label={config.ariaLabel}
+          onKeydown={handleKeydown}
+        >
           {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: the off-tab native control preserves form submission and constraint validation while the adjacent trigger is the accessible interactive control. */}
           <select
             data-ui="relation-native"
+            class="fd-relation-native"
             name={config.name}
             required={config.required === true}
             disabled={disabled()}
@@ -1295,6 +1381,7 @@ export function createRelationSelectView(
           </select>
           <button
             data-ui="relation-trigger"
+            class="fd-relation-trigger"
             id={config.triggerId}
             aria-invalid={config.invalid === true ? 'true' : undefined}
             aria-describedby={config.describedBy || undefined}
@@ -1317,8 +1404,10 @@ export function createRelationSelectView(
                 queueMicrotask(() => group.querySelector<HTMLElement>('[data-ui="relation-search"]')?.focus())
             }}
           >
-            <span data-ui="relation-value">{multiple ? labels.choose : selectedLabel()}</span>
-            <span data-ui="relation-caret" aria-hidden="true">
+            <span data-ui="relation-value" class="fd-relation-value">
+              {multiple ? labels.choose : selectedLabel()}
+            </span>
+            <span data-ui="relation-caret" class="fd-relation-caret" aria-hidden="true">
               <Icon icon={iconChevronDown} size="small" />
             </span>
           </button>
@@ -1329,15 +1418,16 @@ export function createRelationSelectView(
             </span>
           )}
           {multiple && chosen().length ? (
-            <ul data-ui="relation-chips" aria-label={labels.chosen}>
+            <ul data-ui="relation-chips" class="fd-relation-chips" aria-label={labels.chosen}>
               {each(
                 chosen(),
                 (value) => value,
                 (value) => (
-                  <li data-ui="relation-chip">
+                  <li data-ui="relation-chip" class="fd-relation-chip">
                     <span>{labelOf(value)}</span>
                     <button
                       data-ui="relation-chip-clear"
+                      class="fd-relation-chip-clear"
                       type="button"
                       aria-label={`${labels.clear}: ${labelOf(value)}`}
                       title={labels.clear}
@@ -1354,16 +1444,18 @@ export function createRelationSelectView(
           {open() ? (
             <div
               data-ui="relation-menu"
+              class="fd-relation-menu"
               id={`${islandId}-relation-menu`}
               role="group"
               aria-label={config.ariaLabel}
             >
-              <div data-ui="relation-search-field">
-                <span data-ui="relation-search-icon" aria-hidden="true">
+              <div data-ui="relation-search-field" class="fd-relation-search-field">
+                <span data-ui="relation-search-icon" class="fd-relation-search-icon" aria-hidden="true">
                   <Icon icon={iconSearch} size="small" />
                 </span>
                 <input
                   data-ui="relation-search"
+                  class="fd-relation-search"
                   type="search"
                   value={query()}
                   autocomplete="off"
@@ -1382,22 +1474,24 @@ export function createRelationSelectView(
               </div>
               <div
                 data-ui="relation-options"
+                class="fd-relation-options"
                 id={`${islandId}-relation-options`}
                 role="listbox"
                 aria-labelledby={multiple ? undefined : `${islandId}-relation-label`}
                 aria-busy={loading() ? 'true' : undefined}
               >
                 {manager?.searchInDropdown && loading() ? (
-                  <p data-ui="relation-empty" role="status">
+                  <p data-ui="relation-empty" class="fd-relation-empty" role="status">
                     {labels.loading}
                   </p>
                 ) : manager?.searchInDropdown && error() ? (
                   <div>
-                    <p data-ui="relation-empty" role="alert">
+                    <p data-ui="relation-empty" class="fd-relation-empty" role="alert">
                       {error()}
                     </p>
                     <button
                       data-ui="action"
+                      class="fd-action"
                       data-variant="tertiary"
                       type="button"
                       onClick={() => void loadRows()}
@@ -1412,6 +1506,7 @@ export function createRelationSelectView(
                     ({ entry, index }) => (
                       <button
                         data-ui="relation-option"
+                        class="fd-relation-option"
                         id={optionId(index)}
                         type="button"
                         role="option"
@@ -1427,14 +1522,17 @@ export function createRelationSelectView(
                     ),
                   )
                 ) : (
-                  <p data-ui="relation-empty">{labels.noRecords}</p>
+                  <p data-ui="relation-empty" class="fd-relation-empty">
+                    {labels.noRecords}
+                  </p>
                 )}
               </div>
               {manager || callbacks.onCreate ? (
-                <footer data-ui="relation-footer">
+                <footer data-ui="relation-footer" class="fd-relation-footer">
                   {createOffered() ? (
                     <button
                       data-ui="action"
+                      class="fd-action"
                       data-variant="tertiary"
                       id={createId}
                       type="button"
@@ -1450,13 +1548,20 @@ export function createRelationSelectView(
                     </button>
                   ) : null}
                   {manager ? (
-                    <button data-ui="action" data-variant="tertiary" type="button" onClick={openDialog}>
+                    <button
+                      data-ui="action"
+                      class="fd-action"
+                      data-variant="tertiary"
+                      type="button"
+                      onClick={openDialog}
+                    >
                       {labels.more}
                     </button>
                   ) : null}
                   {callbacks.onCreate && (multiple || !labels.createNamed) ? (
                     <button
                       data-ui="action"
+                      class="fd-action"
                       data-variant="tertiary"
                       type="button"
                       disabled={disabled() || creating()}

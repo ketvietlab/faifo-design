@@ -269,19 +269,21 @@ export function createLightbox(
     return (
       <div
         data-ui="lightbox-layer"
+        class="fd-lightbox-layer"
         role="dialog"
         aria-modal="true"
         aria-label={item.alt}
         id={`${id}-lightbox`}
       >
-        <div data-ui="lightbox-backdrop" aria-hidden="true" onClick={hide} />
-        <div data-ui="lightbox-toolbar">
-          <span data-ui="lightbox-counter" aria-live="polite">
+        <div data-ui="lightbox-backdrop" class="fd-lightbox-backdrop" aria-hidden="true" onClick={hide} />
+        <div data-ui="lightbox-toolbar" class="fd-lightbox-toolbar">
+          <span data-ui="lightbox-counter" class="fd-lightbox-counter" aria-live="polite">
             {many ? fill(labels.counter, { index: index() + 1, total: set.length }) : ''}
           </span>
           <button
             type="button"
             data-ui="lightbox-tool"
+            class="fd-lightbox-tool"
             data-tool="zoom-out"
             aria-label={labels.zoomOut}
             title={labels.zoomOut}
@@ -293,6 +295,7 @@ export function createLightbox(
           <button
             type="button"
             data-ui="lightbox-tool"
+            class="fd-lightbox-tool"
             data-tool="zoom-in"
             aria-label={labels.zoomIn}
             title={labels.zoomIn}
@@ -304,6 +307,7 @@ export function createLightbox(
           <button
             type="button"
             data-ui="lightbox-tool"
+            class="fd-lightbox-tool"
             data-tool="close"
             id={`${id}-lightbox-close`}
             aria-label={labels.close}
@@ -317,6 +321,7 @@ export function createLightbox(
         <div
           role="presentation"
           data-ui="lightbox-stage"
+          class="fd-lightbox-stage"
           data-zoomed={String(scale > MIN_ZOOM)}
           onClick={(event) => {
             // A click on the empty stage around the picture closes, like the backdrop.
@@ -358,6 +363,7 @@ export function createLightbox(
           {/* biome-ignore lint/a11y/useKeyWithClickEvents: + and - zoom from the keyboard while the viewer is open */}
           <img
             data-ui="lightbox-image"
+            class="fd-lightbox-image"
             src={item.src}
             alt={item.alt}
             draggable="false"
@@ -372,6 +378,7 @@ export function createLightbox(
           <button
             type="button"
             data-ui="lightbox-nav"
+            class="fd-lightbox-nav"
             data-direction="previous"
             aria-label={labels.previous}
             title={labels.previous}
@@ -384,6 +391,7 @@ export function createLightbox(
           <button
             type="button"
             data-ui="lightbox-nav"
+            class="fd-lightbox-nav"
             data-direction="next"
             aria-label={labels.next}
             title={labels.next}
@@ -392,7 +400,11 @@ export function createLightbox(
             <Icon icon={iconChevronRight} size="small" />
           </button>
         ) : null}
-        {item.caption ? <p data-ui="lightbox-caption">{item.caption}</p> : null}
+        {item.caption ? (
+          <p data-ui="lightbox-caption" class="fd-lightbox-caption">
+            {item.caption}
+          </p>
+        ) : null}
       </div>
     )
   }
@@ -439,12 +451,12 @@ export function createLightboxView(
     const shown = config.thumbnails === 'all' ? items : items.slice(0, 1)
     if (!shown.length)
       return (
-        <span data-ui="lightbox-empty" data-size={config.size ?? 'medium'}>
+        <span data-ui="lightbox-empty" class="fd-lightbox-empty" data-size={config.size ?? 'medium'}>
           {labels.empty ?? ''}
         </span>
       )
     return (
-      <div data-ui="lightbox-thumbs">
+      <div data-ui="lightbox-thumbs" class="fd-lightbox-thumbs">
         {each(
           [...shown],
           (item) => item.src,
@@ -462,7 +474,7 @@ export function createLightboxView(
 
   return {
     view: () => (
-      <div data-ui="lightbox" id={id}>
+      <div data-ui="lightbox" class="fd-lightbox" id={id}>
         {thumbs()}
         {viewer.layer()}
       </div>
@@ -481,6 +493,7 @@ export const LightboxThumb = (props: {
   <button
     type="button"
     data-ui="lightbox-thumb"
+    class="fd-lightbox-thumb"
     data-size={props.size ?? 'medium'}
     aria-label={fill(props.labels.open, { alt: props.item.alt })}
     aria-haspopup="dialog"

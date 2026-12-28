@@ -22,10 +22,16 @@ export type SignatureBlockProps = {
  * a parent `Grid` sets several side by side.
  */
 export const SignatureBlock = (props: SignatureBlockProps): TemplateResult => (
-  <div data-ui="signature-block">
-    <p data-ui="signature-block-label">{props.label}</p>
-    {props.hint ? <p data-ui="signature-block-hint">{props.hint}</p> : null}
-    <p data-ui="signature-block-name" data-empty={props.name ? null : 'true'}>
+  <div data-ui="signature-block" class="fd-signature-block">
+    <p data-ui="signature-block-label" class="fd-signature-block-label">
+      {props.label}
+    </p>
+    {props.hint ? (
+      <p data-ui="signature-block-hint" class="fd-signature-block-hint">
+        {props.hint}
+      </p>
+    ) : null}
+    <p data-ui="signature-block-name" class="fd-signature-block-name" data-empty={props.name ? null : 'true'}>
       {props.name ?? ''}
     </p>
   </div>

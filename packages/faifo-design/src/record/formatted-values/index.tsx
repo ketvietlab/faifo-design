@@ -19,7 +19,7 @@ export const FormattedDate = (props: {
     ? new Intl.DateTimeFormat(props.locale ?? 'vi-VN', { dateStyle: 'medium', timeZone: 'UTC' }).format(date)
     : (props.emptyLabel ?? '—')
   return (
-    <time data-ui="formatted-date" datetime={valid ? props.value : null}>
+    <time data-ui="formatted-date" class="fd-formatted-date" datetime={valid ? props.value : null}>
       {formatted}
     </time>
   )
@@ -31,7 +31,7 @@ export const FormattedNumber = (props: {
   minimumFractionDigits?: number
   maximumFractionDigits?: number
 }): TemplateResult => (
-  <data data-ui="formatted-number" value={String(props.value)}>
+  <data data-ui="formatted-number" class="fd-formatted-number" value={String(props.value)}>
     {new Intl.NumberFormat(props.locale ?? 'vi-VN', {
       minimumFractionDigits: props.minimumFractionDigits,
       maximumFractionDigits: props.maximumFractionDigits,
@@ -45,7 +45,12 @@ export const FormattedMoney = (props: {
   currency: string
   locale?: string
 }): TemplateResult => (
-  <data data-ui="formatted-money" value={String(props.value)} data-currency={props.currency}>
+  <data
+    data-ui="formatted-money"
+    class="fd-formatted-money"
+    value={String(props.value)}
+    data-currency={props.currency}
+  >
     {(
       new Intl.NumberFormat(props.locale ?? 'vi-VN', { style: 'currency', currency: props.currency })
         .format as unknown as (value: number | string) => string

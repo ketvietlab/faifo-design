@@ -5,7 +5,7 @@ import * as DS from 'faifo-design'
 
 test('Thumbnail renders product media with stable geometry and a non-person fallback', () => {
   const html = renderToStaticString(DS.Thumbnail({ src: '/apple.jpg', alt: 'Red apple' }))
-  assert.match(html, /data-ui="thumbnail" data-size="default" data-fit="cover"/)
+  assert.match(html, /data-ui="thumbnail" class="fd-thumbnail" data-size="default" data-fit="cover"/)
   assert.match(html, /role="img" aria-label="Red apple"/)
   assert.match(html, /src="\/apple.jpg" alt="" loading="lazy" decoding="async"/)
   assert.doesNotMatch(html, /avatar|initials/)

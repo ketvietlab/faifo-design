@@ -267,7 +267,7 @@ const Demo = ({ demo }: { demo: ComponentPage['demos'][number] }) => {
         </Heading>
         <p>{demo.description}</p>
       </header>
-      <div class="demo-stage" data-ui="catalogue-stage">
+      <div class="demo-stage fd-catalogue-stage" data-ui="catalogue-stage">
         {trustedMarkup(renderDemo(demo.key))}
       </div>
       <details class="demo-code">

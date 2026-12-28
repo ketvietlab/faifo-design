@@ -88,45 +88,67 @@ export const axisCeiling = (max: number): number => {
  */
 export const BarChart = (props: BarChartProps): TemplateResult => {
   const bars = props.bars.filter((bar) => finite(bar.value) !== 0)
-  if (!bars.length) return <p data-ui="bar-chart-empty">{props.empty ?? ''}</p>
+  if (!bars.length)
+    return (
+      <p data-ui="bar-chart-empty" class="fd-bar-chart-empty">
+        {props.empty ?? ''}
+      </p>
+    )
   const largest = Math.max(...bars.map((bar) => Math.abs(finite(bar.value))), 0)
   const ceiling = props.max !== undefined && props.max > 0 ? props.max : axisCeiling(largest)
   const stacked = bars.some((bar) => bar.segments?.length)
   return (
-    <div data-ui="bar-chart" data-stacked={stacked ? 'true' : null}>
+    <div data-ui="bar-chart" class="fd-bar-chart" data-stacked={stacked ? 'true' : null}>
       {!!props.keys?.length && (
-        <ul data-ui="bar-chart-legend">
+        <ul data-ui="bar-chart-legend" class="fd-bar-chart-legend">
           {each(
             props.keys,
             (key) => key.id,
             (key) => (
-              <li data-ui="bar-chart-legend-item" data-series={slotOf(key.series)}>
-                <span data-ui="bar-chart-legend-swatch" aria-hidden="true" />
+              <li
+                data-ui="bar-chart-legend-item"
+                class="fd-bar-chart-legend-item"
+                data-series={slotOf(key.series)}
+              >
+                <span
+                  data-ui="bar-chart-legend-swatch"
+                  class="fd-bar-chart-legend-swatch"
+                  aria-hidden="true"
+                />
                 {key.label}
               </li>
             ),
           )}
         </ul>
       )}
-      <ul data-ui="bar-chart-rows" aria-label={props.label}>
+      <ul data-ui="bar-chart-rows" class="fd-bar-chart-rows" aria-label={props.label}>
         {each(
           bars,
           (bar) => bar.id,
           (bar) => (
-            <li data-ui="bar-chart-row">
-              <span data-ui="bar-chart-label">
+            <li data-ui="bar-chart-row" class="fd-bar-chart-row">
+              <span data-ui="bar-chart-label" class="fd-bar-chart-label">
                 {bar.href ? <a href={bar.href}>{bar.label}</a> : bar.label}
-                {!!bar.caption && <small data-ui="bar-chart-caption">{bar.caption}</small>}
+                {!!bar.caption && (
+                  <small data-ui="bar-chart-caption" class="fd-bar-chart-caption">
+                    {bar.caption}
+                  </small>
+                )}
               </span>
-              <span data-ui="bar-chart-track" aria-hidden="true">
+              <span data-ui="bar-chart-track" class="fd-bar-chart-track" aria-hidden="true">
                 {bar.segments?.length ? (
-                  <span data-ui="bar-chart-fill" style={`inline-size: ${percent(bar.value, ceiling)}%`}>
+                  <span
+                    data-ui="bar-chart-fill"
+                    class="fd-bar-chart-fill"
+                    style={`inline-size: ${percent(bar.value, ceiling)}%`}
+                  >
                     {each(
                       bar.segments,
                       (segment) => String(segment.series),
                       (segment) => (
                         <span
                           data-ui="bar-chart-segment"
+                          class="fd-bar-chart-segment"
                           data-series={slotOf(segment.series)}
                           style={`inline-size: ${percent(segment.value, Math.abs(finite(bar.value)))}%`}
                         />
@@ -136,18 +158,21 @@ export const BarChart = (props: BarChartProps): TemplateResult => {
                 ) : (
                   <span
                     data-ui="bar-chart-fill"
+                    class="fd-bar-chart-fill"
                     data-series={props.keys?.length ? slotOf(props.keys[0]!.series) : '1'}
                     style={`inline-size: ${percent(bar.value, ceiling)}%`}
                   />
                 )}
               </span>
-              <span data-ui="bar-chart-value">{props.value(bar)}</span>
+              <span data-ui="bar-chart-value" class="fd-bar-chart-value">
+                {props.value(bar)}
+              </span>
             </li>
           ),
         )}
       </ul>
       {!!props.scale?.length && (
-        <div data-ui="bar-chart-scale" aria-hidden="true">
+        <div data-ui="bar-chart-scale" class="fd-bar-chart-scale" aria-hidden="true">
           {each(
             props.scale,
             (tick, at) => `${tick}:${at}`,

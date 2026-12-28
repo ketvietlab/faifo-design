@@ -11,7 +11,7 @@ test('CodeBlock is a named, keyboard-reachable region that keeps text literal', 
   )
   assert.match(
     html,
-    /^<pre data-ui="code-block" data-language="json" role="region" aria-label="Response body" tabindex="0"><code>/,
+    /^<pre data-ui="code-block" class="fd-code-block" data-language="json" role="region" aria-label="Response body" tabindex="0"><code>/,
   )
   assert.match(html, /&lt;b&gt;/)
   assert.doesNotMatch(html, /data-wrap/)
@@ -21,10 +21,7 @@ test('CodeBlock is a named, keyboard-reachable region that keeps text literal', 
 
 test('CodeBlock owns its frame, type and scrolling with tokens', () => {
   const css = readFileSync('packages/faifo-design/src/primitives/status/styles.css', 'utf8')
-  const block = css.slice(
-    css.indexOf('[data-ui="code-block"] {'),
-    css.indexOf('[data-ui="code-block"][data-wrap="true"]'),
-  )
+  const block = css.slice(css.indexOf('.fd-code-block {'), css.indexOf('.fd-code-block[data-wrap="true"]'))
   for (const rule of [
     'font-family: var(--faifo-font-mono)',
     'font-size: var(--faifo-text-xs)',
@@ -38,6 +35,6 @@ test('CodeBlock owns its frame, type and scrolling with tokens', () => {
   ])
     assert.ok(block.includes(rule), rule)
   assert.doesNotMatch(block, /#[0-9a-f]{3,8}\b|rgb\(/i)
-  assert.match(css, /\[data-ui="code-block"\]\[data-wrap="true"\] \{\s*white-space: pre-wrap;/)
-  assert.match(css, /\[data-ui="code-block"\]:focus-visible/)
+  assert.match(css, /\.fd-code-block\[data-wrap="true"\] \{\s*white-space: pre-wrap;/)
+  assert.match(css, /\.fd-code-block:focus-visible/)
 })

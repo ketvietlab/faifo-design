@@ -136,6 +136,7 @@ export const OWNERS: Readonly<Record<string, string[]>> = Object.freeze(
   Object.fromEntries(Object.entries(GROUPS).map(([owner, hooks]) => [owner, [...hooks]])),
 )
 
+export { HOOK_CLASS_PREFIX, hookClass } from './hook-class.ts'
 export { auditLayoutCss, designSystemHookRestyles } from './layout-audit.ts'
 export type { HookRestyle, LayoutRule, LayoutViolation } from './layout-audit.ts'
 export { auditMoneyFields } from './money-audit.ts'

@@ -2,7 +2,7 @@
  * A ratchet on stylesheets outside the design system that restyle its elements.
  *
  * The design system is the one place a component's look is decided. A host
- * stylesheet that selects `[data-ui="<hook>"]` and declares on it decides it a
+ * stylesheet that selects `.fd-<hook>` (or `[data-ui="<hook>"]`) and declares on it decides it a
  * second time. Existing cases are written down in a baseline, one list of hooks per
  * file; the check fails when a file restyles a hook its entry does not list, and
  * when an entry lists a hook the file no longer restyles. The baseline can only
@@ -55,7 +55,7 @@ export const formatHookRatchet = (report: HookRatchetReport, baselinePath: strin
   if (report.added.length > 0) {
     lines.push('Stylesheets outside the design system restyle a design-system element:')
     for (const { file, hook, line, selector } of report.added)
-      lines.push(`  ${file}:${line}  [data-ui="${hook}"]  ${selector}`)
+      lines.push(`  ${file}:${line}  ${hook}  ${selector}`)
     lines.push(
       'Change the component in packages/faifo-design instead (its styles, a variant or a prop), or',
       'style an element the application renders itself. Do not add the pair to the baseline.',

@@ -42,8 +42,8 @@ propose a missing icon to the design system.
 
 - The kit styles only the markup it renders, under its own root attribute and class or
   attribute prefix. It adds no global element selectors.
-- Do not select the `data-ui` hooks or private descendants of Faifo Design components, and
-  do not reuse those hook values on the kit's markup.
+- Do not select the `fd-` classes, `data-ui` hooks or private descendants of Faifo Design components, and
+  do not reuse those hook values or classes on the kit's markup.
 - A page may show both. Each component keeps one owner: change a Faifo Design component
   through its public options, or in the design system itself.
 

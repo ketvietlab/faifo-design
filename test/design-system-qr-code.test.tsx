@@ -299,14 +299,17 @@ test('qr code: a symbol is an SVG image with its quiet zone, named for what scan
   ).replace(/<!--.*?-->/gs, '')
   const matrix = encodeQr(value, { errorCorrection: 'M' })
   const side = matrix.size + 8
-  assert.match(html, /^<figure data-ui="qr-code" data-size="small">/)
+  assert.match(html, /^<figure data-ui="qr-code" class="fd-qr-code" data-size="small">/)
   assert.match(
     html,
     new RegExp(
-      `<svg data-ui="qr-code-symbol" viewBox="0 0 ${side} ${side}" role="img" aria-label="Pay invoice 0001 by bank transfer" focusable="false" shape-rendering="crispEdges" data-version="${matrix.version}">`,
+      `<svg data-ui="qr-code-symbol" class="fd-qr-code-symbol" viewBox="0 0 ${side} ${side}" role="img" aria-label="Pay invoice 0001 by bank transfer" focusable="false" shape-rendering="crispEdges" data-version="${matrix.version}">`,
     ),
   )
-  assert.match(html, /<figcaption data-ui="qr-code-caption">Example Bank · 0001<\/figcaption><\/figure>$/)
+  assert.match(
+    html,
+    /<figcaption data-ui="qr-code-caption" class="fd-qr-code-caption">Example Bank · 0001<\/figcaption><\/figure>$/,
+  )
   // The path draws exactly the dark modules, four modules in from the edge.
   const drawn = Array.from({ length: side }, () => new Array<boolean>(side).fill(false))
   const d = /<path d="([^"]+)"/.exec(html)?.[1] ?? ''
@@ -350,18 +353,18 @@ test('qr code: the standalone file draws the same symbol on its own white plate'
 })
 
 test('qr code: the symbol stays black on white in both themes and prints that way', () => {
-  const symbol = rule('[data-ui="qr-code-symbol"]')
+  const symbol = rule('.fd-qr-code-symbol')
   assert.match(symbol, /background: var\(--faifo-qr-code-bg\)/)
   assert.match(symbol, /color: var\(--faifo-qr-code-ink\)/)
   const tokens = readFileSync('packages/faifo-design/src/foundations/tokens.css', 'utf8')
   assert.match(tokens, /--faifo-qr-code-bg: var\(--faifo-ref-white\)/)
   assert.match(tokens, /--faifo-qr-code-ink: var\(--faifo-ref-black\)/)
   assert.match(symbol, /aspect-ratio: 1/)
-  assert.match(sheet, /@media print \{[^}]*\[data-ui="qr-code-symbol"\] \{\s*print-color-adjust: exact/)
-  assert.match(rule('[data-ui="qr-code"][data-size="small"]'), /--faifo-qr-code-size: 7\.5rem/)
-  assert.match(rule('[data-ui="qr-code"][data-size="large"]'), /--faifo-qr-code-size: 13rem/)
+  assert.match(sheet, /@media print \{[^}]*\.fd-qr-code-symbol \{\s*print-color-adjust: exact/)
+  assert.match(rule('.fd-qr-code[data-size="small"]'), /--faifo-qr-code-size: 7\.5rem/)
+  assert.match(rule('.fd-qr-code[data-size="large"]'), /--faifo-qr-code-size: 13rem/)
   // An account number in the caption is not split between digits while the figure has room.
-  const caption = rule('[data-ui="qr-code-caption"]')
+  const caption = rule('.fd-qr-code-caption')
   assert.match(caption, /max-inline-size: 100%/)
   assert.match(caption, /overflow-wrap: break-word/)
 })
@@ -377,19 +380,22 @@ test('qr code: an image drawn elsewhere sits in the same figure, plate, size and
       size="large"
     />,
   ).replace(/<!--.*?-->/gs, '')
-  assert.match(html, /^<figure data-ui="qr-code" data-size="large">/)
+  assert.match(html, /^<figure data-ui="qr-code" class="fd-qr-code" data-size="large">/)
   assert.match(
     html,
-    /<img data-ui="qr-code-symbol" data-source="image" src="data:image\/png;base64,[^"]+" alt="Scan with the messaging app to add Example Shop"/,
+    /<img data-ui="qr-code-symbol" class="fd-qr-code-symbol" data-source="image" src="data:image\/png;base64,[^"]+" alt="Scan with the messaging app to add Example Shop"/,
   )
-  assert.match(html, /<figcaption data-ui="qr-code-caption">Example Shop<\/figcaption><\/figure>$/)
+  assert.match(
+    html,
+    /<figcaption data-ui="qr-code-caption" class="fd-qr-code-caption">Example Shop<\/figcaption><\/figure>$/,
+  )
   assert.doesNotMatch(html, /<svg/)
   const bare = renderToString(<QrCode image={{ src: '/files/qr/shop.png', alt: 'Add Example Shop' }} />)
   assert.match(bare, /data-size="default"/)
   assert.match(bare, /src="\/files\/qr\/shop\.png"/)
   assert.doesNotMatch(bare, /figcaption/)
   // The plate the symbol rule paints is shared, and the image gets the quiet zone it may lack.
-  const image = rule('[data-ui="qr-code-symbol"][data-source="image"]')
+  const image = rule('.fd-qr-code-symbol[data-source="image"]')
   assert.match(image, /padding: calc\(min\(var\(--faifo-qr-code-size\), 100%\) \* 4 \/ 37\)/)
   assert.match(image, /box-sizing: border-box/)
   assert.match(image, /object-fit: contain/)

@@ -3,7 +3,7 @@
    same on screen and on paper; a parent Grid owns the gap between blocks. */
 
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="signature-block"] {
+  :where([data-faifo-design]) .fd-signature-block {
     --faifo-signature-block-room: var(--faifo-space-16);
     display: grid;
     justify-items: center;
@@ -13,7 +13,7 @@
     text-align: center;
   }
 
-  :where([data-faifo-design]) [data-ui="signature-block-label"] {
+  :where([data-faifo-design]) .fd-signature-block-label {
     margin: 0;
     color: var(--faifo-color-ink);
     font-size: var(--faifo-text-sm);
@@ -22,7 +22,7 @@
     overflow-wrap: break-word;
   }
 
-  :where([data-faifo-design]) [data-ui="signature-block-hint"] {
+  :where([data-faifo-design]) .fd-signature-block-hint {
     margin: 0;
     color: var(--faifo-color-ink-muted);
     font-size: var(--faifo-text-xs);
@@ -31,7 +31,7 @@
   }
 
   /* The room to sign sits above the name. */
-  :where([data-faifo-design]) [data-ui="signature-block-name"] {
+  :where([data-faifo-design]) .fd-signature-block-name {
     margin: var(--faifo-signature-block-room) 0 0;
     min-block-size: var(--faifo-line-sm);
     max-inline-size: 100%;
@@ -42,13 +42,13 @@
   }
 
   /* A name not yet known is written by hand on a dotted line. */
-  :where([data-faifo-design]) [data-ui="signature-block-name"][data-empty="true"] {
+  :where([data-faifo-design]) .fd-signature-block-name[data-empty="true"] {
     inline-size: min(10rem, 100%);
     border-block-end: 1px dotted var(--faifo-border-strong);
   }
 
   @media print {
-    :where([data-faifo-design]) [data-ui="signature-block"] {
+    :where([data-faifo-design]) .fd-signature-block {
       break-inside: avoid;
     }
   }

@@ -106,7 +106,11 @@ export const qrSvg = (
  * size, named by its `alt`.
  */
 export const QrCode = (props: QrCodeProps): TemplateResult => {
-  const caption = props.caption ? <figcaption data-ui="qr-code-caption">{props.caption}</figcaption> : null
+  const caption = props.caption ? (
+    <figcaption data-ui="qr-code-caption" class="fd-qr-code-caption">
+      {props.caption}
+    </figcaption>
+  ) : null
   const size = props.size ?? 'default'
   if (props.image) {
     const { src, alt } = props.image
@@ -117,8 +121,15 @@ export const QrCode = (props: QrCodeProps): TemplateResult => {
         'QrCode image src must be a data:image/png or data:image/jpeg base64 URL or a same-origin path',
       )
     return (
-      <figure data-ui="qr-code" data-size={size}>
-        <img data-ui="qr-code-symbol" data-source="image" src={src} alt={alt} decoding="async" />
+      <figure data-ui="qr-code" class="fd-qr-code" data-size={size}>
+        <img
+          data-ui="qr-code-symbol"
+          class="fd-qr-code-symbol"
+          data-source="image"
+          src={src}
+          alt={alt}
+          decoding="async"
+        />
         {caption}
       </figure>
     )
@@ -126,9 +137,10 @@ export const QrCode = (props: QrCodeProps): TemplateResult => {
   const matrix = encodeQr(props.value, { errorCorrection: props.errorCorrection ?? 'M' })
   const side = matrix.size + QR_QUIET_ZONE * 2
   return (
-    <figure data-ui="qr-code" data-size={size}>
+    <figure data-ui="qr-code" class="fd-qr-code" data-size={size}>
       <svg
         data-ui="qr-code-symbol"
+        class="fd-qr-code-symbol"
         viewBox={`0 0 ${side} ${side}`}
         role="img"
         aria-label={props.label}

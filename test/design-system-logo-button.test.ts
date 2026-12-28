@@ -12,7 +12,7 @@ test('logo choices keep native button semantics, accessible names and selection 
   assert.match(html, /aria-pressed="true"/)
   assert.match(html, /disabled/)
   assert.match(html, /data-ui="action-logo"[^>]*src="\/ghn.svg"[^>]*alt=""/)
-  assert.match(html, /data-ui="action-selection" aria-hidden="true"/)
+  assert.match(html, /data-ui="action-selection" class="fd-action-selection" aria-hidden="true"/)
   const standard = renderToStaticString(Button({ label: 'Save draft' }))
   assert.doesNotMatch(standard, /data-logo="true"|action-logo|action-selection/)
   assert.match(standard, /Save draft/)

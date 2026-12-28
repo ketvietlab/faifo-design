@@ -55,6 +55,7 @@ export const Text = (props: TextProps): TemplateResult => {
   return (
     <Element
       data-ui="text"
+      class="fd-text"
       id={props.id}
       data-tone={props.tone ?? 'default'}
       data-variant={props.variant ?? null}
@@ -82,9 +83,14 @@ export const MediaLabel = (props: {
   /** Glyph drawn in a reserved slot that has no image: icon data, or a registered name. */
   placeholder?: IconSource
 }): TemplateResult => (
-  <span data-ui="media-label">
+  <span data-ui="media-label" class="fd-media-label">
     {props.src || props.reserveImage ? (
-      <span data-ui="media-label-image" data-empty={props.src ? null : 'true'} aria-hidden="true">
+      <span
+        data-ui="media-label-image"
+        class="fd-media-label-image"
+        data-empty={props.src ? null : 'true'}
+        aria-hidden="true"
+      >
         {props.src ? (
           <img src={props.src} alt="" loading="lazy" decoding="async" />
         ) : (
@@ -92,7 +98,9 @@ export const MediaLabel = (props: {
         )}
       </span>
     ) : null}
-    <span data-ui="media-label-copy">{props.label}</span>
+    <span data-ui="media-label-copy" class="fd-media-label-copy">
+      {props.label}
+    </span>
   </span>
 )
 
@@ -111,15 +119,18 @@ export type BadgeProps = {
 export const Badge = (props: BadgeProps): TemplateResult => (
   <span
     data-ui="badge"
+    class="fd-badge"
     data-pattern="badge"
     data-tone={props.tone ?? 'neutral'}
     data-size={props.size ?? 'default'}
     data-value={props.value ?? ''}
   >
     {props.icon && <Icon icon={props.icon} size="small" />}
-    {props.progress && <span data-ui="badge-pip" data-progress={props.progress} aria-hidden="true" />}
     {props.progress && (
-      <span data-ui="visually-hidden">
+      <span data-ui="badge-pip" class="fd-badge-pip" data-progress={props.progress} aria-hidden="true" />
+    )}
+    {props.progress && (
+      <span data-ui="visually-hidden" class="fd-visually-hidden">
         {props.progressLabel ??
           (
             {
@@ -161,6 +172,7 @@ export type TagProps = {
 export const Tag = (props: TagProps): TemplateResult => (
   <span
     data-ui="tag"
+    class="fd-tag"
     data-variant={props.variant === 'solid' ? 'solid' : null}
     data-tone={props.variant === 'solid' ? (props.tone ?? 'neutral') : null}
     data-size={props.size === 'small' ? 'small' : null}
@@ -168,15 +180,18 @@ export const Tag = (props: TagProps): TemplateResult => (
     aria-disabled={props.disabled ? 'true' : null}
   >
     {props.href && !props.disabled ? (
-      <a data-ui="tag-label" href={props.href}>
+      <a data-ui="tag-label" class="fd-tag-label" href={props.href}>
         {props.label}
       </a>
     ) : (
-      <span data-ui="tag-label">{props.label}</span>
+      <span data-ui="tag-label" class="fd-tag-label">
+        {props.label}
+      </span>
     )}
     {props.removeCommand ? (
       <button
         data-ui="tag-remove"
+        class="fd-tag-remove"
         type="submit"
         name={props.removeCommand.name}
         value={props.removeCommand.value}
@@ -190,6 +205,7 @@ export const Tag = (props: TagProps): TemplateResult => (
       props.disabled ? (
         <button
           data-ui="tag-remove"
+          class="fd-tag-remove"
           type="button"
           disabled
           aria-label={props.removeLabel ?? `Remove ${props.label}`}
@@ -199,6 +215,7 @@ export const Tag = (props: TagProps): TemplateResult => (
       ) : (
         <a
           data-ui="tag-remove"
+          class="fd-tag-remove"
           href={props.removeHref}
           aria-label={props.removeLabel ?? `Remove ${props.label}`}
         >
@@ -248,12 +265,17 @@ export const TagAdd = (props: TagAddProps): TemplateResult => {
   const content = (
     <>
       <Icon icon={iconPlus} size="small" />
-      {props.showLabel ? <span data-ui="tag-add-label">{props.label}</span> : null}
+      {props.showLabel ? (
+        <span data-ui="tag-add-label" class="fd-tag-add-label">
+          {props.label}
+        </span>
+      ) : null}
     </>
   )
   const shared = {
     id: props.id,
     'data-ui': 'tag-add',
+    class: 'fd-tag-add',
     'data-size': props.size === 'small' ? 'small' : null,
     'data-icon-only': props.showLabel ? null : 'true',
     'aria-label': props.showLabel ? null : props.label,
@@ -282,11 +304,13 @@ export const TagAdd = (props: TagAddProps): TemplateResult => {
 }
 
 export const CountBadge = (props: { count: number; label: string; announce?: boolean }): TemplateResult => (
-  <span data-ui="count-badge" role={props.announce ? 'status' : undefined}>
+  <span data-ui="count-badge" class="fd-count-badge" role={props.announce ? 'status' : undefined}>
     <span aria-hidden="true">
       <Text numeric>{String(props.count)}</Text>
     </span>
-    <span data-ui="visually-hidden">{props.label}</span>
+    <span data-ui="visually-hidden" class="fd-visually-hidden">
+      {props.label}
+    </span>
   </span>
 )
 
@@ -310,6 +334,7 @@ export const Avatar = (props: AvatarProps): TemplateResult => (
   // biome-ignore lint/a11y/useAriaPropsSupportedByRole: only the informative img branch has an accessible name.
   <span
     data-ui="avatar"
+    class="fd-avatar"
     data-pattern="avatar"
     data-size={props.size ?? 'default'}
     title={props.name}
@@ -317,13 +342,24 @@ export const Avatar = (props: AvatarProps): TemplateResult => (
     aria-label={props.decorative === false ? props.name : null}
     aria-hidden={props.decorative === false ? null : 'true'}
   >
-    <span data-ui="avatar-initials">{initials(props.name)}</span>
-    {props.src && <img data-ui="avatar-image" src={props.src} alt="" loading="lazy" decoding="async" />}
+    <span data-ui="avatar-initials" class="fd-avatar-initials">
+      {initials(props.name)}
+    </span>
+    {props.src && (
+      <img
+        data-ui="avatar-image"
+        class="fd-avatar-image"
+        src={props.src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    )}
   </span>
 )
 
 export const Code = (props: { value: string; context?: string | null }): TemplateResult => (
-  <code data-ui="code" data-context={props.context ?? null}>
+  <code data-ui="code" class="fd-code" data-context={props.context ?? null}>
     {props.value}
   </code>
 )
@@ -343,6 +379,7 @@ export const CodeBlock = (props: {
   // A scrollable region must be reachable by keyboard (WCAG 2.1.1).
   <pre
     data-ui="code-block"
+    class="fd-code-block"
     data-language={props.language ?? null}
     data-wrap={props.wrap === true ? 'true' : null}
     role="region"

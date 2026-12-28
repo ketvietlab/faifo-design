@@ -173,15 +173,19 @@ const pictureStatus = (item: DropZonePictureItem, labels: DropZonePictureLabels)
   const statusText =
     item.status === 'error' ? item.error || labels.failed : item.status === 'done' ? labels.done : ''
   return (
-    <div data-ui="picture-grid-status">
+    <div data-ui="picture-grid-status" class="fd-picture-grid-status">
       <span role="status" aria-atomic="true">
         {statusText && (
           <>
-            <span data-ui="visually-hidden">{`${item.name}: `}</span>
+            <span data-ui="visually-hidden" class="fd-visually-hidden">{`${item.name}: `}</span>
             {statusText}
           </>
         )}
-        {uploading && <span data-ui="visually-hidden">{label}</span>}
+        {uploading && (
+          <span data-ui="visually-hidden" class="fd-visually-hidden">
+            {label}
+          </span>
+        )}
       </span>
       {uploading &&
         (percent === null ? (
@@ -280,6 +284,7 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
     // picture from its Move handle.
     <div
       data-ui="picture-grid"
+      class="fd-picture-grid"
       data-drag={props.dragging && adding && !props.disabled && !full ? 'true' : null}
       data-disabled={props.disabled ? 'true' : null}
       role="group"
@@ -373,18 +378,19 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
       }}
     >
       {/* biome-ignore lint/a11y/noRedundantRoles: Preserve the list role when Safari drops it for list-style: none. */}
-      <ul data-ui="picture-grid-items" role="list">
+      <ul data-ui="picture-grid-items" class="fd-picture-grid-items" role="list">
         {each(
           items,
           (item) => item.id,
           (item) => (
             <li
               data-ui="picture-grid-item"
+              class="fd-picture-grid-item"
               data-picture-id={item.id}
               data-status={item.status ?? 'done'}
               tabindex={-1}
             >
-              <div data-ui="picture-grid-thumbnail">
+              <div data-ui="picture-grid-thumbnail" class="fd-picture-grid-thumbnail">
                 {item.thumbnailSrc || item.previewSrc ? (
                   <img
                     src={item.thumbnailSrc || item.previewSrc}
@@ -397,12 +403,12 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
                   <Icon icon={iconImage} size="large" />
                 )}
               </div>
-              <span data-ui="picture-grid-name" title={item.name}>
+              <span data-ui="picture-grid-name" class="fd-picture-grid-name" title={item.name}>
                 {item.name}
               </span>
               {pictureStatus(item, labels)}
               {itemActions.some((action) => actionAvailable(item, action)) && (
-                <div data-ui="picture-grid-actions">
+                <div data-ui="picture-grid-actions" class="fd-picture-grid-actions">
                   {itemActions
                     .filter((action) => actionAvailable(item, action))
                     .map((action) => (
@@ -423,12 +429,13 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
           ),
         )}
         {adding && (
-          <li data-ui="picture-grid-add" data-full={full ? 'true' : null}>
+          <li data-ui="picture-grid-add" class="fd-picture-grid-add" data-full={full ? 'true' : null}>
             <Icon icon={iconPlus} size="large" />
             <span aria-hidden="true">{labels.add}</span>
             {full && <small id={`${props.id}-limit`}>{labels.full}</small>}
             <input
               data-ui="field-control"
+              class="fd-field-control"
               id={props.id}
               type="file"
               name={props.name}
@@ -452,14 +459,25 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
         )}
       </ul>
       {props.status !== undefined && (
-        <div data-ui="upload-status" id={`${props.id}-status`}>
+        <div data-ui="upload-status" class="fd-upload-status" id={`${props.id}-status`}>
           {props.status}
         </div>
       )}
-      <div data-ui="picture-grid-validation" id={validationId} role="alert" />
-      {props.onReorder && <span data-ui="visually-hidden" role="status" data-picture-announcement />}
+      <div
+        data-ui="picture-grid-validation"
+        class="fd-picture-grid-validation"
+        id={validationId}
+        role="alert"
+      />
+      {props.onReorder && (
+        <span data-ui="visually-hidden" class="fd-visually-hidden" role="status" data-picture-announcement />
+      )}
       {!actions.preview && items.some(previewSource) && (
-        <dialog data-ui="picture-grid-preview" aria-labelledby={`${previewId}-title`}>
+        <dialog
+          data-ui="picture-grid-preview"
+          class="fd-picture-grid-preview"
+          aria-labelledby={`${previewId}-title`}
+        >
           <ModalSheet
             id={previewId}
             title={props.label}

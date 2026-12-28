@@ -15,8 +15,9 @@ test('a field with an action puts the entry and its command in one row of the co
       action={<Button label="Add" type="submit" variant="secondary" />}
     />,
   )
-  const row = html.match(/<div data-ui="field-row">(?<body>[\s\S]*?)<\/div>/u)?.groups?.body ?? ''
-  assert.match(html, /<label data-ui="field-label"[^>]*for="new-tag"/u)
+  const row =
+    html.match(/<div data-ui="field-row" class="fd-field-row">(?<body>[\s\S]*?)<\/div>/u)?.groups?.body ?? ''
+  assert.match(html, /<label data-ui="field-label" class="fd-field-label"[^>]*for="new-tag"/u)
   assert.ok(row.indexOf('id="new-tag"') >= 0 && row.indexOf('id="new-tag"') < row.indexOf('<button'), row)
   assert.match(row, /<button[^>]*type="submit"/u)
   assert.match(html, /aria-describedby="new-tag-help"/u)
@@ -28,13 +29,13 @@ test('a field with an action puts the entry and its command in one row of the co
 test('the row keeps the entry compact and its command right after it', () => {
   const css = readFileSync('packages/faifo-design/src/primitives/field/styles.css', 'utf8')
   // The row sits in the field's one column below the label, the way a bare control does.
-  assert.match(css, /\[data-ui="field-input"\],\s*\[data-ui="field-row"\]\s*\) \{\s*grid-column: 1;/u)
+  assert.match(css, /\.fd-field-input,\s*\.fd-field-row\s*\) \{\s*grid-column: 1;/u)
   const rule = (selector: string) =>
     css.match(new RegExp(`${selector.replace(/[[\]()*]/gu, '\\$&')} \\{(?<body>[^}]+)\\}`, 'u'))?.groups
       ?.body ?? ''
-  assert.match(rule('[data-ui="field-row"]'), /display: flex;[\s\S]*gap: var\(--faifo-space-2\)/u)
-  assert.match(rule('[data-ui="field-row"] > :first-child'), /max-inline-size: 20rem/u)
-  assert.match(rule('[data-ui="field-row"] > :not(:first-child)'), /flex: none/u)
+  assert.match(rule('.fd-field-row'), /display: flex;[\s\S]*gap: var\(--faifo-space-2\)/u)
+  assert.match(rule('.fd-field-row > :first-child'), /max-inline-size: 20rem/u)
+  assert.match(rule('.fd-field-row > :not(:first-child)'), /flex: none/u)
 })
 
 const source = readFileSync('packages/faifo-design/src/runtime/index.js', 'utf8')
