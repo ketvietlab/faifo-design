@@ -1562,6 +1562,8 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
       say(next.length ? null : labels.noOptions)
       paint()
       place()
+      // Placing may have shortened the popup, so bring the highlighted choice back into it.
+      list.children[highlighted]?.scrollIntoView({ block: 'nearest' })
     }
     const update = (): void => {
       const query = typed ? input.value.trim() : ''
@@ -1569,6 +1571,7 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
         window.clearTimeout(timer)
         request?.abort()
         say(labels.searching)
+        place()
         timer = window.setTimeout(
           () => {
             const controller = new AbortController()
@@ -1586,6 +1589,7 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
                 highlighted = -1
                 paint()
                 say(labels.searchFailed)
+                place()
               })
           },
           query ? 200 : 0,
@@ -1611,10 +1615,18 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
       const width = Math.max(rect.width, 240)
       popup.style.width = `${width}px`
       popup.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`
+      // Measured at the height the style sheet allows, then held to the room on the chosen side so it
+      // never covers the cell being typed in. Lifting the limit can move what the popup has scrolled.
+      const scrolled = popup.scrollTop
+      popup.style.maxHeight = ''
       const height = popup.getBoundingClientRect().height
-      const below = window.innerHeight - rect.bottom - 8
-      const above = rect.top - 8
-      const top = below >= height || below >= above ? rect.bottom + 2 : rect.top - 2 - height
+      const below = window.innerHeight - rect.bottom - 10
+      const above = rect.top - 10
+      const under = below >= height || below >= above
+      const room = Math.max(0, under ? below : above)
+      if (height > room) popup.style.maxHeight = `${room}px`
+      popup.scrollTop = scrolled
+      const top = under ? rect.bottom + 2 : rect.top - 2 - Math.min(height, room)
       popup.style.top = `${Math.max(8, top)}px`
     }
     if (supportsPopover) popup.showPopover()
@@ -1639,9 +1651,15 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
       },
       { signal },
     )
-    const onScroll = (): void => place()
-    window.addEventListener('resize', onScroll, { signal })
-    viewport.addEventListener('scroll', onScroll, { signal, passive: true })
+    // The popup is fixed to the window, so it follows the cell through a scroll of the grid, the page
+    // or any box between them. Scroll events do not bubble, hence the capture; inside a shadow root
+    // they do not reach the window, hence the viewport too. Its own scroll moves nothing.
+    const onMove = (event: Event): void => {
+      if (event.target !== popup) place()
+    }
+    window.addEventListener('resize', onMove, { signal })
+    window.addEventListener('scroll', onMove, { signal, capture: true, passive: true })
+    viewport.addEventListener('scroll', onMove, { signal, passive: true })
     update()
     return {
       pick: () => chosen ?? (typed && highlighted >= 0 ? (results[highlighted] ?? null) : null),
@@ -1666,8 +1684,9 @@ export function createFaifoGrid<Row extends FaifoGridRow = FaifoGridRow>(
       close: () => {
         window.clearTimeout(timer)
         request?.abort()
-        window.removeEventListener('resize', onScroll)
-        viewport.removeEventListener('scroll', onScroll)
+        window.removeEventListener('resize', onMove)
+        window.removeEventListener('scroll', onMove, { capture: true })
+        viewport.removeEventListener('scroll', onMove)
         if (supportsPopover && popup.matches(':popover-open')) popup.hidePopover()
         popup.remove()
       },
