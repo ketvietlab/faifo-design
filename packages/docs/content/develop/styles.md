@@ -256,6 +256,10 @@ ancestor before another selector, such as `main:has([hidden]) .total`, makes Chr
 that ancestor's whole subtree whenever anything its argument could match changes; on the page
 scope that is every element, on every change.
 
+Name a component by its class in a rule with `:has()`, never by `data-ui`. Browsers file these
+rules under the attribute's name, so every `[data-ui="…"]` shares one entry whatever its value,
+and a change can restyle far more than the rule selects.
+
 ## What not to override
 
 A rule whose subject is a design-system element, and that declares anything but a token on it,
