@@ -8,6 +8,15 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## Unreleased
+
+### Use KetJS View 1.2.0-rc.3
+
+Faifo Design pins `@faifoapp/ketjs-view` to `1.2.0-rc.3`. An application that uses this package pins KetJS,
+KetJS View and KetJS View Tools to the same version, so that it installs one renderer.
+
+The renderer's code is the same as in 1.2.0-rc.2, and Faifo Design components behave as in 0.8.2.
+
 ## 0.8.2
 
 ### Use KetJS View 1.2.0-rc.2

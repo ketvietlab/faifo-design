@@ -37,10 +37,16 @@ These are defined by another project and keep its spelling:
   `data-ket-slot`, `data-ket-reload` and `data-ket-preserve-context`, the events
   `ket:navigation-start` and `ket:navigation-complete`, and the `_ket/fn` route.
 
+## Upgrade from 0.8.2 to 0.8.3
+
+0.8.3 moves the renderer from 1.2.0-rc.2 to 1.2.0-rc.3. The renderer's code is the same in both, and Faifo
+Design's own API, markup and styles do not change. [Upgrade the renderer](#upgrade-the-renderer-to-1-2-0-rc-3)
+in the same change, so that the application installs one renderer.
+
 ## Upgrade from 0.8.1 to 0.8.2
 
 0.8.2 moves the renderer from 1.1.0-rc.5 to 1.2.0-rc.2. Faifo Design's own API, markup and styles do not
-change. [Upgrade the renderer](#upgrade-the-renderer-to-1-2-0-rc-2), then check these places if the
+change. [Upgrade the renderer](#upgrade-the-renderer-to-1-2-0-rc-3), then check these places if the
 application uses the renderer's experimental forms. Faifo Design does not use them.
 
 | If the application | Then |
@@ -130,12 +136,12 @@ opt-in: without them a page looks and behaves as before.
 The [changelog](https://github.com/ketvietlab/faifo-design/blob/main/packages/faifo-design/CHANGELOG.md)
 has every entry.
 
-## Upgrade the renderer to 1.2.0-rc.2
+## Upgrade the renderer to 1.2.0-rc.3
 
-Pin `@faifoapp/ketjs-view` to `1.2.0-rc.2` in the host's `package.json`. Use
+Pin `@faifoapp/ketjs-view` to `1.2.0-rc.3` in the host's `package.json`. Use
 `@faifoapp/ketjs-view` in source imports and as the `jsxImportSource` in `tsconfig.json`.
-If the host uses KetJS, use `@faifoapp/ketjs@1.2.0-rc.2` to share the same renderer installation.
-Static sites that use `ket-view` should use `@faifoapp/ketjs-view-tools@1.2.0-rc.2`.
+If the host uses KetJS, use `@faifoapp/ketjs@1.2.0-rc.3` to share the same renderer installation.
+Static sites that use `ket-view` should use `@faifoapp/ketjs-view-tools@1.2.0-rc.3`.
 
 ## Apply the rename
 
