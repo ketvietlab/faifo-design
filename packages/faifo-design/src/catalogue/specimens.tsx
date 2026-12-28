@@ -1,7 +1,11 @@
 import { renderIsland, trustedMarkup } from '@faifoapp/ketjs-view'
 import type { RenderChild as JSXChild, RenderResult as TemplateResult } from '../renderer.ts'
 import { faifoGrid, FaifoGridPlaceholder } from '../interactions/faifo-grid/index.tsx'
-import { faifoGridDemoConfig, faifoGridStockDemoConfig } from '../interactions/faifo-grid/demo.ts'
+import {
+  faifoGridDemoConfig,
+  faifoGridSearchDemoConfig,
+  faifoGridStockDemoConfig,
+} from '../interactions/faifo-grid/demo.ts'
 import { exampleApplications } from './application-switcher.ts'
 import { lightboxUpdateDemo } from './lightbox-update-demo.tsx'
 import { timelineBoardDemo } from './timeline-board-demo.tsx'
@@ -4257,7 +4261,7 @@ export const componentGroups: readonly ComponentGroup[] = [
         id: 'faifo-grid',
         name: 'Faifo grid',
         description:
-          'Editable grid drawn entirely in the browser: the server renders only its loading placeholder. Arrow keys move, Enter or F2 or typing edits, Tab moves to the next editable cell, Ctrl+C/V copies and pastes ranges with spreadsheets, Ctrl+D fills down, Ctrl+Z undoes, Alt+↑/↓ or the handle reorders. Cells the reader may edit are light green and an edited cell turns light yellow until the host saves; a row is filled whole only when every cell is (sections, notes, a new or moved row). The order lines show sections and notes, a delivered (read-only) line, a pinned subtotal and its total; the stock list draws 500 rows by drawing only those in view.',
+          'Editable grid drawn entirely in the browser: the server renders only its loading placeholder. Arrow keys move, Enter or F2 or typing edits, Tab moves to the next editable cell, Ctrl+C/V copies and pastes ranges with spreadsheets, Ctrl+D fills down, Ctrl+Z undoes, Alt+↑/↓ or the handle reorders. Cells the reader may edit are light green and an edited cell turns light yellow until the host saves; a row is filled whole only when every cell is (sections, notes, a new or moved row). The order lines show sections and notes, a delivered (read-only) line, a pinned subtotal and its total; the stock list draws 500 rows by drawing only those in view. The last grid searches its products on a server: the choices open beside the cell while the search runs and when it fails, as it does on a page with no server behind it.',
         render: () => (
           <Stack
             items={[
@@ -4271,6 +4275,12 @@ export const componentGroups: readonly ComponentGroup[] = [
                 renderIsland('design-system.faifo-grid', faifoGrid, {
                   id: 'demo-faifo-grid-stock',
                   config: faifoGridStockDemoConfig,
+                }),
+              ),
+              trustedMarkup(
+                renderIsland('design-system.faifo-grid', faifoGrid, {
+                  id: 'demo-faifo-grid-search',
+                  config: faifoGridSearchDemoConfig,
                 }),
               ),
             ]}
