@@ -98,6 +98,33 @@ const nonSubjectAnchors = (file: string, css: string): Anchor[] => {
   return found
 }
 
+// Chromium shares one invalidation set between all selectors keyed on the same attribute *name*, so
+// every `[data-ui="…"]` in a `:has()` rule shares a key with every other hook. One `:has()` on a
+// selector without a key of its own (`> :not(…):has(~ …)`) then made a rule such as
+// `[data-ui="row"]:has(…) [data-ui="cell"]` restyle the whole page on every insertion: about 95 ms
+// instead of 1 ms on a 100-row table. Classes are keyed one by one, so hooks in these rules are classes.
+const attributeHookedHas = (css: string): string[] => {
+  const found: string[] = []
+  csstree.walk(csstree.parse(css, { parseValue: false }), {
+    visit: 'Rule',
+    enter(rule) {
+      if (rule.prelude.type !== 'SelectorList') return
+      rule.prelude.children.forEach((selector) => {
+        const has = csstree.find(
+          selector,
+          (node) => node.type === 'PseudoClassSelector' && node.name === 'has',
+        )
+        const attribute = csstree.find(
+          selector,
+          (node) => node.type === 'AttributeSelector' && node.name.name === 'data-ui',
+        )
+        if (has && attribute) found.push(csstree.generate(selector))
+      })
+    },
+  })
+  return found
+}
+
 const anchors = stylesheets(SOURCE).flatMap((file) => nonSubjectAnchors(file, readFileSync(file, 'utf8')))
 
 test('no :has() before a descendant or sibling selector is anchored on the design-system scope', () => {
@@ -149,4 +176,25 @@ test('the anchor check reads hooks written as classes', () => {
   assert.deepEqual(found('.fd-row:has(.fd-badge) .fd-cell {}')[0]?.hooks, ['row'])
   // A class of the application is no hook: only the sibling position can excuse its :has().
   assert.deepEqual(found('.panel:has(.fd-badge) .fd-cell {}')[0]?.hooks, [])
+})
+
+test('a rule with :has() names its hooks by class, never by data-ui', () => {
+  assert.deepEqual(
+    stylesheets(SOURCE).flatMap((file) =>
+      attributeHookedHas(readFileSync(file, 'utf8')).map((selector) => `${file}: ${selector}`),
+    ),
+    [],
+  )
+})
+
+test('the data-ui check finds the former rules, whichever part carries the attribute', () => {
+  const rejected = [
+    '[data-ui="row"]:has([data-ui="row-select"]:checked) [data-ui="cell"] {}',
+    '.fd-row:has(.fd-row-select:checked) [data-ui="cell"] {}',
+    '.fd-metric > :not(.fd-x):is(.fd-x ~ *, :has(~ [data-ui="metric-icon"])) {}',
+    '.fd-notice-copy:not(:has([data-ui="notice-message"] > :not(:empty))) .fd-notice-title::after {}',
+  ]
+  for (const css of rejected) assert.equal(attributeHookedHas(css).length, 1, css)
+  assert.deepEqual(attributeHookedHas('.fd-row:has(.fd-row-select[data-state="on"]) .fd-cell {}'), [])
+  assert.deepEqual(attributeHookedHas('[data-ui="row"] .fd-cell {}'), [])
 })
