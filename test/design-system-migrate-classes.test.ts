@@ -262,9 +262,11 @@ test('an object with a class of its own gets no second one, and a type is not an
       "const a = { child: { 'data-ui': 'badge' as const, class: 'fd-badge' } }",
     ],
     [
-      "const a = on ? b : { 'data-ui': 'badge' }",
-      "const a = on ? b : { 'data-ui': 'badge', class: 'fd-badge' }",
+      "const p: Props<true>[] = [{ 'data-ui': 'badge' }]",
+      "const p: Props<true>[] = [{ 'data-ui': 'badge', class: 'fd-badge' }]",
     ],
+    ["export default { 'data-ui': 'badge' }", "export default { 'data-ui': 'badge', class: 'fd-badge' }"],
+    ["attrs.row = { 'data-ui': 'badge' }", "attrs.row = { 'data-ui': 'badge', class: 'fd-badge' }"],
   ])
     assert.equal(markup(source!).source, expected)
 })
@@ -283,4 +285,51 @@ test('CSS: spaces around the operator are read, and text in a string or a commen
     changes: 2,
     manual: [],
   })
+})
+
+test('an object that may be a type is left to a person', () => {
+  for (const source of [
+    "type Props<T> = T extends true ? { 'data-ui': 'badge' } : { 'data-ui': 'action' }",
+    "type Props<T> = T extends true ? [{ 'data-ui': 'badge' }] : never",
+    "type Props<T> = T extends true ? { child: { 'data-ui': 'badge' } } : never",
+    "type F = () => ({ 'data-ui': 'badge' })",
+    "type F<T> = T extends ({ 'data-ui': 'badge' }) ? 1 : 2",
+    "function f<T = { 'data-ui': 'badge' }>() {}",
+    "const a = on ? b : { 'data-ui': 'badge' }",
+  ]) {
+    const result = markup(source)
+    assert.equal(result.source, source)
+    assert.ok(result.manual.length > 0, source)
+  }
+})
+
+test('a computed key counts as the key it spells, or leaves the object to a person', () => {
+  byHand("const a = { ['class']: 'mine', 'data-ui': 'badge' }")
+  byHand("const a = { [`className`]: 'mine', 'data-ui': 'badge' }")
+  byHand("const a = { [name]: 'mine', 'data-ui': 'badge' }")
+  byHand("const a = { get class() { return 'mine' }, 'data-ui': 'badge' }")
+  byHand("const a = { ['data-ui']: 'badge' }")
+  assert.equal(
+    markup("const a = { ['title']: 'x', 'data-ui': 'badge' }").source,
+    "const a = { ['title']: 'x', 'data-ui': 'badge', class: 'fd-badge' }",
+  )
+})
+
+test('a longer class that starts like the hook class is not the hook class', () => {
+  byHand("<div data-ui=\"badge\" class={tone ? 'fd-badge-label' : ''} />")
+  byHand('<div data-ui=badge class=fd-badge-label></div>')
+  byHand("const a = { class: 'fd-badge-label', 'data-ui': 'badge' }")
+  assert.deepEqual(markup('<div data-ui=badge class=fd-badge></div>').manual, [])
+  assert.deepEqual(markup('<div data-ui="badge" class={cx(\'fd-badge\', tone)} />').manual, [])
+})
+
+test('a class the codemod would lose or double is left to a person', () => {
+  byHand("el.dataset.ui = 'badge'\nel.className = 'mine'")
+  byHand("el.dataset.ui = 'badge'\nel.setAttribute('class', 'mine')")
+  byHand('<div class:list={names} data-ui="badge" />')
+  assert.equal(
+    markup('<div CLASS="mine" data-ui="badge"></div>').source,
+    '<div CLASS="mine fd-badge" data-ui="badge"></div>',
+  )
+  assert.deepEqual(markup("el.className = 'mine'\nel.dataset.ui = 'badge'").manual, [])
 })

@@ -165,6 +165,13 @@ const inString = (source: string, offset: number): boolean => {
 
 const hasToken = (classes: string, token: string): boolean => classes.split(/\s+/u).includes(token)
 
+/** Whether the text of an expression names `token` as a class of its own, not as part of one. */
+const namesClass = (text: string, token: string): boolean =>
+  new RegExp(`(?<![\\w-])${token}(?![\\w$-])`, 'u').test(text)
+
+/** Whether the text names some hook class, such as `fd-badge` or `fd-${kind}`. */
+const namesAnyClass = (text: string): boolean => /(?<![\w-])fd-[\w$]/u.test(text)
+
 /** The classes of a computed hook, written as the expression is: a template, a choice or a name. */
 const dynamicClass = (expression: string): string | null => {
   const text = expression.trim()
@@ -232,35 +239,45 @@ const openerOf = (code: string, offset: number): number => {
 }
 
 /**
- * Whether the `{`, `[` at `brace` begins a value or a type. `unknown` when the code around it
- * does not say: the codemod then leaves it, since a key added to a type changes what it accepts.
+ * Whether the `{`, `[` at `brace` begins a value or a type. `value` is said only where no type
+ * can be written: an argument of a call, a declaration's initializer, an assignment, `return`, a
+ * spread, or inside such a value. Anywhere else the codemod leaves the object alone, since a key
+ * added to a type changes what it accepts.
  */
 const contextOf = (code: string, brace: number): 'value' | 'type' | 'unknown' => {
   const before = code.slice(0, brace).trimEnd()
   const last = before.at(-1) ?? ''
   if (/\binterface\s+[\w$]+(?:\s*<[^{};=]*>)?(?:\s+extends\s+[^{};=]+)?$/u.test(before)) return 'type'
   if (/\btype\s+[\w$]+(?:\s*<[^{};]*>)?\s*=\s*[|&]?$/u.test(before)) return 'type'
-  if (/(?:\|\||&&|\?\?|\.\.\.|\breturn|\byield|\bdefault|=\s*\{)$/u.test(before)) return 'value'
-  if (/(?:[|&<]|\b(?:as|satisfies|extends|implements))$/u.test(before)) return 'type'
+  if (/(?:\.\.\.|\breturn|\bexport\s+default|\b(?:const|let|var)\s+[\w$]+\s*=|=\s*\{)$/u.test(before))
+    return 'value'
+  // A declaration with a written type: what follows its `=` is the value.
+  if (/\b(?:const|let|var)\s+[\w$]+\s*:[^;={}]*=$/u.test(before)) return 'value'
+  if (/(?:(?<!\|)\||(?<!&)&|<|\b(?:as|satisfies|extends|implements))$/u.test(before)) return 'type'
+  if (before.endsWith('?:') || /\b(?:const|let|var)\s+[\w$]+\s*:$/u.test(before)) return 'type'
   const open = openerOf(code, before.length - 1)
   const opener = code[open] ?? ''
-  if (last === '=' && !/[=!<>]=$/u.test(before)) return opener === '<' ? 'type' : 'value'
-  if (before.endsWith('?:')) return 'type'
-  if (last === '?' || last === '(') return 'value'
+  /** Whether the `(` at `at` calls something, as opposed to grouping or listing a type. */
+  const calls = (at: number): boolean => {
+    const callee = code.slice(0, at).trimEnd()
+    return /[\w$\])]$/u.test(callee) && !/\b(?:extends|keyof|typeof|infer|is|in|new|asserts)$/u.test(callee)
+  }
+  if (/[\w$\]]\s*=$/u.test(before)) return opener === '<' ? 'unknown' : 'value'
+  if (last === '(') return calls(before.length - 1) ? 'value' : 'unknown'
   if (last === '[') return contextOf(code, before.length - 1)
   if (last === ':') {
-    // The second arm of a choice is a value; otherwise a colon outside an object annotates.
+    // A `?` before the colon makes it a choice, of values or of types: neither is certain.
     const segment = before
       .slice(open + 1, -1)
       .split(/[,;]/u)
       .at(-1)!
-    if (/\?(?![.?:])/u.test(segment)) return 'value'
+    if (/\?(?![.?])/u.test(segment)) return 'unknown'
     if (opener === '{') return contextOf(code, open)
-    return opener === '[' ? 'unknown' : 'type'
+    return opener === '(' || opener === '<' ? 'type' : 'unknown'
   }
   if (last === ',') {
     if (opener === '<') return 'type'
-    if (opener === '(') return 'value'
+    if (opener === '(') return calls(open) ? 'value' : 'unknown'
     return opener === '[' ? contextOf(code, open) : 'unknown'
   }
   return 'unknown'
@@ -281,6 +298,15 @@ const entriesOf = (code: string, start: number, end: number): number[] => {
     else if (char === ',' && depth === 0) begin = true
   }
   return entries
+}
+
+/** The key an object entry defines, or `null` when it is computed from something else. */
+const keyOf = (entry: string): string | null => {
+  const match =
+    /^(?:(?:get|set|async)\s+)?\*?\s*(?:\[\s*(['"`])([^'"`$\\]*)\1\s*\]|(['"])([^'"\\]*)\3|([\w$]+))/u.exec(
+      entry,
+    )
+  return match ? (match[2] ?? match[4] ?? match[5]!) : null
 }
 
 /**
@@ -328,14 +354,17 @@ export const migrateMarkup = (source: string, options: MarkupOptions): Migration
     if (!computed && !isHook(literal)) continue
     if (hook.kind === 'none') continue
     if (/^[A-Z]|\./u.test(tag.name)) {
-      if (tag.attributes.some(({ name, value }) => /^class(?:Name)?$/u.test(name) && value.includes('fd-')))
+      if (tag.attributes.some(({ name, value }) => /^class(?:Name)?$/u.test(name) && namesAnyClass(value)))
         continue
       report(tag.start, `<${tag.name}> takes data-ui as a prop; give the element it renders the class`)
       continue
     }
-    const existing = tag.attributes.find(
-      (attribute) => attribute.name === 'class' || attribute.name === 'className',
-    )
+    // HTML reads `CLASS` as `class`, and a second one would be dropped.
+    const existing = tag.attributes.find((attribute) => /^class(?:name)?$/iu.test(attribute.name))
+    if (tag.attributes.some((attribute) => attribute.name === 'class:list')) {
+      report(tag.start, 'add the fd- class to class:list by hand')
+      continue
+    }
     // A spread overrides what stands before it, and in HTML a `class` a template writes first
     // wins: only a `class` on the safe side of both can carry the hook class.
     const spread = spreadsWithoutClass ? undefined : tag.holes.findLast((hole) => hole.kind === 'spread')
@@ -356,7 +385,7 @@ export const migrateMarkup = (source: string, options: MarkupOptions): Migration
     if (computed) {
       added = dynamic && hook.kind === 'braces' ? dynamicClass(hook.value) : null
       if (added === null) {
-        if (existing?.value.includes('fd-')) continue
+        if (existing && namesAnyClass(existing.value)) continue
         report(tag.start, 'data-ui is computed; add the matching fd- class by hand')
         continue
       }
@@ -367,9 +396,11 @@ export const migrateMarkup = (source: string, options: MarkupOptions): Migration
         : added
       edits.push({ at: hook.end, remove: 0, insert: ` ${name}=${quoted}` })
     } else if (computed || existing.kind !== 'quoted') {
-      const wanted = computed ? 'fd-' : hookClass(literal!)
-      if (!existing.value.includes(wanted))
-        report(tag.start, `add ${computed ? 'the fd- class' : wanted} to the computed ${existing.name}`)
+      if (!(computed ? namesAnyClass(existing.value) : namesClass(existing.value, hookClass(literal!))))
+        report(
+          tag.start,
+          `add ${computed ? 'the fd- class' : hookClass(literal!)} to the computed ${existing.name}`,
+        )
     } else if (!hasToken(existing.value, hookClass(literal!))) {
       edits.push({
         at: existing.end - 1,
@@ -406,16 +437,22 @@ export const migrateMarkup = (source: string, options: MarkupOptions): Migration
     }
     const entries = entriesOf(code, start, end)
     const spread = entries.findLast((entry) => code.startsWith('...', entry))
-    const key = entries.findLast((entry) =>
-      /^(?:(['"])class(?:Name)?\1\s*:|class(?:Name)?\s*(?=[:,}]))/u.test(source.slice(entry, end)),
-    )
+    // The name of every other entry; `null` for a computed key only the program knows.
+    const keys = entries
+      .filter((entry) => !code.startsWith('...', entry))
+      .map((entry) => ({ entry, name: keyOf(source.slice(entry, end)) }))
+    if (keys.some(({ name }) => name === null)) {
+      report(match.index, `a computed key may be class; give the object the class ${hookClass(hook)} by hand`)
+      continue
+    }
+    const key = keys.findLast(({ name }) => /^class(?:Name)?$/u.test(name!))?.entry
     if (spread !== undefined && !(key! > spread)) {
       report(match.index, 'a spread can override class; join the fd- class with its class after the spread')
       continue
     }
     if (key !== undefined) {
       const after = entries.find((entry) => entry > key) ?? end
-      if (!source.slice(key, after).includes(hookClass(hook)))
+      if (!namesClass(source.slice(key, after), hookClass(hook)))
         report(match.index, `add ${hookClass(hook)} to the object’s class`)
       continue
     }
@@ -426,6 +463,10 @@ export const migrateMarkup = (source: string, options: MarkupOptions): Migration
       insert: `, ${react ? 'className' : 'class'}: ${quote}${hookClass(hook)}${quote}`,
     })
   }
+
+  for (const match of source.matchAll(/\[\s*(['"`])data-ui\1\s*\]\s*:(?!\s*(?:string|unknown)\b)/gu))
+    if (code[match.index] === '[')
+      report(match.index, 'data-ui is a computed key; add the matching fd- class by hand')
 
   // Elements a script creates: `el.dataset.ui = 'tag'`, `el.setAttribute('data-ui', 'tag')`.
   const assignment =
@@ -441,6 +482,17 @@ export const migrateMarkup = (source: string, options: MarkupOptions): Migration
     if (code[statement] === ' ') continue
     if (!standsAlone(code, match.index, match.index + whole.length, match[8] === ';')) {
       report(match.index, `add braces around the statement and ${hookClass(hook)} with classList.add`)
+      continue
+    }
+    const rest = code.slice(match.index + whole.length)
+    const escaped = target!.replace(/[$?.]/gu, '\\$&')
+    if (
+      new RegExp(
+        `(?<![\\w$.])${escaped}\\.(?:className\\s*\\+?=(?!=)|setAttribute\\(\\s*['"]_{5}['"])`,
+        'u',
+      ).test(rest)
+    ) {
+      report(match.index, `a later class assignment would remove ${hookClass(hook)}; write it there`)
       continue
     }
     const added = `${target}.classList.add('${hookClass(hook)}')${match[8]}`
