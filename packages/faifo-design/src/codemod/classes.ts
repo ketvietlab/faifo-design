@@ -170,9 +170,12 @@ const inString = (source: string, offset: number): boolean => {
 
 const hasToken = (classes: string, token: string): boolean => classes.split(/\s+/u).includes(token)
 
-/** Whether the text of an expression names `token` as a class of its own, not as part of one. */
+/**
+ * Whether the text of a value or an expression names `token` as a whole class: only a space or a
+ * quote ends one, so `group/fd-badge` and `fd-badge/large` are other classes.
+ */
 const namesClass = (text: string, token: string): boolean =>
-  new RegExp(`(?<![\\w-])${token}(?![\\w$-])`, 'u').test(text)
+  new RegExp(`(?<![^\\s'"\`])${token.replace(/[$()*+.?[\\\]^{|}]/gu, '\\$&')}(?![^\\s'"\`])`, 'u').test(text)
 
 /**
  * Whether `classes`, as written by hand, certainly holds the class of the hook `expression`
@@ -185,11 +188,11 @@ const coversHook = (classes: string, expression: string): boolean => {
   if (choice) return [choice[2]!, choice[4]!].every((hook) => namesClass(classes, hookClass(hook)))
   // A template, in backticks or written into an HTML string, gets the same template after `fd-`.
   const template = /^`([^`]*)`$/u.exec(text)?.[1] ?? (text.includes('${') ? text : undefined)
-  if (template !== undefined) return classes.includes(hookClass(template))
+  if (template !== undefined) return namesClass(classes, hookClass(template))
   // A class a condition can leave out is not certain; what a template holds in `${}` is not the class.
-  const fixed = classes.replace(/\$\{[^}]*\}/gu, ' ')
+  const fixed = classes.replace(/\$\{[^}]*\}/gu, '$')
   if (name !== undefined && namesClass(fixed, hookClass(name))) return !/\?(?!\.)|&&|\|\|/u.test(classes)
-  return /^[A-Za-z_$][\w$.]*$/u.test(text) && classes.includes(hookClass(`\${${text}}`))
+  return /^[A-Za-z_$][\w$.]*$/u.test(text) && namesClass(classes, hookClass(`\${${text}}`))
 }
 
 const applyEdits = (source: string, edits: Edit[]): string => {

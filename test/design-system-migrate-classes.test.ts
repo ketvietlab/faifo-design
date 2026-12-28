@@ -270,6 +270,20 @@ test('a longer class that starts like the hook class is not the hook class', () 
   assert.deepEqual(markup('<div data-ui="badge" class={cx(\'fd-badge\', tone)} />').manual, [])
 })
 
+test('a class that only contains the hook class does not count', () => {
+  for (const other of ['group/fd-badge', 'fd-badge/large', 'md:fd-badge', 'fd-badge.x', 'fd-badge${size}']) {
+    byHand(`<Box data-ui="badge" class="${other}" />`)
+    byHand(`el.dataset.ui = 'badge'\nel.classList.add('${other}')`)
+  }
+  byHand('<div data-ui={`${kind}-head`} class={`group/fd-${kind}-head`} />')
+  byHand('<nav data-ui={props.ui} class={`fd-${props.ui}/large`} />')
+  for (const other of ['group/fd-badge', 'fd-badge/large'])
+    assert.equal(
+      markup(`<div data-ui="badge" class="${other}"></div>`).source,
+      `<div data-ui="badge" class="${other} fd-badge"></div>`,
+    )
+})
+
 test('a class the codemod would lose or double is left to a person', () => {
   byHand('<div class:list={names} data-ui="badge" />')
   assert.equal(
