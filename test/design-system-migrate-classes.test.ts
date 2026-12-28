@@ -96,6 +96,25 @@ test('what cannot be rewritten is named with its line, not guessed', () => {
   )
 })
 
+test('comments are not reported as work', () => {
+  const source = [
+    '// data-ui="badge" is the hook',
+    '/** Keeps data-ui="field". */',
+    ' * `data-ui="badge"`',
+  ].join('\n')
+  assert.deepEqual(markup(source).manual, [])
+  const css = '/* The [data-ui] attributes are\n   stable. */\n[data-ui] {}'
+  assert.deepEqual(
+    migrateCss(css, isHook).manual.map((change) => change.line),
+    [3],
+  )
+})
+
+test('CSS: an element without any data-ui is selected the same way as before', () => {
+  const css = '[data-control="action"]:not([data-ui]) {}'
+  assert.deepEqual(migrateCss(css, isHook), { source: css, changes: 0, manual: [] })
+})
+
 test('dynamic: a computed hook follows its own expression', () => {
   const dynamic = (source: string) => markup(source, { dynamic: true }).source
   assert.equal(

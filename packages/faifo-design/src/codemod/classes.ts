@@ -294,6 +294,7 @@ export const migrateMarkup = (source: string, options: MarkupOptions): Migration
   for (const match of source.matchAll(/(?<![\w[-])data-ui=(?=["'\\{$])/gu)) {
     if (
       !read.has(match.index) &&
+      !/^(?:\/\/|\/\*|\*)/u.test(lineText(source, match.index).trim()) &&
       !/\[[^\]\n]*$/u.test(source.slice(Math.max(0, match.index - 40), match.index))
     )
       report(match.index, 'data-ui outside a tag the codemod can read; add the fd- class by hand')
@@ -317,8 +318,10 @@ export const migrateCss = (source: string, isHook: (hook: string) => boolean): M
   )
   const manual: ManualChange[] = []
   // Other operators, a case flag or the bare attribute select by pattern; a class cannot.
-  for (const match of result.matchAll(
-    /\[\s*data-ui\s*(?:\]|[~|^$*]=|=\s*(?:"[^"]*"|'[^']*'|[\w-]+)\s+[is]\s*\])/giu,
+  // A comment selects nothing, and `:not([data-ui])` still means "no data-ui": neither is work.
+  const code = result.replace(/\/\*[\s\S]*?\*\//gu, (comment) => comment.replace(/[^\n]/gu, ' '))
+  for (const match of code.matchAll(
+    /(?<!:not\(\s*(?=\[\s*data-ui\s*\]\s*\)))\[\s*data-ui\s*(?:\]|[~|^$*]=|=\s*(?:"[^"]*"|'[^']*'|[\w-]+)\s+[is]\s*\])/giu,
   ))
     manual.push({
       line: lineAt(result, match.index),

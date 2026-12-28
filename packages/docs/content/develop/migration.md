@@ -77,7 +77,8 @@ npx faifo-design-migrate-classes --check src styles
 
 It reads `.js`, `.ts`, `.jsx`, `.tsx`, `.html`, `.vue`, `.svelte`, `.astro`, `.css`, `.scss` and `.less`
 files, and skips `node_modules`, `dist` and `build`. Markup in other template languages, or built from
-pieces of strings, is yours to find: search for `data-ui` and `dataset.ui`. In the browser, this lists
+pieces of strings, is yours to find. So is code that reads rendered HTML as text, such as a regular
+expression or a snapshot that expects `<div data-ui="inline">`: the tag now begins with its class. To find them, search for `data-ui` and `dataset.ui`. In the browser, this lists
 the elements that have a hook and no class, your own hooks included:
 
 ```js
