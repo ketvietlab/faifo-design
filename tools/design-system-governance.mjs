@@ -3,6 +3,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ident, parse, walk as walkCss } from 'css-tree'
 import { generate } from '../packages/faifo-design/src/api/index.ts'
+import { misplacedStylesheets } from './design-css-hooks.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const designRoot = join(root, 'packages/faifo-design/src')
@@ -149,33 +150,9 @@ for (const path of walk(designRoot)) {
 }
 assert(!utilityUses.length, `Faifo Design source uses CSS API classes:\n${utilityUses.join('\n')}`)
 
-const componentCss = walk(designRoot).filter(
-  (path) =>
-    path.endsWith('.css') &&
-    [
-      '/primitives/',
-      '/interactions/',
-      '/forms/',
-      '/data-display/',
-      '/data-operations/',
-      '/record/',
-      '/layouts/',
-      '/patterns/',
-    ].some((segment) => path.includes(segment)) &&
-    !['primitives.css', 'layouts.css', 'shell.css', 'flat.css', 'grouped.css', 'patterns.css'].some(
-      (legacy) => path.endsWith(`/${legacy}`),
-    ),
-)
-for (const path of componentCss) {
-  const hooks = [...read(path).matchAll(/data-ui(?:[~|^$*]?=)["']([^"']+)["']/gu)].map((match) => match[1])
-  if (hooks.length)
-    assert(
-      /\/(?:primitives|interactions|forms|data-display|data-operations|record|layouts|patterns)\/[^/]+\/[^/]+\.css$/u.test(
-        path,
-      ),
-      `Selectors must live below an owning component directory: ${relative(root, path)}`,
-    )
-}
+const stylesheets = walk(designRoot).filter((path) => path.endsWith('.css'))
+for (const path of misplacedStylesheets(stylesheets, read))
+  assert(false, `Selectors must live below an owning component directory: ${relative(root, path)}`)
 
 const sourceFiles = walk(root).filter(
   (path) => /\.(?:[cm]?[jt]sx?)$/u.test(path) && !path.startsWith(join(root, 'packages/faifo-design')),
@@ -213,5 +190,5 @@ assert(
 )
 
 process.stdout.write(
-  `Design-system governance is current: ${registeredNames.length} components, ${hookOwners.size} hooks, ${componentCss.length} CSS files.\n`,
+  `Design-system governance is current: ${registeredNames.length} components, ${hookOwners.size} hooks, ${stylesheets.length} CSS files.\n`,
 )

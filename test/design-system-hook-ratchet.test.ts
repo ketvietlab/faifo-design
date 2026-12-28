@@ -306,7 +306,7 @@ test('hook ratchet: a new pair and a stale entry both fail, naming file, selecto
   ])
   assert.deepEqual(report.stale, [{ file: 'b.css', hook: 'tag' }])
   const message = formatHookRatchet(report, 'baseline.json')
-  assert.match(message, /a\.css:2 {2}\[data-ui="badge"\] {2}\.x \[data-ui="badge"\]/)
+  assert.match(message, /a\.css:2 {2}badge {2}\.x \[data-ui="badge"\]/)
   assert.match(message, /Change the component in packages\/faifo-design/)
   assert.match(message, /baseline\.json lists restyles that are gone/)
   assert.match(message, /b\.css {2}tag/)
@@ -328,4 +328,30 @@ test('hook baseline: an entry the target branch does not list fails, naming it',
   assert.match(message, /a\.css {2}badge/)
   assert.match(message, /packages\/faifo-design/)
   assert.equal(formatHookBaselineGrowth([], 'baseline.json', 'origin/develop'), '')
+})
+
+test('hook restyles: the class of a hook counts like its attribute', () => {
+  assert.deepEqual(hooks('.panel .fd-surface {\n  color: red;\n}'), ['surface:1'])
+  assert.deepEqual(hooks('.x :is(.fd-badge, .fd-tag) { opacity: 0.5 }'), ['badge:1', 'tag:1'])
+  assert.deepEqual(hooks('button.fd-action.mine:hover { color: red }'), ['action:1'])
+  assert.deepEqual(hooks('.fd-\\62 adge { color: red }'), ['badge:1'])
+  assert.deepEqual(hooks('[class~="fd-badge"] { color: red }'), ['badge:1'])
+  assert.deepEqual(hooks('[class*="fd-ta"] { color: red }', ['tag', 'table', 'badge']), ['table:1', 'tag:1'])
+  assert.deepEqual(hooks('.fd-section-head[data-ui="section-head"] { color: red }'), ['section-head:1'])
+  // The subject decides, as for the attribute.
+  assert.deepEqual(hooks('.fd-badge .mine { color: red }'), [])
+  assert.deepEqual(hooks('.row:has(.fd-badge) { color: red }'), [])
+  assert.deepEqual(hooks(':is(.fd-badge .mine) { color: red }'), [])
+  assert.deepEqual(hooks('.fd-badge:not(.disabled) { color: red }'), ['badge:1'])
+  assert.deepEqual(hooks('.x:not(.fd-badge) { color: red }'), [])
+  assert.deepEqual(hooks('[data-ui]:not(.fd-badge) { color: red }', ['badge', 'tag']), ['tag:1'])
+  // Another class that only looks alike, and a dot inside a string, are not hooks.
+  assert.deepEqual(hooks('.badge, .x-fd-badge, .my[title=".fd-badge"] { color: red }'), [])
+  assert.deepEqual(hooks('[class~="badge"], [class] { color: red }'), [])
+})
+
+test('the ratchet fails on a restyle written with a class', () => {
+  const report = hookRestyleRatchet([{ file: 'a.css', source: '.x .fd-badge { color: red }' }], HOOKS, {})
+  assert.deepEqual(report.added, [{ file: 'a.css', hook: 'badge', line: 1, selector: '.x .fd-badge' }])
+  assert.match(formatHookRatchet(report, 'baseline.json'), /a\.css:1 {2}badge {2}\.x \.fd-badge/)
 })

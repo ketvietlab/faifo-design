@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import * as csstree from 'css-tree'
+import { HOOK_CLASS_PREFIX } from '../packages/faifo-design/src/contract/hook-class.ts'
 
 // A `:has()` that is not in the subject of its selector (`A:has(B) C`) makes the browser restyle
 // A's whole subtree whenever anything its argument could match changes under A: Chromium keeps one
@@ -35,11 +36,13 @@ const stylesheets = (directory: string): string[] =>
 const NESTING = new Set(['is', 'where', 'not', 'matches'])
 
 const hooksOf = (nodes: csstree.CssNode[]) =>
-  nodes.flatMap((node) =>
-    node.type === 'AttributeSelector' && node.name.name === 'data-ui' && node.value
+  nodes.flatMap((node) => {
+    if (node.type === 'ClassSelector' && node.name.startsWith(HOOK_CLASS_PREFIX))
+      return [node.name.slice(HOOK_CLASS_PREFIX.length)]
+    return node.type === 'AttributeSelector' && node.name.name === 'data-ui' && node.value
       ? [node.value.type === 'String' ? node.value.value : node.value.name]
-      : [],
-  )
+      : []
+  })
 
 /** Lists the `:has()` anchors of one complex selector that are not in its subject compound. */
 const anchorsOf = (
@@ -134,4 +137,16 @@ test('the anchor check finds the shapes it guards against', () => {
   assert.equal(found('[data-ui="a"] > :has(> [data-ui="b"]) ~ [data-ui="c"] {}')[0]?.next, '~')
   assert.deepEqual(found('[data-ui="a"] > [data-ui="c"]:has(~ [data-ui="b"]) {}'), [])
   assert.deepEqual(found('[data-ui="a"] [data-ui="c"]:not(:has([data-ui="b"]))::after {}'), [])
+})
+
+test('the anchor check reads hooks written as classes', () => {
+  const found = (css: string) => nonSubjectAnchors('fixture.css', css)
+  assert.deepEqual(found('.fd-record-page:is(:has(.fd-faifo-grid-island)) .fd-x {}')[0]?.hooks, [
+    'record-page',
+  ])
+  assert.deepEqual(found('.fd-dock:not(:has(> .fd-dock-foot)) > * {}')[0]?.hooks, ['dock'])
+  // A small element written as a class is as small as one written as an attribute.
+  assert.deepEqual(found('.fd-row:has(.fd-badge) .fd-cell {}')[0]?.hooks, ['row'])
+  // A class of the application is no hook: only the sibling position can excuse its :has().
+  assert.deepEqual(found('.panel:has(.fd-badge) .fd-cell {}')[0]?.hooks, [])
 })

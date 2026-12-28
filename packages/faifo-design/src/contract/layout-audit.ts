@@ -7,8 +7,8 @@
  * answers drift. So an enforced stylesheet may not:
  *
  * - `owned-hook` (L8): set frame, spacing or heading type on an element the design
- *   system renders, that is, a selector whose subject carries `data-ui` or
- *   `data-pattern`;
+ *   system renders, that is, a selector whose subject carries an `fd-` class,
+ *   `data-ui` or `data-pattern`;
  * - `hand-made-frame` (L2): draw its own card, a rule with a visible border on all
  *   sides together with a radius or a fill;
  * - `revert-layer` (L8): undo the design system's layer to style it again.
@@ -19,6 +19,8 @@
  * The parser is deliberately small: comments, strings, at-rule blocks and CSS
  * nesting are handled; anything it cannot read is skipped, never reported.
  */
+
+import { HOOK_CLASS_PREFIX, hookClass } from './hook-class.ts'
 
 export type LayoutRule = 'owned-hook' | 'hand-made-frame' | 'revert-layer'
 
@@ -288,8 +290,29 @@ const subjectOf = (selector: string): string => {
   return ''
 }
 
-const ownsHook = (selector: string): boolean =>
-  /\[\s*(?:\*?\|)?data-(?:ui|pattern)\b/iu.test(unescapeCss(stripRelational(subjectOf(selector))))
+/** The length of the class name that starts just past the `.` at `dot`, read on the shape. */
+const classNameAt = (text: string, shape: string, dot: number): { name: string; end: number } => {
+  const end = dot + 1 + (/^(?:[\w-]|\P{ASCII})*/u.exec(shape.slice(dot + 1))?.[0].length ?? 0)
+  return { name: unescapeCss(text.slice(dot + 1, end)), end }
+}
+
+/** Whether a selector part names a class of the design system. A dot in a string is not one. */
+const namesHookClass = (text: string): boolean => {
+  const shape = shapeOf(text)
+  return [...shape.matchAll(/\./gu)].some((dot) =>
+    classNameAt(text, shape, dot.index).name.startsWith(HOOK_CLASS_PREFIX),
+  )
+}
+
+const ownsHook = (selector: string): boolean => {
+  const subject = stripRelational(subjectOf(selector))
+  const decoded = unescapeCss(subject)
+  return (
+    /\[\s*(?:\*?\|)?data-(?:ui|pattern)\b/iu.test(decoded) ||
+    /\[\s*(?:\*?\|)?class\s*[~|^$*]?=\s*["']?[^\]]*fd-/iu.test(decoded) ||
+    namesHookClass(subject)
+  )
+}
 
 const lineAt = (source: string, offset: number): number => source.slice(0, offset).split('\n').length
 
@@ -495,20 +518,25 @@ const ATTRIBUTE =
   /^\[\s*(?:(\*|(?:[\w-]|\\[0-9a-f]{1,6}[ \t\n\f]?|\\[^\n0-9a-f])*)\|)?((?:[\w-]|\\[0-9a-f]{1,6}[ \t\n\f]?|\\[^\n0-9a-f])+)\s*(?:([~|^$*]?=)\s*(?:"((?:\\[\s\S]|[^"\\])*)"|'((?:\\[\s\S]|[^'\\])*)'|((?:\\[0-9a-f]{1,6}[ \t\n\f]?|\\[^\n0-9a-f]|[^\s\]\\"'])+))\s*([is])?\s*)?\]$/iu
 
 /**
- * A `data-ui` attribute selector, decoded: the operator, the value and whether it
+ * A `data-ui` or `class` attribute selector that names a hook, decoded: the operator, the value and whether it
  * compares case-insensitively. `[data-ui]` alone has neither operator nor value.
  * Attribute names compare case-insensitively in HTML.
  */
 const hookAttribute = (
   attribute: string,
-): { operator: string | undefined; value: string; flag: string | undefined } | null => {
+): { name: string; operator: string | undefined; value: string; flag: string | undefined } | null => {
   const match = ATTRIBUTE.exec(attribute)
-  if (!match || unescapeCss(match[2]).toLowerCase() !== 'data-ui') return null
+  if (!match) return null
+  const name = unescapeCss(match[2]).toLowerCase()
+  if (name !== 'data-ui' && name !== 'class') return null
   // `[data-ui]`, `[|data-ui]` (no namespace) and `[*|data-ui]` (any) select the HTML
   // attribute; a named namespace never does, since HTML attributes have none.
   if (match[1] !== undefined && match[1] !== '' && match[1] !== '*') return null
   const [, , , operator, double, single, bare, flag] = match
-  return { operator, value: unescapeCss(double ?? single ?? bare ?? ''), flag }
+  const value = unescapeCss(double ?? single ?? bare ?? '')
+  // `[class]` and `[class~="mine"]` are conditions on the application's own classes.
+  if (name === 'class' && !(operator && value.toLowerCase().includes(HOOK_CLASS_PREFIX))) return null
+  return { name, operator, value, flag }
 }
 
 /** Whether `[data-ui OPERATOR value]` matches an element whose hook is `hook`. */
@@ -535,13 +563,20 @@ const matchesHook = (operator: string, value: string, hook: string): boolean => 
 const hooksOfAttribute = (attribute: string, known: readonly string[]): string[] => {
   const parsed = hookAttribute(attribute)
   if (!parsed) return []
-  const { operator, flag } = parsed
+  const { name, operator, flag } = parsed
   // `[data-ui]` selects every element the design system renders.
   if (!operator) return [...known]
   const insensitive = flag?.toLowerCase() === 'i'
   const value = insensitive ? parsed.value.toLowerCase() : parsed.value
-  return known.filter((hook) => matchesHook(operator, value, insensitive ? hook.toLowerCase() : hook))
+  return known.filter((hook) => {
+    const actual = name === 'class' ? hookClass(hook) : hook
+    return matchesHook(operator, value, insensitive ? actual.toLowerCase() : actual)
+  })
 }
+
+/** The hooks of `known` a class selector selects, or `null` for a class of the application. */
+const hooksOfClass = (name: string, known: readonly string[]): string[] | null =>
+  name.startsWith(HOOK_CLASS_PREFIX) ? known.filter((hook) => hookClass(hook) === name) : null
 
 /**
  * The hooks one selector list can select, or `null` when no alternative names a
@@ -566,7 +601,7 @@ const listHooks = (list: string, known: readonly string[]): { hooks: Set<string>
 
 /**
  * The hooks of `known` that `:not(list)` rules out for certain: those every element
- * carrying the hook matches. Only an alternative made of `data-ui` conditions alone
+ * carrying the hook matches. Only an alternative made of hook conditions alone
  * is that sure; `.disabled`, a combinator or any other condition may leave the
  * hook selected, so `[data-ui="badge"]:not(.disabled)` still restyles `badge`.
  */
@@ -575,14 +610,23 @@ const certainHooks = (list: string, known: readonly string[]): Set<string> => {
   for (const { part } of splitTopLevel(list, ',')) {
     let rest = part.trim()
     let hooks = null as Set<string> | null
-    for (let start = shapeOf(rest).indexOf('['); start >= 0; start = shapeOf(rest).indexOf('[')) {
-      const end = attributeEnd(rest, start)
-      const attribute = end < 0 ? '' : rest.slice(start, end)
-      if (!hookAttribute(attribute)) {
+    for (let start = shapeOf(rest).search(/[[.]/u); start >= 0; start = shapeOf(rest).search(/[[.]/u)) {
+      let end: number
+      let selected: string[] | null
+      if (rest[start] === '.') {
+        const found = classNameAt(rest, shapeOf(rest), start)
+        end = found.end
+        selected = hooksOfClass(found.name, known)
+      } else {
+        end = attributeEnd(rest, start)
+        const attribute = end < 0 ? '' : rest.slice(start, end)
+        selected = hookAttribute(attribute) ? hooksOfAttribute(attribute, known) : null
+      }
+      if (selected === null) {
         hooks = null
         break
       }
-      const next = new Set(hooksOfAttribute(attribute, known))
+      const next = new Set(selected)
       const previous = hooks
       hooks = previous === null ? next : new Set([...previous].filter((hook) => next.has(hook)))
       // Keep a placeholder so `[data-ui] [data-ui]` still reads as two compounds.
@@ -594,8 +638,8 @@ const certainHooks = (list: string, known: readonly string[]): Set<string> => {
 }
 
 /**
- * The hooks of `known` one compound selects, or `null` when it has no `data-ui`
- * condition. The conditions of a compound all hold at once, so they intersect:
+ * The hooks of `known` one compound selects, or `null` when it has no hook
+ * condition (an `fd-` class or `data-ui`). The conditions of a compound all hold at once, so they intersect:
  * `[data-ui][data-ui="app-widget"]` selects only `app-widget`. Attribute selectors
  * are conditions; so are `:is()`/`:where()` and `:nth-child(... of S)`, through the
  * subject of each argument, so `:is([data-ui="x"] .mine)` selects `.mine`. `:not()`
@@ -620,6 +664,11 @@ const compoundHooks = (compound: string, known: readonly string[]): Set<string> 
       if (end < 0) break
       const attribute = compound.slice(index, end)
       if (hookAttribute(attribute)) narrow(hooksOfAttribute(attribute, known))
+      index = end - 1
+    } else if (char === '.') {
+      const { name, end } = classNameAt(compound, shape, index)
+      const hooks = hooksOfClass(name, known)
+      if (hooks) narrow(hooks)
       index = end - 1
     } else if (char === '(') {
       const end = closingParen(shape, index + 1)
@@ -648,7 +697,7 @@ const subjectHooks = (selector: string, known: readonly string[]): Set<string> =
 /**
  * Every rule in `source` whose subject is one of `hooks` and that declares anything
  * on it, one entry per (rule, hook). The subject follows the same reading as the
- * `owned-hook` rule, so `[data-ui="x"] .mine` and `.row:has([data-ui="x"])` style the
+ * `owned-hook` rule, so `.fd-x .mine` and `.row:has(.fd-x)` style the
  * application's own element and are not reported. Custom properties are not
  * counted: setting a token the component reads is how a host themes it.
  */
