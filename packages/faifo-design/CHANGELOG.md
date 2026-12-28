@@ -8,6 +8,15 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## Unreleased
+
+### FaifoGrid choices stay beside the cell being edited
+
+The popup of a `select` or `combobox` cell is placed as soon as it opens, including while a column's
+`search` is running and after it fails; before, it showed away from the cell until results arrived.
+It now also follows the cell when the page or a box around the grid scrolls, and is shortened when
+neither side of the cell has room for it instead of covering the cell.
+
 ## 0.8.3
 
 ### Use KetJS View 1.2.0-rc.3
