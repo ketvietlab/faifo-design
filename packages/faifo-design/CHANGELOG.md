@@ -10,13 +10,6 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
-### FaifoGrid choices stay beside the cell being edited
-
-The popup of a `select` or `combobox` cell is placed as soon as it opens, including while a column's
-`search` is running and after it fails; before, it showed away from the cell until results arrived.
-It now also follows the cell when the page or a box around the grid scrolls, and is shortened when
-neither side of the cell has room for it instead of covering the cell.
-
 ### Components are styled by `fd-` classes (breaking)
 
 The stylesheets select a component by a class, `.fd-action`, where they selected `[data-ui="action"]`.
@@ -36,6 +29,15 @@ element that has the attribute, so a large page recalculates its styles faster.
 - `designSystemHookRestyles`, the hook ratchet and `faifo-design-layout-audit` count a rule written with
   `.fd-<hook>` as one written with `[data-ui="<hook>"]`. A hook ratchet report now shows the selector as
   written. `hookClass` and `HOOK_CLASS_PREFIX` are new exports of `faifo-design/contract`.
+
+## 0.8.4
+
+### FaifoGrid choices stay beside the cell being edited
+
+The popup of a `select` or `combobox` cell is placed as soon as it opens, including while a column's
+`search` is running and after it fails; before, it showed away from the cell until results arrived.
+It now also follows the cell when the page or a box around the grid scrolls, and is shortened when
+neither side of the cell has room for it instead of covering the cell.
 
 ## 0.8.3
 
