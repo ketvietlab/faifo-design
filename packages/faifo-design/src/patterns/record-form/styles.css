@@ -1,5 +1,5 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="record-form"] {
+  :where([data-faifo-design]) .fd-record-form {
     display: grid;
     min-width: 0;
     container-type: inline-size;
@@ -10,13 +10,13 @@
   /* Action-only forms must contribute their button's intrinsic width in footers and in a
      row of inline forms. Inline-size containment would collapse them to zero and overlap
      adjacent actions; a form without fields has nothing to measure. */
-  :where([data-faifo-design]) [data-ui="record-form"][data-layout="actions"] {
+  :where([data-faifo-design]) .fd-record-form[data-layout="actions"] {
     container-type: normal;
     display: block;
     flex: 0 0 auto;
   }
 
-  :where([data-faifo-design]) [data-ui="record-form"][data-layout="inline"][data-has-fields="false"] {
+  :where([data-faifo-design]) .fd-record-form[data-layout="inline"][data-has-fields="false"] {
     container-type: normal;
   }
 
@@ -26,24 +26,21 @@
      The grid tests itself and its siblings, not the form its whole subtree, so a change inside the
      form restyles the form alone. */
   :where([data-faifo-design])
-  [data-ui="record-form"][data-apply="input"]:not(:has([data-ui="field"]:not([data-label-hidden="true"]))),
+  .fd-record-form[data-apply="input"]:not(:has(.fd-field:not([data-label-hidden="true"]))),
   :where([data-faifo-design])
-    [data-ui="record-form"][data-apply="input"]
-    > [data-ui="form-grid"]:not(
-      :has([data-ui="field"]:not([data-label-hidden="true"])),
-      :has(
-        ~ [data-ui="field"]:not([data-label-hidden="true"]),
-        ~ * [data-ui="field"]:not([data-label-hidden="true"])
-      ),
-      [data-ui="field"]:not([data-label-hidden="true"]) ~ *,
-      :has([data-ui="field"]:not([data-label-hidden="true"])) ~ *
+    .fd-record-form[data-apply="input"]
+    > .fd-form-grid:not(
+      :has(.fd-field:not([data-label-hidden="true"])),
+      :has(~ .fd-field:not([data-label-hidden="true"]), ~ * .fd-field:not([data-label-hidden="true"])),
+      .fd-field:not([data-label-hidden="true"]) ~ *,
+      :has(.fd-field:not([data-label-hidden="true"])) ~ *
     ) {
     container-type: normal;
     flex: 0 0 auto;
     grid-template-columns: max-content;
   }
 
-  :where([data-faifo-design]) [data-ui="form-errors"] {
+  :where([data-faifo-design]) .fd-form-errors {
     display: grid;
     gap: var(--faifo-space-1);
     margin: 0;
@@ -56,20 +53,15 @@
     line-height: var(--faifo-line-sm);
   }
 
-  :where([data-faifo-design]) [data-ui="form-grid"] {
+  :where([data-faifo-design]) .fd-form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--faifo-gap-form-row) var(--faifo-gap-form-column);
   }
 
   :where([data-faifo-design])
-    [data-ui="form-grid"]
-    > :is(
-      [data-ui="field"],
-      [data-ui="date-inputs"],
-      [data-ui="date-range"],
-      [data-ui="date-time-picker"]
-    )[data-span="full"] {
+    .fd-form-grid
+    > :is(.fd-field, .fd-date-inputs, .fd-date-range, .fd-date-time-picker)[data-span="full"] {
     grid-column: 1 / -1;
   }
 
@@ -77,7 +69,7 @@
      this form owns the 24px column gaps and 16px row gaps. */
   @media (min-width: 48rem) {
     @container record-form (min-width: 56rem) {
-      :where([data-faifo-design]) [data-ui="form-grid"][data-columns="3"] {
+      :where([data-faifo-design]) .fd-form-grid[data-columns="3"] {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
@@ -85,14 +77,14 @@
 
   /* A group of a larger form measures its own width, so three peer fields fit a default-size dialog
      (56rem, its body a little narrower) without a record form around them. */
-  :where([data-faifo-design]) [data-ui="form-fields"] {
+  :where([data-faifo-design]) .fd-form-fields {
     min-width: 0;
     container: form-fields / inline-size;
   }
 
   @media (min-width: 48rem) {
     @container form-fields (min-width: 52rem) {
-      :where([data-faifo-design]) [data-ui="form-fields"] > [data-ui="form-grid"][data-columns="3"] {
+      :where([data-faifo-design]) .fd-form-fields > .fd-form-grid[data-columns="3"] {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
@@ -102,19 +94,19 @@
      three, then two, and a group under 28rem (and a phone) stacks them. */
   @media (min-width: 48rem) {
     @container form-fields (min-width: 52rem) {
-      :where([data-faifo-design]) [data-ui="form-fields"] > [data-ui="form-grid"][data-columns="4"] {
+      :where([data-faifo-design]) .fd-form-fields > .fd-form-grid[data-columns="4"] {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
     @container form-fields (min-width: 64rem) {
-      :where([data-faifo-design]) [data-ui="form-fields"] > [data-ui="form-grid"][data-columns="4"] {
+      :where([data-faifo-design]) .fd-form-fields > .fd-form-grid[data-columns="4"] {
         grid-template-columns: repeat(4, minmax(0, 1fr));
       }
     }
   }
 
-  :where([data-faifo-design]) [data-ui="form-actions"] {
+  :where([data-faifo-design]) .fd-form-actions {
     display: flex;
     justify-content: flex-end;
     padding-top: var(--faifo-space-4);
@@ -122,18 +114,13 @@
   }
 
   @media (max-width: 47.9375rem) {
-    :where([data-faifo-design]) [data-ui="form-grid"] {
+    :where([data-faifo-design]) .fd-form-grid {
       grid-template-columns: minmax(0, 1fr);
     }
 
     :where([data-faifo-design])
-      [data-ui="form-grid"]
-      > :is(
-        [data-ui="field"],
-        [data-ui="date-inputs"],
-        [data-ui="date-range"],
-        [data-ui="date-time-picker"]
-      ) {
+      .fd-form-grid
+      > :is(.fd-field, .fd-date-inputs, .fd-date-range, .fd-date-time-picker) {
       grid-column: 1;
     }
   }

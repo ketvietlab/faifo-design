@@ -56,30 +56,57 @@ export type DataMatrixProps = {
  * semantics, sticky row identity, horizontal containment and responsive chrome.
  */
 export const DataMatrix = (props: DataMatrixProps): TemplateResult => (
-  <section data-ui="data-matrix" aria-label={props.label} data-width={props.width ?? 'default'}>
+  <section
+    data-ui="data-matrix"
+    class="fd-data-matrix"
+    aria-label={props.label}
+    data-width={props.width ?? 'default'}
+  >
     {(props.title || props.description || props.summary !== undefined) && (
-      <header data-ui="data-matrix-head">
-        <div data-ui="data-matrix-heading">
-          {!!props.eyebrow && <span data-ui="data-matrix-eyebrow">{props.eyebrow}</span>}
-          {!!props.title && <h2 data-ui="data-matrix-title">{props.title}</h2>}
-          {!!props.description && <p data-ui="data-matrix-description">{props.description}</p>}
+      <header data-ui="data-matrix-head" class="fd-data-matrix-head">
+        <div data-ui="data-matrix-heading" class="fd-data-matrix-heading">
+          {!!props.eyebrow && (
+            <span data-ui="data-matrix-eyebrow" class="fd-data-matrix-eyebrow">
+              {props.eyebrow}
+            </span>
+          )}
+          {!!props.title && (
+            <h2 data-ui="data-matrix-title" class="fd-data-matrix-title">
+              {props.title}
+            </h2>
+          )}
+          {!!props.description && (
+            <p data-ui="data-matrix-description" class="fd-data-matrix-description">
+              {props.description}
+            </p>
+          )}
         </div>
-        {props.summary !== undefined && <div data-ui="data-matrix-summary">{props.summary}</div>}
+        {props.summary !== undefined && (
+          <div data-ui="data-matrix-summary" class="fd-data-matrix-summary">
+            {props.summary}
+          </div>
+        )}
       </header>
     )}
-    {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a horizontally scrolling region must be reachable by keyboard (WCAG 2.1.1). */}
-    <div data-ui="data-matrix-scroll" role="region" tabIndex="0" aria-label={props.label}>
-      <table data-ui="data-matrix-table">
+    <div
+      data-ui="data-matrix-scroll"
+      class="fd-data-matrix-scroll"
+      role="region"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: a horizontally scrolling region must be reachable by keyboard (WCAG 2.1.1).
+      tabIndex="0"
+      aria-label={props.label}
+    >
+      <table data-ui="data-matrix-table" class="fd-data-matrix-table">
         <thead>
           <tr>
-            <th scope="col" data-ui="data-matrix-row-head">
+            <th scope="col" data-ui="data-matrix-row-head" class="fd-data-matrix-row-head">
               {props.rowLabel}
             </th>
             {each(
               props.columns,
               (column) => column.id,
               (column) => (
-                <th scope="col" data-ui="data-matrix-column">
+                <th scope="col" data-ui="data-matrix-column" class="fd-data-matrix-column">
                   <strong>{column.label}</strong>
                   {!!column.description && <small>{column.description}</small>}
                 </th>
@@ -93,24 +120,38 @@ export const DataMatrix = (props: DataMatrixProps): TemplateResult => (
             (row) => row.id,
             (row) => (
               <tr>
-                <th scope="row" data-ui="data-matrix-row-head">
-                  <div data-ui="data-matrix-row-title">
+                <th scope="row" data-ui="data-matrix-row-head" class="fd-data-matrix-row-head">
+                  <div data-ui="data-matrix-row-title" class="fd-data-matrix-row-title">
                     {row.leading !== undefined && (
-                      <span data-ui="data-matrix-row-leading">{row.leading}</span>
+                      <span data-ui="data-matrix-row-leading" class="fd-data-matrix-row-leading">
+                        {row.leading}
+                      </span>
                     )}
                     <strong>{row.label}</strong>
-                    {row.status !== undefined && <span data-ui="data-matrix-row-status">{row.status}</span>}
+                    {row.status !== undefined && (
+                      <span data-ui="data-matrix-row-status" class="fd-data-matrix-row-status">
+                        {row.status}
+                      </span>
+                    )}
                   </div>
                   {!!row.description && (
-                    <small data-ui="data-matrix-row-description">{row.description}</small>
+                    <small data-ui="data-matrix-row-description" class="fd-data-matrix-row-description">
+                      {row.description}
+                    </small>
                   )}
-                  {row.actions !== undefined && <div data-ui="data-matrix-row-actions">{row.actions}</div>}
+                  {row.actions !== undefined && (
+                    <div data-ui="data-matrix-row-actions" class="fd-data-matrix-row-actions">
+                      {row.actions}
+                    </div>
+                  )}
                 </th>
                 {each(
                   props.columns,
                   (column) => column.id,
                   (column) => (
-                    <td data-ui="data-matrix-cell">{row.cells[column.id]}</td>
+                    <td data-ui="data-matrix-cell" class="fd-data-matrix-cell">
+                      {row.cells[column.id]}
+                    </td>
                   ),
                 )}
               </tr>

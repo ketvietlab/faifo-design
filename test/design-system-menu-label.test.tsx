@@ -12,7 +12,7 @@ test('searchable menu empty-state labels keep stable identity and explicit visib
         items={[{ id: 'empty', kind: 'label', label: 'No matching labels', hidden }]}
       />,
     )
-    assert.match(markup, /data-ui="menu-label" id="labels-empty-label"/)
+    assert.match(markup, /data-ui="menu-label" class="fd-menu-label" id="labels-empty-label"/)
     assert.match(markup, /No matching labels/)
     if (hidden) assert.match(markup, /role="presentation" hidden/)
     else assert.doesNotMatch(markup, /role="presentation" hidden/)

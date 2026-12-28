@@ -75,10 +75,12 @@ export const showFieldError = (control, message, options = {}) => {
   const token = `${fieldId(field, control)}-error`
   const error = document.createElement('small')
   error.setAttribute('data-ui', 'field-error')
+  error.classList.add('fd-field-error')
   error.id = token
   if (options.announce === true) error.setAttribute('role', 'alert')
   const text = document.createElement('span')
   text.setAttribute('data-ui', 'text')
+  text.classList.add('fd-text')
   text.setAttribute('data-tone', 'default')
   text.textContent = message
   error.append(text)

@@ -1035,7 +1035,7 @@ body {
 }
 
 /* Screen help is positioned against the viewport even in an example. */
-.demo-stage:has([data-ui="help-drawer"][open]) {
+.demo-stage:has(.fd-help-drawer[open]) {
   contain: none;
   isolation: auto;
 }

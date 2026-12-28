@@ -88,7 +88,7 @@ test('primitive harness preserves native control states and accessible descripti
   assert.doesNotMatch(html, /<a[^>]*>[^<]*Opening project/)
   assert.match(html, /role="progressbar"[^>]*aria-label="Not started"[^>]*aria-valuenow="0"/)
   assert.match(html, /role="progressbar"[^>]*aria-label="All tasks complete"[^>]*aria-valuenow="100"/)
-  assert.match(html, /data-ui="loading" role="status" aria-live="polite"/)
+  assert.match(html, /data-ui="loading" class="fd-loading" role="status" aria-live="polite"/)
   assert.match(html, /data-tone="danger" role="alert"/)
 })
 
@@ -115,7 +115,7 @@ test('primitive harness route tabs preserve preferences and associate the active
 
 test('primitive harness owns only its specimen layout and stays render-pure', () => {
   const css = sheet('catalogue/primitives.css')
-  const hooks = [...css.matchAll(/\[data-ui="([^"]+)"\]/g)].map((match) => match[1]!)
+  const hooks = [...css.matchAll(/\.fd-([a-z0-9-]+)/g)].map((match) => match[1]!)
   assert.ok(hooks.length > 0)
   assert.ok(hooks.every((hook) => hook.startsWith('primitive-')))
   const source = sheet('catalogue/primitives.tsx')
@@ -128,7 +128,7 @@ test('primitive harness owns only its specimen layout and stays render-pure', ()
 test('the metric icon slot sizes SVGs nested inside caller markup', () => {
   assert.match(
     sheet('layouts/layout/styles.css'),
-    /\[data-ui="metric"\] > \[data-ui="metric-icon"\] svg \{\s*inline-size: 1.125rem;\s*block-size: 1.125rem;/,
+    /\.fd-metric > \.fd-metric-icon svg \{\s*inline-size: 1.125rem;\s*block-size: 1.125rem;/,
   )
 })
 
@@ -137,11 +137,11 @@ test('list sort draws its own select chevron inside the control', () => {
   // The form overlays the shared chevron inside the native control.
   assert.match(
     chrome,
-    /\[data-ui="list-sort-select"\] \{[^}]*grid-column: 1;[^}]*grid-row: 1;[^}]*appearance: none;[^}]*padding-inline: var\(--faifo-space-2\) var\(--faifo-space-8\);/,
+    /\.fd-list-sort-select \{[^}]*grid-column: 1;[^}]*grid-row: 1;[^}]*appearance: none;[^}]*padding-inline: var\(--faifo-space-2\) var\(--faifo-space-8\);/,
   )
   assert.match(
     chrome,
-    /\[data-ui="list-sort"\]\s*> \[data-ui="icon"\] \{[^}]*grid-column: 1;[^}]*grid-row: 1;[^}]*justify-self: end;[^}]*margin-inline-end: var\(--faifo-space-3\);[^}]*pointer-events: none;/,
+    /\.fd-list-sort\s*> \.fd-icon \{[^}]*grid-column: 1;[^}]*grid-row: 1;[^}]*justify-self: end;[^}]*margin-inline-end: var\(--faifo-space-3\);[^}]*pointer-events: none;/,
   )
 })
 
@@ -149,17 +149,17 @@ test('a field with a unit shades its whole frame on hover, not the entry inside 
   const fields = sheet('primitives/field/styles.css')
   assert.match(
     fields,
-    /\[data-ui="field-input"\]:hover:not\(:focus-within, \[data-disabled="true"\]\) \{\s*background: var\(--faifo-input-bg-hover\);/,
+    /\.fd-field-input:hover:not\(:focus-within, \[data-disabled="true"\]\) \{\s*background: var\(--faifo-input-bg-hover\);/,
   )
   // An invalid frame keeps its danger stroke under the pointer.
   assert.match(
     fields,
-    /\[data-ui="field-input"\]:hover:not\(:focus-within, \[data-disabled="true"\], \[data-invalid="true"\]\) \{\s*--faifo-field-stroke: var\(--faifo-input-border-hover\);/,
+    /\.fd-field-input:hover:not\(:focus-within, \[data-disabled="true"\], \[data-invalid="true"\]\) \{\s*--faifo-field-stroke: var\(--faifo-input-border-hover\);/,
   )
   // The entry's own hover outranks the frame's transparent entry, so the frame clears it again.
   assert.match(
     fields,
-    /\[data-ui="field-input"\]\s*>\s*\[data-ui="field-control"\]:hover:not\(:focus-visible, :disabled\) \{\s*background: transparent;/,
+    /\.fd-field-input\s*>\s*\.fd-field-control:hover:not\(:focus-visible, :disabled\) \{\s*background: transparent;/,
   )
 })
 
@@ -167,31 +167,28 @@ test('primitive content pressure is handled by component-owned CSS', () => {
   const fields = sheet('primitives/field/styles.css')
   assert.match(
     fields,
-    /select\[data-ui="field-control"\]:has\(\+ \[data-ui="icon"\]\) \{[^}]*appearance: none;[^}]*padding-inline-end: var\(--faifo-space-8\);/,
+    /select\.fd-field-control:has\(\+ \.fd-icon\) \{[^}]*appearance: none;[^}]*padding-inline-end: var\(--faifo-space-8\);/,
   )
   assert.match(
     fields,
-    / > select \+ \[data-ui="icon"\] \{[^}]*margin-inline-end: var\(--faifo-space-3\);[^}]*pointer-events: none;/,
+    / > select \+ \.fd-icon \{[^}]*margin-inline-end: var\(--faifo-space-3\);[^}]*pointer-events: none;/,
   )
   // Every select stacks its label, so its chevron sits on the control's row (row 2) at every width.
-  assert.match(fields, /\[data-kind="select"\] > select\[data-ui="field-control"\] \{\s*grid-row: 2;\s*\}/)
-  assert.match(
-    fields,
-    /\[data-kind="select"\] > select \+ \[data-ui="icon"\] \{[^}]*grid-column: 1;\s*grid-row: 2;/,
-  )
+  assert.match(fields, /\[data-kind="select"\] > select\.fd-field-control \{\s*grid-row: 2;\s*\}/)
+  assert.match(fields, /\[data-kind="select"\] > select \+ \.fd-icon \{[^}]*grid-column: 1;\s*grid-row: 2;/)
   // The control carries no side margins of its own and is dropped half the difference between
   // its box and the first line of the label, so it sits on that line instead of above it.
   assert.match(
     fields,
-    /\[data-ui="field-option-input"\] \{[^}]*margin: calc\(\(var\(--faifo-line-sm\) - 1rem\) \/ 2\) 0 0;/,
+    /\.fd-field-option-input \{[^}]*margin: calc\(\(var\(--faifo-line-sm\) - 1rem\) \/ 2\) 0 0;/,
   )
   assert.match(
     fields,
-    /\[data-ui="field"\]:has\(> \[data-ui="field-options"\]\[data-orientation="vertical"\]\) \{\s*align-items: start;/,
+    /\.fd-field:has\(> \.fd-field-options\[data-orientation="vertical"\]\) \{\s*align-items: start;/,
   )
   const actions = sheet('primitives/actions/styles.css')
   for (const hook of ['action-leading', 'action-spinner']) {
-    assert.match(actions, new RegExp(`\\[data-ui="${hook}"\\] \\{[^}]*flex: none;`))
+    assert.match(actions, new RegExp(`\\.fd-${hook} \\{[^}]*flex: none;`))
   }
   // A disabled tertiary action (the end of a pager) keeps no frame: a fill would read as pressed.
   assert.match(
@@ -199,21 +196,21 @@ test('primitive content pressure is handled by component-owned CSS', () => {
     /\[data-variant="tertiary"\]:disabled \{\s*--faifo-action-stroke: transparent;\s*background: transparent;/,
   )
   const status = sheet('primitives/status/styles.css')
-  assert.match(status, /\[data-ui="tag"\] \{[^}]*max-width: 100%;[^}]*overflow-wrap: anywhere;/)
+  assert.match(status, /\.fd-tag \{[^}]*max-width: 100%;[^}]*overflow-wrap: anywhere;/)
   // A badge in a Stack or column keeps the width of its words instead of filling the track.
   assert.match(
     status,
-    /\[data-ui="badge"\]\[data-pattern="badge"\] \{[^}]*inline-size: fit-content;[^}]*max-width: 100%;/,
+    /\.fd-badge\[data-pattern="badge"\] \{[^}]*inline-size: fit-content;[^}]*max-width: 100%;/,
   )
-  assert.match(status, /\[data-ui="tag-remove"\] \{[^}]*flex: none;/)
+  assert.match(status, /\.fd-tag-remove \{[^}]*flex: none;/)
   const feedback = sheet('primitives/feedback/styles.css')
   assert.match(feedback, /container: faifo-notice \/ inline-size;/)
-  assert.match(feedback, /\[data-ui="notice-copy"\] \{[^}]*flex: 1 1 0%;/)
-  assert.match(feedback, /@container faifo-notice[^}]*\[data-ui="notice-actions"\][^}]*flex-basis: 100%;/)
+  assert.match(feedback, /\.fd-notice-copy \{[^}]*flex: 1 1 0%;/)
+  assert.match(feedback, /@container faifo-notice[^}]*\.fd-notice-actions[^}]*flex-basis: 100%;/)
   // In a multi-column description list a two-line value must not push its neighbour's value down.
-  assert.match(sheet('record/display/styles.css'), /\[data-ui="key-value"\] \{[^}]*align-content: start;/)
+  assert.match(sheet('record/display/styles.css'), /\.fd-key-value \{[^}]*align-content: start;/)
   const progress = sheet('primitives/progress/styles.css')
-  assert.match(progress, /\[data-ui="progress-value"\] \{[^}]*flex: none;/)
+  assert.match(progress, /\.fd-progress-value \{[^}]*flex: none;/)
 })
 
 test('a disabled control stays visible on every dark surface', () => {
@@ -269,26 +266,23 @@ test('elevation picks its colour per scheme and controls keep their state edges'
   }
   // Pressed and unavailable actions are flat; a chromeless one never had depth.
   for (const state of [':active:not\\(:disabled\\)', ':disabled', '\\[data-variant="tertiary"\\]'])
-    assert.match(
-      actions,
-      new RegExp(`\\[data-ui="action"\\]${state} \\{[^}]*--faifo-action-depth: 0 0 transparent;`),
-    )
+    assert.match(actions, new RegExp(`\\.fd-action${state} \\{[^}]*--faifo-action-depth: 0 0 transparent;`))
   assert.doesNotMatch(actions, /transition:[^;]*border-color/)
 
   const field = sheet('primitives/field/styles.css')
   // The focused frame reads the field's own stroke and halo, so an invalid field stays red.
   assert.match(
     field,
-    /\[data-ui="field-control"\]:focus-visible \{[^}]*inset 0 0 0 1px var\(--faifo-field-stroke\),\s*var\(--faifo-field-ring, var\(--faifo-input-ring\)\);/,
+    /\.fd-field-control:focus-visible \{[^}]*inset 0 0 0 1px var\(--faifo-field-stroke\),\s*var\(--faifo-field-ring, var\(--faifo-input-ring\)\);/,
   )
   assert.match(
     field,
-    /\[data-ui="field-input"\]:focus-within \{[^}]*inset 0 0 0 1px var\(--faifo-field-stroke\),\s*var\(--faifo-field-ring, var\(--faifo-input-ring\)\);/,
+    /\.fd-field-input:focus-within \{[^}]*inset 0 0 0 1px var\(--faifo-field-stroke\),\s*var\(--faifo-field-ring, var\(--faifo-input-ring\)\);/,
   )
   assert.equal([...field.matchAll(/--faifo-field-ring: var\(--faifo-focus-ring-danger\);/g)].length, 2)
   assert.match(
     field,
-    /input\[type="checkbox"\]\[data-ui="field-control"\]:focus-visible \{\s*outline: 2px solid var\(--faifo-color-focus\);/,
+    /input\[type="checkbox"\]\.fd-field-control:focus-visible \{\s*outline: 2px solid var\(--faifo-color-focus\);/,
   )
 
   // Forced colours drop box shadows: the strokes and focus they draw come back as outlines.
@@ -303,11 +297,11 @@ test('a notice action shares the first line of copy and a fixed header keeps its
   const feedback = sheet('primitives/feedback/styles.css')
   assert.match(
     feedback,
-    /\[data-ui="notice-actions"\] \{[^}]*height: var\(--faifo-line-sm\);[^}]*align-items: center;/,
+    /\.fd-notice-actions \{[^}]*height: var\(--faifo-line-sm\);[^}]*align-items: center;/,
   )
-  assert.match(feedback, /@container faifo-notice[^}]*\[data-ui="notice-actions"\][^}]*height: auto;/)
+  assert.match(feedback, /@container faifo-notice[^}]*\.fd-notice-actions[^}]*height: auto;/)
   assert.match(
     sheet('layouts/app-navigation/styles.css'),
-    /\[data-has-tools="true"\]\s+:is\(\[data-ui="navigation-identity"\], \[data-ui="navigation-context"\]\) \{[^}]*white-space: nowrap;/,
+    /\[data-has-tools="true"\]\s+:is\(\.fd-navigation-identity, \.fd-navigation-context\) \{[^}]*white-space: nowrap;/,
   )
 })

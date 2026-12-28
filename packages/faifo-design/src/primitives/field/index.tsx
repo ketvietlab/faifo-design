@@ -137,12 +137,18 @@ const hasError = (props: FieldProps): boolean => !!props.error || (props.fields?
 export const Field = (props: FieldProps): TemplateResult => {
   if (props.fields)
     return (
-      <div data-ui="field" data-kind="group" data-span="full" data-invalid={String(!!props.error)}>
+      <div
+        data-ui="field"
+        class="fd-field"
+        data-kind="group"
+        data-span="full"
+        data-invalid={String(!!props.error)}
+      >
         <Disclosure
           summary={props.label}
           open={props.open || hasError(props)}
           body={
-            <div data-ui="form-grid">
+            <div data-ui="form-grid" class="fd-form-grid">
               {each(
                 props.fields.map((field) => ({
                   ...field,
@@ -197,7 +203,7 @@ const SwitchField = (props: FieldProps): TemplateResult => {
       kind="switch"
       layout={props.layout}
       control={
-        <label data-ui="switch-control">
+        <label data-ui="switch-control" class="fd-switch-control">
           <input
             id={props.id}
             type="checkbox"
@@ -211,7 +217,7 @@ const SwitchField = (props: FieldProps): TemplateResult => {
             aria-invalid={props.error ? 'true' : null}
             aria-describedby={describedBy(props.id, props.help, props.error)}
           />
-          <span data-ui="switch-track" aria-hidden="true" />
+          <span data-ui="switch-track" class="fd-switch-track" aria-hidden="true" />
         </label>
       }
     />

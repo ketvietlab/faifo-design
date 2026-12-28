@@ -6,6 +6,7 @@ export const Skeleton = (props: { label: string; lines?: number; decorative?: bo
   // biome-ignore lint/a11y/useAriaPropsSupportedByRole: only the announced status branch has an accessible label.
   <div
     data-ui="skeleton"
+    class="fd-skeleton"
     role={props.decorative ? undefined : 'status'}
     aria-label={props.decorative ? null : props.label}
     aria-hidden={props.decorative ? 'true' : null}
@@ -16,7 +17,7 @@ export const Skeleton = (props: { label: string; lines?: number; decorative?: bo
       }),
       (_, index) => index,
       (_, index) => (
-        <span data-ui="skeleton-line" data-line={String(index + 1)} />
+        <span data-ui="skeleton-line" class="fd-skeleton-line" data-line={String(index + 1)} />
       ),
     )}
   </div>

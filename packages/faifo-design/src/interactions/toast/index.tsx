@@ -29,16 +29,27 @@ export type ToastProps = {
 export const Toast = (props: ToastProps): TemplateResult => (
   <article
     data-ui="toast"
+    class="fd-toast"
     data-tone={props.tone ?? 'neutral'}
     role={props.tone === 'danger' ? 'alert' : 'status'}
   >
-    <div data-ui="toast-copy">
-      <strong data-ui="toast-title">{props.title}</strong>
-      {props.message && <p data-ui="toast-message">{props.message}</p>}
+    <div data-ui="toast-copy" class="fd-toast-copy">
+      <strong data-ui="toast-title" class="fd-toast-title">
+        {props.title}
+      </strong>
+      {props.message && (
+        <p data-ui="toast-message" class="fd-toast-message">
+          {props.message}
+        </p>
+      )}
     </div>
-    {props.actions !== undefined && <div data-ui="toast-actions">{props.actions}</div>}
+    {props.actions !== undefined && (
+      <div data-ui="toast-actions" class="fd-toast-actions">
+        {props.actions}
+      </div>
+    )}
     {props.progress && (
-      <div data-ui="toast-progress" aria-live="off">
+      <div data-ui="toast-progress" class="fd-toast-progress" aria-live="off">
         <Progress value={props.progress.value} label={props.progress.label} size="small" />
       </div>
     )}
@@ -46,7 +57,13 @@ export const Toast = (props: ToastProps): TemplateResult => (
 )
 
 export const ToastRegion = (props: { label: string; toasts: readonly ToastProps[] }): TemplateResult => (
-  <section data-ui="toast-region" aria-label={props.label} aria-live="polite" aria-relevant="additions text">
+  <section
+    data-ui="toast-region"
+    class="fd-toast-region"
+    aria-label={props.label}
+    aria-live="polite"
+    aria-relevant="additions text"
+  >
     {each(
       props.toasts,
       (toast) => toast.id,

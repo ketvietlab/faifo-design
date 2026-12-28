@@ -83,7 +83,11 @@ const percent = (value: number, of: number): string =>
 export const ColumnChart = (props: ColumnChartProps): TemplateResult => {
   const points = props.points
   if (!points.length || points.every((point) => finite(point.value) === 0))
-    return <p data-ui="column-chart-empty">{props.empty ?? ''}</p>
+    return (
+      <p data-ui="column-chart-empty" class="fd-column-chart-empty">
+        {props.empty ?? ''}
+      </p>
+    )
   const tallest = Math.max(...points.map((point) => finite(point.value)), finite(props.reference?.value ?? 0))
   const ceiling = props.max !== undefined && props.max > 0 ? props.max : axisCeiling(tallest)
   const stacked = points.some((point) => point.segments?.length)
@@ -91,53 +95,71 @@ export const ColumnChart = (props: ColumnChartProps): TemplateResult => {
   const every = Math.max(1, Math.trunc(props.labelEvery ?? 1))
   const half = points.length / 2
   return (
-    <figure data-ui="column-chart" data-stacked={stacked ? 'true' : null}>
+    <figure data-ui="column-chart" class="fd-column-chart" data-stacked={stacked ? 'true' : null}>
       {!!props.keys?.length && (
-        <ul data-ui="column-chart-legend">
+        <ul data-ui="column-chart-legend" class="fd-column-chart-legend">
           {each(
             props.keys,
             (key) => key.id,
             (key) => (
-              <li data-ui="column-chart-legend-item" data-series={slotOf(key.series)}>
-                <span data-ui="column-chart-legend-swatch" aria-hidden="true" />
+              <li
+                data-ui="column-chart-legend-item"
+                class="fd-column-chart-legend-item"
+                data-series={slotOf(key.series)}
+              >
+                <span
+                  data-ui="column-chart-legend-swatch"
+                  class="fd-column-chart-legend-swatch"
+                  aria-hidden="true"
+                />
                 {key.label}
               </li>
             ),
           )}
         </ul>
       )}
-      <div data-ui="column-chart-plot">
-        <div data-ui="column-chart-axis" aria-hidden="true">
+      <div data-ui="column-chart-plot" class="fd-column-chart-plot">
+        <div data-ui="column-chart-axis" class="fd-column-chart-axis" aria-hidden="true">
           {each(
             [1, 0.5, 0],
             (share) => String(share),
             (share) => (
-              <span data-ui="column-chart-tick" style={`inset-block-end: ${share * 100}%`}>
+              <span
+                data-ui="column-chart-tick"
+                class="fd-column-chart-tick"
+                style={`inset-block-end: ${share * 100}%`}
+              >
                 {tick(ceiling * share)}
               </span>
             ),
           )}
         </div>
-        <div data-ui="column-chart-area">
+        <div data-ui="column-chart-area" class="fd-column-chart-area">
           {each(
             [1, 0.5],
             (share) => String(share),
             (share) => (
               <span
                 data-ui="column-chart-gridline"
+                class="fd-column-chart-gridline"
                 aria-hidden="true"
                 style={`inset-block-end: ${share * 100}%`}
               />
             ),
           )}
-          <ol data-ui="column-chart-columns" aria-label={props.label}>
+          <ol data-ui="column-chart-columns" class="fd-column-chart-columns" aria-label={props.label}>
             {each(
               points,
               (point) => point.id,
               (point, index) => (
-                <li data-ui="column-chart-column" data-half={index >= half ? 'end' : 'start'}>
+                <li
+                  data-ui="column-chart-column"
+                  class="fd-column-chart-column"
+                  data-half={index >= half ? 'end' : 'start'}
+                >
                   <span
                     data-ui="column-chart-bar"
+                    class="fd-column-chart-bar"
                     aria-hidden="true"
                     data-series={
                       point.segments?.length ? null : props.keys?.length ? slotOf(props.keys[0]!.series) : '1'
@@ -151,13 +173,17 @@ export const ColumnChart = (props: ColumnChartProps): TemplateResult => {
                         (segment) => (
                           <span
                             data-ui="column-chart-segment"
+                            class="fd-column-chart-segment"
                             data-series={slotOf(segment.series)}
                             style={`block-size: ${percent(segment.value, finite(point.value))}%`}
                           />
                         ),
                       )}
                   </span>
-                  <span data-ui="column-chart-reading">{`${point.label} · ${props.value(point)}`}</span>
+                  <span
+                    data-ui="column-chart-reading"
+                    class="fd-column-chart-reading"
+                  >{`${point.label} · ${props.value(point)}`}</span>
                 </li>
               ),
             )}
@@ -165,19 +191,23 @@ export const ColumnChart = (props: ColumnChartProps): TemplateResult => {
           {!!props.reference && finite(props.reference.value) > 0 && (
             <p
               data-ui="column-chart-reference"
+              class="fd-column-chart-reference"
               style={`inset-block-end: ${percent(props.reference.value, ceiling)}%`}
             >
-              <span data-ui="column-chart-reference-label">{props.reference.label}</span>
+              <span data-ui="column-chart-reference-label" class="fd-column-chart-reference-label">
+                {props.reference.label}
+              </span>
             </p>
           )}
         </div>
-        <ol data-ui="column-chart-labels" aria-hidden="true">
+        <ol data-ui="column-chart-labels" class="fd-column-chart-labels" aria-hidden="true">
           {each(
             points,
             (point) => point.id,
             (point, index) => (
               <li
                 data-ui="column-chart-label"
+                class="fd-column-chart-label"
                 data-printed={(points.length - 1 - index) % every === 0 ? 'true' : 'false'}
               >
                 {point.label}

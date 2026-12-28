@@ -1,5 +1,5 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="search-bar"] {
+  :where([data-faifo-design]) .fd-search-bar {
     display: grid;
     grid-template-columns: auto minmax(10rem, 22rem) auto;
     align-items: center;
@@ -7,7 +7,7 @@
     gap: var(--faifo-space-2);
   }
 
-  :where([data-faifo-design]) [data-ui="search-bar"] input {
+  :where([data-faifo-design]) .fd-search-bar input {
     min-width: 0;
     min-height: var(--faifo-control-height);
     padding: var(--faifo-control-padding-block) var(--faifo-control-padding-inline);
@@ -20,16 +20,16 @@
     color: var(--faifo-input-text);
   }
 
-  :where([data-faifo-design]) [data-ui="filter-bar"],
-  :where([data-faifo-design]) [data-ui="applied-filters"],
-  :where([data-faifo-design]) [data-ui="saved-views"] {
+  :where([data-faifo-design]) .fd-filter-bar,
+  :where([data-faifo-design]) .fd-applied-filters,
+  :where([data-faifo-design]) .fd-saved-views {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: var(--faifo-space-2);
   }
 
-  :where([data-faifo-design]) [data-ui="applied-filter"] {
+  :where([data-faifo-design]) .fd-applied-filter {
     padding: var(--faifo-space-1) var(--faifo-space-2);
     border: 1px solid var(--faifo-panel-border);
     border-radius: 999px;
@@ -39,7 +39,7 @@
     text-decoration: none;
   }
 
-  :where([data-faifo-design]) [data-ui="saved-view"] {
+  :where([data-faifo-design]) .fd-saved-view {
     display: grid;
     gap: 2px;
     min-width: 10rem;
@@ -50,16 +50,16 @@
     text-decoration: none;
   }
 
-  :where([data-faifo-design]) [data-ui="saved-view"][aria-current="page"] {
+  :where([data-faifo-design]) .fd-saved-view[aria-current="page"] {
     border-color: var(--faifo-color-accent);
     background: var(--faifo-nav-selected);
   }
 
-  :where([data-faifo-design]) [data-ui="view-settings"] {
+  :where([data-faifo-design]) .fd-view-settings {
     position: relative;
   }
 
-  :where([data-faifo-design]) [data-ui="view-settings"] > form {
+  :where([data-faifo-design]) .fd-view-settings > form {
     display: grid;
     gap: var(--faifo-space-3);
     max-width: 22rem;
@@ -69,17 +69,17 @@
     background: var(--faifo-panel-bg);
   }
 
-  :where([data-faifo-design]) [data-ui="view-settings-options"] {
+  :where([data-faifo-design]) .fd-view-settings-options {
     display: grid;
     gap: var(--faifo-space-2);
   }
 
   @container (max-width: 34rem) {
-    :where([data-faifo-design]) [data-ui="search-bar"] {
+    :where([data-faifo-design]) .fd-search-bar {
       grid-template-columns: auto minmax(0, 1fr);
     }
 
-    :where([data-faifo-design]) [data-ui="search-bar"] [data-ui="action"] {
+    :where([data-faifo-design]) .fd-search-bar .fd-action {
       grid-column: 2;
       width: fit-content;
     }

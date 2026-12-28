@@ -1127,10 +1127,10 @@ test('FaifoGrid keeps its empty message in the visible part of a grid wider than
     new URL('../packages/faifo-design/src/interactions/faifo-grid/styles.css', import.meta.url),
     'utf8',
   )
-  assert.match(css, /\[data-ui="fg-viewport"\]\s*\{[^}]*container: fg-viewport \/ inline-size;/)
+  assert.match(css, /\.fd-fg-viewport\s*\{[^}]*container: fg-viewport \/ inline-size;/)
   assert.match(
     css,
-    /\[data-ui="fg-empty"\] > \[role="gridcell"\]\s*\{[^}]*position: sticky;[^}]*inline-size: calc\(100cqi - 2 \* var\(--faifo-space-3\)\);/,
+    /\.fd-fg-empty > \[role="gridcell"\]\s*\{[^}]*position: sticky;[^}]*inline-size: calc\(100cqi - 2 \* var\(--faifo-space-3\)\);/,
   )
 })
 

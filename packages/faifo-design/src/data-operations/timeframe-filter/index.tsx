@@ -52,38 +52,62 @@ export type TimeframeFilterProps = {
 export const TimeframeFilter = (props: TimeframeFilterProps): TemplateResult => {
   const active = props.options.find((option) => option.active) ?? props.options[0]
   return (
-    <div data-ui="timeframe" role="group" aria-label={props.label}>
-      <details data-ui="timeframe-menu">
-        <summary data-ui="timeframe-trigger" aria-label={props.label} title={props.label}>
-          <span data-ui="timeframe-label">{props.label}</span>
-          <span data-ui="timeframe-value">{active?.label ?? ''}</span>
+    <div data-ui="timeframe" class="fd-timeframe" role="group" aria-label={props.label}>
+      <details data-ui="timeframe-menu" class="fd-timeframe-menu">
+        <summary
+          data-ui="timeframe-trigger"
+          class="fd-timeframe-trigger"
+          aria-label={props.label}
+          title={props.label}
+        >
+          <span data-ui="timeframe-label" class="fd-timeframe-label">
+            {props.label}
+          </span>
+          <span data-ui="timeframe-value" class="fd-timeframe-value">
+            {active?.label ?? ''}
+          </span>
           <Icon icon={iconChevronDown} size="small" />
         </summary>
-        <div data-ui="timeframe-content" id={`${props.id}-options`}>
+        <div data-ui="timeframe-content" class="fd-timeframe-content" id={`${props.id}-options`}>
           {each(
             props.options,
             (option) => option.id,
             (option) => (
               <a
                 data-ui="timeframe-option"
+                class="fd-timeframe-option"
                 data-active={String(option.active === true)}
                 aria-current={option.active === true ? 'true' : null}
                 href={option.href}
               >
-                <span data-ui="timeframe-option-label">{option.label}</span>
-                {!!option.detail && <small data-ui="timeframe-option-detail">{option.detail}</small>}
+                <span data-ui="timeframe-option-label" class="fd-timeframe-option-label">
+                  {option.label}
+                </span>
+                {!!option.detail && (
+                  <small data-ui="timeframe-option-detail" class="fd-timeframe-option-detail">
+                    {option.detail}
+                  </small>
+                )}
               </a>
             ),
           )}
         </div>
       </details>
-      {!!props.range && <span data-ui="timeframe-range">{props.range}</span>}
+      {!!props.range && (
+        <span data-ui="timeframe-range" class="fd-timeframe-range">
+          {props.range}
+        </span>
+      )}
       {!!props.asOf && (
-        <span data-ui="timeframe-asof">
+        <span data-ui="timeframe-asof" class="fd-timeframe-asof">
           {props.asOfLabel ? `${props.asOfLabel} ${props.asOf}` : props.asOf}
         </span>
       )}
-      {!!props.note && <span data-ui="timeframe-note">{props.note}</span>}
+      {!!props.note && (
+        <span data-ui="timeframe-note" class="fd-timeframe-note">
+          {props.note}
+        </span>
+      )}
     </div>
   )
 }

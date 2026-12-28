@@ -9,7 +9,7 @@ test('combobox button options keep the link option layout', () => {
     new URL('../packages/faifo-design/src/forms/combobox/styles.css', import.meta.url),
     'utf8',
   )
-  const rule = css.match(/button\[data-ui="combobox-option"\]\s*\{([^}]*)\}/)
+  const rule = css.match(/button\.fd-combobox-option\s*\{([^}]*)\}/)
   assert.ok(rule, 'button option rule')
   for (const declaration of [
     'inline-size: 100%',

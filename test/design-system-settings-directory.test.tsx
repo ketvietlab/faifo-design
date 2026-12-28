@@ -46,13 +46,16 @@ test('a settings directory names its sections and modules and drops what has no 
   )
   assert.match(output, /<h2[^>]*id="settings-business"[^>]*>Kinh doanh<\/h2>|<h2[^>]*>Kinh doanh<\/h2>/)
   assert.match(output, /<article[^>]*aria-labelledby="settings-business-crm"/)
-  assert.match(output, /data-ui="settings-directory-module-mark" aria-hidden="true"/)
+  assert.match(
+    output,
+    /data-ui="settings-directory-module-mark" class="fd-settings-directory-module-mark" aria-hidden="true"/,
+  )
   assert.match(output, /href="\/crm\/people"[^>]*aria-current="page"/)
   assert.match(
     output,
     /data-ui="settings-directory-search-input"[^>]*type="search"[^>]*aria-label="Tìm cấu hình"/,
   )
-  assert.match(output, /data-ui="settings-directory-empty" hidden/)
+  assert.match(output, /data-ui="settings-directory-empty" class="fd-settings-directory-empty" hidden/)
   // A module the viewer may not configure, and a section left without modules, are not drawn.
   assert.doesNotMatch(output, /Không được phép|Không có module/)
 })

@@ -19,7 +19,7 @@ test('icon-only links keep native navigation, accessible names and square action
   }
   assert.doesNotMatch(renderToString(<LinkButton label="Back" href="/record" />), /data-icon-only="true"/)
   const css = readFileSync('packages/faifo-design/src/primitives/actions/styles.css', 'utf8')
-  assert.match(css, /\[data-ui="action"\]\[data-icon-only="true"\]/)
+  assert.match(css, /\.fd-action\[data-icon-only="true"\]/)
 })
 test('large actions preserve native semantics and size hook', () => {
   for (const view of [
@@ -61,7 +61,7 @@ test('large contract is opt-in and switches at the existing mobile boundary', ()
   assert.match(css, /--faifo-control-height-large: 2.25rem/)
   assert.match(css, /max-width: 47.9375rem/)
   assert.match(css, /--faifo-control-height-large: 2.75rem/)
-  assert.match(css, /\[data-ui="field"\]\[data-size="large"\]/)
-  assert.match(css, /\[data-ui="action"\]\[data-size="large"\]/)
+  assert.match(css, /\.fd-field\[data-size="large"\]/)
+  assert.match(css, /\.fd-action\[data-size="large"\]/)
   assert.doesNotMatch(css, /--faifo-control-height-md:/)
 })

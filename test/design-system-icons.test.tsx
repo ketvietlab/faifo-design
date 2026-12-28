@@ -150,7 +150,7 @@ export const view = [Button({ label: 'New tag', icon: iconPlus }), Icon({ icon: 
   // The shared geometry and the shared component code each land once, in a chunk both entries import.
   assert.equal(occurrences(icons.iconPlus[20][0].d), 1)
   assert.equal(occurrences(icons.iconCheck[20][0].d), 1)
-  assert.equal(occurrences('action-selection'), 1)
+  assert.equal(occurrences('fd-action-selection'), 1)
   const chunk = files.find((file) => file.text.includes(icons.iconPlus[20][0].d))
   assert.ok(chunk && /chunk-[^/]+\.js$/u.test(chunk.path), 'the shared code is in a chunk, not an entry')
   assert.equal(occurrences(icons.iconTag[20][0].d), 1)

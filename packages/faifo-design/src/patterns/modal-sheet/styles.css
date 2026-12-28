@@ -1,5 +1,5 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="modal-layer"] {
+  :where([data-faifo-design]) .fd-modal-layer {
     position: fixed;
     inset: 0;
     z-index: var(--faifo-layer-dialog);
@@ -10,16 +10,16 @@
     overflow: clip;
   }
 
-  body:has([data-faifo-design] [data-ui="modal-layer"][data-route-modal="true"]) {
+  body:has([data-faifo-design] .fd-modal-layer[data-route-modal="true"]) {
     overflow: hidden;
   }
 
-  :where([data-faifo-design]) [data-ui="modal-layer"][data-presentation="dialog"] {
+  :where([data-faifo-design]) .fd-modal-layer[data-presentation="dialog"] {
     place-items: center;
     padding: var(--faifo-space-6);
   }
 
-  :where([data-faifo-design]) [data-ui="modal-layer"][data-mode="embedded"] {
+  :where([data-faifo-design]) .fd-modal-layer[data-mode="embedded"] {
     position: relative;
     min-height: 20rem;
     inset: auto;
@@ -35,7 +35,7 @@
       var(--faifo-color-canvas);
   }
 
-  :where([data-faifo-design]) [data-ui="modal-backdrop"] {
+  :where([data-faifo-design]) .fd-modal-backdrop {
     position: absolute;
     z-index: var(--faifo-layer-base);
     inset: 0;
@@ -51,7 +51,7 @@
     text-decoration: none;
   }
 
-  :where([data-faifo-design]) [data-ui="modal-backdrop"] > span {
+  :where([data-faifo-design]) .fd-modal-backdrop > span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -60,12 +60,12 @@
     white-space: nowrap;
   }
 
-  :where([data-faifo-design]) [data-ui="modal-layer"][data-mode="embedded"] [data-ui="modal-backdrop"] {
+  :where([data-faifo-design]) .fd-modal-layer[data-mode="embedded"] .fd-modal-backdrop {
     background: transparent;
     backdrop-filter: none;
   }
 
-  :where([data-faifo-design]) [data-ui="modal-sheet"] {
+  :where([data-faifo-design]) .fd-modal-sheet {
     position: relative;
     z-index: var(--faifo-layer-local-raised);
     display: grid;
@@ -79,11 +79,11 @@
     box-shadow: var(--faifo-shadow-dialog);
   }
 
-  :where([data-faifo-design]) [data-ui="modal-sheet"][data-size="large"] {
+  :where([data-faifo-design]) .fd-modal-sheet[data-size="large"] {
     width: min(56rem, 100vw);
   }
 
-  :where([data-faifo-design]) [data-ui="modal-layer"][data-presentation="dialog"] [data-ui="modal-sheet"] {
+  :where([data-faifo-design]) .fd-modal-layer[data-presentation="dialog"] .fd-modal-sheet {
     width: min(56rem, 100%);
     height: auto;
     max-height: calc(100dvh - var(--faifo-space-12));
@@ -92,35 +92,31 @@
     border-radius: var(--faifo-radius-lg);
   }
 
-  :where([data-faifo-design])
-    [data-ui="modal-layer"][data-presentation="dialog"]
-    [data-ui="modal-sheet"][data-size="large"] {
+  :where([data-faifo-design]) .fd-modal-layer[data-presentation="dialog"] .fd-modal-sheet[data-size="large"] {
     width: min(75rem, 100%);
     height: auto;
   }
 
   /* A spatial workspace fills the shared overlay inset. */
   :where([data-faifo-design])
-    [data-ui="modal-layer"][data-presentation="dialog"]
-    [data-ui="modal-sheet"][data-size="workspace"] {
+    .fd-modal-layer[data-presentation="dialog"]
+    .fd-modal-sheet[data-size="workspace"] {
     width: 100%;
   }
 
   /* Short, single-column forms use the same width as the standard sheet. */
-  :where([data-faifo-design])
-    [data-ui="modal-layer"][data-presentation="dialog"]
-    [data-ui="modal-sheet"][data-size="small"] {
+  :where([data-faifo-design]) .fd-modal-layer[data-presentation="dialog"] .fd-modal-sheet[data-size="small"] {
     width: min(34rem, 100%);
   }
 
   /* A tabbed dialog keeps one height so switching tabs never resizes it; the body scrolls. */
   :where([data-faifo-design])
-    [data-ui="modal-layer"][data-presentation="dialog"]
-    [data-ui="modal-sheet"][data-height="fixed"] {
+    .fd-modal-layer[data-presentation="dialog"]
+    .fd-modal-sheet[data-height="fixed"] {
     height: var(--faifo-modal-fixed-height, calc(100dvh - var(--faifo-space-12)));
   }
 
-  :where([data-faifo-design]) [data-ui="modal-layer"][data-mode="embedded"] [data-ui="modal-sheet"] {
+  :where([data-faifo-design]) .fd-modal-layer[data-mode="embedded"] .fd-modal-sheet {
     width: min(34rem, 100%);
     height: auto;
     max-height: calc(100dvh - 2rem);
@@ -129,7 +125,7 @@
     border-radius: var(--faifo-radius-lg);
   }
 
-  :where([data-faifo-design]) [data-ui="modal-head"] {
+  :where([data-faifo-design]) .fd-modal-head {
     display: flex;
     min-width: 0;
     align-items: center;
@@ -140,21 +136,21 @@
     border-bottom: 1px solid var(--faifo-color-line);
   }
 
-  :where([data-faifo-design]) [data-ui="modal-heading"] {
+  :where([data-faifo-design]) .fd-modal-heading {
     display: grid;
     min-width: 0;
     gap: var(--faifo-space-1);
   }
 
   /* The title and what state its record is in read as one line. */
-  :where([data-faifo-design]) [data-ui="modal-title-row"] {
+  :where([data-faifo-design]) .fd-modal-title-row {
     display: flex;
     min-width: 0;
     align-items: center;
     gap: var(--faifo-space-2);
   }
 
-  :where([data-faifo-design]) [data-ui="modal-title"] {
+  :where([data-faifo-design]) .fd-modal-title {
     min-width: 0;
     margin: 0;
     overflow: hidden;
@@ -167,14 +163,14 @@
     white-space: nowrap;
   }
 
-  :where([data-faifo-design]) [data-ui="modal-description"] {
+  :where([data-faifo-design]) .fd-modal-description {
     margin: 0;
     color: var(--faifo-color-ink-secondary);
     font-size: var(--faifo-text-sm);
     line-height: var(--faifo-line-sm);
   }
 
-  :where([data-faifo-design]) [data-ui="modal-close"] {
+  :where([data-faifo-design]) .fd-modal-close {
     display: grid;
     flex: none;
     width: var(--faifo-control-height-sm);
@@ -193,12 +189,12 @@
     cursor: pointer;
   }
 
-  :where([data-faifo-design]) [data-ui="modal-close"]:hover {
+  :where([data-faifo-design]) .fd-modal-close:hover {
     background: var(--faifo-color-surface-hover);
     color: var(--faifo-color-ink);
   }
 
-  :where([data-faifo-design]) [data-ui="modal-body"] {
+  :where([data-faifo-design]) .fd-modal-body {
     min-width: 0;
     overflow: auto;
     padding: var(--faifo-surface-inset);
@@ -206,17 +202,17 @@
   }
 
   /* TabbedView owns the scroll container so its navigation stays visible. */
-  :where([data-faifo-design]) [data-ui="modal-body"]:has(> [data-ui="tabbed-view"]) {
+  :where([data-faifo-design]) .fd-modal-body:has(> .fd-tabbed-view) {
     min-height: 0;
     overflow: hidden;
   }
 
   /* Keep the tab-to-content rhythm aligned with modal content stacks. */
-  :where([data-faifo-design]) [data-ui="modal-body"] [data-ui="tab-panel"] {
+  :where([data-faifo-design]) .fd-modal-body .fd-tab-panel {
     padding-block: var(--faifo-space-4);
   }
 
-  :where([data-faifo-design]) [data-ui="modal-actions"] {
+  :where([data-faifo-design]) .fd-modal-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
@@ -227,20 +223,18 @@
   }
 
   @media (max-width: 47.9375rem) {
-    :where([data-faifo-design]) [data-ui="modal-layer"],
-    :where([data-faifo-design]) [data-ui="modal-layer"][data-presentation="dialog"] {
+    :where([data-faifo-design]) .fd-modal-layer,
+    :where([data-faifo-design]) .fd-modal-layer[data-presentation="dialog"] {
       padding: 0;
       place-items: stretch;
       justify-items: stretch;
     }
 
-    :where([data-faifo-design]) [data-ui="modal-layer"]:not([data-mode="embedded"]) [data-ui="modal-sheet"],
+    :where([data-faifo-design]) .fd-modal-layer:not([data-mode="embedded"]) .fd-modal-sheet,
+    :where([data-faifo-design]) .fd-modal-layer:not([data-mode="embedded"]) .fd-modal-sheet[data-size],
     :where([data-faifo-design])
-      [data-ui="modal-layer"]:not([data-mode="embedded"])
-      [data-ui="modal-sheet"][data-size],
-    :where([data-faifo-design])
-      [data-ui="modal-layer"][data-presentation="dialog"]:not([data-mode="embedded"])
-      [data-ui="modal-sheet"][data-size] {
+      .fd-modal-layer[data-presentation="dialog"]:not([data-mode="embedded"])
+      .fd-modal-sheet[data-size] {
       width: 100%;
       height: 100dvh;
       max-height: 100dvh;
@@ -249,31 +243,31 @@
       box-shadow: none;
     }
 
-    :where([data-faifo-design]) [data-ui="modal-head"] {
+    :where([data-faifo-design]) .fd-modal-head {
       padding: var(--faifo-space-3) var(--faifo-space-3) var(--faifo-space-3) var(--faifo-space-4);
     }
 
-    :where([data-faifo-design]) [data-ui="modal-close"] {
+    :where([data-faifo-design]) .fd-modal-close {
       width: var(--faifo-control-height-md);
       height: var(--faifo-control-height-md);
       margin-block: calc((var(--faifo-line-xl) - var(--faifo-control-height-md)) / 2);
     }
 
-    :where([data-faifo-design]) [data-ui="modal-title"] {
+    :where([data-faifo-design]) .fd-modal-title {
       white-space: normal;
     }
 
-    :where([data-faifo-design]) [data-ui="modal-body"] {
+    :where([data-faifo-design]) .fd-modal-body {
       padding: var(--faifo-space-4);
     }
 
-    :where([data-faifo-design]) [data-ui="modal-actions"] {
+    :where([data-faifo-design]) .fd-modal-actions {
       justify-content: stretch;
       padding: var(--faifo-space-3) var(--faifo-space-4)
         max(var(--faifo-space-3), env(safe-area-inset-bottom));
     }
 
-    :where([data-faifo-design]) [data-ui="modal-actions"] > [data-ui="action"] {
+    :where([data-faifo-design]) .fd-modal-actions > .fd-action {
       flex: 1 1 auto;
     }
   }

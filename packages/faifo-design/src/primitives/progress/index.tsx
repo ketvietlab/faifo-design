@@ -19,22 +19,28 @@ export const Progress = (props: {
 }): TemplateResult => {
   const value = Number.isFinite(props.value) ? Math.max(0, Math.min(100, props.value)) : 0
   return (
-    <div data-ui="progress" data-tone={props.tone ?? 'primary'} data-size={props.size ?? 'default'}>
+    <div
+      data-ui="progress"
+      class="fd-progress"
+      data-tone={props.tone ?? 'primary'}
+      data-size={props.size ?? 'default'}
+    >
       {(props.showValue ?? true) && (
-        <div data-ui="progress-label">
+        <div data-ui="progress-label" class="fd-progress-label">
           <span>{props.label}</span>
-          <span data-ui="progress-value">{`${value}%`}</span>
+          <span data-ui="progress-value" class="fd-progress-value">{`${value}%`}</span>
         </div>
       )}
       <div
         data-ui="progress-track"
+        class="fd-progress-track"
         role="progressbar"
         aria-label={props.label}
         aria-valuemin="0"
         aria-valuemax="100"
         aria-valuenow={String(value)}
       >
-        <span data-ui="progress-bar" style={`width: ${value}%`} />
+        <span data-ui="progress-bar" class="fd-progress-bar" style={`width: ${value}%`} />
       </div>
     </div>
   )

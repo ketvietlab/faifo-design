@@ -19,7 +19,7 @@ export const RelationPicker = <T,>(props: RelationPickerProps<T>): TemplateResul
     description: props.getDescription?.(result),
   }))
   return (
-    <div data-ui="relation-picker">
+    <div data-ui="relation-picker" class="fd-relation-picker">
       <Combobox {...props} options={options} />
     </div>
   )

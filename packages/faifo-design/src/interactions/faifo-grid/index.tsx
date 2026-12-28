@@ -541,7 +541,7 @@ export const faifoGrid = (
   let rows = JSON.stringify(config.rows)
   return {
     view: () => (
-      <div data-ui="faifo-grid-island" id={id}>
+      <div data-ui="faifo-grid-island" class="fd-faifo-grid-island" id={id}>
         <FaifoGridPlaceholder label={config.labels?.loading} rows={Math.min(config.rows.length || 4, 8)} />
       </div>
     ),

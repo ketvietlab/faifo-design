@@ -31,21 +31,21 @@
     /* Presentation changes colour only; geometry comes from the shared roles. */
   }
 
-  [data-faifo-design][data-presentation="grouped"] :is([data-ui="app-main"], [data-ui="modal-layer"]) {
+  [data-faifo-design][data-presentation="grouped"] :is(.fd-app-main, .fd-modal-layer) {
     --faifo-page-chrome-bg: var(--faifo-page-bg);
     color: var(--faifo-text-main);
   }
 
-  [data-faifo-design][data-presentation="grouped"] [data-ui="app-main"] {
+  [data-faifo-design][data-presentation="grouped"] .fd-app-main {
     background: var(--faifo-page-bg);
   }
 
-  [data-faifo-design][data-presentation="grouped"] [data-ui="table-scroll"][data-framed="false"] {
+  [data-faifo-design][data-presentation="grouped"] .fd-table-scroll[data-framed="false"] {
     width: auto;
     margin-inline: 0;
   }
 
-  [data-faifo-design][data-presentation="grouped"] [data-ui="record-page-aside"] {
+  [data-faifo-design][data-presentation="grouped"] .fd-record-page-aside {
     margin: var(--faifo-gap-section) var(--faifo-page-padding-x) var(--faifo-gap-section) 0;
     padding: var(--faifo-surface-inset);
     border: 1px solid var(--faifo-panel-border);
@@ -54,14 +54,14 @@
   }
 
   @container record-page (max-width: 61.25rem) {
-    [data-faifo-design][data-presentation="grouped"] [data-ui="record-page-aside"] {
+    [data-faifo-design][data-presentation="grouped"] .fd-record-page-aside {
       margin: 0 var(--faifo-page-padding-x) var(--faifo-gap-section);
     }
 
     /* A leading rail keeps its card: the canvas gap above it, the record's inset below it. */
     [data-faifo-design][data-presentation="grouped"]
-      [data-ui="record-page"][data-aside-stacked="before"]
-      [data-ui="record-page-aside"] {
+      .fd-record-page[data-aside-stacked="before"]
+      .fd-record-page-aside {
       margin: var(--faifo-gap-section) var(--faifo-page-padding-x) 0;
       padding: var(--faifo-surface-inset);
       border: 1px solid var(--faifo-panel-border);
@@ -72,16 +72,16 @@
      rule is more specific than the card's, so the card restates its inset and frame. */
   @container record-page (max-width: 91.5rem) {
     [data-faifo-design][data-presentation="grouped"]
-      [data-ui="record-page"][data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"]
-      [data-ui="record-page-aside"] {
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"]
+      .fd-record-page-aside {
       margin: 0 var(--faifo-page-padding-x) var(--faifo-gap-section);
       padding: var(--faifo-surface-inset);
       border: 1px solid var(--faifo-panel-border);
     }
 
     [data-faifo-design][data-presentation="grouped"]
-      [data-ui="record-page"][data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"][data-aside-stacked="before"]
-      [data-ui="record-page-aside"] {
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"][data-aside-stacked="before"]
+      .fd-record-page-aside {
       margin: var(--faifo-gap-section) var(--faifo-page-padding-x) 0;
       padding: var(--faifo-surface-inset);
       border: 1px solid var(--faifo-panel-border);
@@ -90,16 +90,16 @@
 
   @container record-page (max-width: 91.5rem) and style(--faifo-record-page-measure: wide) {
     [data-faifo-design][data-presentation="grouped"]
-      [data-ui="record-page"][data-has-aside="true"][data-has-aside="true"][data-has-aside="true"]
-      [data-ui="record-page-aside"] {
+      .fd-record-page[data-has-aside="true"][data-has-aside="true"][data-has-aside="true"]
+      .fd-record-page-aside {
       margin: 0 var(--faifo-page-padding-x) var(--faifo-gap-section);
       padding: var(--faifo-surface-inset);
       border: 1px solid var(--faifo-panel-border);
     }
 
     [data-faifo-design][data-presentation="grouped"]
-      [data-ui="record-page"][data-has-aside="true"][data-has-aside="true"][data-has-aside="true"][data-aside-stacked="before"]
-      [data-ui="record-page-aside"] {
+      .fd-record-page[data-has-aside="true"][data-has-aside="true"][data-has-aside="true"][data-aside-stacked="before"]
+      .fd-record-page-aside {
       margin: var(--faifo-gap-section) var(--faifo-page-padding-x) 0;
       padding: var(--faifo-surface-inset);
       border: 1px solid var(--faifo-panel-border);

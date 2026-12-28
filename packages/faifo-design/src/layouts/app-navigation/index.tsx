@@ -105,16 +105,21 @@ export const NavigationTrigger = (props: {
 }): TemplateResult => (
   <summary
     data-ui="navigation-trigger"
+    class="fd-navigation-trigger"
     aria-controls={props.controls}
     data-open={props.open === true ? 'true' : 'false'}
   >
-    <span data-ui="navigation-trigger-icon" aria-hidden="true">
+    <span data-ui="navigation-trigger-icon" class="fd-navigation-trigger-icon" aria-hidden="true">
       <span />
       <span />
       <span />
     </span>
-    <span data-ui="navigation-trigger-identity">{props.identity}</span>
-    <span data-ui="navigation-trigger-label">{props.label}</span>
+    <span data-ui="navigation-trigger-identity" class="fd-navigation-trigger-identity">
+      {props.identity}
+    </span>
+    <span data-ui="navigation-trigger-label" class="fd-navigation-trigger-label">
+      {props.label}
+    </span>
   </summary>
 )
 
@@ -126,16 +131,29 @@ export const NavigationHeader = (props: {
   controls?: string
   tools?: NavigationToolsProps
 }): TemplateResult => (
-  <header data-ui="navigation-header" data-has-tools={props.tools ? 'true' : null}>
+  <header
+    data-ui="navigation-header"
+    class="fd-navigation-header"
+    data-has-tools={props.tools ? 'true' : null}
+  >
     <div>
-      {props.identity !== undefined && <div data-ui="navigation-identity">{props.identity}</div>}
-      {props.context !== undefined && <div data-ui="navigation-context">{props.context}</div>}
+      {props.identity !== undefined && (
+        <div data-ui="navigation-identity" class="fd-navigation-identity">
+          {props.identity}
+        </div>
+      )}
+      {props.context !== undefined && (
+        <div data-ui="navigation-context" class="fd-navigation-context">
+          {props.context}
+        </div>
+      )}
     </div>
     {props.tools && (
-      <div data-ui="navigation-tools">
+      <div data-ui="navigation-tools" class="fd-navigation-tools">
         <button
           type="button"
           data-ui="navigation-search-toggle"
+          class="fd-navigation-search-toggle"
           aria-label={props.tools.searchLabel}
           aria-controls={props.searchId}
           aria-expanded="false"
@@ -145,6 +163,7 @@ export const NavigationHeader = (props: {
         <button
           type="button"
           data-ui="navigation-collapse"
+          class="fd-navigation-collapse"
           aria-label={props.tools.collapseLabel}
           aria-controls={props.controls}
           aria-expanded="true"
@@ -153,7 +172,12 @@ export const NavigationHeader = (props: {
         </button>
       </div>
     )}
-    <button data-ui="navigation-close" type="button" aria-label={props.closeLabel}>
+    <button
+      data-ui="navigation-close"
+      class="fd-navigation-close"
+      type="button"
+      aria-label={props.closeLabel}
+    >
       <Icon icon={iconX} size="small" />
     </button>
   </header>
@@ -162,24 +186,35 @@ export const NavigationHeader = (props: {
 const NavigationItemContent = (props: { item: NavigationItemData; caret?: boolean }): TemplateResult => (
   <>
     {props.item.leading !== undefined ? (
-      <span data-ui="navigation-item-leading" aria-hidden="true">
+      <span data-ui="navigation-item-leading" class="fd-navigation-item-leading" aria-hidden="true">
         {props.item.leading}
       </span>
     ) : (
       props.caret === true && (
-        <span data-ui="navigation-item-leading" data-caret="true" aria-hidden="true">
+        <span
+          data-ui="navigation-item-leading"
+          class="fd-navigation-item-leading"
+          data-caret="true"
+          aria-hidden="true"
+        >
           <Icon icon={iconChevronRight} size="small" />
         </span>
       )
     )}
-    <span data-ui="navigation-item-copy">
-      <span data-ui="navigation-item-label">{props.item.label}</span>
+    <span data-ui="navigation-item-copy" class="fd-navigation-item-copy">
+      <span data-ui="navigation-item-label" class="fd-navigation-item-label">
+        {props.item.label}
+      </span>
       {props.item.description !== undefined && (
-        <span data-ui="navigation-item-description">{props.item.description}</span>
+        <span data-ui="navigation-item-description" class="fd-navigation-item-description">
+          {props.item.description}
+        </span>
       )}
     </span>
     {props.item.count !== undefined && (
-      <span data-ui="navigation-item-count">{String(props.item.count)}</span>
+      <span data-ui="navigation-item-count" class="fd-navigation-item-count">
+        {String(props.item.count)}
+      </span>
     )}
   </>
 )
@@ -196,11 +231,17 @@ const renderNavigationItem = (
   if (props.children !== undefined) {
     const open = props.expanded === true || hasActiveItem(props)
     return (
-      <details data-ui="navigation-branch" data-level={String(level)} name={branchGroup} open={open}>
-        <summary data-ui="navigation-branch-trigger">
+      <details
+        data-ui="navigation-branch"
+        class="fd-navigation-branch"
+        data-level={String(level)}
+        name={branchGroup}
+        open={open}
+      >
+        <summary data-ui="navigation-branch-trigger" class="fd-navigation-branch-trigger">
           <NavigationItemContent item={props} caret={caret} />
         </summary>
-        <div data-ui="navigation-children" data-level={String(level + 1)}>
+        <div data-ui="navigation-children" class="fd-navigation-children" data-level={String(level + 1)}>
           {each(
             props.children,
             (item) => item.id,
@@ -219,6 +260,7 @@ const renderNavigationItem = (
   return (
     <a
       data-ui="navigation-item"
+      class="fd-navigation-item"
       data-active={props.active === true ? 'true' : null}
       data-level={String(level)}
       href={props.href}
@@ -234,13 +276,17 @@ export const NavigationItem = (props: NavigationItemData): TemplateResult => (
 )
 
 export const NavigationGroup = (props: NavigationGroupData & { branchGroup?: string }): TemplateResult => (
-  <section data-ui="navigation-group" aria-labelledby={props.label ? `${props.id}-label` : null}>
+  <section
+    data-ui="navigation-group"
+    class="fd-navigation-group"
+    aria-labelledby={props.label ? `${props.id}-label` : null}
+  >
     {props.label !== undefined && (
-      <h2 data-ui="navigation-group-label" id={`${props.id}-label`}>
+      <h2 data-ui="navigation-group-label" class="fd-navigation-group-label" id={`${props.id}-label`}>
         {props.label}
       </h2>
     )}
-    <div data-ui="navigation-items">
+    <div data-ui="navigation-items" class="fd-navigation-items">
       {each(
         props.items,
         (item) => item.id,
@@ -278,20 +324,32 @@ export const NavigationDrawer = (props: {
       controls={props.id}
     />
     {props.tools && (
-      <div data-ui="navigation-search" id={`${props.id}-search`} hidden>
+      <div data-ui="navigation-search" class="fd-navigation-search" id={`${props.id}-search`} hidden>
         <input
           type="search"
           data-ui="navigation-search-input"
+          class="fd-navigation-search-input"
           aria-label={props.tools.searchLabel}
           placeholder={props.tools.searchPlaceholder}
           autocomplete="off"
         />
-        <p data-ui="navigation-search-empty" role="status" aria-live="polite" hidden>
+        <p
+          data-ui="navigation-search-empty"
+          class="fd-navigation-search-empty"
+          role="status"
+          aria-live="polite"
+          hidden
+        >
           {props.tools.emptyLabel}
         </p>
       </div>
     )}
-    <nav data-ui="navigation-groups" aria-label={props.label} data-ket-slot={props.navigationSlot}>
+    <nav
+      data-ui="navigation-groups"
+      class="fd-navigation-groups"
+      aria-label={props.label}
+      data-ket-slot={props.navigationSlot}
+    >
       {each(
         props.groups,
         (group) => group.id,
@@ -300,10 +358,16 @@ export const NavigationDrawer = (props: {
         ),
       )}
       {props.supplementary !== undefined && (
-        <div data-ui="navigation-supplementary">{props.supplementary}</div>
+        <div data-ui="navigation-supplementary" class="fd-navigation-supplementary">
+          {props.supplementary}
+        </div>
       )}
     </nav>
-    {props.footer !== undefined && <footer data-ui="navigation-footer">{props.footer}</footer>}
+    {props.footer !== undefined && (
+      <footer data-ui="navigation-footer" class="fd-navigation-footer">
+        {props.footer}
+      </footer>
+    )}
   </NavigationLayer>
 )
 
@@ -313,6 +377,7 @@ export const AppNavigation = (props: AppNavigationProps): TemplateResult => {
   return (
     <details
       data-ui="app-navigation"
+      class="fd-app-navigation"
       data-navigation-id={props.id}
       data-external-trigger={props.externalTrigger ? 'true' : null}
       data-has-tools={props.tools ? 'true' : null}
@@ -343,6 +408,7 @@ export const AppNavigation = (props: AppNavigationProps): TemplateResult => {
 export const NavigationToggle = (props: { controls: string; label: string }): TemplateResult => (
   <button
     data-ui="navigation-toggle"
+    class="fd-navigation-toggle"
     type="button"
     aria-controls={props.controls}
     aria-label={props.label}

@@ -18,10 +18,10 @@ test('inline Switch keeps native label, checked state and responsive toolbar geo
     new URL('../packages/faifo-design/src/forms/scalar-fields/styles.css', import.meta.url),
     'utf8',
   )
-  assert.match(css, /\[data-ui="switch-track"\]::after\s*\{[^}]*background: var\(--faifo-color-on-accent\);/)
+  assert.match(css, /\.fd-switch-track::after\s*\{[^}]*background: var\(--faifo-color-on-accent\);/)
   assert.match(css, /\[data-layout="inline"\]\s*\{\s*grid-template-columns: max-content auto;/)
   assert.match(
     css,
-    /\[data-layout="inline"\][\s\S]*\[data-ui="switch-control"\]\s*\{\s*grid-column: 2;\s*grid-row: 1;/,
+    /\[data-layout="inline"\][\s\S]*\.fd-switch-control\s*\{\s*grid-column: 2;\s*grid-row: 1;/,
   )
 })

@@ -53,22 +53,23 @@ export const Breadcrumbs = (props: BreadcrumbsProps): TemplateResult => {
     : props.items
 
   return (
-    <nav data-ui="breadcrumbs" data-pattern="breadcrumbs" aria-label={props.label}>
+    <nav data-ui="breadcrumbs" class="fd-breadcrumbs" data-pattern="breadcrumbs" aria-label={props.label}>
       <ol>
         {each(
           visible,
           (item, index) => item.id ?? `${index}:${'label' in item ? item.label : 'overflow'}`,
           (item, index) =>
             'kind' in item ? (
-              <li data-ui="breadcrumb-overflow">
+              <li data-ui="breadcrumb-overflow" class="fd-breadcrumb-overflow">
                 <details>
                   <summary
                     data-ui="breadcrumb-overflow-trigger"
+                    class="fd-breadcrumb-overflow-trigger"
                     aria-label={props.overflowLabel ?? props.label}
                   >
                     …
                   </summary>
-                  <ol data-ui="breadcrumb-overflow-list">
+                  <ol data-ui="breadcrumb-overflow-list" class="fd-breadcrumb-overflow-list">
                     {each(
                       item.items,
                       (ancestor, ancestorIndex) => ancestor.id ?? `${ancestorIndex}:${ancestor.label}`,
@@ -86,7 +87,7 @@ export const Breadcrumbs = (props: BreadcrumbsProps): TemplateResult => {
                 </details>
               </li>
             ) : (
-              <li data-ui="breadcrumb">
+              <li data-ui="breadcrumb" class="fd-breadcrumb">
                 {item.href !== undefined && index < visible.length - 1 ? (
                   <a href={item.href}>{item.label}</a>
                 ) : (
@@ -111,22 +112,29 @@ export type NavItemProps = {
 export const NavItem = (props: NavItemProps): TemplateResult => (
   <a
     data-ui="nav-item"
+    class="fd-nav-item"
     data-active={props.active === true ? 'true' : null}
     href={props.href}
     aria-current={props.active === true ? 'page' : null}
   >
     {props.leading !== undefined && (
-      <span data-ui="nav-item-leading" aria-hidden="true">
+      <span data-ui="nav-item-leading" class="fd-nav-item-leading" aria-hidden="true">
         {props.leading}
       </span>
     )}
-    <span data-ui="nav-item-label">{props.label}</span>
-    {props.count !== undefined && <span data-ui="nav-item-count">{String(props.count)}</span>}
+    <span data-ui="nav-item-label" class="fd-nav-item-label">
+      {props.label}
+    </span>
+    {props.count !== undefined && (
+      <span data-ui="nav-item-count" class="fd-nav-item-count">
+        {String(props.count)}
+      </span>
+    )}
   </a>
 )
 
 export const NavList = (props: { label: string; items: readonly NavItemProps[] }): TemplateResult => (
-  <nav data-ui="nav-list" aria-label={props.label}>
+  <nav data-ui="nav-list" class="fd-nav-list" aria-label={props.label}>
     {each(
       props.items,
       (item) => `${item.href}:${item.label}`,
@@ -156,6 +164,7 @@ export type TabProps = TabItem & {
 export const Tab = (props: TabProps): TemplateResult => (
   <a
     data-ui="tab"
+    class="fd-tab"
     data-active={props.active === true ? 'true' : null}
     id={props.elementId}
     href={props.href}
@@ -163,7 +172,11 @@ export const Tab = (props: TabProps): TemplateResult => (
     aria-controls={props.controls}
   >
     {props.label}
-    {props.count !== undefined && <span data-ui="tab-count">{String(props.count)}</span>}
+    {props.count !== undefined && (
+      <span data-ui="tab-count" class="fd-tab-count">
+        {String(props.count)}
+      </span>
+    )}
   </a>
 )
 
@@ -181,7 +194,7 @@ const tabElementId = (tabsId: string, itemId: string): string =>
   `${tabsId}-${itemId.replace(/[^a-zA-Z0-9_-]+/gu, '-')}-tab`
 
 export const Tabs = (props: TabsProps): TemplateResult => (
-  <nav data-ui="tabs" data-pattern="tabs" aria-label={props.label}>
+  <nav data-ui="tabs" class="fd-tabs" data-pattern="tabs" aria-label={props.label}>
     {each(
       props.items,
       (item) => item.id,
@@ -212,6 +225,7 @@ export type TabPanelProps = {
 export const TabPanel = (props: TabPanelProps): TemplateResult => (
   <section
     data-ui="tab-panel"
+    class="fd-tab-panel"
     data-scroll={props.scroll}
     id={props.id}
     aria-labelledby={props.labelledBy}
@@ -239,9 +253,11 @@ export const TabbedView = (props: TabbedViewProps): TemplateResult => {
   const panelId = `${props.id}-panel`
   const active = props.items.find((item) => item.active === true)
   return (
-    <div data-ui="tabbed-view" data-scroll={props.scroll}>
+    <div data-ui="tabbed-view" class="fd-tabbed-view" data-scroll={props.scroll}>
       {props.context !== undefined && props.context !== '' ? (
-        <div data-ui="tabbed-view-context">{props.context}</div>
+        <div data-ui="tabbed-view-context" class="fd-tabbed-view-context">
+          {props.context}
+        </div>
       ) : (
         ''
       )}

@@ -11,7 +11,7 @@
     --faifo-dock-reserve: 11.5rem;
   }
 
-  :where([data-faifo-design]) [data-ui="dock-region"] {
+  :where([data-faifo-design]) .fd-dock-region {
     display: flex;
     min-width: 0;
     flex-wrap: nowrap;
@@ -20,11 +20,11 @@
     gap: var(--faifo-space-3);
   }
 
-  :where([data-faifo-design]) [data-ui="dock-region"]:not(:has(> [data-ui="dock"])) {
+  :where([data-faifo-design]) .fd-dock-region:not(:has(> .fd-dock)) {
     display: none;
   }
 
-  :where([data-faifo-design]) [data-ui="dock-region"][data-placement="fixed"] {
+  :where([data-faifo-design]) .fd-dock-region[data-placement="fixed"] {
     position: fixed;
     z-index: var(--faifo-layer-dock);
     inset-inline-end: var(--faifo-dock-inset);
@@ -34,13 +34,13 @@
     pointer-events: none;
   }
 
-  :where([data-faifo-design]) [data-ui="dock-region"][data-placement="fixed"] > [data-ui="dock"] {
+  :where([data-faifo-design]) .fd-dock-region[data-placement="fixed"] > .fd-dock {
     max-height: calc(100dvh - 2 * var(--faifo-dock-inset));
     box-shadow: var(--faifo-shadow-float);
     pointer-events: auto;
   }
 
-  :where([data-faifo-design]) [data-ui="dock"] {
+  :where([data-faifo-design]) .fd-dock {
     display: grid;
     width: var(--faifo-dock-width);
     min-width: 0;
@@ -53,20 +53,18 @@
   }
 
   /* Waiting for the reader: a second ring on the frame, beside the eyebrow that says why. */
-  :where([data-faifo-design]) [data-ui="dock"][data-tone="attention"] {
+  :where([data-faifo-design]) .fd-dock[data-tone="attention"] {
     border-color: var(--faifo-info);
     box-shadow: 0 0 0 1px var(--faifo-info);
   }
 
-  :where([data-faifo-design])
-    [data-ui="dock-region"][data-placement="fixed"]
-    > [data-ui="dock"][data-tone="attention"] {
+  :where([data-faifo-design]) .fd-dock-region[data-placement="fixed"] > .fd-dock[data-tone="attention"] {
     box-shadow:
       0 0 0 1px var(--faifo-info),
       var(--faifo-shadow-float);
   }
 
-  :where([data-faifo-design]) [data-ui="dock-head"] {
+  :where([data-faifo-design]) .fd-dock-head {
     display: grid;
     min-width: 0;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -77,19 +75,19 @@
 
   /* Collapsed, the head is a bar: no rule under it unless the actions follow. */
   :where([data-faifo-design])
-    [data-ui="dock"][data-collapsed="true"]
-    > [data-ui="dock-head"]:not(:has(~ [data-ui="dock-foot"]), [data-ui="dock-foot"] ~ *) {
+    .fd-dock[data-collapsed="true"]
+    > .fd-dock-head:not(:has(~ .fd-dock-foot), .fd-dock-foot ~ *) {
     border-bottom: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="dock-heading"] {
+  :where([data-faifo-design]) .fd-dock-heading {
     display: grid;
     min-width: 0;
     align-content: start;
     gap: var(--faifo-space-1);
   }
 
-  :where([data-faifo-design]) [data-ui="dock-eyebrow"] {
+  :where([data-faifo-design]) .fd-dock-eyebrow {
     margin: 0;
     overflow: hidden;
     color: var(--faifo-text-secondary);
@@ -100,11 +98,11 @@
     white-space: nowrap;
   }
 
-  :where([data-faifo-design]) [data-ui="dock"][data-tone="attention"] [data-ui="dock-eyebrow"] {
+  :where([data-faifo-design]) .fd-dock[data-tone="attention"] .fd-dock-eyebrow {
     color: var(--faifo-info);
   }
 
-  :where([data-faifo-design]) [data-ui="dock-title"] {
+  :where([data-faifo-design]) .fd-dock-title {
     min-width: 0;
     margin: 0;
     color: var(--faifo-color-ink);
@@ -114,13 +112,13 @@
     overflow-wrap: anywhere;
   }
 
-  :where([data-faifo-design]) [data-ui="dock-tools"] {
+  :where([data-faifo-design]) .fd-dock-tools {
     display: flex;
     align-items: center;
     gap: var(--faifo-space-1);
   }
 
-  :where([data-faifo-design]) [data-ui="dock-status"] {
+  :where([data-faifo-design]) .fd-dock-status {
     display: flex;
     min-width: 0;
     grid-column: 1 / -1;
@@ -130,7 +128,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  :where([data-faifo-design]) [data-ui="dock-body"] {
+  :where([data-faifo-design]) .fd-dock-body {
     min-width: 0;
     min-height: 0;
     overflow: auto;
@@ -138,22 +136,22 @@
     overscroll-behavior: contain;
   }
 
-  :where([data-faifo-design]) [data-ui="dock-body"][hidden] {
+  :where([data-faifo-design]) .fd-dock-body[hidden] {
     display: none;
   }
 
-  :where([data-faifo-design]) [data-ui="dock-foot"] {
+  :where([data-faifo-design]) .fd-dock-foot {
     display: grid;
     min-width: 0;
     padding: var(--faifo-space-3) var(--faifo-surface-inset);
     border-top: 1px solid var(--faifo-color-line);
   }
 
-  :where([data-faifo-design]) [data-ui="dock"][data-collapsed="true"] > [data-ui="dock-foot"] {
+  :where([data-faifo-design]) .fd-dock[data-collapsed="true"] > .fd-dock-foot {
     border-top: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="dock-actions"] {
+  :where([data-faifo-design]) .fd-dock-actions {
     display: flex;
     min-width: 0;
     flex-wrap: wrap;
@@ -173,7 +171,7 @@
    * with `data-faifo-dock-presence="fixed"` and keeps the mark current as docks come, go or change
    * placement; the rules after each style query repeat it on that attribute, at the same weight.
    */
-  :where([data-faifo-design]):has([data-ui="dock-region"][data-placement="fixed"] > [data-ui="dock"]) {
+  :where([data-faifo-design]):has(.fd-dock-region[data-placement="fixed"] > .fd-dock) {
     --faifo-dock-presence: fixed;
   }
 
@@ -193,7 +191,7 @@
 
   @container style(--faifo-dock-presence: fixed) {
     /* The page keeps room to scroll its last row (a pager, a form's actions) above a collapsed dock. */
-    [data-faifo-design][data-faifo-design][data-faifo-design] [data-ui="app-main"] {
+    [data-faifo-design][data-faifo-design][data-faifo-design] .fd-app-main {
       padding-block-end: var(--faifo-dock-reserve);
     }
 
@@ -201,33 +199,32 @@
      * A dialog leaves the collapsed dock's room free at the bottom, so its own actions stay clear of a call that
      * runs over it; the dock region is not made inert by the dialog.
      */
-    [data-faifo-design][data-faifo-design][data-faifo-design]
-      [data-ui="modal-layer"]:not([data-mode="embedded"]) {
+    [data-faifo-design][data-faifo-design][data-faifo-design] .fd-modal-layer:not([data-mode="embedded"]) {
       padding-block-end: var(--faifo-dock-reserve);
     }
 
     [data-faifo-design][data-faifo-design][data-faifo-design]
-      [data-ui="modal-layer"]:not([data-mode="embedded"])
-      [data-ui="modal-sheet"] {
+      .fd-modal-layer:not([data-mode="embedded"])
+      .fd-modal-sheet {
       height: calc(100dvh - var(--faifo-dock-reserve));
     }
 
     [data-faifo-design][data-faifo-design][data-faifo-design]
-      [data-ui="modal-layer"][data-presentation="dialog"]:not([data-mode="embedded"])
-      [data-ui="modal-sheet"] {
+      .fd-modal-layer[data-presentation="dialog"]:not([data-mode="embedded"])
+      .fd-modal-sheet {
       height: auto;
       max-height: calc(100dvh - var(--faifo-space-6) - var(--faifo-dock-reserve));
     }
 
     /* Toasts leave the docks' corner for the top end, under the topbar, whatever the docks' size. */
-    [data-faifo-design][data-faifo-design][data-faifo-design] [data-ui="toast-region"] {
+    [data-faifo-design][data-faifo-design][data-faifo-design] .fd-toast-region {
       top: calc(var(--faifo-app-topbar-height) + var(--faifo-space-3));
       bottom: auto;
     }
   }
 
   /* The same room where the runtime marks the scope instead (no style queries). The page keeps room to scroll its last row (a pager, a form's actions) above a collapsed dock. */
-  [data-faifo-design][data-faifo-design][data-faifo-dock-presence="fixed"] [data-ui="app-main"] {
+  [data-faifo-design][data-faifo-design][data-faifo-dock-presence="fixed"] .fd-app-main {
     padding-block-end: var(--faifo-dock-reserve);
   }
 
@@ -236,25 +233,25 @@
    * runs over it; the dock region is not made inert by the dialog.
    */
   [data-faifo-design][data-faifo-design][data-faifo-dock-presence="fixed"]
-  [data-ui="modal-layer"]:not([data-mode="embedded"]) {
+  .fd-modal-layer:not([data-mode="embedded"]) {
     padding-block-end: var(--faifo-dock-reserve);
   }
 
   [data-faifo-design][data-faifo-design][data-faifo-dock-presence="fixed"]
-    [data-ui="modal-layer"]:not([data-mode="embedded"])
-    [data-ui="modal-sheet"] {
+    .fd-modal-layer:not([data-mode="embedded"])
+    .fd-modal-sheet {
     height: calc(100dvh - var(--faifo-dock-reserve));
   }
 
   [data-faifo-design][data-faifo-design][data-faifo-dock-presence="fixed"]
-    [data-ui="modal-layer"][data-presentation="dialog"]:not([data-mode="embedded"])
-    [data-ui="modal-sheet"] {
+    .fd-modal-layer[data-presentation="dialog"]:not([data-mode="embedded"])
+    .fd-modal-sheet {
     height: auto;
     max-height: calc(100dvh - var(--faifo-space-6) - var(--faifo-dock-reserve));
   }
 
   /* Toasts leave the docks' corner for the top end, under the topbar, whatever the docks' size. */
-  [data-faifo-design][data-faifo-design][data-faifo-dock-presence="fixed"] [data-ui="toast-region"] {
+  [data-faifo-design][data-faifo-design][data-faifo-dock-presence="fixed"] .fd-toast-region {
     top: calc(var(--faifo-app-topbar-height) + var(--faifo-space-3));
     bottom: auto;
   }
@@ -264,7 +261,7 @@
    * so the page shows above them. The owner keeps one of them expanded at a time.
    */
   @media (max-width: 47.9375rem) {
-    :where([data-faifo-design]) [data-ui="dock-region"][data-placement="fixed"] {
+    :where([data-faifo-design]) .fd-dock-region[data-placement="fixed"] {
       inset-inline: 0;
       bottom: 0;
       max-width: none;
@@ -282,7 +279,7 @@
       pointer-events: auto;
     }
 
-    :where([data-faifo-design]) [data-ui="dock-region"][data-placement="fixed"] > [data-ui="dock"] {
+    :where([data-faifo-design]) .fd-dock-region[data-placement="fixed"] > .fd-dock {
       width: auto;
       max-height: none;
       flex: none;
@@ -291,50 +288,45 @@
       box-shadow: none;
     }
 
-    :where([data-faifo-design])
-      [data-ui="dock-region"][data-placement="fixed"]
-      > [data-ui="dock"]
-      + [data-ui="dock"] {
+    :where([data-faifo-design]) .fd-dock-region[data-placement="fixed"] > .fd-dock + .fd-dock {
       border-top: 1px solid var(--faifo-color-line);
     }
 
-    :where([data-faifo-design])
-      [data-ui="dock-region"][data-placement="fixed"]
-      > [data-ui="dock"][data-tone="attention"] {
+    :where([data-faifo-design]) .fd-dock-region[data-placement="fixed"] > .fd-dock[data-tone="attention"] {
       box-shadow: inset 3px 0 0 var(--faifo-info);
     }
   }
 
   @media (max-width: 47.9375rem) {
     @container style(--faifo-dock-presence: fixed) {
-      [data-faifo-design][data-faifo-design][data-faifo-design] [data-ui="toast-region"] {
+      [data-faifo-design][data-faifo-design][data-faifo-design] .fd-toast-region {
         top: max(var(--faifo-space-4), env(safe-area-inset-top));
       }
 
       /* A full-screen dialog ends above the collapsed docks. */
       [data-faifo-design][data-faifo-design][data-faifo-design]
-        [data-ui="modal-layer"]:not([data-mode="embedded"])
-        [data-ui="modal-sheet"],
+        .fd-modal-layer:not([data-mode="embedded"])
+        .fd-modal-sheet,
       [data-faifo-design][data-faifo-design][data-faifo-design]
-        [data-ui="modal-layer"][data-presentation="dialog"]:not([data-mode="embedded"])
-        [data-ui="modal-sheet"] {
+        .fd-modal-layer[data-presentation="dialog"]:not([data-mode="embedded"])
+        .fd-modal-sheet {
         height: calc(100dvh - var(--faifo-dock-reserve));
         max-height: calc(100dvh - var(--faifo-dock-reserve));
       }
     }
 
     /* The same room where the runtime marks the scope instead (no style queries). */
-    [data-faifo-design][data-faifo-design][data-faifo-dock-presence="fixed"] [data-ui="toast-region"] {
+    [data-faifo-design][data-faifo-design][data-faifo-dock-presence="fixed"] .fd-toast-region {
       top: max(var(--faifo-space-4), env(safe-area-inset-top));
     }
 
     /* A full-screen dialog ends above the collapsed docks. */
     [data-faifo-design][data-faifo-design][data-faifo-dock-presence="fixed"]
-      [data-ui="modal-layer"]:not([data-mode="embedded"])
-      [data-ui="modal-sheet"],
+      .fd-modal-layer:not([data-mode="embedded"])
+      .fd-modal-sheet,
     [data-faifo-design][data-faifo-design][data-faifo-dock-presence="fixed"]
-      [data-ui="modal-layer"][data-presentation="dialog"]:not([data-mode="embedded"])
-      [data-ui="modal-sheet"] {
+      .fd-modal-layer[data-presentation="dialog"]:not([data-mode="embedded"])
+      .fd-modal-sheet {
       height: calc(100dvh - var(--faifo-dock-reserve));
       max-height: calc(100dvh - var(--faifo-dock-reserve));
     }

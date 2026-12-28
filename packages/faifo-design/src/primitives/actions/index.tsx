@@ -75,18 +75,19 @@ export type IconButtonProps = Omit<ButtonProps, 'leading' | 'icon' | 'logo'> & {
 const ActionContent = (props: ActionBase & { iconOnly?: boolean }): TemplateResult => (
   <>
     {props.loading === true && (
-      <span data-ui="action-spinner" aria-hidden="true">
+      <span data-ui="action-spinner" class="fd-action-spinner" aria-hidden="true">
         <Spinner label={props.label} size="small" decorative />
       </span>
     )}
     {(props.leading !== undefined || props.icon !== undefined) && (
-      <span data-ui="action-leading" aria-hidden="true">
+      <span data-ui="action-leading" class="fd-action-leading" aria-hidden="true">
         {props.icon ? <Icon icon={props.icon} /> : props.leading}
       </span>
     )}
     {!props.iconOnly && (
       <span
         data-ui="action-label"
+        class="fd-action-label"
         data-truncate={props.truncateLabel ? 'true' : null}
         title={props.truncateLabel ? props.label : undefined}
       >
@@ -108,6 +109,7 @@ export const Button = (props: ButtonProps): TemplateResult => (
   <button
     {...actionAttributes(props)}
     data-ui="action"
+    class="fd-action"
     data-variant={props.variant ?? 'secondary'}
     data-size={props.size ?? 'default'}
     data-logo={props.logo ? 'true' : null}
@@ -128,12 +130,19 @@ export const Button = (props: ButtonProps): TemplateResult => (
     {props.logo ? (
       <>
         {props.loading === true && (
-          <span data-ui="action-spinner" aria-hidden="true">
+          <span data-ui="action-spinner" class="fd-action-spinner" aria-hidden="true">
             <Spinner label={props.label} size="small" decorative />
           </span>
         )}
-        <img data-ui="action-logo" src={props.logo.src} alt="" width="80" height="24" />
-        <span data-ui="action-selection" aria-hidden="true">
+        <img
+          data-ui="action-logo"
+          class="fd-action-logo"
+          src={props.logo.src}
+          alt=""
+          width="80"
+          height="24"
+        />
+        <span data-ui="action-selection" class="fd-action-selection" aria-hidden="true">
           <Icon icon={iconCheck} />
         </span>
       </>
@@ -148,6 +157,7 @@ export const IconButton = (props: IconButtonProps): TemplateResult => (
   <button
     {...actionAttributes({ ...props, icon: undefined })}
     data-ui="action"
+    class="fd-action"
     data-icon-only="true"
     data-variant={props.variant ?? 'tertiary'}
     data-size={props.size ?? 'default'}
@@ -174,6 +184,7 @@ export const LinkButton = (props: LinkButtonProps): TemplateResult =>
     <button
       {...actionAttributes(props)}
       data-ui="action"
+      class="fd-action"
       data-icon-only={props.iconOnly ? 'true' : null}
       data-variant={props.variant ?? 'secondary'}
       data-size={props.size ?? 'default'}
@@ -190,6 +201,7 @@ export const LinkButton = (props: LinkButtonProps): TemplateResult =>
     <a
       {...actionAttributes(props)}
       data-ui="action"
+      class="fd-action"
       data-icon-only={props.iconOnly ? 'true' : null}
       data-variant={props.variant ?? 'secondary'}
       data-size={props.size ?? 'default'}
@@ -206,7 +218,7 @@ export const ActionGroup = (props: {
   actions: readonly JSXChild[]
   label?: string | null
 }): TemplateResult => (
-  <div data-ui="action-group" role="group" aria-label={props.label ?? null}>
+  <div data-ui="action-group" class="fd-action-group" role="group" aria-label={props.label ?? null}>
     {each(
       props.actions,
       (_, index) => index,
@@ -231,6 +243,7 @@ export type LinkProps = {
 export const Link = (props: LinkProps): TemplateResult => (
   <a
     data-ui="link"
+    class="fd-link"
     data-tone={props.tone ?? 'default'}
     id={props.id}
     href={props.href}

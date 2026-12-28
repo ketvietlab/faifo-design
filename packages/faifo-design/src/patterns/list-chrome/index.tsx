@@ -177,13 +177,18 @@ const hiddenFields = (fields: ListHiddenFields | undefined): JSXChild =>
     : ''
 
 const SearchControl = (props: ListSearch): TemplateResult => (
-  <form data-ui="list-search" action={props.action} method="get" role="search">
+  <form data-ui="list-search" class="fd-list-search" action={props.action} method="get" role="search">
     {hiddenFields(props.hidden)}
-    <label data-ui="list-search-label" for={props.id ?? `${props.name ?? 'q'}-search`}>
+    <label
+      data-ui="list-search-label"
+      class="fd-list-search-label"
+      for={props.id ?? `${props.name ?? 'q'}-search`}
+    >
       {props.label ?? 'Search'}
     </label>
     <input
       data-ui="list-search-input"
+      class="fd-list-search-input"
       id={props.id ?? `${props.name ?? 'q'}-search`}
       type="search"
       name={props.name ?? 'q'}
@@ -191,7 +196,7 @@ const SearchControl = (props: ListSearch): TemplateResult => (
       placeholder={props.placeholder ?? ''}
       autocomplete="off"
     />
-    <span data-ui="list-search-submit">
+    <span data-ui="list-search-submit" class="fd-list-search-submit">
       <Button type="submit" label={props.submitLabel ?? 'Search'} variant="tertiary" />
     </span>
   </form>
@@ -203,19 +208,24 @@ const FacetNav = (props: {
   itemUi: string
   items: readonly ListFacet[]
 }): TemplateResult => (
-  <nav data-ui={props.ui} aria-label={props.label}>
+  <nav data-ui={props.ui} class={`fd-${props.ui}`} aria-label={props.label}>
     {each(
       props.items,
       (item) => item.id,
       (item) => (
         <a
           data-ui={props.itemUi}
+          class={`fd-${props.itemUi}`}
           data-active={item.active === true ? 'true' : null}
           href={item.href}
           aria-current={item.active === true ? 'page' : null}
         >
           <span>{item.label}</span>
-          {item.count !== undefined && <span data-ui="list-facet-count">{String(item.count)}</span>}
+          {item.count !== undefined && (
+            <span data-ui="list-facet-count" class="fd-list-facet-count">
+              {String(item.count)}
+            </span>
+          )}
         </a>
       ),
     )}
@@ -223,13 +233,18 @@ const FacetNav = (props: {
 )
 
 const SortControl = (props: ListSort): TemplateResult => (
-  <form data-ui="list-sort" action={props.action} method="get">
+  <form data-ui="list-sort" class="fd-list-sort" action={props.action} method="get">
     {hiddenFields(props.hidden)}
-    <label data-ui="list-sort-label" for={props.id ?? `${props.name ?? 'sort'}-select`}>
+    <label
+      data-ui="list-sort-label"
+      class="fd-list-sort-label"
+      for={props.id ?? `${props.name ?? 'sort'}-select`}
+    >
       {props.label ?? 'Sort'}
     </label>
     <select
       data-ui="list-sort-select"
+      class="fd-list-sort-select"
       id={props.id ?? `${props.name ?? 'sort'}-select`}
       name={props.name ?? 'sort'}
     >
@@ -251,14 +266,18 @@ const SortControl = (props: ListSort): TemplateResult => (
 export const BulkActions = (props: BulkActionsProps): TemplateResult => (
   <div
     data-ui="bulk-actions"
+    class="fd-bulk-actions"
     data-form={props.form ?? null}
     data-has-selection={props.selectedCount === undefined || props.selectedCount > 0 ? 'true' : null}
   >
-    <div data-ui="bulk-summary">
+    <div data-ui="bulk-summary" class="fd-bulk-summary">
       {/* `bulk-count` is the live figure the runtime updates as rows are checked. */}
       {props.summary ?? (
         <>
-          <span data-ui="bulk-count">{String(props.selectedCount ?? 0)}</span> selected
+          <span data-ui="bulk-count" class="fd-bulk-count">
+            {String(props.selectedCount ?? 0)}
+          </span>{' '}
+          selected
         </>
       )}
       {props.clearHref ? (
@@ -284,7 +303,7 @@ export const BulkActions = (props: BulkActionsProps): TemplateResult => (
         )
       )}
     </div>
-    <div data-ui="bulk-action-list">
+    <div data-ui="bulk-action-list" class="fd-bulk-action-list">
       {each(
         props.actions,
         (action) => action.id,
@@ -308,16 +327,21 @@ export const BulkActions = (props: BulkActionsProps): TemplateResult => (
 )
 
 export const PagerBar = (props: PagerBarProps): TemplateResult => (
-  <nav data-ui="pager-bar" aria-label={props.label ?? 'Pagination'}>
-    {props.summary !== undefined && <span data-ui="pager-summary">{props.summary}</span>}
+  <nav data-ui="pager-bar" class="fd-pager-bar" aria-label={props.label ?? 'Pagination'}>
+    {props.summary !== undefined && (
+      <span data-ui="pager-summary" class="fd-pager-summary">
+        {props.summary}
+      </span>
+    )}
     {props.pages && props.pages.length > 0 && (
-      <span data-ui="pager-pages">
+      <span data-ui="pager-pages" class="fd-pager-pages">
         {each(
           props.pages,
           (page) => page.id ?? page.label,
           (page) => (
             <a
               data-ui="pager-page"
+              class="fd-pager-page"
               data-active={page.active === true ? 'true' : null}
               data-disabled={page.href ? null : 'true'}
               href={page.href || undefined}
@@ -332,7 +356,7 @@ export const PagerBar = (props: PagerBarProps): TemplateResult => (
         )}
       </span>
     )}
-    <span data-ui="pager-actions">
+    <span data-ui="pager-actions" class="fd-pager-actions">
       {pagerStep(props.previousHref, 'prev', props.previousLabel ?? 'Previous page')}
       {pagerStep(props.nextHref, 'next', props.nextLabel ?? 'Next page')}
     </span>
@@ -344,6 +368,7 @@ export const PagerBar = (props: PagerBarProps): TemplateResult => (
 const pagerStep = (href: string | null | undefined, rel: 'prev' | 'next', label: string): TemplateResult => (
   <a
     data-ui="pager-link"
+    class="fd-pager-link"
     data-disabled={href ? null : 'true'}
     href={href || undefined}
     rel={href ? rel : null}
@@ -362,8 +387,12 @@ export const ListChrome = (props: ListChromeProps): TemplateResult => {
     (props.facets?.length ?? 0) > 0 ||
     (props.views?.length ?? 0) > 0 ||
     props.sort ? (
-      <div data-ui="list-chrome-row" data-row="filters">
-        {props.filterMenus !== undefined && <div data-ui="list-filter-menus">{props.filterMenus}</div>}
+      <div data-ui="list-chrome-row" class="fd-list-chrome-row" data-row="filters">
+        {props.filterMenus !== undefined && (
+          <div data-ui="list-filter-menus" class="fd-list-filter-menus">
+            {props.filterMenus}
+          </div>
+        )}
         {props.facets && props.facets.length > 0 && (
           <FacetNav
             label={props.filtersLabel ?? 'Filters'}
@@ -385,11 +414,19 @@ export const ListChrome = (props: ListChromeProps): TemplateResult => {
     ) : null
   const toggle = filterRow ? props.filtersToggle : undefined
   const filters = toggle ? (
-    <details data-ui="list-filters" data-active={(toggle.count ?? 0) > 0 ? 'true' : null}>
+    <details
+      data-ui="list-filters"
+      class="fd-list-filters"
+      data-active={(toggle.count ?? 0) > 0 ? 'true' : null}
+    >
       {/* As the menu trigger: a button by role, with the open state from `details` itself. */}
-      <summary data-ui="list-filters-toggle" role="button">
+      <summary data-ui="list-filters-toggle" class="fd-list-filters-toggle" role="button">
         {toggle.label}
-        {(toggle.count ?? 0) > 0 && <span data-ui="list-filters-count">{String(toggle.count)}</span>}
+        {(toggle.count ?? 0) > 0 && (
+          <span data-ui="list-filters-count" class="fd-list-filters-count">
+            {String(toggle.count)}
+          </span>
+        )}
       </summary>
       {filterRow}
     </details>
@@ -398,15 +435,23 @@ export const ListChrome = (props: ListChromeProps): TemplateResult => {
   )
   const meta =
     props.status !== undefined || props.actions !== undefined || props.pager ? (
-      <div data-ui="list-chrome-row" data-row="meta">
-        {props.status !== undefined && <div data-ui="list-status">{props.status}</div>}
-        {props.actions !== undefined && <div data-ui="list-actions">{props.actions}</div>}
+      <div data-ui="list-chrome-row" class="fd-list-chrome-row" data-row="meta">
+        {props.status !== undefined && (
+          <div data-ui="list-status" class="fd-list-status">
+            {props.status}
+          </div>
+        )}
+        {props.actions !== undefined && (
+          <div data-ui="list-actions" class="fd-list-actions">
+            {props.actions}
+          </div>
+        )}
         {props.pager && <PagerBar {...props.pager} />}
       </div>
     ) : null
   const tail =
     filters || meta ? (
-      <div data-ui="list-chrome-row" data-row="tail">
+      <div data-ui="list-chrome-row" class="fd-list-chrome-row" data-row="tail">
         {filters}
         {meta}
       </div>
@@ -415,6 +460,7 @@ export const ListChrome = (props: ListChromeProps): TemplateResult => {
   return (
     <div
       data-ui="list-chrome"
+      class="fd-list-chrome"
       data-pattern="list-chrome"
       data-filters={toggle ? 'collapsible' : null}
       data-bulk-presentation={props.bulkPresentation ?? null}
@@ -424,18 +470,25 @@ export const ListChrome = (props: ListChromeProps): TemplateResult => {
       ) : (
         <div
           data-ui="list-chrome-row"
+          class="fd-list-chrome-row"
           data-row="query"
           data-query={props.query !== undefined ? 'slot' : null}
         >
           {props.query !== undefined ? (
-            <div data-ui="list-query">{props.query}</div>
+            <div data-ui="list-query" class="fd-list-query">
+              {props.query}
+            </div>
           ) : (
             props.search && <SearchControl {...props.search} />
           )}
           {tail}
         </div>
       )}
-      {props.commands !== undefined && <div data-ui="list-commands">{props.commands}</div>}
+      {props.commands !== undefined && (
+        <div data-ui="list-commands" class="fd-list-commands">
+          {props.commands}
+        </div>
+      )}
       {!replaceQuery && props.bulk && props.bulkPresentation !== 'replace' && <BulkActions {...props.bulk} />}
     </div>
   )

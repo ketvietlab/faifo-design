@@ -12,10 +12,10 @@
   }
 }
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="field"][data-size="large"] {
+  :where([data-faifo-design]) .fd-field[data-size="large"] {
     --faifo-control-height: var(--faifo-control-height-large);
   }
-  :where([data-faifo-design]) [data-ui="action"][data-size="large"] {
+  :where([data-faifo-design]) .fd-action[data-size="large"] {
     --faifo-action-height: var(--faifo-control-height-large);
   }
 }

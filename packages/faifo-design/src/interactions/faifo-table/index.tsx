@@ -268,7 +268,11 @@ export const FaifoTable = <Row,>(props: FaifoTableServerProps<Row>): TemplateRes
       column.key,
       (_value: unknown, row: FaifoTableRow) =>
         props.loading ? (
-          <span data-ui="ft-placeholder" data-lines={String(props.loading.lines?.[column.key] ?? 1)}>
+          <span
+            data-ui="ft-placeholder"
+            class="fd-ft-placeholder"
+            data-lines={String(props.loading.lines?.[column.key] ?? 1)}
+          >
             <Skeleton
               label={props.labels.loading}
               lines={props.loading.lines?.[column.key] ?? 1}
@@ -712,14 +716,14 @@ export function createFaifoTableView(
         return value ? <Code value={string(value)} /> : <>—</>
       case 'person':
         return (
-          <span data-ui="ft-person">
+          <span data-ui="ft-person" class="fd-ft-person">
             <Avatar name={string(value)} />
             <span>{string(value)}</span>
           </span>
         )
       case 'link':
         return (
-          <a data-ui="ft-row-link" href={string(row[format.hrefField])}>
+          <a data-ui="ft-row-link" class="fd-ft-row-link" href={string(row[format.hrefField])}>
             {string(value)}
           </a>
         )
@@ -780,10 +784,11 @@ export function createFaifoTableView(
   const selectAllView = (): TemplateResult => {
     const state = visibleSelection(visibleRows(), selected())
     return (
-      <th data-ui="ft-select-col" scope="col">
-        <label data-ui="ft-selection-target">
+      <th data-ui="ft-select-col" class="fd-ft-select-col" scope="col">
+        <label data-ui="ft-selection-target" class="fd-ft-selection-target">
           <input
             data-ui="ft-select-all"
+            class="fd-ft-select-all"
             form={server ? config.selection?.formId : undefined}
             disabled={server?.loading}
             type="checkbox"
@@ -805,6 +810,7 @@ export function createFaifoTableView(
   const tableRow = (row: FaifoTableRow): TemplateResult => (
     <tr
       data-ui="ft-row"
+      class="fd-ft-row"
       data-row={idOf(row)}
       data-selected={isSelected(row) ? 'true' : null}
       data-current={isCurrent(row) ? 'true' : null}
@@ -815,9 +821,10 @@ export function createFaifoTableView(
       tabindex={server?.rowHref && server.rowLink === false ? 0 : null}
     >
       {config.selection ? (
-        <td data-ui="ft-select-cell">
+        <td data-ui="ft-select-cell" class="fd-ft-select-cell">
           <label
             data-ui="ft-selection-target"
+            class="fd-ft-selection-target"
             // Shift extends the selection; without this it also extends the text selection.
             onMouseDown={(event: MouseEvent) => {
               if (event.shiftKey) event.preventDefault()
@@ -825,6 +832,7 @@ export function createFaifoTableView(
           >
             <input
               data-ui="ft-row-select"
+              class="fd-ft-row-select"
               disabled={server?.loading}
               type="checkbox"
               autocomplete="off"
@@ -848,6 +856,7 @@ export function createFaifoTableView(
         (column, index) => (
           <td
             data-ui="ft-cell"
+            class="fd-ft-cell"
             data-col={column.key}
             data-align={column.align ?? 'start'}
             data-kind={column.kind ?? column.format.kind}
@@ -859,6 +868,7 @@ export function createFaifoTableView(
             {index === 0 && (config.rowHrefTemplate || (server?.rowHref && server.rowLink !== false)) ? (
               <a
                 data-ui="ft-row-link"
+                class="fd-ft-row-link"
                 data-primary="true"
                 href={server?.rowHref?.(row) ?? rowHrefFor(row)}
                 aria-current={isCurrent(row) ? 'true' : null}
@@ -887,32 +897,48 @@ export function createFaifoTableView(
     const to = Math.min(offset + (node.rows?.length ?? 0), node.count)
     return (
       <>
-        <tr data-ui="ft-group-row" data-depth={String(depth)}>
-          <td data-ui="ft-group-cell" colSpan={String(groupSpan())}>
+        <tr data-ui="ft-group-row" class="fd-ft-group-row" data-depth={String(depth)}>
+          <td data-ui="ft-group-cell" class="fd-ft-group-cell" colSpan={String(groupSpan())}>
             {node.href ? (
               <a
                 data-ui="ft-group-toggle"
+                class="fd-ft-group-toggle"
                 href={node.href}
                 aria-expanded={String(open)}
                 aria-disabled={unavailable()}
               >
-                <span data-ui="ft-group-indent" style={`--kt-group-depth: ${depth}`} aria-hidden="true" />
+                <span
+                  data-ui="ft-group-indent"
+                  class="fd-ft-group-indent"
+                  style={`--kt-group-depth: ${depth}`}
+                  aria-hidden="true"
+                />
                 <Icon icon={open ? iconChevronDown : iconChevronRight} size="small" />
                 <span>{node.label}</span>
-                <span data-ui="ft-group-count">{String(node.count)}</span>
+                <span data-ui="ft-group-count" class="fd-ft-group-count">
+                  {String(node.count)}
+                </span>
               </a>
             ) : (
               <button
                 data-ui="ft-group-toggle"
+                class="fd-ft-group-toggle"
                 type="button"
                 aria-expanded={String(open)}
                 aria-disabled={unavailable()}
                 onClick={() => toggleGroup(path)}
               >
-                <span data-ui="ft-group-indent" style={`--kt-group-depth: ${depth}`} aria-hidden="true" />
+                <span
+                  data-ui="ft-group-indent"
+                  class="fd-ft-group-indent"
+                  style={`--kt-group-depth: ${depth}`}
+                  aria-hidden="true"
+                />
                 <Icon icon={open ? iconChevronDown : iconChevronRight} size="small" />
                 <span>{node.label}</span>
-                <span data-ui="ft-group-count">{String(node.count)}</span>
+                <span data-ui="ft-group-count" class="fd-ft-group-count">
+                  {String(node.count)}
+                </span>
               </button>
             )}
           </td>
@@ -926,15 +952,19 @@ export function createFaifoTableView(
           : null}
         {open && node.rows ? each(node.rows, idOf, tableRow) : null}
         {open && hasPager ? (
-          <tr data-ui="ft-group-pager">
+          <tr data-ui="ft-group-pager" class="fd-ft-group-pager">
             <td colSpan={String(groupSpan())}>
               {node.pager ? (
                 navigationPager(node.pager)
               ) : (
-                <div data-ui="ft-pager">
-                  <span data-ui="ft-pager-label">{`${from}–${to} / ${formatApproxCount(node.count)}`}</span>
+                <div data-ui="ft-pager" class="fd-ft-pager">
+                  <span
+                    data-ui="ft-pager-label"
+                    class="fd-ft-pager-label"
+                  >{`${from}–${to} / ${formatApproxCount(node.count)}`}</span>
                   <button
                     data-ui="ft-pager-button"
+                    class="fd-ft-pager-button"
                     data-direction="prev"
                     type="button"
                     disabled={offset === 0}
@@ -945,6 +975,7 @@ export function createFaifoTableView(
                   </button>
                   <button
                     data-ui="ft-pager-button"
+                    class="fd-ft-pager-button"
                     data-direction="next"
                     type="button"
                     disabled={offset + pageSize >= node.count}
@@ -968,6 +999,7 @@ export function createFaifoTableView(
     return (
       <th
         data-ui="ft-col"
+        class="fd-ft-col"
         data-col={column.key}
         data-align={column.align ?? 'start'}
         data-kind={column.kind ?? column.format.kind}
@@ -978,20 +1010,31 @@ export function createFaifoTableView(
         scope="col"
       >
         {column.sortHref ? (
-          <a data-ui="ft-sort-button" href={column.sortHref} aria-label={column.sortLabel}>
+          <a
+            data-ui="ft-sort-button"
+            class="fd-ft-sort-button"
+            href={column.sortHref}
+            aria-label={column.sortLabel}
+          >
             <span>{column.label}</span>
             {direction ? (
-              <span data-ui="ft-sort-icon" aria-hidden="true">
+              <span data-ui="ft-sort-icon" class="fd-ft-sort-icon" aria-hidden="true">
                 <Icon icon={direction === 'asc' ? iconArrowUp : iconArrowDown} size="small" />
               </span>
             ) : null}
           </a>
         ) : column.sortable && !isGrouped() ? (
-          <button data-ui="ft-sort-button" type="button" onClick={() => toggleSort(column)}>
+          <button
+            data-ui="ft-sort-button"
+            class="fd-ft-sort-button"
+            type="button"
+            onClick={() => toggleSort(column)}
+          >
             <span>{column.label}</span>
             {direction ? (
               <span
                 data-ui="ft-sort-icon"
+                class="fd-ft-sort-icon"
                 aria-hidden="true"
                 title={direction === 'asc' ? labels.sortedAscending : labels.sortedDescending}
               >
@@ -1007,15 +1050,29 @@ export function createFaifoTableView(
   }
 
   const navigationPager = (links: { label: string; prev?: string; next?: string }): TemplateResult => (
-    <div data-ui="ft-pager">
-      <span data-ui="ft-pager-label">{links.label}</span>
+    <div data-ui="ft-pager" class="fd-ft-pager">
+      <span data-ui="ft-pager-label" class="fd-ft-pager-label">
+        {links.label}
+      </span>
       {links.prev ? (
-        <a data-ui="ft-pager-button" data-direction="prev" href={links.prev} aria-label={labels.previousPage}>
+        <a
+          data-ui="ft-pager-button"
+          class="fd-ft-pager-button"
+          data-direction="prev"
+          href={links.prev}
+          aria-label={labels.previousPage}
+        >
           <Icon icon={iconChevronLeft} size="small" />
         </a>
       ) : null}
       {links.next ? (
-        <a data-ui="ft-pager-button" data-direction="next" href={links.next} aria-label={labels.nextPage}>
+        <a
+          data-ui="ft-pager-button"
+          class="fd-ft-pager-button"
+          data-direction="next"
+          href={links.next}
+          aria-label={labels.nextPage}
+        >
           <Icon icon={iconChevronRight} size="small" />
         </a>
       ) : null}
@@ -1029,10 +1086,14 @@ export function createFaifoTableView(
     if (config.pager)
       return navigationPager({ ...config.pager, label: `${from}–${to} / ${formatApproxCount(total())}` })
     return (
-      <div data-ui="ft-pager">
-        <span data-ui="ft-pager-label">{`${from}–${to} / ${formatApproxCount(total())}`}</span>
+      <div data-ui="ft-pager" class="fd-ft-pager">
+        <span
+          data-ui="ft-pager-label"
+          class="fd-ft-pager-label"
+        >{`${from}–${to} / ${formatApproxCount(total())}`}</span>
         <button
           data-ui="ft-pager-button"
+          class="fd-ft-pager-button"
           data-direction="prev"
           type="button"
           disabled={page() <= 1}
@@ -1043,6 +1104,7 @@ export function createFaifoTableView(
         </button>
         <button
           data-ui="ft-pager-button"
+          class="fd-ft-pager-button"
           data-direction="next"
           type="button"
           disabled={page() >= totalPages}
@@ -1057,7 +1119,7 @@ export function createFaifoTableView(
 
   const persistedInputs = (): TemplateResult | null =>
     config.selection && !server ? (
-      <div data-ui="ft-select-persisted" aria-hidden="true">
+      <div data-ui="ft-select-persisted" class="fd-ft-select-persisted" aria-hidden="true">
         {each(
           [...selectedIds()],
           (id) => id,
@@ -1088,12 +1150,13 @@ export function createFaifoTableView(
         <>
           {/* Assistive technology may hold back what changes inside a busy region, so this stays outside it. */}
           {(standalone || manager.listFunction || server?.busy !== undefined) && (
-            <span data-ui="visually-hidden" role="status">
+            <span data-ui="visually-hidden" class="fd-visually-hidden" role="status">
               {waiting() ? labels.loading : ''}
             </span>
           )}
           <div
             data-ui="faifo-table"
+            class="fd-faifo-table"
             data-server={server ? 'true' : null}
             data-responsive={server?.responsive}
             data-has-sort={
@@ -1110,7 +1173,11 @@ export function createFaifoTableView(
             aria-busy={server?.loading || waiting() ? 'true' : null}
             data-loading={server?.loading ? 'true' : null}
           >
-            {server?.tools !== undefined && <div data-ui="ft-tools">{server.tools}</div>}
+            {server?.tools !== undefined && (
+              <div data-ui="ft-tools" class="fd-ft-tools">
+                {server.tools}
+              </div>
+            )}
             {error() ? (
               <Notice
                 tone="danger"
@@ -1129,17 +1196,22 @@ export function createFaifoTableView(
             ) : (
               <div
                 data-ui="ft-scroll"
+                class="fd-ft-scroll"
                 data-bounded={server?.maxBlockSize ? 'true' : null}
                 style={server?.maxBlockSize ? `max-block-size: ${server.maxBlockSize}` : undefined}
                 tabindex="0"
                 role="region"
                 aria-label={labels.region ?? 'Results'}
               >
-                <table data-ui="ft-grid">
-                  {server?.caption && <caption data-ui="ft-caption">{server.caption}</caption>}
+                <table data-ui="ft-grid" class="fd-ft-grid">
+                  {server?.caption && (
+                    <caption data-ui="ft-caption" class="fd-ft-caption">
+                      {server.caption}
+                    </caption>
+                  )}
                   {fixedColumns ? (
-                    <colgroup data-ui="ft-colgroup">
-                      {config.selection ? <col data-ui="ft-select-col" /> : null}
+                    <colgroup data-ui="ft-colgroup" class="fd-ft-colgroup">
+                      {config.selection ? <col data-ui="ft-select-col" class="fd-ft-select-col" /> : null}
                       {columns.map((column) => {
                         // Plain percentages: table layout treats a width that mixes a percentage with
                         // a length as auto, which shares the width equally. The browser fits these

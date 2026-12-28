@@ -16,16 +16,9 @@
  */
 @layer faifo.app {
   [data-faifo-design]
-    :is(
-      [data-ui="surface"],
-      [data-ui="modal-sheet"],
-      [data-ui="dialog"],
-      [data-ui="popover-panel"],
-      [data-ui="content-card"],
-      [data-ui="kanban-card"]
-    )
-    [data-ui="surface"],
-  [data-faifo-design][data-presentation="grouped"] [data-ui="record-page-aside"] [data-ui="surface"] {
+    :is(.fd-surface, .fd-modal-sheet, .fd-dialog, .fd-popover-panel, .fd-content-card, .fd-kanban-card)
+    .fd-surface,
+  [data-faifo-design][data-presentation="grouped"] .fd-record-page-aside .fd-surface {
     overflow: visible;
     padding: 0;
     border: 0;
@@ -35,57 +28,28 @@
   }
 
   [data-faifo-design]
-    :is(
-      [data-ui="surface"],
-      [data-ui="modal-sheet"],
-      [data-ui="dialog"],
-      [data-ui="popover-panel"],
-      [data-ui="content-card"],
-      [data-ui="kanban-card"]
-    )
-    [data-ui="surface"][data-tone="subtle"],
-  [data-faifo-design][data-presentation="grouped"]
-    [data-ui="record-page-aside"]
-    [data-ui="surface"][data-tone="subtle"] {
+    :is(.fd-surface, .fd-modal-sheet, .fd-dialog, .fd-popover-panel, .fd-content-card, .fd-kanban-card)
+    .fd-surface[data-tone="subtle"],
+  [data-faifo-design][data-presentation="grouped"] .fd-record-page-aside .fd-surface[data-tone="subtle"] {
     padding: var(--faifo-space-3);
     border-radius: var(--faifo-radius-md);
     background: var(--faifo-panel-bg-subtle);
   }
 
   [data-faifo-design]
-    :is(
-      [data-ui="surface"],
-      [data-ui="modal-sheet"],
-      [data-ui="dialog"],
-      [data-ui="popover-panel"],
-      [data-ui="content-card"],
-      [data-ui="kanban-card"]
-    )
-    [data-ui="surface"]
-    > [data-ui="surface-head"],
-  [data-faifo-design][data-presentation="grouped"]
-    [data-ui="record-page-aside"]
-    [data-ui="surface"]
-    > [data-ui="surface-head"] {
+    :is(.fd-surface, .fd-modal-sheet, .fd-dialog, .fd-popover-panel, .fd-content-card, .fd-kanban-card)
+    .fd-surface
+    > .fd-surface-head,
+  [data-faifo-design][data-presentation="grouped"] .fd-record-page-aside .fd-surface > .fd-surface-head {
     padding: 0;
     margin-bottom: var(--faifo-space-3);
   }
 
   [data-faifo-design]
-    :is(
-      [data-ui="surface"],
-      [data-ui="modal-sheet"],
-      [data-ui="dialog"],
-      [data-ui="popover-panel"],
-      [data-ui="content-card"],
-      [data-ui="kanban-card"]
-    )
-    [data-ui="surface"]
-    [data-ui="surface-title"],
-  [data-faifo-design][data-presentation="grouped"]
-    [data-ui="record-page-aside"]
-    [data-ui="surface"]
-    [data-ui="surface-title"] {
+    :is(.fd-surface, .fd-modal-sheet, .fd-dialog, .fd-popover-panel, .fd-content-card, .fd-kanban-card)
+    .fd-surface
+    .fd-surface-title,
+  [data-faifo-design][data-presentation="grouped"] .fd-record-page-aside .fd-surface .fd-surface-title {
     font-size: var(--faifo-text-sm);
     line-height: var(--faifo-line-sm);
   }
@@ -96,85 +60,54 @@
    * flattened, takes the working-surface size (14/20/600): one step above the 13/20/400
    * body. A heading nested inside a group is an item heading and stays at the section size.
    */
-  [data-faifo-design] :is([data-ui="modal-sheet"], [data-ui="dialog"]) [data-ui="section-title"],
-  [data-faifo-design]
-    :is([data-ui="modal-sheet"], [data-ui="dialog"])
-    [data-ui="surface"]
-    [data-ui="surface-title"] {
+  [data-faifo-design] :is(.fd-modal-sheet, .fd-dialog) .fd-section-title,
+  [data-faifo-design] :is(.fd-modal-sheet, .fd-dialog) .fd-surface .fd-surface-title {
     font-size: var(--faifo-text-md);
     line-height: var(--faifo-line-md);
   }
 
   [data-faifo-design]
-    :is([data-ui="modal-sheet"], [data-ui="dialog"])
-    :is([data-ui="section"], [data-ui="surface"])
-    :is([data-ui="section"], [data-ui="surface"])
-    :is([data-ui="section-title"], [data-ui="surface-title"]) {
+    :is(.fd-modal-sheet, .fd-dialog)
+    :is(.fd-section, .fd-surface)
+    :is(.fd-section, .fd-surface)
+    :is(.fd-section-title, .fd-surface-title) {
     font-size: var(--faifo-text-sm);
     line-height: var(--faifo-line-sm);
   }
 
   [data-faifo-design]
-    :is(
-      [data-ui="surface"],
-      [data-ui="modal-sheet"],
-      [data-ui="dialog"],
-      [data-ui="popover-panel"],
-      [data-ui="content-card"],
-      [data-ui="kanban-card"]
-    )
-    :is([data-ui="table-scroll"][data-pattern="data-table"], [data-ui="ft-scroll"]),
+    :is(.fd-surface, .fd-modal-sheet, .fd-dialog, .fd-popover-panel, .fd-content-card, .fd-kanban-card)
+    :is(.fd-table-scroll[data-pattern="data-table"], .fd-ft-scroll),
   [data-faifo-design][data-presentation="grouped"]
-    [data-ui="record-page-aside"]
-    :is([data-ui="table-scroll"][data-pattern="data-table"], [data-ui="ft-scroll"]) {
+    .fd-record-page-aside
+    :is(.fd-table-scroll[data-pattern="data-table"], .fd-ft-scroll) {
     border: 0;
     border-radius: 0;
     background: transparent;
   }
 
   [data-faifo-design]
-    :is(
-      [data-ui="surface"],
-      [data-ui="modal-sheet"],
-      [data-ui="dialog"],
-      [data-ui="popover-panel"],
-      [data-ui="content-card"],
-      [data-ui="kanban-card"]
-    )
-    [data-ui="disclosure"],
-  [data-faifo-design][data-presentation="grouped"] [data-ui="record-page-aside"] [data-ui="disclosure"] {
+    :is(.fd-surface, .fd-modal-sheet, .fd-dialog, .fd-popover-panel, .fd-content-card, .fd-kanban-card)
+    .fd-disclosure,
+  [data-faifo-design][data-presentation="grouped"] .fd-record-page-aside .fd-disclosure {
     border: 0;
     border-radius: 0;
     background: transparent;
   }
 
   [data-faifo-design]
-    :is(
-      [data-ui="surface"],
-      [data-ui="modal-sheet"],
-      [data-ui="dialog"],
-      [data-ui="popover-panel"],
-      [data-ui="content-card"],
-      [data-ui="kanban-card"]
-    )
-    :is([data-ui="disclosure-summary"], [data-ui="disclosure-body"]),
+    :is(.fd-surface, .fd-modal-sheet, .fd-dialog, .fd-popover-panel, .fd-content-card, .fd-kanban-card)
+    :is(.fd-disclosure-summary, .fd-disclosure-body),
   [data-faifo-design][data-presentation="grouped"]
-    [data-ui="record-page-aside"]
-    :is([data-ui="disclosure-summary"], [data-ui="disclosure-body"]) {
+    .fd-record-page-aside
+    :is(.fd-disclosure-summary, .fd-disclosure-body) {
     padding-inline: 0;
   }
 
   [data-faifo-design]
-    :is(
-      [data-ui="surface"],
-      [data-ui="modal-sheet"],
-      [data-ui="dialog"],
-      [data-ui="popover-panel"],
-      [data-ui="content-card"],
-      [data-ui="kanban-card"]
-    )
-    [data-ui="metric"],
-  [data-faifo-design][data-presentation="grouped"] [data-ui="record-page-aside"] [data-ui="metric"] {
+    :is(.fd-surface, .fd-modal-sheet, .fd-dialog, .fd-popover-panel, .fd-content-card, .fd-kanban-card)
+    .fd-metric,
+  [data-faifo-design][data-presentation="grouped"] .fd-record-page-aside .fd-metric {
     min-height: 0;
     padding: 0;
     border: 0;

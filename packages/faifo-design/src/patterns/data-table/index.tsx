@@ -140,6 +140,7 @@ const columnHeader = <Row,>(
 ): TemplateResult => (
   <th
     data-ui="col"
+    class="fd-col"
     data-col={column.key}
     data-align={column.align ?? 'start'}
     data-kind={column.kind ?? 'text'}
@@ -150,10 +151,20 @@ const columnHeader = <Row,>(
     scope="col"
   >
     {column.sort ? (
-      <a data-ui="sort-link" href={column.sort.href} aria-label={column.sort.label ?? column.label}>
+      <a
+        data-ui="sort-link"
+        class="fd-sort-link"
+        href={column.sort.href}
+        aria-label={column.sort.label ?? column.label}
+      >
         <span>{column.label}</span>
         {!!column.sort.direction && (
-          <span data-ui="sort-icon" aria-hidden="true" title={sortLabel(column, labels) ?? undefined}>
+          <span
+            data-ui="sort-icon"
+            class="fd-sort-icon"
+            aria-hidden="true"
+            title={sortLabel(column, labels) ?? undefined}
+          >
             <Icon icon={column.sort.direction === 'ascending' ? iconArrowUp : iconArrowDown} size="small" />
           </span>
         )}
@@ -166,9 +177,10 @@ const columnHeader = <Row,>(
 
 const selectionHeader = <Row,>(props: DataTableProps<Row>): TemplateResult | null =>
   props.selection ? (
-    <th data-ui="select-col" scope="col">
+    <th data-ui="select-col" class="fd-select-col" scope="col">
       <input
         data-ui="select-all"
+        class="fd-select-all"
         type="checkbox"
         name={props.selection.selectAllName ?? 'select-all'}
         aria-label={props.labels?.selectAll ?? 'Select all rows'}
@@ -189,9 +201,10 @@ const rowCells = <Row,>(
 ): TemplateResult => (
   <>
     {props.selection && (
-      <td data-ui="select-cell">
+      <td data-ui="select-cell" class="fd-select-cell">
         <input
           data-ui="row-select"
+          class="fd-row-select"
           type="checkbox"
           name={props.selection.name ?? 'ids'}
           form={props.selection.form}
@@ -208,6 +221,7 @@ const rowCells = <Row,>(
       (column) => (
         <td
           data-ui="cell"
+          class="fd-cell"
           data-col={column.key}
           data-linked={props.rowHref && column === columns[0] ? 'true' : null}
           data-align={column.align ?? 'start'}
@@ -216,7 +230,7 @@ const rowCells = <Row,>(
           data-label={props.responsive === 'stack' ? column.label : null}
         >
           {props.rowHref && column === columns[0] ? (
-            <a data-ui="row-link" href={props.rowHref(row)}>
+            <a data-ui="row-link" class="fd-row-link" href={props.rowHref(row)}>
               {column.cell(row)}
             </a>
           ) : (
@@ -233,7 +247,12 @@ const tableRow = <Row,>(
   columns: readonly Column<Row>[],
   row: Row,
 ): TemplateResult => (
-  <tr data-ui="row" data-row={props.id(row)} data-selected={isSelected(props, row) ? 'true' : null}>
+  <tr
+    data-ui="row"
+    class="fd-row"
+    data-row={props.id(row)}
+    data-selected={isSelected(props, row) ? 'true' : null}
+  >
     {rowCells(props, columns, row)}
   </tr>
 )
@@ -244,10 +263,10 @@ const groupPager = <Row,>(
   pager: TablePager | null | undefined,
 ): TemplateResult | null =>
   pager ? (
-    <tr data-ui="group-pager">
+    <tr data-ui="group-pager" class="fd-group-pager">
       <td colSpan={String(colSpan(props, columns))}>
         <span>{pager.label}</span>
-        <span data-ui="group-pager-actions">
+        <span data-ui="group-pager-actions" class="fd-group-pager-actions">
           {pager.previousHref && (
             <a href={pager.previousHref} aria-label={props.labels?.previousPage ?? 'Previous page'}>
               <Icon icon={iconChevronLeft} size="small" />
@@ -270,17 +289,33 @@ const groupRows = <Row,>(
   depth: number,
 ): TemplateResult => (
   <>
-    <tr data-ui="group-row" data-group={group.id} data-depth={String(depth)}>
-      <th data-ui="group-cell" colSpan={String(colSpan(props, columns))} scope="rowgroup">
-        <span data-ui="group-indent" style={`--faifo-group-depth: ${depth}`} aria-hidden="true" />
+    <tr data-ui="group-row" class="fd-group-row" data-group={group.id} data-depth={String(depth)}>
+      <th
+        data-ui="group-cell"
+        class="fd-group-cell"
+        colSpan={String(colSpan(props, columns))}
+        scope="rowgroup"
+      >
+        <span
+          data-ui="group-indent"
+          class="fd-group-indent"
+          style={`--faifo-group-depth: ${depth}`}
+          aria-hidden="true"
+        />
         {group.href ? (
-          <a data-ui="group-link" href={group.href}>
+          <a data-ui="group-link" class="fd-group-link" href={group.href}>
             {group.label}
           </a>
         ) : (
-          <span data-ui="group-link">{group.label}</span>
+          <span data-ui="group-link" class="fd-group-link">
+            {group.label}
+          </span>
         )}
-        {group.count !== undefined && <span data-ui="group-count">{String(group.count)}</span>}
+        {group.count !== undefined && (
+          <span data-ui="group-count" class="fd-group-count">
+            {String(group.count)}
+          </span>
+        )}
       </th>
     </tr>
     {each(group.rows ?? [], props.id, (row) => tableRow(props, columns, row))}
@@ -301,13 +336,22 @@ export const DataTable = <Row,>(props: DataTableProps<Row>): TemplateResult => {
   const content = hasRows ? (
     <div
       data-ui="table-scroll"
+      class="fd-table-scroll"
       data-pattern="data-table"
       data-framed={props.title ? 'false' : null}
       data-responsive={props.responsive ?? 'scroll'}
       data-gutter={props.gutter === 'compact' ? 'compact' : null}
     >
-      <table data-ui="table" aria-label={props.caption ? null : (props.label ?? props.title ?? null)}>
-        {!!props.caption && <caption data-ui="table-caption">{props.caption}</caption>}
+      <table
+        data-ui="table"
+        class="fd-table"
+        aria-label={props.caption ? null : (props.label ?? props.title ?? null)}
+      >
+        {!!props.caption && (
+          <caption data-ui="table-caption" class="fd-table-caption">
+            {props.caption}
+          </caption>
+        )}
         <thead>
           <tr>
             {selectionHeader(props)}

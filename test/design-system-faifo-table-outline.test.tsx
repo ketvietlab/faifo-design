@@ -62,23 +62,23 @@ test('the outline indents the subject cell, past a selection cell, and stacked r
   const desktop = css.slice(0, css.indexOf('@media (max-width: 47.9375rem)'))
   assert.match(
     desktop,
-    /\[data-ui="ft-row"\]\[data-level\]\s*> \[data-ui="ft-cell"\]:is\(:first-child, \[data-ui="ft-select-cell"\] \+ \*\) \{\s*padding-inline-start: calc\(var\(--faifo-space-3\) \+ var\(--kt-row-level, 0\) \* var\(--faifo-space-4\)\);/,
+    /\.fd-ft-row\[data-level\]\s*> \.fd-ft-cell:is\(:first-child, \.fd-ft-select-cell \+ \*\) \{\s*padding-inline-start: calc\(var\(--faifo-space-3\) \+ var\(--kt-row-level, 0\) \* var\(--faifo-space-4\)\);/,
   )
   assert.match(
     desktop,
-    /\[data-ui="ft-row"\]\[data-emphasis\] > \[data-ui="ft-cell"\] \{\s*font-weight: var\(--faifo-weight-semibold\);/,
+    /\.fd-ft-row\[data-emphasis\] > \.fd-ft-cell \{\s*font-weight: var\(--faifo-weight-semibold\);/,
   )
   assert.match(
     desktop,
-    /\[data-ui="ft-row"\]\[data-emphasis="total"\] > \[data-ui="ft-cell"\] \{\s*border-top: 1px solid var\(--faifo-border-strong\);/,
+    /\.fd-ft-row\[data-emphasis="total"\] > \.fd-ft-cell \{\s*border-top: 1px solid var\(--faifo-border-strong\);/,
   )
   const stacked = css.slice(css.indexOf('@media (max-width: 47.9375rem)'))
   assert.match(
     stacked,
-    /\[data-responsive="stack"\]\s*\[data-ui="ft-row"\]\[data-level\]\s*> \[data-ui="ft-cell"\] \{\s*padding-inline-start: var\(--faifo-space-3\);/,
+    /\[data-responsive="stack"\]\s*\.fd-ft-row\[data-level\]\s*> \.fd-ft-cell \{\s*padding-inline-start: var\(--faifo-space-3\);/,
   )
   assert.match(
     stacked,
-    /\[data-responsive="stack"\]\s*\[data-ui="ft-row"\]\[data-emphasis="total"\]\s*> \[data-ui="ft-cell"\] \{\s*border-top: 0;/,
+    /\[data-responsive="stack"\]\s*\.fd-ft-row\[data-emphasis="total"\]\s*> \.fd-ft-cell \{\s*border-top: 0;/,
   )
 })

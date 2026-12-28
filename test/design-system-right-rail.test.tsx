@@ -30,11 +30,8 @@ test('AppShell uses the available main width to remove the open rail from the co
     css,
     /@container faifo-app-main \(width < 58rem\)[\s\S]*grid-template-columns: minmax\(0, 1fr\)/,
   )
-  assert.match(
-    css,
-    /\[data-rail-ready\] > \[data-ui="app-right-rail"\] \{\s*display: none;\s*position: absolute/,
-  )
-  assert.match(css, /\[data-rail-open\]\s*> \[data-ui="app-right-rail"\] \{\s*display: block/)
+  assert.match(css, /\[data-rail-ready\] > \.fd-app-right-rail \{\s*display: none;\s*position: absolute/)
+  assert.match(css, /\[data-rail-open\]\s*> \.fd-app-right-rail \{\s*display: block/)
 })
 
 test('the context toggle updates disclosure state, dismisses on Escape and restores focus', (t) => {

@@ -33,12 +33,12 @@ export const describedBy = (id: string, help?: string | null, error?: string | n
 export const FieldMessages = (props: Pick<FieldFrameProps, 'id' | 'help' | 'error'>): TemplateResult => (
   <>
     {!!props.help && (
-      <small data-ui="field-help" id={`${props.id}-help`}>
+      <small data-ui="field-help" class="fd-field-help" id={`${props.id}-help`}>
         <Text>{props.help}</Text>
       </small>
     )}
     {!!props.error && (
-      <small data-ui="field-error" id={`${props.id}-error`}>
+      <small data-ui="field-error" class="fd-field-error" id={`${props.id}-error`}>
         <Text>{props.error}</Text>
       </small>
     )}
@@ -51,6 +51,7 @@ export const FieldFrame = (props: FieldFrameProps): TemplateResult => {
   return (
     <div
       data-ui="field"
+      class="fd-field"
       data-kind={props.kind}
       data-layout={props.layout ?? null}
       data-size={props.size ?? null}
@@ -62,12 +63,13 @@ export const FieldFrame = (props: FieldFrameProps): TemplateResult => {
     >
       <Label
         data-ui="field-label"
+        class="fd-field-label"
         id={props.group ? `${props.id}-label` : undefined}
         for={props.group ? null : props.id}
       >
         <Text>{props.label}</Text>
         {props.required && (
-          <span data-ui="field-required" aria-hidden="true">
+          <span data-ui="field-required" class="fd-field-required" aria-hidden="true">
             {' *'}
           </span>
         )}
@@ -75,7 +77,7 @@ export const FieldFrame = (props: FieldFrameProps): TemplateResult => {
       {props.action === undefined ? (
         props.control
       ) : (
-        <div data-ui="field-row">
+        <div data-ui="field-row" class="fd-field-row">
           {props.control}
           {props.action}
         </div>

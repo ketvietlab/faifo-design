@@ -1,38 +1,38 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="record-summary"] {
+  :where([data-faifo-design]) .fd-record-summary {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
     gap: var(--faifo-space-4);
   }
 
-  :where([data-faifo-design]) [data-ui="record-summary-main"] {
+  :where([data-faifo-design]) .fd-record-summary-main {
     display: grid;
     gap: var(--faifo-space-1);
   }
 
-  :where([data-faifo-design]) [data-ui="record-summary-main"] :is(h2, p) {
+  :where([data-faifo-design]) .fd-record-summary-main :is(h2, p) {
     margin: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="record-summary"] > [data-ui="description-list"] {
+  :where([data-faifo-design]) .fd-record-summary > .fd-description-list {
     grid-column: 1 / -1;
   }
 
-  :where([data-faifo-design]) [data-ui="record-actions"] {
+  :where([data-faifo-design]) .fd-record-actions {
     display: flex;
     justify-content: flex-end;
   }
 
   /* The rail owns the separation of its sections: a gap and a divider, as a divided Stack. */
-  :where([data-faifo-design]) [data-ui="record-rail"] {
+  :where([data-faifo-design]) .fd-record-rail {
     display: grid;
     align-content: start;
     gap: var(--faifo-layout-gap);
     min-width: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="record-rail"] > * + * {
+  :where([data-faifo-design]) .fd-record-rail > * + * {
     padding-block-start: var(--faifo-layout-gap);
     border-block-start: 1px solid var(--faifo-panel-border);
   }

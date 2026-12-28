@@ -72,7 +72,7 @@ export const ListPage = (props: ListPageProps): TemplateResult => {
     headerTools && props.actions !== undefined ? (
       <>
         {props.headerActions}
-        <div data-ui="list-page-tools" hidden={props.actionsHidden === true}>
+        <div data-ui="list-page-tools" class="fd-list-page-tools" hidden={props.actionsHidden === true}>
           {props.actions}
         </div>
       </>
@@ -88,6 +88,7 @@ export const ListPage = (props: ListPageProps): TemplateResult => {
   return (
     <section
       data-ui="list-page"
+      class="fd-list-page"
       data-variant={props.variant ?? null}
       data-pattern="list"
       aria-busy={props.busy ? 'true' : null}
@@ -103,23 +104,37 @@ export const ListPage = (props: ListPageProps): TemplateResult => {
         actionsHidden: headerTools && props.headerActions == null && props.actionsHidden === true,
       })}
       {(props.controls !== undefined || toolbarStatus !== undefined || props.selection !== undefined) && (
-        <div data-ui="list-page-toolbar">
-          {toolbarStatus !== undefined && <div data-ui="list-page-status">{toolbarStatus}</div>}
+        <div data-ui="list-page-toolbar" class="fd-list-page-toolbar">
+          {toolbarStatus !== undefined && (
+            <div data-ui="list-page-status" class="fd-list-page-status">
+              {toolbarStatus}
+            </div>
+          )}
           {props.selection !== undefined && (
-            <div data-ui="list-page-selection" hidden>
+            <div data-ui="list-page-selection" class="fd-list-page-selection" hidden>
               {props.selection}
             </div>
           )}
-          {props.controls !== undefined && <div data-ui="list-page-controls">{props.controls}</div>}
+          {props.controls !== undefined && (
+            <div data-ui="list-page-controls" class="fd-list-page-controls">
+              {props.controls}
+            </div>
+          )}
         </div>
       )}
       {operational && !headerTools && props.actions !== undefined && (
-        <div data-ui="list-page-actions" hidden={props.actionsHidden === true}>
+        <div data-ui="list-page-actions" class="fd-list-page-actions" hidden={props.actionsHidden === true}>
           {props.actions}
         </div>
       )}
-      <div data-ui="list-page-body">{props.body}</div>
-      {footer !== undefined && <footer data-ui="list-page-footer">{footer}</footer>}
+      <div data-ui="list-page-body" class="fd-list-page-body">
+        {props.body}
+      </div>
+      {footer !== undefined && (
+        <footer data-ui="list-page-footer" class="fd-list-page-footer">
+          {footer}
+        </footer>
+      )}
     </section>
   )
 }

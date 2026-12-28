@@ -1,5 +1,5 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="switch-control"] {
+  :where([data-faifo-design]) .fd-switch-control {
     grid-column: 2;
     display: inline-flex;
     width: fit-content;
@@ -8,14 +8,14 @@
     cursor: pointer;
   }
 
-  :where([data-faifo-design]) [data-ui="switch-control"] input {
+  :where([data-faifo-design]) .fd-switch-control input {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
     opacity: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="switch-track"] {
+  :where([data-faifo-design]) .fd-switch-track {
     position: relative;
     width: 2.25rem;
     height: 1.25rem;
@@ -27,22 +27,16 @@
       border-color var(--faifo-motion-fast);
   }
 
-  :where([data-faifo-design])
-    [data-ui="switch-control"]:hover
-    input:not(:checked, :disabled)
-    + [data-ui="switch-track"] {
+  :where([data-faifo-design]) .fd-switch-control:hover input:not(:checked, :disabled) + .fd-switch-track {
     border-color: var(--faifo-input-border-hover);
   }
 
-  :where([data-faifo-design])
-    [data-ui="switch-control"]:hover
-    input:checked:not(:disabled)
-    + [data-ui="switch-track"] {
+  :where([data-faifo-design]) .fd-switch-control:hover input:checked:not(:disabled) + .fd-switch-track {
     border-color: var(--faifo-color-accent-hover);
     background: var(--faifo-color-accent-hover);
   }
 
-  :where([data-faifo-design]) [data-ui="switch-track"]::after {
+  :where([data-faifo-design]) .fd-switch-track::after {
     position: absolute;
     top: 2px;
     left: 2px;
@@ -55,17 +49,17 @@
     transition: transform var(--faifo-motion-fast);
   }
 
-  :where([data-faifo-design]) [data-ui="switch-control"] input:checked + [data-ui="switch-track"] {
+  :where([data-faifo-design]) .fd-switch-control input:checked + .fd-switch-track {
     border-color: var(--faifo-color-accent);
     background: var(--faifo-color-accent);
   }
 
-  :where([data-faifo-design]) [data-ui="switch-control"] input:checked + [data-ui="switch-track"]::after {
+  :where([data-faifo-design]) .fd-switch-control input:checked + .fd-switch-track::after {
     transform: translateX(1rem);
   }
 
   /* The pale halo alone is below 3:1 on a panel, so the track also takes the focus outline. */
-  :where([data-faifo-design]) [data-ui="switch-control"] input:focus-visible + [data-ui="switch-track"] {
+  :where([data-faifo-design]) .fd-switch-control input:focus-visible + .fd-switch-track {
     outline: 2px solid var(--faifo-color-focus);
     outline-offset: 2px;
     box-shadow: var(--faifo-focus-ring);
@@ -73,35 +67,28 @@
 }
 
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="switch-control"]:has(input:disabled) {
+  :where([data-faifo-design]) .fd-switch-control:has(input:disabled) {
     cursor: not-allowed;
   }
-  :where([data-faifo-design]) [data-ui="switch-control"] input:disabled + [data-ui="switch-track"] {
+  :where([data-faifo-design]) .fd-switch-control input:disabled + .fd-switch-track {
     opacity: 0.5;
   }
-  :where([data-faifo-design])
-    [data-ui="switch-control"]
-    input[aria-invalid="true"]
-    + [data-ui="switch-track"] {
+  :where([data-faifo-design]) .fd-switch-control input[aria-invalid="true"] + .fd-switch-track {
     border-color: var(--faifo-color-danger);
   }
-  :where([data-faifo-design]) [data-ui="field"][data-label-hidden="true"] > [data-ui="switch-control"] {
+  :where([data-faifo-design]) .fd-field[data-label-hidden="true"] > .fd-switch-control {
     grid-column: 1;
     grid-row: 1;
   }
-  :where([data-faifo-design]) [data-ui="field"][data-kind="switch"][data-layout="inline"] {
+  :where([data-faifo-design]) .fd-field[data-kind="switch"][data-layout="inline"] {
     grid-template-columns: max-content auto;
     column-gap: var(--faifo-space-2);
   }
-  :where([data-faifo-design])
-    [data-ui="field"][data-kind="switch"][data-layout="inline"]
-    > [data-ui="field-label"] {
+  :where([data-faifo-design]) .fd-field[data-kind="switch"][data-layout="inline"] > .fd-field-label {
     grid-column: 1;
     grid-row: 1;
   }
-  :where([data-faifo-design])
-    [data-ui="field"][data-kind="switch"][data-layout="inline"]
-    > [data-ui="switch-control"] {
+  :where([data-faifo-design]) .fd-field[data-kind="switch"][data-layout="inline"] > .fd-switch-control {
     grid-column: 2;
     grid-row: 1;
   }

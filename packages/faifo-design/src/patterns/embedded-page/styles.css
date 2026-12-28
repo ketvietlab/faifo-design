@@ -4,8 +4,7 @@
    * whatever the location bar leaves: that bar is taller on touch screens than the top bar token.
    * The page is the main column's child, or its grandchild through a host content slot.
    */
-  :where([data-faifo-design])
-  [data-ui="app-main"]:has(> [data-ui="embedded-page"], > * > [data-ui="embedded-page"]) {
+  :where([data-faifo-design]) .fd-app-main:has(> .fd-embedded-page, > * > .fd-embedded-page) {
     display: flex;
     flex-direction: column;
     min-block-size: 100dvh;
@@ -13,20 +12,20 @@
 
   /* A shell top bar above the main column has the token's fixed height. */
   :where([data-faifo-design])
-    [data-ui="app-shell"][data-has-topbar="true"]
-    > [data-ui="app-main"]:has(> [data-ui="embedded-page"], > * > [data-ui="embedded-page"]) {
+    .fd-app-shell[data-has-topbar="true"]
+    > .fd-app-main:has(> .fd-embedded-page, > * > .fd-embedded-page) {
     min-block-size: calc(100dvh - var(--faifo-app-topbar-height));
   }
 
   /* The other page scrolls inside the frame; the suite's document does not scroll. */
-  :where([data-faifo-design]) [data-ui="embedded-page"] {
+  :where([data-faifo-design]) .fd-embedded-page {
     display: flex;
     flex: 1 1 auto;
     min-block-size: 24rem;
     background: var(--faifo-page-bg);
   }
 
-  :where([data-faifo-design]) [data-ui="embedded-page-frame"] {
+  :where([data-faifo-design]) .fd-embedded-page-frame {
     display: block;
     flex: 1;
     inline-size: 100%;

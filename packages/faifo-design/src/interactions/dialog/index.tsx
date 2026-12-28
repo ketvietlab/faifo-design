@@ -20,7 +20,7 @@ export type DialogProps = {
 }
 
 const frame = (props: DialogProps, kind: 'confirm' | null): TemplateResult => (
-  <div data-ui="dialog" data-kind={kind}>
+  <div data-ui="dialog" class="fd-dialog" data-kind={kind}>
     <ModalSheet {...props} presentation="dialog" />
   </div>
 )
@@ -53,7 +53,9 @@ export const ConfirmDialog = (props: ConfirmDialogProps): TemplateResult =>
       size: props.size ?? 'small',
       body: (
         <>
-          <p data-ui="confirm-dialog-message">{props.message}</p>
+          <p data-ui="confirm-dialog-message" class="fd-confirm-dialog-message">
+            {props.message}
+          </p>
           {props.details}
         </>
       ),

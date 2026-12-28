@@ -1,10 +1,10 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="action-label"][data-truncate="true"] {
+  :where([data-faifo-design]) .fd-action-label[data-truncate="true"] {
     min-width: 0;
     overflow: hidden;
   }
 
-  :where([data-faifo-design]) [data-ui="action"] {
+  :where([data-faifo-design]) .fd-action {
     position: relative;
     display: inline-flex;
     min-width: var(--faifo-action-height);
@@ -37,101 +37,101 @@
       transform var(--faifo-motion-fast);
   }
 
-  :where([data-faifo-design]) [data-ui="action"]:hover:not(:disabled) {
+  :where([data-faifo-design]) .fd-action:hover:not(:disabled) {
     --faifo-action-stroke: var(--faifo-border-strong);
     background: var(--faifo-interactive-hover);
     color: var(--faifo-text-main);
   }
 
   /* A pressed button meets its surface: the resting depth and the lit edge go. */
-  :where([data-faifo-design]) [data-ui="action"]:active:not(:disabled) {
+  :where([data-faifo-design]) .fd-action:active:not(:disabled) {
     --faifo-action-depth: 0 0 transparent;
     --faifo-action-highlight: 0 0 transparent;
     background: var(--faifo-interactive-active);
     transform: translateY(1px);
   }
 
-  :where([data-faifo-design]) [data-ui="action"][data-variant="primary"] {
+  :where([data-faifo-design]) .fd-action[data-variant="primary"] {
     --faifo-action-highlight: var(--faifo-shadow-control-highlight);
     --faifo-action-stroke: var(--faifo-action-primary-bg);
     background: var(--faifo-action-primary-bg);
     color: var(--faifo-action-primary-ink);
   }
 
-  :where([data-faifo-design]) [data-ui="action"][data-variant="primary"]:hover:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-variant="primary"]:hover:not(:disabled) {
     --faifo-action-stroke: var(--faifo-action-primary-hover);
     background: var(--faifo-action-primary-hover);
     color: var(--faifo-action-primary-ink);
   }
 
-  :where([data-faifo-design]) [data-ui="action"][data-variant="primary"]:active:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-variant="primary"]:active:not(:disabled) {
     --faifo-action-stroke: var(--faifo-action-primary-active);
     background: var(--faifo-action-primary-active);
   }
 
   /* A chromeless action has no edge, so it has no depth either. */
-  :where([data-faifo-design]) [data-ui="action"][data-variant="tertiary"] {
+  :where([data-faifo-design]) .fd-action[data-variant="tertiary"] {
     --faifo-action-stroke: transparent;
     --faifo-action-depth: 0 0 transparent;
     background: transparent;
     color: var(--faifo-text-secondary);
   }
 
-  :where([data-faifo-design]) [data-ui="action"][data-variant="tertiary"]:hover:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-variant="tertiary"]:hover:not(:disabled) {
     --faifo-action-stroke: transparent;
     background: color-mix(in srgb, var(--faifo-text-main) 5%, transparent);
   }
 
-  :where([data-faifo-design]) [data-ui="action"][data-variant="tertiary"]:active:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-variant="tertiary"]:active:not(:disabled) {
     background: color-mix(in srgb, var(--faifo-text-main) 9%, transparent);
   }
 
-  :where([data-faifo-design]) [data-ui="action"][data-variant="destructive"] {
+  :where([data-faifo-design]) .fd-action[data-variant="destructive"] {
     --faifo-action-stroke: var(--faifo-danger-border);
     --faifo-action-depth: 0 0 transparent;
     background: transparent;
     color: var(--faifo-danger);
   }
 
-  :where([data-faifo-design]) [data-ui="action"][data-variant="destructive"]:hover:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-variant="destructive"]:hover:not(:disabled) {
     --faifo-action-stroke: var(--faifo-danger-border);
     background: var(--faifo-danger-bg);
     color: var(--faifo-danger-hover);
   }
 
-  :where([data-faifo-design]) [data-ui="action"][data-variant="destructive"]:active:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-variant="destructive"]:active:not(:disabled) {
     background: color-mix(in srgb, var(--faifo-danger) 10%, var(--faifo-danger-bg));
   }
 
-  :where([data-faifo-design]) [data-ui="action"][data-size="compact"] {
+  :where([data-faifo-design]) .fd-action[data-size="compact"] {
     --faifo-action-height: var(--faifo-control-height-compact);
     --faifo-action-font-size: var(--faifo-text-xs);
     --faifo-action-line-height: var(--faifo-line-xs);
   }
 
-  :where([data-faifo-design]) [data-ui="action"][data-size="prominent"] {
+  :where([data-faifo-design]) .fd-action[data-size="prominent"] {
     --faifo-action-height: var(--faifo-control-height-prominent);
   }
 
-  :where([data-faifo-design]) [data-ui="action"][data-icon-only="true"] {
+  :where([data-faifo-design]) .fd-action[data-icon-only="true"] {
     width: var(--faifo-action-height);
     height: var(--faifo-action-height);
     flex: none;
     padding: var(--faifo-space-1-5);
   }
 
-  :where([data-faifo-design]) [data-ui="action"][data-icon-only="true"][data-size="compact"] {
+  :where([data-faifo-design]) .fd-action[data-icon-only="true"][data-size="compact"] {
     width: var(--faifo-control-height-compact);
     height: var(--faifo-control-height-compact);
     padding: var(--faifo-space-1);
   }
 
-  :where([data-faifo-design]) [data-ui="action"][data-icon-only="true"][data-size="prominent"] {
+  :where([data-faifo-design]) .fd-action[data-icon-only="true"][data-size="prominent"] {
     width: var(--faifo-control-height-prominent);
     height: var(--faifo-control-height-prominent);
   }
 
-  :where([data-faifo-design]) [data-ui="action"]:disabled {
+  :where([data-faifo-design]) .fd-action:disabled {
     --faifo-action-stroke: var(--faifo-panel-border);
     --faifo-action-depth: 0 0 transparent;
     --faifo-action-highlight: 0 0 transparent;
@@ -141,12 +141,12 @@
   }
 
   /* A chromeless action stays chromeless when disabled: a fill would read as pressed. */
-  :where([data-faifo-design]) [data-ui="action"][data-variant="tertiary"]:disabled {
+  :where([data-faifo-design]) .fd-action[data-variant="tertiary"]:disabled {
     --faifo-action-stroke: transparent;
     background: transparent;
   }
 
-  :where([data-faifo-design]) [data-ui="action-leading"] {
+  :where([data-faifo-design]) .fd-action-leading {
     display: inline-grid;
     flex: none;
     width: var(--faifo-space-5);
@@ -158,7 +158,7 @@
 
   /* Brand choices deliberately use a larger visual stage than a 20px Lucide icon.
      Keep the original brand colours readable in both themes without recolouring assets. */
-  :where([data-faifo-design]) [data-ui="action"][data-logo="true"] {
+  :where([data-faifo-design]) .fd-action[data-logo="true"] {
     /* This stage stays white even in dark mode, so its selection ink stays dark. */
     --faifo-accent-text: var(--faifo-action-logo-selection);
     min-height: 3rem;
@@ -167,13 +167,13 @@
     background: var(--faifo-action-logo-stage);
   }
 
-  :where([data-faifo-design]) [data-ui="action-logo"] {
+  :where([data-faifo-design]) .fd-action-logo {
     width: 5rem;
     height: 1.5rem;
     object-fit: contain;
   }
 
-  :where([data-faifo-design]) [data-ui="action-selection"] {
+  :where([data-faifo-design]) .fd-action-selection {
     position: absolute;
     inset-block-start: var(--faifo-space-0-5);
     inset-inline-end: var(--faifo-space-0-5);
@@ -181,28 +181,27 @@
     visibility: hidden;
   }
 
-  :where([data-faifo-design]) [data-ui="action"][aria-pressed="true"] [data-ui="action-selection"] {
+  :where([data-faifo-design]) .fd-action[aria-pressed="true"] .fd-action-selection {
     visibility: visible;
   }
 
   :where([data-faifo-design])
-    [data-ui="action"][data-logo="true"]:is(:hover, :active, [aria-pressed="true"]):not(:disabled) {
+    .fd-action[data-logo="true"]:is(:hover, :active, [aria-pressed="true"]):not(:disabled) {
     background: var(--faifo-action-logo-stage);
   }
 
-  :where([data-faifo-design])
-    [data-ui="action"]:has([data-ui="action-leading"]):not([data-icon-only="true"]) {
+  :where([data-faifo-design]) .fd-action:has(.fd-action-leading):not([data-icon-only="true"]) {
     padding-inline-start: var(--faifo-space-1-5);
   }
 
-  :where([data-faifo-design]) [data-ui="action-label"] {
+  :where([data-faifo-design]) .fd-action-label {
     min-width: 0;
     overflow: hidden;
     line-height: inherit;
     text-overflow: ellipsis;
   }
 
-  :where([data-faifo-design]) [data-ui="action-spinner"] {
+  :where([data-faifo-design]) .fd-action-spinner {
     flex: none;
     position: absolute;
     inset: 0;
@@ -210,7 +209,7 @@
     place-items: center;
   }
 
-  :where([data-faifo-design]) [data-ui="action-group"] {
+  :where([data-faifo-design]) .fd-action-group {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -220,13 +219,13 @@
   /* An action shown at one width only: a header's secondary action is a button
      when there is room and an item of the overflow menu on a phone. */
   @media (max-width: 47.9375rem) {
-    :where([data-faifo-design]) [data-ui="action"][data-viewport="wide"] {
+    :where([data-faifo-design]) .fd-action[data-viewport="wide"] {
       display: none;
     }
   }
 
   @media (min-width: 48rem) {
-    :where([data-faifo-design]) [data-ui="action"][data-viewport="phone"] {
+    :where([data-faifo-design]) .fd-action[data-viewport="phone"] {
       display: none;
     }
   }
@@ -238,97 +237,89 @@
 }
 
 @layer faifo.app {
-  :where([data-faifo-design])
-    [data-ui="action"][data-loading="true"]
-    > :is([data-ui="action-label"], [data-ui="action-leading"]) {
+  :where([data-faifo-design]) .fd-action[data-loading="true"] > :is(.fd-action-label, .fd-action-leading) {
     visibility: hidden;
   }
-  :where([data-faifo-design]) [data-ui="action"][data-full-width="true"] {
+  :where([data-faifo-design]) .fd-action[data-full-width="true"] {
     width: 100%;
   }
   /* A pressed toggle is held down: flat, tinted, and ringed in the accent. A brand choice keeps
      its white stage, so its ring carries the selection alone and stays two pixels. */
-  :where([data-faifo-design]) [data-ui="action"][aria-pressed="true"]:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[aria-pressed="true"]:not(:disabled) {
     box-shadow: inset 0 0 0 1px var(--faifo-accent);
     background: var(--faifo-color-accent-soft);
     color: var(--faifo-accent-text);
   }
-  :where([data-faifo-design])
-    [data-ui="action"][aria-pressed="true"]:hover:not(:disabled, [data-logo="true"]) {
+  :where([data-faifo-design]) .fd-action[aria-pressed="true"]:hover:not(:disabled, [data-logo="true"]) {
     background: var(--faifo-accent-muted);
     color: var(--faifo-accent-text);
   }
-  :where([data-faifo-design]) [data-ui="action"][data-logo="true"][aria-pressed="true"]:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-logo="true"][aria-pressed="true"]:not(:disabled) {
     box-shadow: inset 0 0 0 2px var(--faifo-accent);
   }
-  :where([data-faifo-design]) [data-ui="action"][data-tone="danger"]:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-tone="danger"]:not(:disabled) {
     color: var(--faifo-danger);
     --faifo-action-stroke: var(--faifo-danger-border);
   }
-  :where([data-faifo-design]) [data-ui="action"][data-tone="danger"]:hover:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-tone="danger"]:hover:not(:disabled) {
     background: var(--faifo-danger-bg);
   }
-  :where([data-faifo-design]) [data-ui="action"][data-tone="danger"]:active:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-tone="danger"]:active:not(:disabled) {
     background: color-mix(in srgb, var(--faifo-danger) 10%, var(--faifo-danger-bg));
   }
-  :where([data-faifo-design]) [data-ui="action"][data-tone="positive"]:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-tone="positive"]:not(:disabled) {
     color: var(--faifo-positive);
     --faifo-action-stroke: var(--faifo-positive-border);
   }
-  :where([data-faifo-design]) [data-ui="action"][data-tone="positive"]:hover:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-tone="positive"]:hover:not(:disabled) {
     background: var(--faifo-positive-bg);
   }
-  :where([data-faifo-design]) [data-ui="action"][data-tone="positive"]:active:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-tone="positive"]:active:not(:disabled) {
     background: color-mix(in srgb, var(--faifo-positive) 10%, var(--faifo-positive-bg));
   }
   /* A filled status action is one colour edge to edge: its stroke follows the fill in every
      state, like the accent fill does. */
-  :where([data-faifo-design]) [data-ui="action"][data-variant="primary"][data-tone="danger"]:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-variant="primary"][data-tone="danger"]:not(:disabled) {
     --faifo-action-stroke: var(--faifo-danger);
     background: var(--faifo-danger);
     color: var(--faifo-action-status-ink);
   }
-  :where([data-faifo-design])
-    [data-ui="action"][data-variant="primary"][data-tone="danger"]:hover:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-variant="primary"][data-tone="danger"]:hover:not(:disabled) {
     --faifo-action-stroke: var(--faifo-danger-hover);
     background: var(--faifo-danger-hover);
   }
-  :where([data-faifo-design])
-    [data-ui="action"][data-variant="primary"][data-tone="danger"]:active:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-variant="primary"][data-tone="danger"]:active:not(:disabled) {
     --faifo-action-stroke: color-mix(in srgb, var(--faifo-danger-hover) 88%, black);
     background: color-mix(in srgb, var(--faifo-danger-hover) 88%, black);
   }
-  :where([data-faifo-design])
-    [data-ui="action"][data-variant="primary"][data-tone="positive"]:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-variant="primary"][data-tone="positive"]:not(:disabled) {
     --faifo-action-stroke: var(--faifo-positive);
     background: var(--faifo-positive);
     color: var(--faifo-action-status-ink);
   }
-  :where([data-faifo-design])
-    [data-ui="action"][data-variant="primary"][data-tone="positive"]:hover:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-variant="primary"][data-tone="positive"]:hover:not(:disabled) {
     --faifo-action-stroke: var(--faifo-positive-hover);
     background: var(--faifo-positive-hover);
   }
-  :where([data-faifo-design])
-    [data-ui="action"][data-variant="primary"][data-tone="positive"]:active:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-variant="primary"][data-tone="positive"]:active:not(:disabled) {
     --faifo-action-stroke: color-mix(in srgb, var(--faifo-positive-hover) 88%, black);
     background: color-mix(in srgb, var(--faifo-positive-hover) 88%, black);
   }
-  :where([data-faifo-design]) [data-ui="action"][data-variant="tertiary"][data-tone]:not(:disabled) {
+  :where([data-faifo-design]) .fd-action[data-variant="tertiary"][data-tone]:not(:disabled) {
     --faifo-action-stroke: transparent;
   }
-  :where([data-faifo-design]) [data-ui="link"] {
+  :where([data-faifo-design]) .fd-link {
     color: var(--faifo-accent-text);
     text-decoration: underline;
     text-underline-offset: var(--faifo-space-0-5);
   }
-  :where([data-faifo-design]) [data-ui="link"][data-tone="muted"] {
+  :where([data-faifo-design]) .fd-link[data-tone="muted"] {
     color: var(--faifo-text-secondary);
   }
-  :where([data-faifo-design]) [data-ui="link"][data-tone="danger"] {
+  :where([data-faifo-design]) .fd-link[data-tone="danger"] {
     color: var(--faifo-danger);
   }
-  :where([data-faifo-design]) [data-ui="link"][data-tone="inherit"] {
+  :where([data-faifo-design]) .fd-link[data-tone="inherit"] {
     color: inherit;
   }
 }
@@ -337,18 +328,18 @@
    box redraws it without moving the layout; a chromeless action stays chromeless. */
 @layer faifo.app {
   @media (forced-colors: active) {
-    :where([data-faifo-design]) [data-ui="action"]:not([data-variant="tertiary"]) {
+    :where([data-faifo-design]) .fd-action:not([data-variant="tertiary"]) {
       outline: 1px solid ButtonBorder;
       outline-offset: -1px;
     }
-    :where([data-faifo-design]) [data-ui="action"]:not([data-variant="tertiary"]):disabled {
+    :where([data-faifo-design]) .fd-action:not([data-variant="tertiary"]):disabled {
       outline-color: GrayText;
     }
-    :where([data-faifo-design]) [data-ui="action"][aria-pressed="true"]:not(:disabled) {
+    :where([data-faifo-design]) .fd-action[aria-pressed="true"]:not(:disabled) {
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
-    :where([data-faifo-design]) [data-ui="action"]:focus-visible {
+    :where([data-faifo-design]) .fd-action:focus-visible {
       outline: 2px solid Highlight;
       outline-offset: 2px;
     }

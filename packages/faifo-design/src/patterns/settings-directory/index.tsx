@@ -66,12 +66,19 @@ export const SettingsDirectory = (props: SettingsDirectoryProps): TemplateResult
     .map((section) => ({ ...section, modules: section.modules.filter((module) => module.links.length) }))
     .filter((section) => section.modules.length)
   return (
-    <div data-ui="settings-directory" id={props.id} aria-label={props.label} role="region">
+    <div
+      data-ui="settings-directory"
+      class="fd-settings-directory"
+      id={props.id}
+      aria-label={props.label}
+      role="region"
+    >
       {props.search && (
-        <div data-ui="settings-directory-search" role="search">
+        <div data-ui="settings-directory-search" class="fd-settings-directory-search" role="search">
           <Icon icon={iconSearch} />
           <input
             data-ui="settings-directory-search-input"
+            class="fd-settings-directory-search-input"
             type="search"
             aria-label={props.search.label}
             aria-controls={props.id}
@@ -83,35 +90,58 @@ export const SettingsDirectory = (props: SettingsDirectoryProps): TemplateResult
       {sections.map((section) => (
         <section
           data-ui="settings-directory-section"
+          class="fd-settings-directory-section"
           data-section-id={section.id}
           aria-labelledby={`${props.id}-${section.id}`}
         >
-          <h2 data-ui="settings-directory-section-title" id={`${props.id}-${section.id}`}>
+          <h2
+            data-ui="settings-directory-section-title"
+            class="fd-settings-directory-section-title"
+            id={`${props.id}-${section.id}`}
+          >
             {section.title}
           </h2>
-          <div data-ui="settings-directory-grid">
+          <div data-ui="settings-directory-grid" class="fd-settings-directory-grid">
             {section.modules.map((module) => (
               <article
                 data-ui="settings-directory-module"
+                class="fd-settings-directory-module"
                 data-module-id={module.id}
                 aria-labelledby={`${props.id}-${section.id}-${module.id}`}
               >
-                <header data-ui="settings-directory-module-header">
-                  <span data-ui="settings-directory-module-mark" aria-hidden="true">
+                <header
+                  data-ui="settings-directory-module-header"
+                  class="fd-settings-directory-module-header"
+                >
+                  <span
+                    data-ui="settings-directory-module-mark"
+                    class="fd-settings-directory-module-mark"
+                    aria-hidden="true"
+                  >
                     {module.icon}
                   </span>
-                  <h3 data-ui="settings-directory-module-title" id={`${props.id}-${section.id}-${module.id}`}>
+                  <h3
+                    data-ui="settings-directory-module-title"
+                    class="fd-settings-directory-module-title"
+                    id={`${props.id}-${section.id}-${module.id}`}
+                  >
                     {module.label}
                   </h3>
                   {module.description && (
-                    <p data-ui="settings-directory-module-description">{module.description}</p>
+                    <p
+                      data-ui="settings-directory-module-description"
+                      class="fd-settings-directory-module-description"
+                    >
+                      {module.description}
+                    </p>
                   )}
                 </header>
-                <ul data-ui="settings-directory-links">
+                <ul data-ui="settings-directory-links" class="fd-settings-directory-links">
                   {module.links.map((link) => (
                     <li>
                       <a
                         data-ui="settings-directory-link"
+                        class="fd-settings-directory-link"
                         href={link.href}
                         aria-current={link.current ? 'page' : null}
                       >
@@ -127,7 +157,7 @@ export const SettingsDirectory = (props: SettingsDirectoryProps): TemplateResult
         </section>
       ))}
       {props.search && (
-        <div data-ui="settings-directory-empty" hidden>
+        <div data-ui="settings-directory-empty" class="fd-settings-directory-empty" hidden>
           <EmptyState title={props.search.emptyTitle} message={props.search.emptyMessage} visual="search" />
         </div>
       )}

@@ -21,7 +21,7 @@ test('design system: a plus-only TagAdd is a button named by its label', () => {
   assert.match(markup, /type="button"/)
   assert.match(markup, /aria-expanded="false"/)
   assert.match(markup, /aria-controls="labels"/)
-  assert.match(markup, /<svg data-ui="icon" data-size="small"[^>]*aria-hidden="true"/)
+  assert.match(markup, /<svg data-ui="icon" class="fd-icon" data-size="small"[^>]*aria-hidden="true"/)
   assert.doesNotMatch(markup, /tag-add-label/)
   assert.match(render(<TagAdd label="Add label" expanded />), /aria-expanded="true"/)
 })
@@ -30,7 +30,7 @@ test('design system: a labelled TagAdd shows its text and follows a link or subm
   const link = render(<TagAdd label="Add tag" showLabel href="/tags/new" />)
   assert.match(link, /^<a /)
   assert.match(link, /href="\/tags\/new"/)
-  assert.match(link, /<span data-ui="tag-add-label">Add tag<\/span>/)
+  assert.match(link, /<span data-ui="tag-add-label" class="fd-tag-add-label">Add tag<\/span>/)
   assert.doesNotMatch(link, /aria-label|data-icon-only|title=/)
 
   const command = render(
@@ -60,15 +60,12 @@ test('design system: the html entry renders the same TagAdd markup', () => {
 
 test('design system: TagAdd styles hover, open, disabled and small from tokens only', () => {
   for (const selector of [
-    '[data-ui="tag-add"]:hover:not(:disabled)',
-    '[data-ui="tag-add"][aria-expanded="true"]',
-    '[data-ui="tag-add"]:disabled',
-    '[data-ui="tag-add"][data-size="small"]',
+    '.fd-tag-add:hover:not(:disabled)',
+    '.fd-tag-add[aria-expanded="true"]',
+    '.fd-tag-add:disabled',
+    '.fd-tag-add[data-size="small"]',
   ])
     assert.ok(styles.includes(selector), `${selector} is styled`)
-  const rules = styles.slice(
-    styles.indexOf('[data-ui="tag-add"] {'),
-    styles.indexOf('[data-ui="avatar-image"]'),
-  )
+  const rules = styles.slice(styles.indexOf('.fd-tag-add {'), styles.indexOf('.fd-avatar-image'))
   assert.doesNotMatch(rules, /#[\da-f]{3,6}\b|--faifo-ref-|z-index/iu)
 })

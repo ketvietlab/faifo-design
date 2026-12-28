@@ -8,11 +8,11 @@ export const Tooltip = (props: {
   trigger: JSXChild | ((association: { describedBy: string }) => JSXChild)
   placement?: 'top' | 'right' | 'bottom' | 'left'
 }): TemplateResult => (
-  <span data-ui="tooltip" data-placement={props.placement ?? 'top'}>
-    <span data-ui="tooltip-trigger">
+  <span data-ui="tooltip" class="fd-tooltip" data-placement={props.placement ?? 'top'}>
+    <span data-ui="tooltip-trigger" class="fd-tooltip-trigger">
       {typeof props.trigger === 'function' ? props.trigger({ describedBy: props.id }) : props.trigger}
     </span>
-    <span data-ui="tooltip-content" id={props.id} role="tooltip">
+    <span data-ui="tooltip-content" class="fd-tooltip-content" id={props.id} role="tooltip">
       {props.text}
     </span>
   </span>

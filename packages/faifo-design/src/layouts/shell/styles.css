@@ -1,5 +1,5 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="app-shell"] {
+  :where([data-faifo-design]) .fd-app-shell {
     display: grid;
     min-width: 0;
     min-height: 100dvh;
@@ -8,7 +8,7 @@
     color: var(--faifo-text-main);
   }
 
-  :where([data-faifo-design]) [data-ui="app-sidebar"] {
+  :where([data-faifo-design]) .fd-app-sidebar {
     grid-column: 2;
     position: sticky;
     top: 0;
@@ -20,7 +20,7 @@
     background: var(--faifo-sidebar-bg);
   }
 
-  :where([data-faifo-design]) [data-ui="app-main"] {
+  :where([data-faifo-design]) .fd-app-main {
     grid-column: 3;
     min-width: 0;
     border-radius: var(--faifo-radius-app-region);
@@ -28,32 +28,32 @@
   }
 
   /* A disposable island may wrap the sidebar's public navigation slot. */
-  :where([data-faifo-design]) [data-ui="app-sidebar"] > :only-child {
+  :where([data-faifo-design]) .fd-app-sidebar > :only-child {
     block-size: 100%;
     min-block-size: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="app-shell"][data-has-right-rail="true"] > [data-ui="app-main"] {
+  :where([data-faifo-design]) .fd-app-shell[data-has-right-rail="true"] > .fd-app-main {
     container: faifo-app-main / inline-size;
   }
 
-  :where([data-faifo-design]) [data-ui="app-main-layout"] {
+  :where([data-faifo-design]) .fd-app-main-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--faifo-app-right-rail-width);
     position: relative;
   }
 
-  :where([data-faifo-design]) [data-ui="app-main-content"] {
+  :where([data-faifo-design]) .fd-app-main-content {
     min-width: 0;
     grid-area: 1 / 1;
     isolation: isolate;
   }
 
-  :where([data-faifo-design]) [data-ui="app-right-rail-tools"] {
+  :where([data-faifo-design]) .fd-app-right-rail-tools {
     display: none;
   }
 
-  :where([data-faifo-design]) [data-ui="app-right-rail"] {
+  :where([data-faifo-design]) .fd-app-right-rail {
     grid-area: 1 / 2;
     position: sticky;
     inset-block-start: 0;
@@ -67,15 +67,15 @@
 
   /* Leave 40rem for the work surface beside the default 18rem rail. */
   @container faifo-app-main (width < 58rem) {
-    :where([data-faifo-design]) [data-ui="app-main-layout"] {
+    :where([data-faifo-design]) .fd-app-main-layout {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    :where([data-faifo-design]) [data-ui="app-main-content"] {
+    :where([data-faifo-design]) .fd-app-main-content {
       grid-area: 2 / 1;
     }
 
-    :where([data-faifo-design]) [data-ui="app-right-rail"] {
+    :where([data-faifo-design]) .fd-app-right-rail {
       grid-area: 3 / 1;
       position: static;
       block-size: auto;
@@ -83,16 +83,14 @@
       border-block-start: 1px solid var(--faifo-right-rail-border);
     }
 
-    :where([data-faifo-design])
-      [data-ui="app-main-layout"][data-rail-ready]
-      > [data-ui="app-right-rail-tools"] {
+    :where([data-faifo-design]) .fd-app-main-layout[data-rail-ready] > .fd-app-right-rail-tools {
       display: flex;
       grid-area: 1 / 1;
       justify-content: flex-end;
       padding: var(--faifo-space-2) var(--faifo-page-padding-x);
     }
 
-    :where([data-faifo-design]) [data-ui="app-main-layout"][data-rail-ready] > [data-ui="app-right-rail"] {
+    :where([data-faifo-design]) .fd-app-main-layout[data-rail-ready] > .fd-app-right-rail {
       display: none;
       position: absolute;
       grid-area: 2 / 1;
@@ -105,84 +103,82 @@
       box-shadow: var(--faifo-shadow-popover);
     }
 
-    :where([data-faifo-design])
-      [data-ui="app-main-layout"][data-rail-ready][data-rail-open]
-      > [data-ui="app-right-rail"] {
+    :where([data-faifo-design]) .fd-app-main-layout[data-rail-ready][data-rail-open] > .fd-app-right-rail {
       display: block;
     }
   }
 
-  :where([data-faifo-design]) [data-ui="app-shell"][data-mode="embedded"] {
+  :where([data-faifo-design]) .fd-app-shell[data-mode="embedded"] {
     min-height: 28rem;
     height: 28rem;
     overflow: hidden;
   }
 
-  :where([data-faifo-design]) [data-ui="app-shell"][data-mode="embedded"] [data-ui="app-sidebar"] {
+  :where([data-faifo-design]) .fd-app-shell[data-mode="embedded"] .fd-app-sidebar {
     position: relative;
     height: 100%;
   }
 
-  :where([data-faifo-design]) [data-ui="app-shell"][data-mode="embedded"] [data-ui="app-right-rail"] {
+  :where([data-faifo-design]) .fd-app-shell[data-mode="embedded"] .fd-app-right-rail {
     block-size: auto;
   }
 
-  :where([data-faifo-design]) [data-ui="page"] {
+  :where([data-faifo-design]) .fd-page {
     min-width: 0;
   }
 
   :where([data-faifo-design])
     :is(
-      [data-ui="page-context"],
-      [data-ui="page-header"],
-      [data-ui="page-heading"],
-      [data-ui="page-title-row"],
-      [data-ui="page-subline"],
-      [data-ui="page-actions"],
-      [data-ui="page-status"],
-      [data-ui="page-meta"]
+      .fd-page-context,
+      .fd-page-header,
+      .fd-page-heading,
+      .fd-page-title-row,
+      .fd-page-subline,
+      .fd-page-actions,
+      .fd-page-status,
+      .fd-page-meta
     ) {
     min-width: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="page-eyebrow"],
-  :where([data-faifo-design]) [data-ui="page-title"] {
+  :where([data-faifo-design]) .fd-page-eyebrow,
+  :where([data-faifo-design]) .fd-page-title {
     overflow-wrap: anywhere;
   }
 
-  :where([data-faifo-design]) [data-ui="page-body"] {
+  :where([data-faifo-design]) .fd-page-body {
     min-width: 0;
     padding: var(--faifo-space-6) var(--faifo-page-padding-x) var(--faifo-space-10);
   }
 
-  :where([data-faifo-design]) [data-ui="record-canvas"] {
+  :where([data-faifo-design]) .fd-record-canvas {
     min-width: 0;
     padding: 1.375rem var(--faifo-page-padding-x) var(--faifo-space-12);
   }
 
   /* Paper has its own margins: the canvas inset would only push a last strip of padding onto a blank sheet. */
   @media print {
-    :where([data-faifo-design]) [data-ui="record-canvas"] {
+    :where([data-faifo-design]) .fd-record-canvas {
       padding: 0;
     }
   }
 
-  :where([data-faifo-design]) [data-ui="record-content"] {
+  :where([data-faifo-design]) .fd-record-content {
     width: 100%;
     min-width: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="record-section"] {
+  :where([data-faifo-design]) .fd-record-section {
     min-width: 0;
     padding: var(--faifo-space-6) 0;
     border-bottom: 1px solid var(--faifo-panel-divider);
   }
 
-  :where([data-faifo-design]) [data-ui="record-section"]:last-child {
+  :where([data-faifo-design]) .fd-record-section:last-child {
     border-bottom: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="record-section-title"] {
+  :where([data-faifo-design]) .fd-record-section-title {
     margin: 0 0 var(--faifo-space-4);
     font-size: var(--faifo-text-lg);
     line-height: var(--faifo-line-lg);
@@ -190,11 +186,11 @@
   }
 
   @media (width < 48rem) {
-    :where([data-faifo-design]) [data-ui="app-shell"] {
+    :where([data-faifo-design]) .fd-app-shell {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    :where([data-faifo-design]) [data-ui="app-sidebar"] {
+    :where([data-faifo-design]) .fd-app-sidebar {
       position: relative;
       width: auto;
       height: auto;
@@ -202,18 +198,18 @@
       border-bottom: 1px solid var(--faifo-sidebar-border);
     }
 
-    :where([data-faifo-design]) [data-ui="page-body"],
-    :where([data-faifo-design]) [data-ui="record-canvas"] {
+    :where([data-faifo-design]) .fd-page-body,
+    :where([data-faifo-design]) .fd-record-canvas {
       padding-inline: var(--faifo-page-padding-x);
     }
   }
 }
 
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="app-shell"][data-has-topbar="true"] {
+  :where([data-faifo-design]) .fd-app-shell[data-has-topbar="true"] {
     grid-template-rows: var(--faifo-app-topbar-height) minmax(0, 1fr);
   }
-  :where([data-faifo-design]) [data-ui="app-shell-topbar"] {
+  :where([data-faifo-design]) .fd-app-shell-topbar {
     grid-column: 2 / -1;
     grid-row: 1;
     position: sticky;
@@ -221,19 +217,19 @@
     z-index: var(--faifo-layer-sticky);
     min-width: 0;
   }
-  :where([data-faifo-design]) [data-ui="app-shell"][data-has-topbar="true"] > [data-ui="app-sidebar"] {
+  :where([data-faifo-design]) .fd-app-shell[data-has-topbar="true"] > .fd-app-sidebar {
     top: var(--faifo-app-topbar-height);
     height: calc(100dvh - var(--faifo-app-topbar-height));
   }
   @container faifo-app-main (width >= 58rem) {
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-topbar="true"][data-mode="viewport"]
-      [data-ui="app-right-rail"] {
+      .fd-app-shell[data-has-topbar="true"][data-mode="viewport"]
+      .fd-app-right-rail {
       inset-block-start: var(--faifo-app-topbar-height);
       block-size: calc(100dvh - var(--faifo-app-topbar-height));
     }
   }
-  :where([data-faifo-design]) [data-ui="app-topbar"] {
+  :where([data-faifo-design]) .fd-app-topbar {
     --faifo-text-main: var(--faifo-app-topbar-text);
     --faifo-text-secondary: var(--faifo-app-topbar-muted);
     display: flex;
@@ -244,7 +240,7 @@
     background: var(--faifo-app-topbar-bg);
     color: var(--faifo-app-topbar-text);
   }
-  :where([data-faifo-design]) [data-ui="app-topbar-brand"] {
+  :where([data-faifo-design]) .fd-app-topbar-brand {
     display: flex;
     align-items: center;
     flex: 0 0 auto;
@@ -254,14 +250,14 @@
     text-decoration: none;
     font-weight: var(--faifo-weight-semibold);
   }
-  :where([data-faifo-design]) [data-ui="app-topbar-brand"] img {
+  :where([data-faifo-design]) .fd-app-topbar-brand img {
     display: block;
     width: 8.5rem;
     height: 2.75rem;
     max-width: 100%;
     object-fit: contain;
   }
-  :where([data-faifo-design]) [data-ui="global-search-trigger"] {
+  :where([data-faifo-design]) .fd-global-search-trigger {
     display: inline-flex;
     align-items: center;
     flex: 0 0 auto;
@@ -276,17 +272,15 @@
     text-decoration: none;
     white-space: nowrap;
   }
-  :where([data-faifo-design])
-    :is([data-ui="global-search-trigger"], [data-ui="global-search-submit"])
-    > [data-ui="icon"] {
+  :where([data-faifo-design]) :is(.fd-global-search-trigger, .fd-global-search-submit) > .fd-icon {
     width: 18px;
     height: 18px;
   }
-  :where([data-faifo-design]) [data-ui="global-search-trigger"]:hover {
+  :where([data-faifo-design]) .fd-global-search-trigger:hover {
     background: var(--faifo-app-topbar-search-bg);
     color: var(--faifo-app-topbar-text);
   }
-  :where([data-faifo-design]) [data-ui="global-search-shortcut"] {
+  :where([data-faifo-design]) .fd-global-search-shortcut {
     padding-inline: var(--faifo-space-1);
     border: 1px solid var(--faifo-app-topbar-border);
     border-radius: var(--faifo-radius-sm);
@@ -294,7 +288,7 @@
     font-size: var(--faifo-text-xs);
     line-height: var(--faifo-line-xs);
   }
-  :where([data-faifo-design]) [data-ui="global-search-dialog"] {
+  :where([data-faifo-design]) .fd-global-search-dialog {
     padding: 0;
     border: 0;
     max-width: none;
@@ -302,23 +296,23 @@
     background: transparent;
     color: var(--faifo-text-main);
   }
-  :where([data-faifo-design]) [data-ui="global-search-dialog"][open] {
+  :where([data-faifo-design]) .fd-global-search-dialog[open] {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100dvh;
     margin: 0;
   }
-  :where([data-faifo-design]) [data-ui="global-search-dialog"]::backdrop {
+  :where([data-faifo-design]) .fd-global-search-dialog::backdrop {
     background: transparent;
   }
   :where([data-faifo-design])
-    [data-ui="global-search-dialog"]
-    [data-ui="modal-layer"][data-presentation="dialog"]
-    [data-ui="modal-sheet"] {
+    .fd-global-search-dialog
+    .fd-modal-layer[data-presentation="dialog"]
+    .fd-modal-sheet {
     width: min(36rem, 100%);
   }
-  :where([data-faifo-design]) [data-ui="global-search"] {
+  :where([data-faifo-design]) .fd-global-search {
     display: flex;
     flex: 1 1 auto;
     min-width: 0;
@@ -327,7 +321,7 @@
     border-radius: var(--faifo-radius-sm);
     background: var(--faifo-panel-bg);
   }
-  :where([data-faifo-design]) [data-ui="global-search-input"] {
+  :where([data-faifo-design]) .fd-global-search-input {
     min-width: 0;
     width: 100%;
     border: 0;
@@ -338,11 +332,11 @@
     font-size: var(--faifo-text-lg);
     line-height: var(--faifo-line-lg);
   }
-  :where([data-faifo-design]) [data-ui="global-search-input"]::placeholder {
+  :where([data-faifo-design]) .fd-global-search-input::placeholder {
     color: var(--faifo-text-secondary);
     opacity: 1;
   }
-  :where([data-faifo-design]) [data-ui="global-search-submit"] {
+  :where([data-faifo-design]) .fd-global-search-submit {
     flex: 0 0 var(--faifo-touch-target);
     display: grid;
     place-items: center;
@@ -352,85 +346,84 @@
     color: inherit;
     cursor: pointer;
   }
-  :where([data-faifo-design]) [data-ui="app-topbar-context"] {
+  :where([data-faifo-design]) .fd-app-topbar-context {
     display: flex;
     align-items: center;
     min-width: 0;
     font-size: var(--faifo-text-xs);
     line-height: var(--faifo-line-xs);
   }
-  :where([data-faifo-design]) [data-ui="app-topbar"] :focus-visible {
+  :where([data-faifo-design]) .fd-app-topbar :focus-visible {
     outline: 2px solid var(--faifo-app-topbar-focus);
     outline-offset: 2px;
   }
   @media (width < 48rem) {
-    :where([data-faifo-design]) [data-ui="app-shell"][data-has-topbar="true"] > [data-ui="app-sidebar"] {
+    :where([data-faifo-design]) .fd-app-shell[data-has-topbar="true"] > .fd-app-sidebar {
       position: static;
       height: 0;
       min-height: 0;
       border: 0;
       overflow: visible;
     }
-    :where([data-faifo-design]) [data-ui="app-shell"][data-has-topbar="true"] > [data-ui="app-main"] {
+    :where([data-faifo-design]) .fd-app-shell[data-has-topbar="true"] > .fd-app-main {
       grid-column: 1;
       grid-row: 2;
     }
-    :where([data-faifo-design]) [data-ui="app-topbar"] {
+    :where([data-faifo-design]) .fd-app-topbar {
       gap: var(--faifo-space-2);
       padding-inline: var(--faifo-space-2);
     }
-    :where([data-faifo-design]) [data-ui="app-topbar-brand"] {
+    :where([data-faifo-design]) .fd-app-topbar-brand {
       width: 5.25rem;
     }
-    :where([data-faifo-design]) [data-ui="global-search-trigger"] {
+    :where([data-faifo-design]) .fd-global-search-trigger {
       justify-content: center;
       width: var(--faifo-control-height);
       height: var(--faifo-control-height);
       padding: 0;
     }
-    :where([data-faifo-design])
-      :is([data-ui="global-search-trigger-label"], [data-ui="global-search-shortcut"]) {
+    :where([data-faifo-design]) :is(.fd-global-search-trigger-label, .fd-global-search-shortcut) {
       display: none;
     }
     :where([data-faifo-design])
-      [data-ui="global-search-dialog"]
-      [data-ui="modal-layer"][data-presentation="dialog"]
-      [data-ui="modal-sheet"] {
+      .fd-global-search-dialog
+      .fd-modal-layer[data-presentation="dialog"]
+      .fd-modal-sheet {
       width: 100%;
     }
-    :where([data-faifo-design]) [data-ui="global-search"] {
+    :where([data-faifo-design]) .fd-global-search {
       height: calc(var(--faifo-touch-target) + 2px);
     }
-    :where([data-faifo-design]) [data-ui="global-search-submit"] {
+    :where([data-faifo-design]) .fd-global-search-submit {
       flex-basis: var(--faifo-touch-target);
     }
-    :where([data-faifo-design]) [data-ui="global-search-input"] {
+    :where([data-faifo-design]) .fd-global-search-input {
       padding-inline: var(--faifo-space-2);
     }
   }
 }
 
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="app-brand"] {
+  :where([data-faifo-design]) .fd-app-brand {
     display: inline-flex;
     align-items: center;
     color: inherit;
     text-decoration: none;
   }
-  :where([data-faifo-design]) [data-ui="app-brand"] img {
+  :where([data-faifo-design]) .fd-app-brand img {
     display: block;
     width: 8.5rem;
     height: calc(var(--faifo-space-8) + var(--faifo-space-1));
     object-fit: contain;
   }
-  :where([data-faifo-design]) [data-ui="app-brand"][data-image-fit="cover"] img {
+  :where([data-faifo-design]) .fd-app-brand[data-image-fit="cover"] img {
     object-fit: cover;
   }
-  :where([data-faifo-design]) [data-ui="navigation-header"]:has([data-ui="app-brand"]) {
+  :where([data-faifo-design]) .fd-navigation-header:has(.fd-app-brand) {
     min-height: var(--faifo-app-topbar-height);
     padding-block: var(--faifo-space-1);
   }
-  :where([data-faifo-design]) [data-ui="app-location-bar"] {
+  :where([data-faifo-design]) .fd-app-location-bar {
     display: flex;
     align-items: center;
     gap: var(--faifo-space-3);
@@ -441,47 +434,46 @@
     background: var(--faifo-page-bg);
     color: var(--faifo-text-main);
   }
-  :where([data-faifo-design]) [data-ui="app-location-context"] {
+  :where([data-faifo-design]) .fd-app-location-context {
     min-width: 0;
     flex: 1 1 auto;
   }
   /* Context gives up width before navigation, search or account controls. */
-  :where([data-faifo-design]) [data-ui="app-location-bar"] > :not([data-ui="app-location-context"]) {
+  :where([data-faifo-design]) .fd-app-location-bar > :not(.fd-app-location-context) {
     flex-shrink: 0;
   }
-  :where([data-faifo-design]) [data-ui="app-location-bar"] [data-ui="global-search-trigger"] {
+  :where([data-faifo-design]) .fd-app-location-bar .fd-global-search-trigger {
     margin-inline-start: 0;
     color: var(--faifo-text-secondary);
   }
-  :where([data-faifo-design]) [data-ui="app-location-bar"] [data-ui="global-search-trigger"]:hover {
+  :where([data-faifo-design]) .fd-app-location-bar .fd-global-search-trigger:hover {
     color: var(--faifo-text-main);
     background: var(--faifo-sidebar-bg);
   }
-  :where([data-faifo-design]) [data-ui="app-location-bar"] [data-ui="app-topbar-context"] {
+  :where([data-faifo-design]) .fd-app-location-bar .fd-app-topbar-context {
     flex: 0 1 auto;
     max-width: 24rem;
   }
   /* A shell location strip owns navigation once; standalone page contexts remain supported. */
   :where([data-faifo-design])
-    [data-ui="app-shell"][data-has-location="true"]
-    > [data-ui="app-main"]
+    .fd-app-shell[data-has-location="true"]
+    > .fd-app-main
     [data-faifo-page-identity="context"] {
     display: none;
   }
   @media (width < 48rem) {
-    :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-location="true"]:not([data-has-topbar="true"]) {
+    :where([data-faifo-design]) .fd-app-shell[data-has-location="true"]:not([data-has-topbar="true"]) {
       /* A closed drawer has no in-flow height. Keep its grid track at zero so
          the viewport's spare height belongs to main, not a blank navigation row. */
       grid-template-rows: 0 minmax(0, 1fr);
     }
-    :where([data-faifo-design]) [data-ui="app-shell"][data-has-location="true"] > [data-ui="app-sidebar"] {
+    :where([data-faifo-design]) .fd-app-shell[data-has-location="true"] > .fd-app-sidebar {
       height: 0;
       min-height: 0;
       border: 0;
       overflow: visible;
     }
-    :where([data-faifo-design]) [data-ui="app-location-bar"] {
+    :where([data-faifo-design]) .fd-app-location-bar {
       gap: var(--faifo-space-1);
       padding-inline: var(--faifo-space-2);
     }
@@ -508,16 +500,16 @@
     --faifo-brand-light-display: none;
     --faifo-brand-dark-display: block;
   }
-  :where([data-faifo-design]) [data-ui="app-brand"] [data-appearance="light"] {
+  :where([data-faifo-design]) .fd-app-brand [data-appearance="light"] {
     display: var(--faifo-brand-light-display, block);
   }
-  :where([data-faifo-design]) [data-ui="app-brand"] [data-appearance="dark"] {
+  :where([data-faifo-design]) .fd-app-brand [data-appearance="dark"] {
     display: var(--faifo-brand-dark-display, none);
   }
 }
 
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="app-switcher"] {
+  :where([data-faifo-design]) .fd-app-switcher {
     display: flex;
     flex-direction: column;
     position: sticky;
@@ -533,7 +525,7 @@
     background: var(--faifo-app-switcher-bg);
     color: var(--faifo-app-switcher-text);
   }
-  :where([data-faifo-design]) [data-ui="app-switcher-footer"] {
+  :where([data-faifo-design]) .fd-app-switcher-footer {
     display: flex;
     flex-direction: column;
     gap: var(--faifo-space-2);
@@ -541,24 +533,24 @@
     padding-block-start: var(--faifo-space-2);
   }
   /* A host's fragment slot around Help lays out as if Help sat in the footer itself. */
-  :where([data-faifo-design]) [data-ui="app-switcher-help-slot"] {
+  :where([data-faifo-design]) .fd-app-switcher-help-slot {
     display: contents;
   }
-  :where([data-faifo-design]) [data-ui="app-switcher"]:has(> [data-ui="app-switcher-brand"]) {
+  :where([data-faifo-design]) .fd-app-switcher:has(> .fd-app-switcher-brand) {
     padding-block-start: 0;
   }
-  :where([data-faifo-design]) [data-ui="app-switcher-brand"] {
+  :where([data-faifo-design]) .fd-app-switcher-brand {
     display: flex;
     justify-content: center;
     margin-block-end: var(--faifo-space-2);
   }
-  :where([data-faifo-design]) [data-ui="app-brand"][data-variant="mark"] {
+  :where([data-faifo-design]) .fd-app-brand[data-variant="mark"] {
     display: block;
     width: 36px;
     height: 44px;
     overflow: hidden;
   }
-  :where([data-faifo-design]) [data-ui="app-brand"][data-variant="mark"] img {
+  :where([data-faifo-design]) .fd-app-brand[data-variant="mark"] img {
     width: 132px;
     max-width: none;
     height: 44px;
@@ -566,51 +558,47 @@
     /* Keep the wordmark clipped when mobile enlarges only the hit target. */
     clip-path: inset(0 calc(100% - 36px) 0 0);
   }
-  :where([data-faifo-design]) [data-ui="app-shell"] [data-ui="app-switcher"] [data-ui="app-switcher-expand"] {
+  :where([data-faifo-design]) .fd-app-shell .fd-app-switcher .fd-app-switcher-expand {
     display: none;
     margin-block-end: var(--faifo-space-2);
   }
   @media (width >= 48rem) {
-    :where([data-faifo-design]) [data-ui="app-shell"][data-sidebar-collapsed="true"] {
+    :where([data-faifo-design]) .fd-app-shell[data-sidebar-collapsed="true"] {
       --faifo-sidebar-width: 0px;
     }
-    :where([data-faifo-design])
-      [data-ui="app-shell"][data-sidebar-collapsed="true"]
-      > [data-ui="app-sidebar"] {
+    :where([data-faifo-design]) .fd-app-shell[data-sidebar-collapsed="true"] > .fd-app-sidebar {
       display: none;
     }
-    :where([data-faifo-design])
-      [data-ui="app-shell"][data-sidebar-collapsed="true"]
-      [data-ui="app-switcher-expand"] {
+    :where([data-faifo-design]) .fd-app-shell[data-sidebar-collapsed="true"] .fd-app-switcher-expand {
       display: grid;
     }
   }
   @media (width < 48rem) {
-    :where([data-faifo-design]) [data-ui="app-brand"][data-variant="mark"] {
+    :where([data-faifo-design]) .fd-app-brand[data-variant="mark"] {
       width: var(--faifo-touch-target);
     }
-    :where([data-faifo-design]) [data-ui="app-brand"][data-variant="mark"] img {
+    :where([data-faifo-design]) .fd-app-brand[data-variant="mark"] img {
       margin-inline-start: var(--faifo-space-1);
     }
   }
-  :where([data-faifo-design]) [data-ui="app-switcher-item"][aria-disabled="true"] {
+  :where([data-faifo-design]) .fd-app-switcher-item[aria-disabled="true"] {
     cursor: default;
   }
-  :where([data-faifo-design]) [data-ui="app-switcher-item"][aria-disabled="true"] > [data-ui="icon"] {
+  :where([data-faifo-design]) .fd-app-switcher-item[aria-disabled="true"] > .fd-icon {
     opacity: 0.55;
   }
-  :where([data-faifo-design]) [data-ui="app-switcher-list"] {
+  :where([data-faifo-design]) .fd-app-switcher-list {
     display: flex;
     flex-direction: column;
     gap: var(--faifo-space-2);
   }
   :where([data-faifo-design])
     :is(
-      [data-ui="app-switcher-item"],
-      [data-ui="app-switcher-help"],
-      [data-ui="app-switcher-expand"],
-      [data-ui="app-switcher-settings"] [data-ui="menu-trigger"],
-      [data-ui="app-switcher-settings-link"]
+      .fd-app-switcher-item,
+      .fd-app-switcher-help,
+      .fd-app-switcher-expand,
+      .fd-app-switcher-settings .fd-menu-trigger,
+      .fd-app-switcher-settings-link
     ) {
     position: relative;
     display: grid;
@@ -629,56 +617,56 @@
   }
   :where([data-faifo-design])
     :is(
-      [data-ui="app-switcher-item"],
-      [data-ui="app-switcher-help"],
-      [data-ui="app-switcher-expand"],
-      [data-ui="app-switcher-settings"] [data-ui="menu-trigger"],
-      [data-ui="app-switcher-settings-link"]
+      .fd-app-switcher-item,
+      .fd-app-switcher-help,
+      .fd-app-switcher-expand,
+      .fd-app-switcher-settings .fd-menu-trigger,
+      .fd-app-switcher-settings-link
     )
-    > [data-ui="icon"] {
+    > .fd-icon {
     width: 1.125rem;
     height: 1.125rem;
   }
   :where([data-faifo-design])
     :is(
-      [data-ui="app-switcher-item"],
-      [data-ui="app-switcher-help"],
-      [data-ui="app-switcher-expand"],
-      [data-ui="app-switcher-settings"] [data-ui="menu-trigger"],
-      [data-ui="app-switcher-settings-link"]
+      .fd-app-switcher-item,
+      .fd-app-switcher-help,
+      .fd-app-switcher-expand,
+      .fd-app-switcher-settings .fd-menu-trigger,
+      .fd-app-switcher-settings-link
     ):is(:hover, :focus-visible) {
     background: var(--faifo-app-switcher-hover);
     color: var(--faifo-app-switcher-active);
   }
   :where([data-faifo-design])
     :is(
-      [data-ui="app-switcher-item"],
-      [data-ui="app-switcher-help"],
-      [data-ui="app-switcher-expand"],
-      [data-ui="app-switcher-settings"] [data-ui="menu-trigger"],
-      [data-ui="app-switcher-settings-link"]
+      .fd-app-switcher-item,
+      .fd-app-switcher-help,
+      .fd-app-switcher-expand,
+      .fd-app-switcher-settings .fd-menu-trigger,
+      .fd-app-switcher-settings-link
     ):focus-visible {
     outline: 2px solid var(--faifo-app-switcher-active);
     outline-offset: 2px;
   }
   :where([data-faifo-design])
     :is(
-      [data-ui="app-switcher-item"],
-      [data-ui="app-switcher-help"],
-      [data-ui="app-switcher-expand"],
-      [data-ui="app-switcher-settings"] [data-ui="menu-trigger"],
-      [data-ui="app-switcher-settings-link"]
+      .fd-app-switcher-item,
+      .fd-app-switcher-help,
+      .fd-app-switcher-expand,
+      .fd-app-switcher-settings .fd-menu-trigger,
+      .fd-app-switcher-settings-link
     )[data-active="true"] {
     color: var(--faifo-app-switcher-active);
     background: var(--faifo-app-switcher-selected);
   }
   :where([data-faifo-design])
     :is(
-      [data-ui="app-switcher-item"],
-      [data-ui="app-switcher-help"],
-      [data-ui="app-switcher-expand"],
-      [data-ui="app-switcher-settings"] [data-ui="menu-trigger"],
-      [data-ui="app-switcher-settings-link"]
+      .fd-app-switcher-item,
+      .fd-app-switcher-help,
+      .fd-app-switcher-expand,
+      .fd-app-switcher-settings .fd-menu-trigger,
+      .fd-app-switcher-settings-link
     )[data-active="true"]::before {
     content: "";
     position: absolute;
@@ -689,7 +677,7 @@
     border-radius: var(--faifo-radius-full);
     background: var(--faifo-app-switcher-active);
   }
-  :where([data-faifo-design]) [data-ui="app-switcher-tooltip"] {
+  :where([data-faifo-design]) .fd-app-switcher-tooltip {
     position: absolute;
     left: calc(100% + var(--faifo-space-3));
     top: 50%;
@@ -710,142 +698,126 @@
   }
   :where([data-faifo-design])
     :is(
-      [data-ui="app-switcher-item"],
-      [data-ui="app-switcher-help"],
-      [data-ui="app-switcher-expand"],
-      [data-ui="app-switcher-settings"] [data-ui="menu-trigger"],
-      [data-ui="app-switcher-settings-link"]
+      .fd-app-switcher-item,
+      .fd-app-switcher-help,
+      .fd-app-switcher-expand,
+      .fd-app-switcher-settings .fd-menu-trigger,
+      .fd-app-switcher-settings-link
     ):is(:hover, :focus-visible)
-    > [data-ui="app-switcher-tooltip"] {
+    > .fd-app-switcher-tooltip {
     display: block;
   }
-  :where([data-faifo-design]) [data-ui="app-switcher-settings"] {
+  :where([data-faifo-design]) .fd-app-switcher-settings {
     display: grid;
   }
-  :where([data-faifo-design])
-    [data-ui="app-switcher-settings"]
-    [data-ui="menu"][open]
-    [data-ui="app-switcher-tooltip"] {
+  :where([data-faifo-design]) .fd-app-switcher-settings .fd-menu[open] .fd-app-switcher-tooltip {
     display: none;
   }
-  :where([data-faifo-design]) [data-ui="app-shell"][data-mode="embedded"] > [data-ui="app-switcher"] {
+  :where([data-faifo-design]) .fd-app-shell[data-mode="embedded"] > .fd-app-switcher {
     position: relative;
     height: 100%;
   }
-  :where([data-faifo-design])
-    [data-ui="app-shell"][data-has-applications="false"]
-    [data-ui="navigation-collapse"] {
+  :where([data-faifo-design]) .fd-app-shell[data-has-applications="false"] .fd-navigation-collapse {
     display: none;
   }
   @media (width >= 48rem) {
-    :where([data-faifo-design]) [data-ui="app-shell"][data-has-applications="false"] {
+    :where([data-faifo-design]) .fd-app-shell[data-has-applications="false"] {
       grid-template-columns: var(--faifo-sidebar-width) minmax(0, 1fr);
     }
-    :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-applications="false"]
-      > [data-ui="app-shell-topbar"] {
+    :where([data-faifo-design]) .fd-app-shell[data-has-applications="false"] > .fd-app-shell-topbar {
       grid-column: 1 / -1;
     }
-    :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-applications="false"]
-      > [data-ui="app-sidebar"] {
+    :where([data-faifo-design]) .fd-app-shell[data-has-applications="false"] > .fd-app-sidebar {
       grid-column: 1;
     }
-    :where([data-faifo-design]) [data-ui="app-shell"][data-has-applications="false"] > [data-ui="app-main"] {
+    :where([data-faifo-design]) .fd-app-shell[data-has-applications="false"] > .fd-app-main {
       grid-column: 2;
     }
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-applications="false"][data-mode="embedded"][data-has-topbar="true"]
-      > [data-ui="app-sidebar"] {
+      .fd-app-shell[data-has-applications="false"][data-mode="embedded"][data-has-topbar="true"]
+      > .fd-app-sidebar {
       top: 0;
       height: 100%;
     }
   }
-  :where([data-faifo-design])
-    [data-ui="app-shell"][data-has-topbar="true"]
-    > :is([data-ui="app-sidebar"], [data-ui="app-main"]) {
+  :where([data-faifo-design]) .fd-app-shell[data-has-topbar="true"] > :is(.fd-app-sidebar, .fd-app-main) {
     grid-row: 2;
   }
   @media (width < 48rem) {
-    :where([data-faifo-design]) [data-ui="app-shell"] > [data-ui="app-switcher"] {
+    :where([data-faifo-design]) .fd-app-shell > .fd-app-switcher {
       display: none;
     }
-    :where([data-faifo-design])
-      [data-ui="app-shell"]
-      > :is([data-ui="app-sidebar"], [data-ui="app-main"], [data-ui="app-shell-topbar"]) {
+    :where([data-faifo-design]) .fd-app-shell > :is(.fd-app-sidebar, .fd-app-main, .fd-app-shell-topbar) {
       grid-column: 1;
     }
-    :where([data-faifo-design]) [data-ui="app-shell"][data-has-applications="false"][data-has-topbar="true"] {
+    :where([data-faifo-design]) .fd-app-shell[data-has-applications="false"][data-has-topbar="true"] {
       grid-template-rows: var(--faifo-app-topbar-height) auto minmax(0, 1fr);
     }
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-applications="false"][data-has-topbar="true"]
-      > [data-ui="app-sidebar"] {
+      .fd-app-shell[data-has-applications="false"][data-has-topbar="true"]
+      > .fd-app-sidebar {
       height: auto;
     }
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-applications="false"][data-has-topbar="true"]
-      > [data-ui="app-sidebar"]
+      .fd-app-shell[data-has-applications="false"][data-has-topbar="true"]
+      > .fd-app-sidebar
       > :only-child {
       block-size: auto;
     }
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-applications="false"][data-has-topbar="true"]
-      > [data-ui="app-main"] {
+      .fd-app-shell[data-has-applications="false"][data-has-topbar="true"]
+      > .fd-app-main {
       grid-row: 3;
     }
     /* An open navigation drawer anywhere in the shell shows the switcher beside it. The switcher tests its
        siblings instead of the shell testing its whole tree, so a change inside the page does not restyle
        the shell. */
     :where([data-faifo-design])
-      [data-ui="app-shell"]
+      .fd-app-shell
       > :is(
-        [data-ui="app-switcher"]:has(
-          [data-ui="app-navigation"][open],
-          ~ [data-ui="app-navigation"][open],
-          ~ * [data-ui="app-navigation"][open]
+        .fd-app-switcher:has(
+          .fd-app-navigation[open],
+          ~ .fd-app-navigation[open],
+          ~ * .fd-app-navigation[open]
         ),
-        :is([data-ui="app-navigation"][open], :has([data-ui="app-navigation"][open]))
-          ~ [data-ui="app-switcher"]
+        :is(.fd-app-navigation[open], :has(.fd-app-navigation[open])) ~ .fd-app-switcher
       ) {
       display: flex;
       position: fixed;
       z-index: var(--faifo-layer-dialog);
       inset: 0 auto 0 0;
     }
-    :where([data-faifo-design])
-      [data-ui="app-shell"]:not([data-has-applications="false"])
-      [data-ui="navigation-drawer"],
-    :where([data-faifo-design]) [data-ui="navigation-drawer"]:has(> [data-ui="app-switcher"]) {
+    :where([data-faifo-design]) .fd-app-shell:not([data-has-applications="false"]) .fd-navigation-drawer,
+    :where([data-faifo-design]) .fd-navigation-drawer:has(> .fd-app-switcher) {
       position: relative;
       padding-inline-start: var(--faifo-app-switcher-width);
     }
-    :where([data-faifo-design]) [data-ui="navigation-drawer"] > [data-ui="app-switcher"] {
+    :where([data-faifo-design]) .fd-navigation-drawer > .fd-app-switcher {
       position: absolute;
       inset: 0 auto 0 0;
       height: 100%;
       display: flex;
     }
-    :where([data-faifo-design]) [data-ui="app-switcher"] {
+    :where([data-faifo-design]) .fd-app-switcher {
       padding-inline: var(--faifo-space-0-5);
     }
     :where([data-faifo-design])
       :is(
-        [data-ui="app-switcher-item"],
-        [data-ui="app-switcher-help"],
-        [data-ui="app-switcher-expand"],
-        [data-ui="app-switcher-settings"] [data-ui="menu-trigger"],
-        [data-ui="app-switcher-settings-link"]
+        .fd-app-switcher-item,
+        .fd-app-switcher-help,
+        .fd-app-switcher-expand,
+        .fd-app-switcher-settings .fd-menu-trigger,
+        .fd-app-switcher-settings-link
       )[data-active="true"]::before {
       inset-inline-start: calc(-1 * var(--faifo-space-0-5));
     }
     :where([data-faifo-design])
       :is(
-        [data-ui="app-switcher-item"],
-        [data-ui="app-switcher-help"],
-        [data-ui="app-switcher-expand"],
-        [data-ui="app-switcher-settings"] [data-ui="menu-trigger"],
-        [data-ui="app-switcher-settings-link"]
+        .fd-app-switcher-item,
+        .fd-app-switcher-help,
+        .fd-app-switcher-expand,
+        .fd-app-switcher-settings .fd-menu-trigger,
+        .fd-app-switcher-settings-link
       ) {
       width: var(--faifo-touch-target);
       height: var(--faifo-touch-target);
@@ -855,76 +827,71 @@
 
 @layer faifo.app {
   @media (width >= 48rem) {
-    :where([data-faifo-design]) [data-ui="app-shell"][data-has-sidebar="false"] {
+    :where([data-faifo-design]) .fd-app-shell[data-has-sidebar="false"] {
       grid-template-columns: var(--faifo-app-switcher-width) minmax(0, 1fr);
     }
 
-    :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-sidebar="false"][data-has-applications="false"] {
+    :where([data-faifo-design]) .fd-app-shell[data-has-sidebar="false"][data-has-applications="false"] {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    :where([data-faifo-design]) [data-ui="app-shell"][data-has-sidebar="false"] > [data-ui="app-main"] {
+    :where([data-faifo-design]) .fd-app-shell[data-has-sidebar="false"] > .fd-app-main {
       grid-column: -2 / -1;
     }
 
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-sidebar="false"]
-      > [data-ui="app-navigation"][data-variant="applications"] {
+      .fd-app-shell[data-has-sidebar="false"]
+      > .fd-app-navigation[data-variant="applications"] {
       display: none;
     }
   }
 
   @media (width < 48rem) {
-    :where([data-faifo-design]) [data-ui="app-shell"][data-has-sidebar="false"][data-has-topbar="true"],
-    :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-sidebar="false"]:not([data-has-applications="false"]) {
+    :where([data-faifo-design]) .fd-app-shell[data-has-sidebar="false"][data-has-topbar="true"],
+    :where([data-faifo-design]) .fd-app-shell[data-has-sidebar="false"]:not([data-has-applications="false"]) {
       grid-template-rows: var(--faifo-app-topbar-height) minmax(0, 1fr);
     }
 
-    :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-sidebar="false"]:not([data-has-applications="false"]) {
+    :where([data-faifo-design]) .fd-app-shell[data-has-sidebar="false"]:not([data-has-applications="false"]) {
       grid-template-columns: auto minmax(0, 1fr);
     }
 
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-sidebar="false"]:not([data-has-applications="false"])
-      > [data-ui="app-shell-topbar"] {
+      .fd-app-shell[data-has-sidebar="false"]:not([data-has-applications="false"])
+      > .fd-app-shell-topbar {
       grid-column: 2;
     }
 
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-sidebar="false"]:is(
+      .fd-app-shell[data-has-sidebar="false"]:is(
         [data-has-topbar="true"],
         :not([data-has-applications="false"])
       )
-      > [data-ui="app-main"] {
+      > .fd-app-main {
       grid-area: 2 / 1 / 3 / -1;
     }
 
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-sidebar="false"]
-      > [data-ui="app-navigation"][data-variant="applications"] {
+      .fd-app-shell[data-has-sidebar="false"]
+      > .fd-app-navigation[data-variant="applications"] {
       grid-area: 1 / 1;
     }
 
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-mode="viewport"]
-      > [data-ui="app-navigation"][data-variant="applications"] {
+      .fd-app-shell[data-mode="viewport"]
+      > .fd-app-navigation[data-variant="applications"] {
       position: sticky;
       inset-block-start: 0;
       z-index: var(--faifo-layer-sticky);
     }
 
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-mode="viewport"]
-      > [data-ui="app-navigation"][data-variant="applications"][open] {
+      .fd-app-shell[data-mode="viewport"]
+      > .fd-app-navigation[data-variant="applications"][open] {
       z-index: var(--faifo-layer-dialog);
     }
 
-    :where([data-faifo-design])
-      [data-ui="app-navigation"][data-variant="applications"]
-      > [data-ui="navigation-trigger"] {
+    :where([data-faifo-design]) .fd-app-navigation[data-variant="applications"] > .fd-navigation-trigger {
       display: grid;
       place-items: center;
       block-size: var(--faifo-app-topbar-height);
@@ -935,24 +902,20 @@
       color: var(--faifo-app-topbar-text);
     }
 
-    :where([data-faifo-design])
-      [data-ui="app-navigation"][data-variant="applications"]
-      [data-ui="navigation-drawer"] {
+    :where([data-faifo-design]) .fd-app-navigation[data-variant="applications"] .fd-navigation-drawer {
       padding-inline-start: env(safe-area-inset-left);
     }
 
-    :where([data-faifo-design])
-      [data-ui="app-navigation"][data-variant="applications"]
-      [data-ui="navigation-header"] {
+    :where([data-faifo-design]) .fd-app-navigation[data-variant="applications"] .fd-navigation-header {
       min-block-size: var(--faifo-app-topbar-height);
       flex-shrink: 0;
       padding: 0 var(--faifo-space-2);
     }
 
     :where([data-faifo-design])
-      [data-ui="app-navigation"][data-variant="applications"]
-      [data-ui="navigation-drawer"]
-      > [data-ui="app-switcher"] {
+      .fd-app-navigation[data-variant="applications"]
+      .fd-navigation-drawer
+      > .fd-app-switcher {
       position: static;
       flex: 1;
       min-block-size: 0;
@@ -963,49 +926,46 @@
     /* Without the runtime, the native summary toggles a non-modal app list. Do not cover
        it with a dialog or show close/backdrop buttons that need JavaScript. */
     :where([data-faifo-design])
-      [data-ui="app-navigation"][data-variant="applications"]
-      > [data-ui="navigation-layer"]:not(:has(> [data-ui="navigation-drawer"] > [data-ui="app-switcher"])) {
+      .fd-app-navigation[data-variant="applications"]
+      > .fd-navigation-layer:not(:has(> .fd-navigation-drawer > .fd-app-switcher)) {
       display: none;
     }
 
     :where([data-faifo-design])
-      [data-ui="app-navigation"][data-variant="applications"][open]
-      > [data-ui="navigation-trigger"]
-      [data-ui="navigation-trigger-icon"]
+      .fd-app-navigation[data-variant="applications"][open]
+      > .fd-navigation-trigger
+      .fd-navigation-trigger-icon
       > span {
       grid-area: 1 / 1;
     }
 
     :where([data-faifo-design])
-      [data-ui="app-navigation"][data-variant="applications"][open]
-      > [data-ui="navigation-trigger"]
-      [data-ui="navigation-trigger-icon"]
+      .fd-app-navigation[data-variant="applications"][open]
+      > .fd-navigation-trigger
+      .fd-navigation-trigger-icon
       > span:first-child {
       rotate: 45deg;
     }
 
     :where([data-faifo-design])
-      [data-ui="app-navigation"][data-variant="applications"][open]
-      > [data-ui="navigation-trigger"]
-      [data-ui="navigation-trigger-icon"]
+      .fd-app-navigation[data-variant="applications"][open]
+      > .fd-navigation-trigger
+      .fd-navigation-trigger-icon
       > span:nth-child(2) {
       display: none;
     }
 
     :where([data-faifo-design])
-      [data-ui="app-navigation"][data-variant="applications"][open]
-      > [data-ui="navigation-trigger"]
-      [data-ui="navigation-trigger-icon"]
+      .fd-app-navigation[data-variant="applications"][open]
+      > .fd-navigation-trigger
+      .fd-navigation-trigger-icon
       > span:last-child {
       rotate: -45deg;
     }
 
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-sidebar="false"]
-      > :is(
-        [data-ui="app-navigation"][open] ~ [data-ui="app-switcher"],
-        [data-ui="app-switcher"]:has(~ [data-ui="app-navigation"][open])
-      ) {
+      .fd-app-shell[data-has-sidebar="false"]
+      > :is(.fd-app-navigation[open] ~ .fd-app-switcher, .fd-app-switcher:has(~ .fd-app-navigation[open])) {
       position: fixed;
       inset: calc(env(safe-area-inset-top) + var(--faifo-app-topbar-height)) auto env(safe-area-inset-bottom)
         env(safe-area-inset-left);
@@ -1014,54 +974,47 @@
       box-shadow: var(--faifo-shadow-float);
     }
 
-    :where([data-faifo-design]) [data-ui="app-shell"][data-has-sidebar="false"][data-mode="embedded"] {
+    :where([data-faifo-design]) .fd-app-shell[data-has-sidebar="false"][data-mode="embedded"] {
       position: relative;
     }
 
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-mode="embedded"]
-      > [data-ui="app-navigation"][data-variant="applications"] {
+      .fd-app-shell[data-mode="embedded"]
+      > .fd-app-navigation[data-variant="applications"] {
       position: static;
     }
 
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-mode="embedded"]
-      > [data-ui="app-navigation"][data-variant="applications"]
-      > [data-ui="navigation-layer"] {
+      .fd-app-shell[data-mode="embedded"]
+      > .fd-app-navigation[data-variant="applications"]
+      > .fd-navigation-layer {
       position: absolute;
       grid-template-columns: min(20rem, 86%) minmax(0, 1fr);
     }
 
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-mode="embedded"]
-      > [data-ui="app-navigation"][data-variant="applications"]
-      [data-ui="navigation-drawer"] {
+      .fd-app-shell[data-mode="embedded"]
+      > .fd-app-navigation[data-variant="applications"]
+      .fd-navigation-drawer {
       block-size: 100%;
       min-block-size: 0;
     }
 
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-sidebar="false"][data-mode="embedded"]
-      > :is(
-        [data-ui="app-navigation"][open] ~ [data-ui="app-switcher"],
-        [data-ui="app-switcher"]:has(~ [data-ui="app-navigation"][open])
-      ) {
+      .fd-app-shell[data-has-sidebar="false"][data-mode="embedded"]
+      > :is(.fd-app-navigation[open] ~ .fd-app-switcher, .fd-app-switcher:has(~ .fd-app-navigation[open])) {
       position: absolute;
       inline-size: calc(min(20rem, 86%) - env(safe-area-inset-left) - env(safe-area-inset-right));
     }
 
-    :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-sidebar="false"]
-      [data-ui="app-switcher-list"] {
+    :where([data-faifo-design]) .fd-app-shell[data-has-sidebar="false"] .fd-app-switcher-list {
       min-block-size: 0;
       overflow: auto;
       overscroll-behavior: contain;
       padding: var(--faifo-space-1);
     }
 
-    :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-sidebar="false"]
-      [data-ui="app-switcher-item"] {
+    :where([data-faifo-design]) .fd-app-shell[data-has-sidebar="false"] .fd-app-switcher-item {
       grid-template-columns: var(--faifo-touch-target) minmax(0, 1fr);
       justify-items: center;
       inline-size: 100%;
@@ -1070,9 +1023,9 @@
     }
 
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-sidebar="false"]
-      [data-ui="app-switcher-item"]
-      > [data-ui="app-switcher-tooltip"] {
+      .fd-app-shell[data-has-sidebar="false"]
+      .fd-app-switcher-item
+      > .fd-app-switcher-tooltip {
       display: block;
       position: static;
       justify-self: start;
@@ -1087,14 +1040,12 @@
     }
 
     :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-sidebar="false"]
-      [data-ui="app-switcher-item"][data-active="true"]::before {
+      .fd-app-shell[data-has-sidebar="false"]
+      .fd-app-switcher-item[data-active="true"]::before {
       inset-inline-start: 0;
     }
 
-    :where([data-faifo-design])
-      [data-ui="app-shell"][data-has-sidebar="false"]
-      [data-ui="app-switcher-footer"] {
+    :where([data-faifo-design]) .fd-app-shell[data-has-sidebar="false"] .fd-app-switcher-footer {
       flex-direction: row;
     }
   }
@@ -1110,36 +1061,31 @@
  * it. They stay last in this file: at equal specificity they win over the layout rules above.
  */
 @layer faifo.app {
-  :root[data-faifo-shell="content"] [data-ui="app-shell"] {
+  :root[data-faifo-shell="content"] .fd-app-shell {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
 
   :root[data-faifo-shell="content"]
-    [data-ui="app-shell"]
-    > :is(
-      [data-ui="app-switcher"],
-      [data-ui="app-navigation"],
-      [data-ui="app-shell-topbar"],
-      [data-ui="app-sidebar"]
-    ) {
+    .fd-app-shell
+    > :is(.fd-app-switcher, .fd-app-navigation, .fd-app-shell-topbar, .fd-app-sidebar) {
     display: none;
   }
 
-  :root[data-faifo-shell="content"] [data-ui="app-shell"] > [data-ui="app-main"] {
+  :root[data-faifo-shell="content"] .fd-app-shell > .fd-app-main {
     grid-area: 1 / 1 / -1 / -1;
   }
 
   /* The location bar sits in the main column, directly or inside a host's slot. */
-  :root[data-faifo-shell="content"] [data-ui="app-main"] [data-ui="app-location-bar"] {
+  :root[data-faifo-shell="content"] .fd-app-main .fd-app-location-bar {
     display: none;
   }
 
   /* With the top bar gone, a beside-main context panel starts at the top of the window again. */
   @container faifo-app-main (width >= 58rem) {
     :root[data-faifo-shell="content"]
-      [data-ui="app-shell"][data-has-topbar="true"][data-mode="viewport"]
-      [data-ui="app-right-rail"] {
+      .fd-app-shell[data-has-topbar="true"][data-mode="viewport"]
+      .fd-app-right-rail {
       inset-block-start: 0;
       block-size: 100dvh;
     }

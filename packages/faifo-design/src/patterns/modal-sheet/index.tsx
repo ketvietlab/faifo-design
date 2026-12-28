@@ -64,6 +64,7 @@ export const ModalSheet = (props: {
   return (
     <div
       data-ui="modal-layer"
+      class="fd-modal-layer"
       data-mode={props.mode ?? 'overlay'}
       data-route-modal={embedded || client ? null : 'true'}
       data-client-modal={client ? 'true' : null}
@@ -71,17 +72,29 @@ export const ModalSheet = (props: {
       data-unsaved-prompt={props.unsavedPrompt ?? null}
     >
       {client ? (
-        <button data-ui="modal-backdrop" type="button" aria-hidden="true" tabIndex={-1}>
+        <button
+          data-ui="modal-backdrop"
+          class="fd-modal-backdrop"
+          type="button"
+          aria-hidden="true"
+          tabIndex={-1}
+        >
           <span>{props.closeLabel}</span>
         </button>
       ) : (
-        <a data-ui="modal-backdrop" href={props.closeHref ?? '#'} aria-label={props.closeLabel}>
+        <a
+          data-ui="modal-backdrop"
+          class="fd-modal-backdrop"
+          href={props.closeHref ?? '#'}
+          aria-label={props.closeLabel}
+        >
           <span>{props.closeLabel}</span>
         </a>
       )}
       <section
         id={props.id}
         data-ui="modal-sheet"
+        class="fd-modal-sheet"
         data-size={props.size ?? 'default'}
         data-height={props.height === 'fixed' ? 'fixed' : null}
         style={
@@ -98,16 +111,16 @@ export const ModalSheet = (props: {
         }
         tabindex={embedded ? null : '-1'}
       >
-        <header data-ui="modal-head">
-          <div data-ui="modal-heading">
-            <div data-ui="modal-title-row">
-              <h2 data-ui="modal-title" id={`${props.id}-title`}>
+        <header data-ui="modal-head" class="fd-modal-head">
+          <div data-ui="modal-heading" class="fd-modal-heading">
+            <div data-ui="modal-title-row" class="fd-modal-title-row">
+              <h2 data-ui="modal-title" class="fd-modal-title" id={`${props.id}-title`}>
                 {props.title}
               </h2>
               {props.status !== undefined && props.status}
             </div>
             {!!props.description && (
-              <p data-ui="modal-description" id={`${props.id}-description`}>
+              <p data-ui="modal-description" class="fd-modal-description" id={`${props.id}-description`}>
                 {props.description}
               </p>
             )}
@@ -115,6 +128,7 @@ export const ModalSheet = (props: {
           {client ? (
             <button
               data-ui="modal-close"
+              class="fd-modal-close"
               type="button"
               aria-label={props.closeLabel}
               title={props.closeLabel}
@@ -124,6 +138,7 @@ export const ModalSheet = (props: {
           ) : (
             <a
               data-ui="modal-close"
+              class="fd-modal-close"
               href={props.closeHref ?? '#'}
               aria-label={props.closeLabel}
               title={props.closeLabel}
@@ -132,8 +147,14 @@ export const ModalSheet = (props: {
             </a>
           )}
         </header>
-        <div data-ui="modal-body">{props.body}</div>
-        {props.actions !== undefined && <footer data-ui="modal-actions">{props.actions}</footer>}
+        <div data-ui="modal-body" class="fd-modal-body">
+          {props.body}
+        </div>
+        {props.actions !== undefined && (
+          <footer data-ui="modal-actions" class="fd-modal-actions">
+            {props.actions}
+          </footer>
+        )}
       </section>
     </div>
   )

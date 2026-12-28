@@ -36,7 +36,7 @@ test('what the page already knows is shown, and only the named rows are held', (
   )
   assert.match(html, /<h1[^>]*>(?:<!--[^>]*-->)*SO-1(?:<!--[^>]*-->)*<\/h1>/u)
   assert.match(html, /Draft/u)
-  assert.equal(count(html, /record-page-placeholder/gu), 1)
+  assert.equal(count(html, /data-ui="record-page-placeholder"/gu), 1)
   assert.doesNotMatch(html, /record-page-(?:actions|path)/u)
 })
 
@@ -79,7 +79,7 @@ test('room for a row of commands is the same while the record is read, with comm
       assert.match(
         css,
         new RegExp(
-          `\\[data-action-size="${size}"\\]\\s*\\[data-ui="${kind}-actions"\\] \\{\\s*min-block-size: var\\(${token}\\);`,
+          `\\[data-action-size="${size}"\\]\\s*\\.fd-${kind}-actions \\{\\s*min-block-size: var\\(${token}\\);`,
           'u',
         ),
       )
@@ -101,17 +101,17 @@ test('room for two title lines is kept while the record is read and once it is t
     const rule = css.indexOf('[data-title-lines="2"]')
     const start = css.lastIndexOf('\n  @', rule)
     assert.ok(rule > 0 && css.startsWith(narrow, start + 3), `${kind} keeps the room only where it is narrow`)
-    assert.match(css.slice(rule), /^[^{]*-title"\] \{\s*min-block-size: 2lh;/u)
+    assert.match(css.slice(rule), /^[^{]*-title \{\s*min-block-size: 2lh;/u)
   }
 })
 
 test('the skeleton delay is off by default and hides the bars alone', () => {
   assert.match(sheet('foundations/tokens.css'), /--faifo-skeleton-delay: 0ms;/u)
   const css = sheet('interactions/skeleton/styles.css')
-  const bar = css.match(/\[data-ui="skeleton-line"\] \{[^}]*\}/u)?.[0] ?? ''
+  const bar = css.match(/\.fd-skeleton-line \{[^}]*\}/u)?.[0] ?? ''
   // No length and `step-start`: a wait of 0 hides no frame, even when reduced motion sets a duration.
   assert.match(bar, /faifo-skeleton-wait 0s step-start var\(--faifo-skeleton-delay\) backwards/u)
   assert.equal(count(css, /var\(--faifo-skeleton-delay\)/gu), 1)
-  assert.doesNotMatch(css.match(/\[data-ui="skeleton"\] \{[^}]*\}/u)?.[0] ?? '', /visibility|animation/u)
+  assert.doesNotMatch(css.match(/\.fd-skeleton \{[^}]*\}/u)?.[0] ?? '', /visibility|animation/u)
   assert.doesNotMatch(sheet('interactions/faifo-table/styles.css'), /skeleton/u)
 })

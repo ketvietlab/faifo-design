@@ -24,11 +24,12 @@ test('a plain menu trigger is a bare hit area whose content draws the face', () 
   )
   assert.match(markup, /data-ui="menu"[^>]*data-trigger="plain"/)
   // The trigger keeps its name and disclosure semantics.
-  assert.match(markup, /data-ui="menu-trigger" role="button" aria-haspopup="menu"[^>]*aria-label="More"/)
-
-  const plain = rule(
-    ':where([data-faifo-design]) [data-ui="menu"][data-trigger="plain"] [data-ui="menu-trigger"]',
+  assert.match(
+    markup,
+    /data-ui="menu-trigger" class="fd-menu-trigger" role="button" aria-haspopup="menu"[^>]*aria-label="More"/,
   )
+
+  const plain = rule(':where([data-faifo-design]) .fd-menu[data-trigger="plain"] .fd-menu-trigger')
   for (const declaration of [
     'min-height: 0;',
     'padding: 0;',
@@ -39,8 +40,8 @@ test('a plain menu trigger is a bare hit area whose content draws the face', () 
     assert.ok(plain.includes(declaration), declaration)
   // Declared after the compact size so a compact plain menu stays bare.
   assert.ok(
-    css.indexOf('[data-trigger="plain"] [data-ui="menu-trigger"]') >
-      css.indexOf('[data-size="compact"] [data-ui="menu-trigger"]'),
+    css.indexOf('[data-trigger="plain"] .fd-menu-trigger') >
+      css.indexOf('[data-size="compact"] .fd-menu-trigger'),
   )
 })
 

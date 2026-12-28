@@ -205,17 +205,18 @@ const CalendarPanel = (props: {
 }): TemplateResult => (
   <div
     data-ui="date-calendar"
+    class="fd-date-calendar"
     id={`${props.id}-calendar`}
     popover="auto"
     role="dialog"
     aria-labelledby={`${props.id}-calendar-title`}
   >
-    <header data-ui="date-calendar-head">
-      <h3 data-ui="date-calendar-title" id={`${props.id}-calendar-title`}>
+    <header data-ui="date-calendar-head" class="fd-date-calendar-head">
+      <h3 data-ui="date-calendar-title" class="fd-date-calendar-title" id={`${props.id}-calendar-title`}>
         {props.labels.title}
       </h3>
       {(props.presets ?? []).length > 0 && (
-        <div data-ui="date-range-preset">
+        <div data-ui="date-range-preset" class="fd-date-range-preset">
           <Field
             id={`${props.id}-preset`}
             name=""
@@ -260,11 +261,17 @@ const CalendarPanel = (props: {
         />
       )}
     </header>
-    <div data-ui="date-calendar-body">
-      <div data-ui="date-calendar-months" />
+    <div data-ui="date-calendar-body" class="fd-date-calendar-body">
+      <div data-ui="date-calendar-months" class="fd-date-calendar-months" />
     </div>
-    <footer data-ui="date-calendar-footer">
-      <p data-ui="date-calendar-status" role="status" aria-live="polite" aria-atomic="true" />
+    <footer data-ui="date-calendar-footer" class="fd-date-calendar-footer">
+      <p
+        data-ui="date-calendar-status"
+        class="fd-date-calendar-status"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      />
       {!props.applyOnClose && (
         <ActionGroup
           actions={[
@@ -282,6 +289,7 @@ export const DatePicker = (props: DatePickerProps): TemplateResult => {
   return (
     <div
       data-ui="date-picker"
+      class="fd-date-picker"
       data-date-mode="single"
       data-date-value={String(props.value ?? '')}
       data-date-apply-on-close={props.applyOnClose === false ? null : 'true'}
@@ -291,13 +299,13 @@ export const DatePicker = (props: DatePickerProps): TemplateResult => {
       data-date-week-start={props.weekStartsOn ?? 1}
       data-date-labels={JSON.stringify(labels)}
     >
-      <div data-ui="date-inputs">
+      <div data-ui="date-inputs" class="fd-date-inputs">
         <FieldFrame
           {...temporal(props)}
           kind="date"
           control={
-            <div data-ui="date-field-control">
-              <div data-ui="date-control-row">
+            <div data-ui="date-field-control" class="fd-date-field-control">
+              <div data-ui="date-control-row" class="fd-date-control-row">
                 {NativeFieldControl(
                   { ...temporal(props), type: 'date', appearance: 'embedded' },
                   describedBy(props.id, props.help, temporal(props).error),
@@ -305,7 +313,7 @@ export const DatePicker = (props: DatePickerProps): TemplateResult => {
                 {/* A native date field writes the day in the browser's language. Enhanced, this field
                     takes its place and writes it in the language the reader chose; the native one
                     keeps the submitted ISO value and is the fallback without JavaScript. */}
-                <span data-ui="date-entry" hidden>
+                <span data-ui="date-entry" class="fd-date-entry" hidden>
                   {NativeFieldControl(
                     {
                       ...temporal(props),
@@ -323,7 +331,7 @@ export const DatePicker = (props: DatePickerProps): TemplateResult => {
                     describedBy(props.id, props.help, temporal(props).error),
                   )}
                 </span>
-                <div data-ui="date-tools">
+                <div data-ui="date-tools" class="fd-date-tools">
                   <IconButton
                     label={`${labels.open}: ${props.label}`}
                     icon={<Icon icon={iconCalendar} size="small" />}
@@ -345,6 +353,7 @@ export const DatePicker = (props: DatePickerProps): TemplateResult => {
 const DateBoundary = (props: TemporalProps): TemplateResult => (
   <input
     data-ui="date-boundary"
+    class="fd-date-boundary"
     type="hidden"
     id={props.id}
     name={props.name}
@@ -378,6 +387,7 @@ export const DateRangePicker = (props: DateRangePickerProps): TemplateResult => 
   return (
     <div
       data-ui="date-range"
+      class="fd-date-range"
       data-variant={props.variant}
       data-date-apply-on-close={props.applyOnClose ? 'true' : null}
       id={props.id}
@@ -399,8 +409,8 @@ export const DateRangePicker = (props: DateRangePickerProps): TemplateResult => 
         error={error}
         control={
           <>
-            <div data-ui="date-field-control">
-              <div data-ui="date-control-row">
+            <div data-ui="date-field-control" class="fd-date-field-control">
+              <div data-ui="date-control-row" class="fd-date-control-row">
                 {NativeFieldControl(
                   {
                     id,
@@ -420,7 +430,7 @@ export const DateRangePicker = (props: DateRangePickerProps): TemplateResult => 
                   },
                   describedBy(id, help, error),
                 )}
-                <div data-ui="date-tools">
+                <div data-ui="date-tools" class="fd-date-tools">
                   <IconButton
                     label={labels.open}
                     icon={<Icon icon={iconCalendar} size="small" />}
@@ -432,7 +442,13 @@ export const DateRangePicker = (props: DateRangePickerProps): TemplateResult => 
                 </div>
               </div>
             </div>
-            <p data-ui="date-range-error" id={`${props.id}-range-error`} role="alert" hidden>
+            <p
+              data-ui="date-range-error"
+              class="fd-date-range-error"
+              id={`${props.id}-range-error`}
+              role="alert"
+              hidden
+            >
               {labels.invalidSelection}
             </p>
           </>
@@ -453,6 +469,7 @@ export const DateTimePicker = (props: TemporalProps & CalendarOptions): Template
   return (
     <div
       data-ui="date-time-picker"
+      class="fd-date-time-picker"
       data-date-mode="datetime"
       data-date-locale={props.locale ?? 'vi'}
       data-span={props.span ?? 'half'}
@@ -461,12 +478,12 @@ export const DateTimePicker = (props: TemporalProps & CalendarOptions): Template
         {...held}
         kind="datetime-local"
         control={
-          <div data-ui="date-time-controls">
+          <div data-ui="date-time-controls" class="fd-date-time-controls">
             {NativeFieldControl(
               { ...held, type: 'datetime-local' },
               describedBy(props.id, props.help, held.error),
             )}
-            <div data-ui="date-time-parts" hidden>
+            <div data-ui="date-time-parts" class="fd-date-time-parts" hidden>
               <DatePicker
                 {...parts}
                 id={`${props.id}-date`}

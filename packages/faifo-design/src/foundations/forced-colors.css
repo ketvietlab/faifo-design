@@ -26,169 +26,154 @@
   @media (forced-colors: active) {
     /* Focus. Several controls draw focus only with a shadow and set `outline: none`. */
     :where([data-faifo-design]) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
-    :where([data-faifo-design]) [data-ui="field-control"]:focus-visible,
+    :where([data-faifo-design]) .fd-field-control:focus-visible,
+    :where([data-faifo-design]) .fd-table-scroll[data-pattern="data-table"] .fd-row-link:focus-visible,
     :where([data-faifo-design])
-      [data-ui="table-scroll"][data-pattern="data-table"]
-      [data-ui="row-link"]:focus-visible,
-    :where([data-faifo-design])
-      [data-ui="list-chrome"][data-pattern="list-chrome"]
-      [data-ui="list-search-input"]:focus-visible,
-    :where([data-faifo-design]) [data-ui="switch-control"] input:focus-visible + [data-ui="switch-track"] {
+      .fd-list-chrome[data-pattern="list-chrome"]
+      .fd-list-search-input:focus-visible,
+    :where([data-faifo-design]) .fd-switch-control input:focus-visible + .fd-switch-track {
       outline: 2px solid Highlight;
       outline-offset: 2px;
     }
 
     /* Buttons, icon buttons and link buttons keep a visible edge. */
-    :where([data-faifo-design]) :is([data-ui="action"], [data-ui="menu-trigger"]) {
+    :where([data-faifo-design]) :is(.fd-action, .fd-menu-trigger) {
       outline: 1px solid ButtonText;
       outline-offset: -1px;
     }
 
-    :where([data-faifo-design]) [data-ui="action"]:focus-visible,
-    :where([data-faifo-design]) [data-ui="menu-trigger"]:focus-visible {
+    :where([data-faifo-design]) .fd-action:focus-visible,
+    :where([data-faifo-design]) .fd-menu-trigger:focus-visible {
       outline: 2px solid Highlight;
       outline-offset: 2px;
     }
 
-    :where([data-faifo-design]) [data-ui="action"][aria-pressed="true"],
-    :where([data-faifo-design]) [data-ui="menu"][data-active="true"] [data-ui="menu-trigger"] {
+    :where([data-faifo-design]) .fd-action[aria-pressed="true"],
+    :where([data-faifo-design]) .fd-menu[data-active="true"] .fd-menu-trigger {
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
 
-    :where([data-faifo-design])
-      :is([data-ui="action"], [data-ui="menu-trigger"]):is(:disabled, [aria-disabled="true"]) {
+    :where([data-faifo-design]) :is(.fd-action, .fd-menu-trigger):is(:disabled, [aria-disabled="true"]) {
       outline-color: GrayText;
       color: GrayText;
     }
 
     /* Text, select and textarea fields: the border is a shadow. */
     :where([data-faifo-design])
-      [data-ui="field-control"]:not([type="checkbox"], [type="radio"], [data-appearance="embedded"]) {
+      .fd-field-control:not([type="checkbox"], [type="radio"], [data-appearance="embedded"]) {
       outline: 1px solid ButtonText;
       outline-offset: -1px;
     }
 
     :where([data-faifo-design])
-      [data-ui="field-control"]:not(
-        [type="checkbox"],
-        [type="radio"],
-        [data-appearance="embedded"]
-      ):focus-visible {
+      .fd-field-control:not([type="checkbox"], [type="radio"], [data-appearance="embedded"]):focus-visible {
       outline: 2px solid Highlight;
       outline-offset: 0;
     }
 
-    :where([data-faifo-design]) [data-ui="field-control"]:disabled {
+    :where([data-faifo-design]) .fd-field-control:disabled {
       outline-color: GrayText;
       color: GrayText;
     }
 
-    :where([data-faifo-design]) [data-ui="field-control"]:is([aria-invalid="true"], [data-invalid="true"]),
-    :where([data-faifo-design]) [data-ui="field"][data-invalid="true"] [data-ui="field-control"] {
+    :where([data-faifo-design]) .fd-field-control:is([aria-invalid="true"], [data-invalid="true"]),
+    :where([data-faifo-design]) .fd-field[data-invalid="true"] .fd-field-control {
       outline: 3px double CanvasText;
       outline-offset: -3px;
     }
 
     /* Date and relation fields draw their box on a wrapper; the input inside it is embedded. */
-    :where([data-faifo-design]) [data-ui="field-control"][data-appearance="embedded"]:focus-visible {
+    :where([data-faifo-design]) .fd-field-control[data-appearance="embedded"]:focus-visible {
       outline: none;
     }
 
-    :where([data-faifo-design]) [data-ui="date-field-control"],
-    :where([data-faifo-design]) [data-ui="relation-trigger"],
-    :where([data-faifo-design]) [data-presentation="tags"] [data-ui="relation-control"] {
+    :where([data-faifo-design]) .fd-date-field-control,
+    :where([data-faifo-design]) .fd-relation-trigger,
+    :where([data-faifo-design]) [data-presentation="tags"] .fd-relation-control {
       outline: 1px solid ButtonText;
       outline-offset: -1px;
     }
 
-    :where([data-faifo-design]) [data-ui="date-field-control"]:focus-within,
-    :where([data-faifo-design]) [data-ui="relation-trigger"]:focus-visible,
-    :where([data-faifo-design]) [data-presentation="tags"] [data-ui="relation-control"]:focus-within {
+    :where([data-faifo-design]) .fd-date-field-control:focus-within,
+    :where([data-faifo-design]) .fd-relation-trigger:focus-visible,
+    :where([data-faifo-design]) [data-presentation="tags"] .fd-relation-control:focus-within {
       outline: 2px solid Highlight;
       outline-offset: 0;
     }
 
     /* An invalid date or relation field marks its box, not the entry inside it. */
     :where([data-faifo-design])
-      [data-ui="field-control"][data-appearance="embedded"]:is([aria-invalid="true"], [data-invalid="true"]),
-    :where([data-faifo-design])
-      [data-ui="field"][data-invalid="true"]
-      [data-ui="field-control"][data-appearance="embedded"] {
+      .fd-field-control[data-appearance="embedded"]:is([aria-invalid="true"], [data-invalid="true"]),
+    :where([data-faifo-design]) .fd-field[data-invalid="true"] .fd-field-control[data-appearance="embedded"] {
       outline: none;
     }
 
+    :where([data-faifo-design]) .fd-date-field-control:has([aria-invalid="true"], [data-invalid="true"]),
     :where([data-faifo-design])
-      [data-ui="date-field-control"]:has([aria-invalid="true"], [data-invalid="true"]),
-    :where([data-faifo-design])
-      [data-ui="field"][data-invalid="true"]
-      :is([data-ui="date-field-control"], [data-ui="relation-trigger"]) {
+      .fd-field[data-invalid="true"]
+      :is(.fd-date-field-control, .fd-relation-trigger) {
       outline: 3px double CanvasText;
       outline-offset: -3px;
     }
 
     /* The option or create command the arrow keys stand on; focus stays in the search. */
-    :where([data-faifo-design]) [data-ui="relation-option"][data-active="true"],
-    :where([data-faifo-design]) [data-ui="relation-footer"] [data-ui="action"][data-active="true"] {
+    :where([data-faifo-design]) .fd-relation-option[data-active="true"],
+    :where([data-faifo-design]) .fd-relation-footer .fd-action[data-active="true"] {
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
 
-    :where([data-faifo-design]) [data-ui="relation-trigger"]:disabled {
+    :where([data-faifo-design]) .fd-relation-trigger:disabled {
       outline-color: GrayText;
       color: GrayText;
     }
 
     /* Checkbox and radio are native controls and follow the palette; disabled text greys out. */
-    :where([data-faifo-design]) [data-ui="field"][data-disabled="true"] [data-ui="field-label"],
-    :where([data-faifo-design]) [data-ui="field-option"]:has(input:disabled) {
+    :where([data-faifo-design]) .fd-field[data-disabled="true"] .fd-field-label,
+    :where([data-faifo-design]) .fd-field-option:has(input:disabled) {
       color: GrayText;
     }
 
     /* Switch: the track and thumb are drawn with fills. */
-    :where([data-faifo-design]) [data-ui="switch-track"] {
+    :where([data-faifo-design]) .fd-switch-track {
       border-color: ButtonText;
     }
 
-    :where([data-faifo-design]) [data-ui="switch-track"]::after {
+    :where([data-faifo-design]) .fd-switch-track::after {
       background: ButtonText;
     }
 
-    :where([data-faifo-design]) [data-ui="switch-control"] input:checked + [data-ui="switch-track"] {
+    :where([data-faifo-design]) .fd-switch-control input:checked + .fd-switch-track {
       border-color: Highlight;
       background: Highlight;
     }
 
-    :where([data-faifo-design]) [data-ui="switch-control"] input:checked + [data-ui="switch-track"]::after {
+    :where([data-faifo-design]) .fd-switch-control input:checked + .fd-switch-track::after {
       background: HighlightText;
     }
 
-    :where([data-faifo-design]) [data-ui="switch-control"] input:disabled + [data-ui="switch-track"] {
+    :where([data-faifo-design]) .fd-switch-control input:disabled + .fd-switch-track {
       border-color: GrayText;
       background: Canvas;
     }
 
-    :where([data-faifo-design]) [data-ui="switch-control"] input:disabled + [data-ui="switch-track"]::after {
+    :where([data-faifo-design]) .fd-switch-control input:disabled + .fd-switch-track::after {
       background: GrayText;
     }
 
     /* An invalid switch marks its visible track; `aria-invalid` sits on the hidden input. */
-    :where([data-faifo-design])
-      [data-ui="switch-control"]
-      input[aria-invalid="true"]
-      + [data-ui="switch-track"] {
+    :where([data-faifo-design]) .fd-switch-control input[aria-invalid="true"] + .fd-switch-track {
       outline: 3px double CanvasText;
       outline-offset: 1px;
     }
 
     /* Tabs: the active underline is a filled pseudo-element. */
-    :where([data-faifo-design])
-      [data-ui="tabs"][data-pattern="tabs"]
-      [data-ui="tab"][data-active="true"]::after {
+    :where([data-faifo-design]) .fd-tabs[data-pattern="tabs"] .fd-tab[data-active="true"]::after {
       background: Highlight;
     }
 
-    :where([data-faifo-design]) [data-ui="tabs"][data-pattern="tabs"] [data-ui="tab"][data-active="true"] {
+    :where([data-faifo-design]) .fd-tabs[data-pattern="tabs"] .fd-tab[data-active="true"] {
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
@@ -196,134 +181,123 @@
     /* Menu items: the pointer and keyboard highlight is a fill. The pointer gets a thin dashed line
        and keyboard focus the solid ring, so with the pointer resting on one item and focus on
        another the two never look alike; on the same item focus wins. */
-    :where([data-faifo-design]) [data-ui="menu-item"]:hover {
+    :where([data-faifo-design]) .fd-menu-item:hover {
       outline: 1px dashed Highlight;
       outline-offset: -1px;
     }
 
-    :where([data-faifo-design]) [data-ui="menu-item"]:is(:focus-visible, [data-active="true"]) {
+    :where([data-faifo-design]) .fd-menu-item:is(:focus-visible, [data-active="true"]) {
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
 
     /* A disabled item greys out whole: its description and shortcut set their own colour, and the
        check mark is drawn in the item's colour. */
-    :where([data-faifo-design]) [data-ui="menu-item"][aria-disabled="true"],
-    :where([data-faifo-design]) [data-ui="menu-item"][aria-disabled="true"] :is(small, kbd) {
+    :where([data-faifo-design]) .fd-menu-item[aria-disabled="true"],
+    :where([data-faifo-design]) .fd-menu-item[aria-disabled="true"] :is(small, kbd) {
       color: GrayText;
     }
 
-    :where([data-faifo-design]) [data-ui="menu-panel"] {
+    :where([data-faifo-design]) .fd-menu-panel {
       outline: 1px solid CanvasText;
     }
 
     /* Selected and current rows or items. */
-    :where([data-faifo-design]) [data-ui="ft-row"][data-selected="true"] > *,
-    :where([data-faifo-design])
-      [data-ui="resource-list-item"]:is([data-selected="true"], [data-current="true"]) {
+    :where([data-faifo-design]) .fd-ft-row[data-selected="true"] > *,
+    :where([data-faifo-design]) .fd-resource-list-item:is([data-selected="true"], [data-current="true"]) {
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
 
-    :where([data-faifo-design]) [data-ui="ft-row"][data-current="true"] > :first-child,
-    :where([data-faifo-design]) [data-ui="resource-list-item"][data-current="true"] {
+    :where([data-faifo-design]) .fd-ft-row[data-current="true"] > :first-child,
+    :where([data-faifo-design]) .fd-resource-list-item[data-current="true"] {
       border-inline-start: 4px solid Highlight;
     }
 
     /* A stacked FaifoTable marks its current row in interactions/faifo-table/styles.css. */
 
     /* Navigation: the active entry is a fill. */
-    :where([data-faifo-design]) [data-ui="nav-item"][data-active="true"],
-    :where([data-faifo-design]) [data-ui="nav-item"][aria-current="page"],
-    :where([data-faifo-design]) [data-ui="navigation-item"][data-active="true"] {
+    :where([data-faifo-design]) .fd-nav-item[data-active="true"],
+    :where([data-faifo-design]) .fd-nav-item[aria-current="page"],
+    :where([data-faifo-design]) .fd-navigation-item[data-active="true"] {
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
 
     /* Surfaces that float above the page need an edge once their shadow is gone. */
-    :where([data-faifo-design])
-      :is([data-ui="modal-sheet"], [data-ui="dialog"], [data-ui="popover"], [data-ui="fg-popup"]) {
+    :where([data-faifo-design]) :is(.fd-modal-sheet, .fd-dialog, .fd-popover, .fd-fg-popup) {
       outline: 1px solid CanvasText;
     }
 
     /* FaifoGrid: selection, edits and errors are tints; they must not rely on colour alone. */
-    :where([data-faifo-design]) [data-ui="fg-cell"][aria-selected="true"] {
+    :where([data-faifo-design]) .fd-fg-cell[aria-selected="true"] {
       outline: 1px solid Highlight;
       outline-offset: -1px;
     }
 
-    :where([data-faifo-design]) [data-ui="fg-body"] [data-ui="fg-cell"][data-dirty="true"] {
+    :where([data-faifo-design]) .fd-fg-body .fd-fg-cell[data-dirty="true"] {
       outline: 1px dashed CanvasText;
       outline-offset: -3px;
     }
 
-    :where([data-faifo-design]) [data-ui="fg-cell"][data-dirty="true"]::before {
+    :where([data-faifo-design]) .fd-fg-cell[data-dirty="true"]::before {
       border-top-color: CanvasText;
     }
 
     /* Invalid outranks edited: the body selector matches the edited rule's specificity and comes later. */
-    :where([data-faifo-design]) [data-ui="fg-cell"]:is([data-invalid="true"], [aria-invalid="true"]),
-    :where([data-faifo-design])
-      [data-ui="fg-body"]
-      [data-ui="fg-cell"]:is([data-invalid="true"], [aria-invalid="true"]) {
+    :where([data-faifo-design]) .fd-fg-cell:is([data-invalid="true"], [aria-invalid="true"]),
+    :where([data-faifo-design]) .fd-fg-body .fd-fg-cell:is([data-invalid="true"], [aria-invalid="true"]) {
       outline: 3px double CanvasText;
       outline-offset: -3px;
     }
 
     :where([data-faifo-design])
-      [data-ui="fg-viewport"]:focus-within
-      :is([data-ui="fg-cell"], [data-ui="fg-header-cell"])[data-active="true"]::after,
-    :where([data-faifo-design]) [data-ui="fg-editor"] {
+      .fd-fg-viewport:focus-within
+      :is(.fd-fg-cell, .fd-fg-header-cell)[data-active="true"]::after,
+    :where([data-faifo-design]) .fd-fg-editor {
       border-color: Highlight;
     }
 
     /* The timeline board draws the chosen bar with a ring. The current column keeps its border in the headings. */
-    :where([data-ui="timeline-board"]) [data-timeline-cell][data-selected="true"] {
+    :where(.fd-timeline-board) [data-timeline-cell][data-selected="true"] {
       outline: 2px solid Highlight;
       outline-offset: -1px;
     }
 
-    :where([data-faifo-design]) :is([data-timeline-cell], [data-ui="timeline-board-bar"]):focus-visible {
+    :where([data-faifo-design]) :is([data-timeline-cell], .fd-timeline-board-bar):focus-visible {
       outline: 4px double Highlight;
       outline-offset: 1px;
     }
 
-    :where([data-faifo-design]) :is([data-ui="timeline-board-status"], [data-ui="timeline-board-swatch"]) {
+    :where([data-faifo-design]) :is(.fd-timeline-board-status, .fd-timeline-board-swatch) {
       border: 1px solid CanvasText;
     }
 
     /* Focus on a control that already shows a state. Last, and more specific than either rule. */
-    :where([data-faifo-design]) [data-ui="action"][aria-pressed="true"]:focus-visible,
-    :where([data-faifo-design]) [data-ui="menu"][data-active="true"] [data-ui="menu-trigger"]:focus-visible,
+    :where([data-faifo-design]) .fd-action[aria-pressed="true"]:focus-visible,
+    :where([data-faifo-design]) .fd-menu[data-active="true"] .fd-menu-trigger:focus-visible,
+    :where([data-faifo-design]) .fd-tabs[data-pattern="tabs"] .fd-tab[data-active="true"]:focus-visible,
+    :where([data-faifo-design]) :is(.fd-nav-item, .fd-navigation-item)[data-active="true"]:focus-visible,
+    :where([data-faifo-design]) .fd-nav-item[aria-current="page"]:focus-visible,
     :where([data-faifo-design])
-      [data-ui="tabs"][data-pattern="tabs"]
-      [data-ui="tab"][data-active="true"]:focus-visible,
+      .fd-resource-list-item:is([data-selected="true"], [data-current="true"]):focus-visible,
     :where([data-faifo-design])
-      :is([data-ui="nav-item"], [data-ui="navigation-item"])[data-active="true"]:focus-visible,
-    :where([data-faifo-design]) [data-ui="nav-item"][aria-current="page"]:focus-visible,
-    :where([data-faifo-design])
-      [data-ui="resource-list-item"]:is([data-selected="true"], [data-current="true"]):focus-visible,
-    :where([data-faifo-design])
-      [data-ui="field-control"]:not([data-appearance="embedded"]):is(
+      .fd-field-control:not([data-appearance="embedded"]):is(
         [aria-invalid="true"],
         [data-invalid="true"]
       ):focus-visible,
     :where([data-faifo-design])
-      [data-ui="field"][data-invalid="true"]
-      [data-ui="field-control"]:not(
-        [type="checkbox"],
-        [type="radio"],
-        [data-appearance="embedded"]
-      ):focus-visible,
+      .fd-field[data-invalid="true"]
+      .fd-field-control:not([type="checkbox"], [type="radio"], [data-appearance="embedded"]):focus-visible,
     :where([data-faifo-design])
-      [data-ui="date-field-control"]:has([aria-invalid="true"], [data-invalid="true"]):focus-within,
+      .fd-date-field-control:has([aria-invalid="true"], [data-invalid="true"]):focus-within,
     :where([data-faifo-design])
-      [data-ui="field"][data-invalid="true"]
-      :is([data-ui="date-field-control"]:focus-within, [data-ui="relation-trigger"]:focus-visible),
+      .fd-field[data-invalid="true"]
+      :is(.fd-date-field-control:focus-within, .fd-relation-trigger:focus-visible),
     :where([data-faifo-design])
-      [data-ui="switch-control"]
+      .fd-switch-control
       input[aria-invalid="true"]:focus-visible
-      + [data-ui="switch-track"] {
+      + .fd-switch-track {
       outline: 4px double Highlight;
       outline-offset: 2px;
     }

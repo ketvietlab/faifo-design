@@ -55,13 +55,14 @@ export type ComboboxProps = {
 const ComboControl = (
   props: ComboboxProps & { resolvedError: string | null; submitValue: boolean },
 ): TemplateResult => (
-  <div data-ui="combobox" data-open={String(props.open)}>
+  <div data-ui="combobox" class="fd-combobox" data-open={String(props.open)}>
     {props.submitValue && (
       <input type="hidden" name={props.name} value={props.value ?? ''} disabled={props.disabled === true} />
     )}
-    <div data-ui="combobox-input-row">
+    <div data-ui="combobox-input-row" class="fd-combobox-input-row">
       <input
         data-ui="field-control"
+        class="fd-field-control"
         id={props.id}
         name={props.queryName ?? `${props.name}Query`}
         value={props.query}
@@ -77,6 +78,7 @@ const ComboControl = (
       />
       <a
         data-ui="combobox-toggle"
+        class="fd-combobox-toggle"
         href={props.open ? props.closeHref : props.openHref}
         aria-label={props.open ? (props.closeLabel ?? 'Close options') : (props.openLabel ?? 'Open options')}
       >
@@ -84,11 +86,15 @@ const ComboControl = (
       </a>
     </div>
     {props.open && (
-      <div data-ui="combobox-listbox" id={`${props.id}-listbox`} role="listbox">
+      <div data-ui="combobox-listbox" class="fd-combobox-listbox" id={`${props.id}-listbox`} role="listbox">
         {props.loading ? (
-          <p data-ui="combobox-empty">{props.loadingLabel ?? 'Loading…'}</p>
+          <p data-ui="combobox-empty" class="fd-combobox-empty">
+            {props.loadingLabel ?? 'Loading…'}
+          </p>
         ) : props.options.length === 0 ? (
-          <p data-ui="combobox-empty">{props.noResultsLabel ?? 'No results'}</p>
+          <p data-ui="combobox-empty" class="fd-combobox-empty">
+            {props.noResultsLabel ?? 'No results'}
+          </p>
         ) : (
           each(
             props.options,
@@ -96,6 +102,7 @@ const ComboControl = (
             (option) => (
               <a
                 data-ui="combobox-option"
+                class="fd-combobox-option"
                 href={
                   option.disabled
                     ? null
@@ -107,7 +114,11 @@ const ComboControl = (
               >
                 <strong>
                   {option.leading !== undefined && (
-                    <span data-ui="combobox-option-leading" aria-hidden="true">
+                    <span
+                      data-ui="combobox-option-leading"
+                      class="fd-combobox-option-leading"
+                      aria-hidden="true"
+                    >
                       {option.leading}
                     </span>
                   )}
@@ -143,7 +154,7 @@ export type MultiComboboxProps = Omit<ComboboxProps, 'value'> & {
 }
 
 export const MultiCombobox = (props: MultiComboboxProps): TemplateResult => (
-  <div data-ui="tag-picker">
+  <div data-ui="tag-picker" class="fd-tag-picker">
     <ComboboxField {...props} value={null} submitValue={false} />
     {each(
       props.values,

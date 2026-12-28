@@ -17,6 +17,12 @@ class Fake {
   listeners = new Map<string, Set<Listener>>()
   focused = false
   ownerDocument = { createElement: (tag: string) => new Fake(tag) }
+  classList = {
+    add: (name: string) => {
+      const names = new Set(this.getAttribute('class')?.split(' '))
+      this.attributes.set('class', [...names.add(name)].join(' '))
+    },
+  }
   constructor(tag: string, attributes: Record<string, string> = {}, children: Fake[] = []) {
     this.tag = tag
     for (const [name, value] of Object.entries(attributes)) this.attributes.set(name, value)
@@ -87,13 +93,14 @@ class Fake {
 const textField = () => {
   const control = new Fake('input', {
     'data-ui': 'field-control',
+    class: 'fd-field-control',
     id: 'ext',
     'aria-describedby': 'ext-help',
   })
-  const field = new Fake('div', { 'data-ui': 'field', 'data-invalid': 'false' }, [
-    new Fake('label', { 'data-ui': 'field-label', for: 'ext' }),
+  const field = new Fake('div', { 'data-ui': 'field', class: 'fd-field', 'data-invalid': 'false' }, [
+    new Fake('label', { 'data-ui': 'field-label', class: 'fd-field-label', for: 'ext' }),
     control,
-    new Fake('small', { 'data-ui': 'field-help', id: 'ext-help' }),
+    new Fake('small', { 'data-ui': 'field-help', class: 'fd-field-help', id: 'ext-help' }),
   ])
   return { field, control }
 }
@@ -129,15 +136,28 @@ test('field error: the message is the one Field renders, in the same place, and 
 
 test('field error: a choice group marks the group and every choice, and a second message replaces the first', () => {
   const choices = ['missed', 'forward'].map(
-    (value) => new Fake('input', { 'data-ui': 'field-option-input', type: 'radio', value }),
+    (value) =>
+      new Fake('input', {
+        'data-ui': 'field-option-input',
+        class: 'fd-field-option-input',
+        type: 'radio',
+        value,
+      }),
   )
   const options = new Fake(
     'div',
-    { 'data-ui': 'field-options', role: 'radiogroup', 'aria-labelledby': 'after-label' },
-    choices.map((choice) => new Fake('label', { 'data-ui': 'field-option' }, [choice])),
+    {
+      'data-ui': 'field-options',
+      class: 'fd-field-options',
+      role: 'radiogroup',
+      'aria-labelledby': 'after-label',
+    },
+    choices.map(
+      (choice) => new Fake('label', { 'data-ui': 'field-option', class: 'fd-field-option' }, [choice]),
+    ),
   )
-  const field = new Fake('div', { 'data-ui': 'field', 'data-invalid': 'false' }, [
-    new Fake('span', { 'data-ui': 'field-label', id: 'after-label' }),
+  const field = new Fake('div', { 'data-ui': 'field', class: 'fd-field', 'data-invalid': 'false' }, [
+    new Fake('span', { 'data-ui': 'field-label', class: 'fd-field-label', id: 'after-label' }),
     options,
   ])
   showFieldError(choices[0] as unknown as HTMLElement, 'Chọn một cách xử lý', { focus: false })
@@ -167,7 +187,7 @@ test('field error: clearing also removes an error the Field was rendered with', 
   field.setAttribute('data-invalid', 'true')
   control.setAttribute('aria-invalid', 'true')
   control.setAttribute('aria-describedby', 'ext-help ext-error')
-  field.append(new Fake('small', { 'data-ui': 'field-error', id: 'ext-error' }))
+  field.append(new Fake('small', { 'data-ui': 'field-error', class: 'fd-field-error', id: 'ext-error' }))
   clearFieldError(control as unknown as HTMLElement)
   assert.equal(errorOf(field), undefined)
   assert.equal(field.getAttribute('data-invalid'), 'false')

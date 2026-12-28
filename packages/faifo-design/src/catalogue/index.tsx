@@ -97,13 +97,18 @@ const CatalogueRail = (props: {
   theme: NonNullable<CataloguePageProps['theme']>
   density: NonNullable<CataloguePageProps['density']>
 }): TemplateResult => (
-  <aside data-ui="catalogue-rail">
+  <aside data-ui="catalogue-rail" class="fd-catalogue-rail">
     <CatalogueBrand href={pathWithPreferences('/', props.theme, props.density)} />
-    <p data-ui="catalogue-kicker">Version {designSystemInventory.version}</p>
-    <nav data-ui="catalogue-nav" aria-label="Design system documentation">
-      <span data-ui="catalogue-nav-section">Get started</span>
+    <p data-ui="catalogue-kicker" class="fd-catalogue-kicker">
+      Version {designSystemInventory.version}
+    </p>
+    <nav data-ui="catalogue-nav" class="fd-catalogue-nav" aria-label="Design system documentation">
+      <span data-ui="catalogue-nav-section" class="fd-catalogue-nav-section">
+        Get started
+      </span>
       <a
         data-ui="catalogue-nav-group"
+        class="fd-catalogue-nav-group"
         href={pathWithPreferences('/', props.theme, props.density)}
         aria-current={props.active === 'overview' ? 'page' : null}
       >
@@ -111,49 +116,66 @@ const CatalogueRail = (props: {
       </a>
       <a
         data-ui="catalogue-nav-group"
+        class="fd-catalogue-nav-group"
         href={pathWithPreferences('/components', props.theme, props.density)}
         aria-current={props.active === 'components' ? 'page' : null}
       >
         <span>Components</span>
-        <span data-ui="catalogue-nav-count">{String(componentRegistry.length)}</span>
+        <span data-ui="catalogue-nav-count" class="fd-catalogue-nav-count">
+          {String(componentRegistry.length)}
+        </span>
       </a>
-      <a data-ui="catalogue-nav-group" href={`/demo?theme=${props.theme}`}>
+      <a data-ui="catalogue-nav-group" class="fd-catalogue-nav-group" href={`/demo?theme=${props.theme}`}>
         <span>Application demo</span>
       </a>
       <a
         data-ui="catalogue-nav-group"
+        class="fd-catalogue-nav-group"
         href={pathWithPreferences('/primitives', props.theme, props.density)}
         aria-current={props.active === 'primitives' ? 'page' : null}
       >
         <span>Primitive harness</span>
-        <span data-ui="catalogue-nav-count">
+        <span data-ui="catalogue-nav-count" class="fd-catalogue-nav-count">
           {String(primitiveSections.flatMap((section) => section.components).length)}
         </span>
       </a>
-      <a data-ui="catalogue-nav-group" href={`/demo2?theme=${props.theme}`}>
+      <a data-ui="catalogue-nav-group" class="fd-catalogue-nav-group" href={`/demo2?theme=${props.theme}`}>
         <span>Application submenu demo</span>
       </a>
-      <span data-ui="catalogue-nav-section">Component groups</span>
+      <span data-ui="catalogue-nav-section" class="fd-catalogue-nav-section">
+        Component groups
+      </span>
       {each(
         componentGroups,
         (group) => group.id,
         (group) => (
           <a
             data-ui="catalogue-nav-group"
+            class="fd-catalogue-nav-group"
             href={pathWithPreferences(`/components/${group.id}`, props.theme, props.density)}
             aria-current={props.active === group.id ? 'page' : null}
           >
             <span>{group.name}</span>
-            <span data-ui="catalogue-nav-count">{String(registrationsFor(group.id).length)}</span>
+            <span data-ui="catalogue-nav-count" class="fd-catalogue-nav-count">
+              {String(registrationsFor(group.id).length)}
+            </span>
           </a>
         ),
       )}
-      <span data-ui="catalogue-nav-section">Reference</span>
-      <a data-ui="catalogue-nav-group" href="/surfaces?kind=record&theme=light">
+      <span data-ui="catalogue-nav-section" class="fd-catalogue-nav-section">
+        Reference
+      </span>
+      <a
+        data-ui="catalogue-nav-group"
+        class="fd-catalogue-nav-group"
+        href="/surfaces?kind=record&theme=light"
+      >
         <span>Page patterns</span>
-        <span data-ui="catalogue-nav-count">3</span>
+        <span data-ui="catalogue-nav-count" class="fd-catalogue-nav-count">
+          3
+        </span>
       </a>
-      <a data-ui="catalogue-nav-group" href="/inventory">
+      <a data-ui="catalogue-nav-group" class="fd-catalogue-nav-group" href="/inventory">
         <span>Inventory</span>
       </a>
     </nav>
@@ -165,7 +187,12 @@ const CataloguePreferences = (props: {
   theme: NonNullable<CataloguePageProps['theme']>
   density: NonNullable<CataloguePageProps['density']>
 }): TemplateResult => (
-  <div data-ui="catalogue-controls" role="group" aria-label="Catalogue preferences">
+  <div
+    data-ui="catalogue-controls"
+    class="fd-catalogue-controls"
+    role="group"
+    aria-label="Catalogue preferences"
+  >
     <span>Theme</span>
     {each(
       ['light', 'dark', 'system'] as const,
@@ -200,11 +227,15 @@ const Overview = (props: {
   density: NonNullable<CataloguePageProps['density']>
 }): TemplateResult => (
   <>
-    <header data-ui="catalogue-hero">
+    <header data-ui="catalogue-hero" class="fd-catalogue-hero">
       <div>
-        <p data-ui="catalogue-kicker">SSR-first · operational · accessible</p>
-        <h1 data-ui="catalogue-title">The interface language for operational applications.</h1>
-        <p data-ui="catalogue-intro">
+        <p data-ui="catalogue-kicker" class="fd-catalogue-kicker">
+          SSR-first · operational · accessible
+        </p>
+        <h1 data-ui="catalogue-title" class="fd-catalogue-title">
+          The interface language for operational applications.
+        </h1>
+        <p data-ui="catalogue-intro" class="fd-catalogue-intro">
           Reusable contracts for dense business software—designed to remain useful before JavaScript arrives
           and predictable when the workflow gets complicated.
         </p>
@@ -227,7 +258,7 @@ const Overview = (props: {
       </div>
       <CataloguePreferences path="/" theme={props.theme} density={props.density} />
     </header>
-    <section data-ui="catalogue-metrics" aria-label="Design system summary">
+    <section data-ui="catalogue-metrics" class="fd-catalogue-metrics" aria-label="Design system summary">
       <article>
         <strong>{String(componentRegistry.length)}</strong>
         <span>public components</span>
@@ -245,10 +276,12 @@ const Overview = (props: {
         <span>planned contracts</span>
       </article>
     </section>
-    <section data-ui="catalogue-group">
-      <header data-ui="catalogue-group-head">
+    <section data-ui="catalogue-group" class="fd-catalogue-group">
+      <header data-ui="catalogue-group-head" class="fd-catalogue-group-head">
         <div>
-          <p data-ui="catalogue-kicker">System map</p>
+          <p data-ui="catalogue-kicker" class="fd-catalogue-kicker">
+            System map
+          </p>
           <h2>Start with the contract</h2>
         </div>
         <p>
@@ -256,14 +289,14 @@ const Overview = (props: {
           business state.
         </p>
       </header>
-      <div data-ui="catalogue-doc-grid">
-        <article data-ui="catalogue-doc-card">
+      <div data-ui="catalogue-doc-grid" class="fd-catalogue-doc-grid">
+        <article data-ui="catalogue-doc-card" class="fd-catalogue-doc-card">
           <span>01</span>
           <h3>Foundations</h3>
           <p>Semantic tokens, density, focus, motion and responsive rules form one cascade.</p>
           <a href="/inventory#css">Inspect CSS ownership →</a>
         </article>
-        <article data-ui="catalogue-doc-card">
+        <article data-ui="catalogue-doc-card" class="fd-catalogue-doc-card">
           <span>02</span>
           <h3>Components</h3>
           <p>
@@ -271,7 +304,7 @@ const Overview = (props: {
           </p>
           <a href={pathWithPreferences('/components', props.theme, props.density)}>Browse components →</a>
         </article>
-        <article data-ui="catalogue-doc-card">
+        <article data-ui="catalogue-doc-card" class="fd-catalogue-doc-card">
           <span>03</span>
           <h3>Page patterns</h3>
           <p>ListPage, RecordPage and WorkspacePage are the only full-page identities.</p>
@@ -279,21 +312,24 @@ const Overview = (props: {
         </article>
       </div>
     </section>
-    <section data-ui="catalogue-group">
-      <header data-ui="catalogue-group-head">
+    <section data-ui="catalogue-group" class="fd-catalogue-group">
+      <header data-ui="catalogue-group-head" class="fd-catalogue-group-head">
         <div>
-          <p data-ui="catalogue-kicker">Component library</p>
+          <p data-ui="catalogue-kicker" class="fd-catalogue-kicker">
+            Component library
+          </p>
           <h2>Explore the system</h2>
         </div>
         <p>Every number below is a component contract, not a specimen card.</p>
       </header>
-      <div data-ui="catalogue-doc-grid">
+      <div data-ui="catalogue-doc-grid" class="fd-catalogue-doc-grid">
         {each(
           componentGroups,
           (group) => group.id,
           (group) => (
             <a
               data-ui="catalogue-doc-card"
+              class="fd-catalogue-doc-card"
               href={pathWithPreferences(`/components/${group.id}`, props.theme, props.density)}
             >
               <span>{String(registrationsFor(group.id).length).padStart(2, '0')}</span>
@@ -313,23 +349,31 @@ const ComponentIndex = (props: {
   path: string
 }): TemplateResult => (
   <>
-    <header data-ui="catalogue-hero">
+    <header data-ui="catalogue-hero" class="fd-catalogue-hero">
       <div>
-        <p data-ui="catalogue-kicker">Reference / components</p>
-        <h1 data-ui="catalogue-title">{String(componentRegistry.length)} public components</h1>
-        <p data-ui="catalogue-intro">
+        <p data-ui="catalogue-kicker" class="fd-catalogue-kicker">
+          Reference / components
+        </p>
+        <h1 data-ui="catalogue-title" class="fd-catalogue-title">
+          {String(componentRegistry.length)} public components
+        </h1>
+        <p data-ui="catalogue-intro" class="fd-catalogue-intro">
           Search the complete public surface by ownership group. Components may share a specimen, but every
           contract remains visible here.
         </p>
       </div>
       <CataloguePreferences path={props.path} theme={props.theme} density={props.density} />
     </header>
-    <div data-ui="catalogue-component-index">
+    <div data-ui="catalogue-component-index" class="fd-catalogue-component-index">
       {each(
         componentGroups,
         (group) => group.id,
         (group) => (
-          <section data-ui="catalogue-component-list" aria-labelledby={`${group.id}-title`}>
+          <section
+            data-ui="catalogue-component-list"
+            class="fd-catalogue-component-list"
+            aria-labelledby={`${group.id}-title`}
+          >
             <header>
               <h2 id={`${group.id}-title`}>{group.name}</h2>
               <span>{String(registrationsFor(group.id).length)}</span>
@@ -340,6 +384,7 @@ const ComponentIndex = (props: {
               (registration) => (
                 <a
                   data-ui="catalogue-component-link"
+                  class="fd-catalogue-component-link"
                   href={`${pathWithPreferences(`/components/${group.id}`, props.theme, props.density)}#${registration.specimenId}`}
                 >
                   <strong>{registration.name}</strong>
@@ -363,19 +408,29 @@ const ComponentGroup = (props: {
   const registrations = registrationsFor(props.group.id)
   return (
     <>
-      <header data-ui="catalogue-hero">
+      <header data-ui="catalogue-hero" class="fd-catalogue-hero">
         <div>
-          <p data-ui="catalogue-kicker">Components / {props.group.owner}</p>
-          <h1 data-ui="catalogue-title">{props.group.name}</h1>
-          <p data-ui="catalogue-intro">{props.group.description}</p>
-          <p data-ui="catalogue-governance">
+          <p data-ui="catalogue-kicker" class="fd-catalogue-kicker">
+            Components / {props.group.owner}
+          </p>
+          <h1 data-ui="catalogue-title" class="fd-catalogue-title">
+            {props.group.name}
+          </h1>
+          <p data-ui="catalogue-intro" class="fd-catalogue-intro">
+            {props.group.description}
+          </p>
+          <p data-ui="catalogue-governance" class="fd-catalogue-governance">
             {String(registrations.length)} components · {String(props.group.examples.length)} specimens ·{' '}
             {props.group.maturity} · {props.group.states.join(' / ')}
           </p>
         </div>
         <CataloguePreferences path={props.path} theme={props.theme} density={props.density} />
       </header>
-      <section data-ui="catalogue-component-list" aria-label={`${props.group.name} components`}>
+      <section
+        data-ui="catalogue-component-list"
+        class="fd-catalogue-component-list"
+        aria-label={`${props.group.name} components`}
+      >
         <header>
           <h2>Component contracts</h2>
           <span>{String(registrations.length)}</span>
@@ -384,17 +439,23 @@ const ComponentGroup = (props: {
           registrations,
           (registration) => registration.name,
           (registration) => (
-            <a data-ui="catalogue-component-link" href={`#${registration.specimenId}`}>
+            <a
+              data-ui="catalogue-component-link"
+              class="fd-catalogue-component-link"
+              href={`#${registration.specimenId}`}
+            >
               <strong>{registration.name}</strong>
               <small>{registration.maturity}</small>
             </a>
           ),
         )}
       </section>
-      <section data-ui="catalogue-group" id={props.group.id}>
-        <header data-ui="catalogue-group-head">
+      <section data-ui="catalogue-group" class="fd-catalogue-group" id={props.group.id}>
+        <header data-ui="catalogue-group-head" class="fd-catalogue-group-head">
           <div>
-            <p data-ui="catalogue-kicker">Executable reference</p>
+            <p data-ui="catalogue-kicker" class="fd-catalogue-kicker">
+              Executable reference
+            </p>
             <h2>Specimens</h2>
           </div>
           <p>Each specimen demonstrates one or more component contracts using production markup and CSS.</p>
@@ -405,18 +466,24 @@ const ComponentGroup = (props: {
           (example) => {
             const covered = registrations.filter((registration) => registration.specimenId === example.id)
             return (
-              <article data-ui="catalogue-specimen" id={example.id}>
-                <header data-ui="catalogue-specimen-head">
+              <article data-ui="catalogue-specimen" class="fd-catalogue-specimen" id={example.id}>
+                <header data-ui="catalogue-specimen-head" class="fd-catalogue-specimen-head">
                   <div>
-                    <h3 data-ui="catalogue-specimen-name">{example.name}</h3>
-                    <p data-ui="catalogue-specimen-description">{example.description}</p>
-                    <p data-ui="catalogue-specimen-components">
+                    <h3 data-ui="catalogue-specimen-name" class="fd-catalogue-specimen-name">
+                      {example.name}
+                    </h3>
+                    <p data-ui="catalogue-specimen-description" class="fd-catalogue-specimen-description">
+                      {example.description}
+                    </p>
+                    <p data-ui="catalogue-specimen-components" class="fd-catalogue-specimen-components">
                       {covered.map((registration) => registration.name).join(' · ')}
                     </p>
                   </div>
                   <Code value="faifo-design" context="package" />
                 </header>
-                <div data-ui="catalogue-stage">{example.render()}</div>
+                <div data-ui="catalogue-stage" class="fd-catalogue-stage">
+                  {example.render()}
+                </div>
               </article>
             )
           },
@@ -445,28 +512,29 @@ export const CataloguePage = (props: CataloguePageProps = {}): TemplateResult =>
     <main
       data-faifo-design
       data-ui="catalogue"
+      class="fd-catalogue"
       data-theme={theme === 'system' ? null : theme}
       data-density={density}
     >
       <CatalogueRail active={active} theme={theme} density={density} />
-      <div data-ui="catalogue-main" id="top">
+      <div data-ui="catalogue-main" class="fd-catalogue-main" id="top">
         {selectedGroup ? (
           <ComponentGroup group={selectedGroup} theme={theme} density={density} path={path} />
         ) : mode === 'components' ? (
           <ComponentIndex theme={theme} density={density} path={path} />
         ) : mode === 'primitives' ? (
           <>
-            <header data-ui="catalogue-hero">
+            <header data-ui="catalogue-hero" class="fd-catalogue-hero">
               <div>
-                <p data-ui="catalogue-kicker">
+                <p data-ui="catalogue-kicker" class="fd-catalogue-kicker">
                   {String(primitiveSections.flatMap((section) => section.components).length)} primitives ·{' '}
                   {String(primitiveSections.length)} families
                 </p>
-                <h1 data-ui="catalogue-title">
+                <h1 data-ui="catalogue-title" class="fd-catalogue-title">
                   Small details.
                   <br />A coherent whole.
                 </h1>
-                <p data-ui="catalogue-intro">
+                <p data-ui="catalogue-intro" class="fd-catalogue-intro">
                   Compare alignment, hierarchy and interaction states. The same components, at every density.
                 </p>
               </div>

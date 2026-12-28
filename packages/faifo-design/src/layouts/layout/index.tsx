@@ -109,6 +109,7 @@ export const Stack = (
 ): TemplateResult => (
   <div
     data-ui="stack"
+    class="fd-stack"
     data-pattern="stack"
     {...gapAttributes(props.gap, 'default')}
     data-inline-align={props.inlineAlign ?? null}
@@ -128,6 +129,7 @@ export const Inline = (props: {
 }): TemplateResult => (
   <div
     data-ui="inline"
+    class="fd-inline"
     {...gapAttributes(props.gap, 'compact')}
     data-align={props.align ?? null}
     data-block-align={props.blockAlign ?? null}
@@ -155,6 +157,7 @@ export const Grid = (
 ): TemplateResult => (
   <div
     data-ui="grid"
+    class="fd-grid"
     data-columns={String(props.columns ?? 3)}
     data-align={props.align === 'stretch' ? 'stretch' : null}
     data-minimum={props.minimum ?? null}
@@ -174,7 +177,11 @@ export type CardGridProps<T> = {
 
 /** An adaptive card collection; unlike `Grid`, column count follows available width. */
 export const CardGrid = <T,>(props: CardGridProps<T>): TemplateResult => (
-  <div data-ui="card-grid" data-minimum={props.minimum === 'default' ? null : props.minimum}>
+  <div
+    data-ui="card-grid"
+    class="fd-card-grid"
+    data-minimum={props.minimum === 'default' ? null : props.minimum}
+  >
     {each(props.items, props.id, (item) => props.card(item))}
   </div>
 )
@@ -193,26 +200,33 @@ export const Surface = (
 ): TemplateResult => (
   <div
     data-ui="surface"
+    class="fd-surface"
     id={props.id}
     data-tone={props.tone ?? 'default'}
     data-padding={props.padding ?? 'default'}
     data-has-heading={props.title ? 'true' : null}
   >
     {props.title && (
-      <header data-ui="surface-head">
+      <header data-ui="surface-head" class="fd-surface-head">
         {props.description ? (
-          <div data-ui="surface-heading">
-            <h2 data-ui="surface-title">
+          <div data-ui="surface-heading" class="fd-surface-heading">
+            <h2 data-ui="surface-title" class="fd-surface-title">
               <Text>{props.title}</Text>
             </h2>
-            <p data-ui="surface-description">{props.description}</p>
+            <p data-ui="surface-description" class="fd-surface-description">
+              {props.description}
+            </p>
           </div>
         ) : (
-          <h2 data-ui="surface-title">
+          <h2 data-ui="surface-title" class="fd-surface-title">
             <Text>{props.title}</Text>
           </h2>
         )}
-        {props.actions !== undefined && <div data-ui="surface-actions">{props.actions}</div>}
+        {props.actions !== undefined && (
+          <div data-ui="surface-actions" class="fd-surface-actions">
+            {props.actions}
+          </div>
+        )}
       </header>
     )}
     {props.body !== undefined ? props.body : props.children}
@@ -232,20 +246,32 @@ export const Disclosure = (props: {
   body: JSXChild
   open?: boolean
 }): TemplateResult => (
-  <details data-ui="disclosure" open={props.open === true ? true : undefined}>
-    <summary data-ui="disclosure-summary">
+  <details data-ui="disclosure" class="fd-disclosure" open={props.open === true ? true : undefined}>
+    <summary data-ui="disclosure-summary" class="fd-disclosure-summary">
       {props.meta === undefined && props.leading === undefined ? (
         props.summary
       ) : (
         <>
-          {props.leading !== undefined && <span data-ui="disclosure-leading">{props.leading}</span>}
-          <span data-ui="disclosure-label">{props.summary}</span>
-          {props.meta !== undefined && <span data-ui="disclosure-meta">{props.meta}</span>}
+          {props.leading !== undefined && (
+            <span data-ui="disclosure-leading" class="fd-disclosure-leading">
+              {props.leading}
+            </span>
+          )}
+          <span data-ui="disclosure-label" class="fd-disclosure-label">
+            {props.summary}
+          </span>
+          {props.meta !== undefined && (
+            <span data-ui="disclosure-meta" class="fd-disclosure-meta">
+              {props.meta}
+            </span>
+          )}
         </>
       )}
       <Icon icon={iconPlus} size="small" />
     </summary>
-    <div data-ui="disclosure-body">{props.body}</div>
+    <div data-ui="disclosure-body" class="fd-disclosure-body">
+      {props.body}
+    </div>
   </details>
 )
 
@@ -264,20 +290,35 @@ export const Section = (
 ): TemplateResult => (
   <section
     data-ui="section"
+    class="fd-section"
     id={props.id ?? undefined}
     aria-labelledby={props.id ? `${props.id}-title` : undefined}
   >
-    <header data-ui="section-head">
+    <header data-ui="section-head" class="fd-section-head">
       <div>
-        {!!props.eyebrow && <p data-ui="section-eyebrow">{props.eyebrow}</p>}
-        <h2 data-ui="section-title" id={props.id ? `${props.id}-title` : undefined}>
+        {!!props.eyebrow && (
+          <p data-ui="section-eyebrow" class="fd-section-eyebrow">
+            {props.eyebrow}
+          </p>
+        )}
+        <h2 data-ui="section-title" class="fd-section-title" id={props.id ? `${props.id}-title` : undefined}>
           <Text>{props.title}</Text>
         </h2>
-        {!!props.description && <p data-ui="section-description">{props.description}</p>}
+        {!!props.description && (
+          <p data-ui="section-description" class="fd-section-description">
+            {props.description}
+          </p>
+        )}
       </div>
-      {props.actions !== undefined && <div data-ui="section-actions">{props.actions}</div>}
+      {props.actions !== undefined && (
+        <div data-ui="section-actions" class="fd-section-actions">
+          {props.actions}
+        </div>
+      )}
     </header>
-    <div data-ui="section-body">{props.body !== undefined ? props.body : props.children}</div>
+    <div data-ui="section-body" class="fd-section-body">
+      {props.body !== undefined ? props.body : props.children}
+    </div>
   </section>
 )
 
@@ -307,35 +348,72 @@ export const ContentCard = (props: ContentCardProps): TemplateResult => {
   const besideMedia = props.media !== undefined && props.mediaPlacement === 'start'
   const content = (
     <>
-      <header data-ui="card-head">
+      <header data-ui="card-head" class="fd-card-head">
         {props.leading !== undefined && (
-          <span data-ui="card-leading" aria-hidden="true">
+          <span data-ui="card-leading" class="fd-card-leading" aria-hidden="true">
             {props.leading}
           </span>
         )}
-        <div data-ui="card-heading">
-          {!!props.eyebrow && <p data-ui="card-eyebrow">{props.eyebrow}</p>}
-          <h3 data-ui="card-title">{props.href ? <a href={props.href}>{props.title}</a> : props.title}</h3>
-          {!!props.summary && <p data-ui="card-summary">{props.summary}</p>}
+        <div data-ui="card-heading" class="fd-card-heading">
+          {!!props.eyebrow && (
+            <p data-ui="card-eyebrow" class="fd-card-eyebrow">
+              {props.eyebrow}
+            </p>
+          )}
+          <h3 data-ui="card-title" class="fd-card-title">
+            {props.href ? <a href={props.href}>{props.title}</a> : props.title}
+          </h3>
+          {!!props.summary && (
+            <p data-ui="card-summary" class="fd-card-summary">
+              {props.summary}
+            </p>
+          )}
         </div>
-        {props.status !== undefined && <div data-ui="card-status">{props.status}</div>}
+        {props.status !== undefined && (
+          <div data-ui="card-status" class="fd-card-status">
+            {props.status}
+          </div>
+        )}
       </header>
-      {props.body !== undefined && <div data-ui="card-body">{props.body}</div>}
-      {props.meta !== undefined && <div data-ui="card-meta">{props.meta}</div>}
-      {props.actions !== undefined && <div data-ui="card-actions">{props.actions}</div>}
+      {props.body !== undefined && (
+        <div data-ui="card-body" class="fd-card-body">
+          {props.body}
+        </div>
+      )}
+      {props.meta !== undefined && (
+        <div data-ui="card-meta" class="fd-card-meta">
+          {props.meta}
+        </div>
+      )}
+      {props.actions !== undefined && (
+        <div data-ui="card-actions" class="fd-card-actions">
+          {props.actions}
+        </div>
+      )}
     </>
   )
   return (
     <article
       data-ui="content-card"
+      class="fd-content-card"
       data-interactive={String(!!props.href)}
       data-selected={String(props.selected === true)}
       data-tone={props.tone ?? 'default'}
       data-padding={props.padding ?? 'default'}
       data-media={besideMedia ? 'start' : null}
     >
-      {props.media !== undefined && <div data-ui="card-media">{props.media}</div>}
-      {besideMedia ? <div data-ui="card-content">{content}</div> : content}
+      {props.media !== undefined && (
+        <div data-ui="card-media" class="fd-card-media">
+          {props.media}
+        </div>
+      )}
+      {besideMedia ? (
+        <div data-ui="card-content" class="fd-card-content">
+          {content}
+        </div>
+      ) : (
+        content
+      )}
     </article>
   )
 }
@@ -356,13 +434,18 @@ export type KanbanCardProps = {
 export const KanbanCard = (props: KanbanCardProps): TemplateResult => (
   <article
     data-ui="kanban-card"
+    class="fd-kanban-card"
     data-key={props.id}
     draggable={props.draggable === true ? 'true' : undefined}
     data-interactive={String(!!props.href)}
     data-selected={String(props.selected === true)}
   >
-    {props.media !== undefined && <div data-ui="kanban-media">{props.media}</div>}
-    <h3 data-ui="kanban-title">
+    {props.media !== undefined && (
+      <div data-ui="kanban-media" class="fd-kanban-media">
+        {props.media}
+      </div>
+    )}
+    <h3 data-ui="kanban-title" class="fd-kanban-title">
       {props.href ? (
         // The link covers the card; a draggable card is dragged as itself, not as a link.
         <a href={props.href} draggable={props.draggable === true ? 'false' : undefined}>
@@ -372,9 +455,21 @@ export const KanbanCard = (props: KanbanCardProps): TemplateResult => (
         props.title
       )}
     </h3>
-    {props.meta !== undefined && <div data-ui="kanban-meta">{props.meta}</div>}
-    {!!props.note && <p data-ui="kanban-note">{props.note}</p>}
-    {props.actions !== undefined && <div data-ui="kanban-actions">{props.actions}</div>}
+    {props.meta !== undefined && (
+      <div data-ui="kanban-meta" class="fd-kanban-meta">
+        {props.meta}
+      </div>
+    )}
+    {!!props.note && (
+      <p data-ui="kanban-note" class="fd-kanban-note">
+        {props.note}
+      </p>
+    )}
+    {props.actions !== undefined && (
+      <div data-ui="kanban-actions" class="fd-kanban-actions">
+        {props.actions}
+      </div>
+    )}
   </article>
 )
 
@@ -389,10 +484,18 @@ export type KanbanGridProps<T> = {
 }
 
 export const KanbanGrid = <T,>(props: KanbanGridProps<T>): TemplateResult => (
-  <div data-ui="kanban" data-drop-target={props.dropTarget} role="group" aria-label={props.dropLabel}>
+  <div
+    data-ui="kanban"
+    class="fd-kanban"
+    data-drop-target={props.dropTarget}
+    role="group"
+    aria-label={props.dropLabel}
+  >
     {each(props.rows, props.id, (row) => props.card(row))}
     {props.dropTarget && props.rows.length === 0 && (
-      <p data-ui="kanban-empty">{props.emptyLabel ?? props.dropLabel}</p>
+      <p data-ui="kanban-empty" class="fd-kanban-empty">
+        {props.emptyLabel ?? props.dropLabel}
+      </p>
     )}
   </div>
 )
@@ -437,6 +540,7 @@ export const Metric = (props: {
 }): TemplateResult => {
   const attributes = {
     'data-ui': 'metric',
+    class: 'fd-metric',
     'data-tone': props.tone ?? 'neutral',
     // One marker to a card, never two. The dot reports state for a metric that
     // has no glyph; where there is a glyph, the glyph is already the thing the
@@ -446,15 +550,20 @@ export const Metric = (props: {
   const body = (
     <>
       {props.icon !== undefined && (
-        <span data-ui="metric-icon" aria-hidden="true">
+        <span data-ui="metric-icon" class="fd-metric-icon" aria-hidden="true">
           {props.icon}
         </span>
       )}
-      <p data-ui="metric-label">{props.label}</p>
-      <p data-ui="metric-value">{String(props.value)}</p>
+      <p data-ui="metric-label" class="fd-metric-label">
+        {props.label}
+      </p>
+      <p data-ui="metric-value" class="fd-metric-value">
+        {String(props.value)}
+      </p>
       {!!props.change && (
         <p
           data-ui="metric-change"
+          class="fd-metric-change"
           data-direction={props.change.direction}
           data-tone={props.change.tone ?? 'neutral'}
         >
@@ -471,7 +580,11 @@ export const Metric = (props: {
           {props.change.label}
         </p>
       )}
-      {!!props.detail && <p data-ui="metric-detail">{props.detail}</p>}
+      {!!props.detail && (
+        <p data-ui="metric-detail" class="fd-metric-detail">
+          {props.detail}
+        </p>
+      )}
     </>
   )
   return props.href ? (

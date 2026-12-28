@@ -1,15 +1,15 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="dialog"] {
+  :where([data-faifo-design]) .fd-dialog {
     display: contents;
   }
 
-  :where([data-faifo-design]) [data-ui="confirm-dialog-message"] {
+  :where([data-faifo-design]) .fd-confirm-dialog-message {
     max-width: 42rem;
     margin: 0;
     color: var(--faifo-text-secondary);
   }
 
-  :where([data-faifo-design]) [data-ui="confirm-dialog-message"] + * {
+  :where([data-faifo-design]) .fd-confirm-dialog-message + * {
     margin-top: var(--faifo-space-4);
   }
 
@@ -19,16 +19,16 @@
    */
   @media (max-width: 47.9375rem) {
     :where([data-faifo-design])
-      [data-ui="dialog"][data-kind="confirm"]
-      [data-ui="modal-layer"][data-presentation="dialog"]:not([data-mode="embedded"]) {
+      .fd-dialog[data-kind="confirm"]
+      .fd-modal-layer[data-presentation="dialog"]:not([data-mode="embedded"]) {
       padding: var(--faifo-space-4);
       place-items: center;
     }
 
     :where([data-faifo-design])
-      [data-ui="dialog"][data-kind="confirm"]
-      [data-ui="modal-layer"][data-presentation="dialog"]:not([data-mode="embedded"])
-      [data-ui="modal-sheet"][data-size] {
+      .fd-dialog[data-kind="confirm"]
+      .fd-modal-layer[data-presentation="dialog"]:not([data-mode="embedded"])
+      .fd-modal-sheet[data-size] {
       width: 100%;
       height: auto;
       max-height: calc(100dvh - var(--faifo-space-8));

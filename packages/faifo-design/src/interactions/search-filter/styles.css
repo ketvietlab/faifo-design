@@ -1,6 +1,6 @@
 @layer faifo.app {
   /* Compact popups and expanded independent menus reuse the public menu geometry. */
-  :where([data-faifo-design]) [data-ui="search-filter"] {
+  :where([data-faifo-design]) .fd-search-filter {
     position: relative;
     container: search-filter / inline-size;
     min-inline-size: 0;
@@ -10,31 +10,30 @@
     flex-direction: column;
     gap: var(--faifo-space-2);
   }
-  :where([data-faifo-design])
-    [data-ui="search-filter"]:has([data-ui="menu"][open], [data-ui="search-filter-suggestions"]) {
+  :where([data-faifo-design]) .fd-search-filter:has(.fd-menu[open], .fd-search-filter-suggestions) {
     z-index: var(--faifo-layer-menu);
   }
-  :where([data-faifo-design]) [data-ui="search-filter"][data-busy="true"] {
+  :where([data-faifo-design]) .fd-search-filter[data-busy="true"] {
     opacity: 0.75;
   }
-  :where([data-faifo-design]) [data-ui="search-filter"] > [data-ui="notice"] {
+  :where([data-faifo-design]) .fd-search-filter > .fd-notice {
     inline-size: 100%;
   }
   /* Compact is intentionally limited to the bar itself: the result panel and
      its controls retain their standard density and touch targets. */
-  :where([data-faifo-design]) [data-ui="search-filter"][data-size="compact"] {
+  :where([data-faifo-design]) .fd-search-filter[data-size="compact"] {
     gap: var(--faifo-space-1);
   }
 
   /* Search and section triggers are separate controls; applied state gets its own row. */
-  :where([data-faifo-design]) [data-ui="search-filter-bar"] {
+  :where([data-faifo-design]) .fd-search-filter-bar {
     position: relative;
     display: flex;
     align-items: stretch;
     inline-size: 100%;
     gap: var(--faifo-space-2);
   }
-  :where([data-faifo-design]) [data-ui="search-filter-field"] {
+  :where([data-faifo-design]) .fd-search-filter-field {
     position: relative;
     display: flex;
     flex: 1 1 auto;
@@ -48,10 +47,10 @@
     border-radius: var(--faifo-control-radius);
     background: var(--faifo-panel-bg);
   }
-  :where([data-faifo-design]) [data-ui="search-filter"][data-size="compact"] [data-ui="search-filter-field"] {
+  :where([data-faifo-design]) .fd-search-filter[data-size="compact"] .fd-search-filter-field {
     padding-block: 0;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-facets"] {
+  :where([data-faifo-design]) .fd-search-filter-facets {
     display: flex;
     flex-wrap: wrap;
     margin: 0;
@@ -59,7 +58,7 @@
     gap: var(--faifo-space-1);
     list-style: none;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-facet"] {
+  :where([data-faifo-design]) .fd-search-filter-facet {
     display: inline-flex;
     align-items: center;
     max-inline-size: 100%;
@@ -74,23 +73,23 @@
   }
   /* filter/field stay the accent tone above; group-by reads as info (a
      distinct, cooler tone), favorite as warning — one tone per facet kind. */
-  :where([data-faifo-design]) [data-ui="search-filter-facet"][data-type="groupBy"] {
+  :where([data-faifo-design]) .fd-search-filter-facet[data-type="groupBy"] {
     border-color: var(--faifo-info-border);
     background: var(--faifo-info-bg);
     color: var(--faifo-text-main);
   }
-  :where([data-faifo-design]) [data-ui="search-filter-facet"][data-type="favorite"] {
+  :where([data-faifo-design]) .fd-search-filter-facet[data-type="favorite"] {
     border-color: var(--faifo-warning-border);
     background: var(--faifo-warning-bg);
     color: var(--faifo-text-main);
   }
-  :where([data-faifo-design]) [data-ui="search-filter-facet"] > span {
+  :where([data-faifo-design]) .fd-search-filter-facet > span {
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-facet-remove"] {
+  :where([data-faifo-design]) .fd-search-filter-facet-remove {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -107,14 +106,14 @@
     cursor: pointer;
     opacity: 0.7;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-facet-remove"]:is(:hover, :focus-visible) {
+  :where([data-faifo-design]) .fd-search-filter-facet-remove:is(:hover, :focus-visible) {
     opacity: 1;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-facet-remove"]:focus-visible {
+  :where([data-faifo-design]) .fd-search-filter-facet-remove:focus-visible {
     outline: 2px solid var(--faifo-focus-border);
     outline-offset: 1px;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-input"] {
+  :where([data-faifo-design]) .fd-search-filter-input {
     flex: 1 1 8rem;
     min-inline-size: 6rem;
     min-block-size: var(--faifo-control-height);
@@ -126,12 +125,12 @@
     line-height: var(--faifo-input-line-height);
     padding: var(--faifo-control-padding-block) 0;
   }
-  :where([data-faifo-design]) [data-ui="search-filter"][data-size="compact"] [data-ui="search-filter-input"] {
+  :where([data-faifo-design]) .fd-search-filter[data-size="compact"] .fd-search-filter-input {
     min-block-size: var(--faifo-control-height);
     font-size: var(--faifo-input-font-size);
     line-height: var(--faifo-input-line-height);
   }
-  :where([data-faifo-design]) [data-ui="search-filter-input"]::placeholder {
+  :where([data-faifo-design]) .fd-search-filter-input::placeholder {
     color: var(--faifo-text-secondary);
     opacity: 1;
   }
@@ -139,16 +138,16 @@
   /* The reset (../../foundations/reset.css) puts a box-shadow ring on every
      `:focus-visible` form control, `<input>` included — override both
      properties it sets, not just `outline`, or the ring still shows. */
-  :where([data-faifo-design]) [data-ui="search-filter-input"]:focus,
-  :where([data-faifo-design]) [data-ui="search-filter-input"]:focus-visible {
+  :where([data-faifo-design]) .fd-search-filter-input:focus,
+  :where([data-faifo-design]) .fd-search-filter-input:focus-visible {
     outline: none;
     box-shadow: none;
   }
 
   /* The search-as-you-type autocomplete — "Search for: …" / "Search <field> for: …" —
-     positioned against [data-ui="search-filter-field"], which is its nearest
+     positioned against .fd-search-filter-field, which is its nearest
      `position: relative` ancestor. */
-  :where([data-faifo-design]) [data-ui="search-filter-suggestions"] {
+  :where([data-faifo-design]) .fd-search-filter-suggestions {
     position: absolute;
     z-index: var(--faifo-layer-menu);
     top: calc(100% + var(--faifo-space-1));
@@ -165,7 +164,7 @@
     background: var(--faifo-panel-bg);
     box-shadow: var(--faifo-shadow-popover);
   }
-  :where([data-faifo-design]) [data-ui="search-filter-suggestion"] {
+  :where([data-faifo-design]) .fd-search-filter-suggestion {
     display: flex;
     min-block-size: var(--faifo-control-height);
     align-items: center;
@@ -178,17 +177,16 @@
     text-align: start;
     cursor: pointer;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-suggestion"]:is(:hover, :focus-visible) {
+  :where([data-faifo-design]) .fd-search-filter-suggestion:is(:hover, :focus-visible) {
     background: var(--faifo-interactive-hover);
     outline: none;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-suggestion"] b {
+  :where([data-faifo-design]) .fd-search-filter-suggestion b {
     margin-inline: 0.25rem;
     font-weight: 600;
   }
 
-  :where([data-faifo-design])
-    :is([data-ui="search-filter-toggle"], [data-ui="search-filter-section-toggle"]) {
+  :where([data-faifo-design]) :is(.fd-search-filter-toggle, .fd-search-filter-section-toggle) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -208,30 +206,29 @@
     cursor: pointer;
     list-style: none;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-section-toggle"] {
+  :where([data-faifo-design]) .fd-search-filter-section-toggle {
     align-self: stretch;
     block-size: auto;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-toggle"]::-webkit-details-marker {
+  :where([data-faifo-design]) .fd-search-filter-toggle::-webkit-details-marker {
     display: none;
   }
-  :where([data-faifo-design])
-    :is([data-ui="search-filter-toggle"], [data-ui="search-filter-section-toggle"]):hover {
+  :where([data-faifo-design]) :is(.fd-search-filter-toggle, .fd-search-filter-section-toggle):hover {
     background: var(--faifo-surface-hover);
   }
-  :where([data-faifo-design]) [data-ui="search-filter-icon"] {
+  :where([data-faifo-design]) .fd-search-filter-icon {
     display: inline-flex;
     flex: none;
     color: var(--faifo-text-secondary);
   }
-  :where([data-faifo-design]) [data-ui="search-filter-field"]:focus-within {
+  :where([data-faifo-design]) .fd-search-filter-field:focus-within {
     outline: 2px solid var(--faifo-focus-border);
     outline-offset: 1px;
   }
-  :where([data-faifo-design]) [data-ui="menu"][data-variant="search-filter"] {
+  :where([data-faifo-design]) .fd-menu[data-variant="search-filter"] {
     position: static;
   }
-  :where([data-faifo-design]) [data-ui="menu"][data-variant="search-filter"] [data-ui="menu-panel"] {
+  :where([data-faifo-design]) .fd-menu[data-variant="search-filter"] .fd-menu-panel {
     left: auto;
     right: 0;
     width: min(26rem, 100%);
@@ -240,27 +237,27 @@
     max-block-size: min(32rem, 70dvh);
     overflow-y: auto;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-columns"] {
+  :where([data-faifo-design]) .fd-search-filter-columns {
     display: grid;
     gap: var(--faifo-space-3);
   }
-  :where([data-faifo-design]) [data-ui="search-filter-column"] {
+  :where([data-faifo-design]) .fd-search-filter-column {
     min-inline-size: 0;
     display: grid;
     align-content: start;
   }
   :where([data-faifo-design])
-    [data-ui="search-filter-columns"][data-panel="filter"]
+    .fd-search-filter-columns[data-panel="filter"]
     > :not([data-facet-type="filter"]),
   :where([data-faifo-design])
-    [data-ui="search-filter-columns"][data-panel="groupBy"]
+    .fd-search-filter-columns[data-panel="groupBy"]
     > :not([data-facet-type="groupBy"]),
   :where([data-faifo-design])
-    [data-ui="search-filter-columns"][data-panel="favorite"]
+    .fd-search-filter-columns[data-panel="favorite"]
     > :not([data-facet-type="favorite"]) {
     display: none;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-clear"] {
+  :where([data-faifo-design]) .fd-search-filter-clear {
     min-block-size: var(--faifo-space-6);
     border: 0;
     padding: var(--faifo-space-1) var(--faifo-space-2);
@@ -272,18 +269,14 @@
     text-decoration: underline;
     cursor: pointer;
   }
-  :where([data-faifo-design])
-    [data-ui="search-filter"][data-presentation="expanded"]
-    [data-ui="search-filter-bar"] {
+  :where([data-faifo-design]) .fd-search-filter[data-presentation="expanded"] .fd-search-filter-bar {
     flex-wrap: wrap;
   }
-  :where([data-faifo-design])
-    [data-ui="search-filter"][data-presentation="expanded"]
-    [data-ui="search-filter-field"] {
+  :where([data-faifo-design]) .fd-search-filter[data-presentation="expanded"] .fd-search-filter-field {
     flex: 1 1 16rem;
     min-inline-size: min(100%, 16rem);
   }
-  :where([data-faifo-design]) :is([data-ui="search-filter-tools"], [data-ui="search-filter-expanded"]) {
+  :where([data-faifo-design]) :is(.fd-search-filter-tools, .fd-search-filter-expanded) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -292,15 +285,15 @@
     max-inline-size: 100%;
   }
   :where([data-faifo-design])
-    [data-ui="search-filter"][data-presentation="expanded"]
-    [data-ui="menu"][data-variant="search-filter"] {
+    .fd-search-filter[data-presentation="expanded"]
+    .fd-menu[data-variant="search-filter"] {
     position: relative;
     max-inline-size: 100%;
   }
   :where([data-faifo-design])
-    [data-ui="search-filter"][data-presentation="expanded"]
-    [data-ui="menu"][data-variant="search-filter"]
-    [data-ui="menu-panel"] {
+    .fd-search-filter[data-presentation="expanded"]
+    .fd-menu[data-variant="search-filter"]
+    .fd-menu-panel {
     left: var(--faifo-search-filter-menu-offset, 0px);
     right: auto;
     inline-size: min(26rem, 100cqi);
@@ -309,16 +302,16 @@
   /* A filter section lists only its values, so its panel is as wide as the longest
      value (at least its trigger and 12rem) instead of the 26rem the forms need. */
   :where([data-faifo-design])
-    [data-ui="search-filter"][data-presentation="expanded"]
-    [data-ui="menu"][data-variant="search-filter"][data-section="filter"]
-    [data-ui="menu-panel"] {
+    .fd-search-filter[data-presentation="expanded"]
+    .fd-menu[data-variant="search-filter"][data-section="filter"]
+    .fd-menu-panel {
     inline-size: max-content;
     min-inline-size: min(max(100%, 12rem), 100cqi);
   }
   :where([data-faifo-design])
-    [data-ui="search-filter"][data-presentation="expanded"]
-    [data-ui="search-filter-section-toggle"],
-  :where([data-faifo-design]) [data-ui="search-filter-rule-toggle"] {
+    .fd-search-filter[data-presentation="expanded"]
+    .fd-search-filter-section-toggle,
+  :where([data-faifo-design]) .fd-search-filter-rule-toggle {
     display: inline-flex;
     flex-wrap: nowrap;
     align-items: center;
@@ -339,47 +332,43 @@
     font-weight: var(--faifo-weight-medium);
     cursor: pointer;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-section-toggle"] > span {
+  :where([data-faifo-design]) .fd-search-filter-section-toggle > span {
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-section-toggle"] > span:first-of-type {
+  :where([data-faifo-design]) .fd-search-filter-section-toggle > span:first-of-type {
     flex-shrink: 0;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-rule-toggle"]:hover {
+  :where([data-faifo-design]) .fd-search-filter-rule-toggle:hover {
     background: var(--faifo-surface-hover);
   }
   :where([data-faifo-design])
-    :is([data-ui="search-filter-section-toggle"], [data-ui="search-filter-rule-toggle"]):focus-visible {
+    :is(.fd-search-filter-section-toggle, .fd-search-filter-rule-toggle):focus-visible {
     outline: 2px solid var(--faifo-focus-border);
     outline-offset: 1px;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-rule-editor"] {
+  :where([data-faifo-design]) .fd-search-filter-rule-editor {
     padding-block-start: var(--faifo-space-2);
     border-block-start: 1px solid var(--faifo-border-default);
   }
   :where([data-faifo-design])
-    [data-ui="search-filter-rule-editor"]
-    :is(
-      [data-ui="custom-filter-row"] > select,
-      [data-ui="custom-filter-row"] > input,
-      [data-ui="custom-filter-value"] > input
-    ) {
+    .fd-search-filter-rule-editor
+    :is(.fd-custom-filter-row > select, .fd-custom-filter-row > input, .fd-custom-filter-value > input) {
     font-size: var(--faifo-text-sm);
     line-height: var(--faifo-line-sm);
   }
-  :where([data-faifo-design]) [data-ui="search-filter-section-toggle"]::-webkit-details-marker {
+  :where([data-faifo-design]) .fd-search-filter-section-toggle::-webkit-details-marker {
     display: none;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-sheet"] {
+  :where([data-faifo-design]) .fd-search-filter-sheet {
     padding: 0;
     border: 0;
     max-width: none;
     max-height: none;
     color: var(--faifo-text-main);
   }
-  :where([data-faifo-design]) [data-ui="search-filter-sheet"][open] {
+  :where([data-faifo-design]) .fd-search-filter-sheet[open] {
     position: fixed;
     inset: 0;
     width: 100%;
@@ -387,40 +376,40 @@
     margin: 0;
     background: transparent;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-sheet"]::backdrop {
+  :where([data-faifo-design]) .fd-search-filter-sheet::backdrop {
     background: transparent;
   }
   @container search-filter (max-width: 28rem) {
-    :where([data-faifo-design]) [data-ui="search-filter-bar"] {
+    :where([data-faifo-design]) .fd-search-filter-bar {
       flex-wrap: wrap;
     }
-    :where([data-faifo-design]) [data-ui="search-filter-field"] {
+    :where([data-faifo-design]) .fd-search-filter-field {
       flex-basis: 100%;
     }
   }
   @media (max-width: 640px) {
-    :where([data-faifo-design]) [data-ui="search-filter-bar"] {
+    :where([data-faifo-design]) .fd-search-filter-bar {
       flex-wrap: nowrap;
     }
-    :where([data-faifo-design]) [data-ui="search-filter-section-toggle"] {
+    :where([data-faifo-design]) .fd-search-filter-section-toggle {
       display: none;
     }
-    :where([data-faifo-design]) [data-ui="search-filter"][data-size] a[data-ui="menu-item"] {
+    :where([data-faifo-design]) .fd-search-filter[data-size] a.fd-menu-item {
       min-block-size: var(--faifo-touch-target);
     }
-    :where([data-faifo-design]) [data-ui="search-filter-column"] + [data-ui="search-filter-column"] {
+    :where([data-faifo-design]) .fd-search-filter-column + .fd-search-filter-column {
       padding-block-start: var(--faifo-space-3);
       border-block-start: 1px solid var(--faifo-border-default);
     }
   }
-  :where([data-faifo-design]) [data-ui="search-filter-column-title"] {
+  :where([data-faifo-design]) .fd-search-filter-column-title {
     margin: 0 0 var(--faifo-space-1);
     padding: 0 var(--faifo-space-1);
     font-size: var(--faifo-text-sm);
     line-height: var(--faifo-line-sm);
     font-weight: var(--faifo-weight-bold);
   }
-  :where([data-faifo-design]) [data-ui="search-filter-grouping"] {
+  :where([data-faifo-design]) .fd-search-filter-grouping {
     display: grid;
     gap: var(--faifo-space-1);
     margin: 0;
@@ -429,7 +418,7 @@
     border-radius: var(--faifo-radius-sm);
     background: var(--faifo-info-bg);
   }
-  :where([data-faifo-design]) [data-ui="search-filter-grouping-head"] {
+  :where([data-faifo-design]) .fd-search-filter-grouping-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -439,7 +428,7 @@
     line-height: var(--faifo-line-xs);
     font-weight: var(--faifo-weight-bold);
   }
-  :where([data-faifo-design]) [data-ui="search-filter-grouping-clear"] {
+  :where([data-faifo-design]) .fd-search-filter-grouping-clear {
     padding: 0;
     border: 0;
     background: transparent;
@@ -448,21 +437,21 @@
     cursor: pointer;
     text-decoration: underline;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-grouping-list"] {
+  :where([data-faifo-design]) .fd-search-filter-grouping-list {
     display: grid;
     gap: var(--faifo-space-1);
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-grouping-item"] {
+  :where([data-faifo-design]) .fd-search-filter-grouping-item {
     display: grid;
     min-block-size: var(--faifo-control-height);
     grid-template-columns: 1.25rem minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--faifo-space-1);
   }
-  :where([data-faifo-design]) [data-ui="search-filter-grouping-order"] {
+  :where([data-faifo-design]) .fd-search-filter-grouping-order {
     display: grid;
     inline-size: 1.125rem;
     block-size: 1.125rem;
@@ -474,7 +463,7 @@
     line-height: var(--faifo-line-xs);
     font-weight: var(--faifo-weight-bold);
   }
-  :where([data-faifo-design]) [data-ui="search-filter-grouping-label"] {
+  :where([data-faifo-design]) .fd-search-filter-grouping-label {
     min-inline-size: 0;
     overflow: hidden;
     color: var(--faifo-text-main);
@@ -484,11 +473,11 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-grouping-actions"] {
+  :where([data-faifo-design]) .fd-search-filter-grouping-actions {
     display: inline-flex;
     gap: var(--faifo-space-1);
   }
-  :where([data-faifo-design]) [data-ui="search-filter-grouping-action"] {
+  :where([data-faifo-design]) .fd-search-filter-grouping-action {
     display: grid;
     inline-size: 1.5rem;
     block-size: 1.5rem;
@@ -501,16 +490,16 @@
     font: inherit;
     cursor: pointer;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-grouping-action"]:is(:hover, :focus-visible),
-  :where([data-faifo-design]) [data-ui="search-filter-grouping-clear"]:focus-visible {
+  :where([data-faifo-design]) .fd-search-filter-grouping-action:is(:hover, :focus-visible),
+  :where([data-faifo-design]) .fd-search-filter-grouping-clear:focus-visible {
     background: var(--faifo-interactive-hover);
     outline: 2px solid var(--faifo-focus-border);
     outline-offset: 1px;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-grouping-action"][data-action="remove"] {
+  :where([data-faifo-design]) .fd-search-filter-grouping-action[data-action="remove"] {
     color: var(--faifo-danger);
   }
-  :where([data-faifo-design]) [data-ui="search-filter-grouping-add-label"] {
+  :where([data-faifo-design]) .fd-search-filter-grouping-add-label {
     margin: var(--faifo-space-2) var(--faifo-space-1) var(--faifo-space-1);
     color: var(--faifo-text-secondary);
     font-size: var(--faifo-text-xs);
@@ -518,36 +507,36 @@
     font-weight: var(--faifo-weight-bold);
   }
   :where([data-faifo-design])
-    [data-ui="search-filter-column"][data-facet-type="filter"]
-    [data-ui="search-filter-column-title"] {
+    .fd-search-filter-column[data-facet-type="filter"]
+    .fd-search-filter-column-title {
     color: var(--faifo-text-main);
   }
   :where([data-faifo-design])
-    [data-ui="search-filter-column"][data-facet-type="groupBy"]
-    [data-ui="search-filter-column-title"] {
+    .fd-search-filter-column[data-facet-type="groupBy"]
+    .fd-search-filter-column-title {
     color: var(--faifo-text-main);
   }
   :where([data-faifo-design])
-    [data-ui="search-filter-column"][data-facet-type="favorite"]
-    [data-ui="search-filter-column-title"] {
+    .fd-search-filter-column[data-facet-type="favorite"]
+    .fd-search-filter-column-title {
     color: var(--faifo-text-main);
   }
 
-  :where([data-faifo-design]) [data-ui="custom-filter"] {
+  :where([data-faifo-design]) .fd-custom-filter {
     display: grid;
     gap: var(--faifo-space-2);
     margin: var(--faifo-space-2) 0;
     padding: var(--faifo-space-2);
   }
-  :where([data-faifo-design]) [data-ui="custom-filter-row"] {
+  :where([data-faifo-design]) .fd-custom-filter-row {
     display: flex;
     flex-wrap: wrap;
     gap: var(--faifo-space-1);
   }
-  :where([data-faifo-design]) [data-ui="custom-filter-row"] > select,
-  :where([data-faifo-design]) [data-ui="custom-filter-row"] > input,
-  :where([data-faifo-design]) [data-ui="custom-filter-value"] > input,
-  :where([data-faifo-design]) [data-ui="custom-group-by"] {
+  :where([data-faifo-design]) .fd-custom-filter-row > select,
+  :where([data-faifo-design]) .fd-custom-filter-row > input,
+  :where([data-faifo-design]) .fd-custom-filter-value > input,
+  :where([data-faifo-design]) .fd-custom-group-by {
     min-inline-size: 0;
     flex: 1 1 8rem;
     min-block-size: var(--faifo-control-height);
@@ -560,27 +549,27 @@
     font-size: 0.875rem;
   }
   /* The reason under a value makes it taller; the selects beside it keep their height. */
-  :where([data-faifo-design]) [data-ui="custom-filter-row"]:has(> [data-ui="custom-filter-value"]) {
+  :where([data-faifo-design]) .fd-custom-filter-row:has(> .fd-custom-filter-value) {
     align-items: flex-start;
   }
-  :where([data-faifo-design]) [data-ui="custom-filter-value"] {
+  :where([data-faifo-design]) .fd-custom-filter-value {
     display: flex;
     flex: 1 1 8rem;
     flex-direction: column;
     gap: var(--faifo-space-1);
     min-inline-size: 0;
   }
-  :where([data-faifo-design]) [data-ui="custom-filter-value"] > input {
+  :where([data-faifo-design]) .fd-custom-filter-value > input {
     flex: none;
   }
-  :where([data-faifo-design]) [data-ui="custom-filter-value"] > input[aria-invalid="true"] {
+  :where([data-faifo-design]) .fd-custom-filter-value > input[aria-invalid="true"] {
     border-color: var(--faifo-color-danger);
   }
-  :where([data-faifo-design]) [data-ui="custom-group-by"] {
+  :where([data-faifo-design]) .fd-custom-group-by {
     inline-size: calc(100% - var(--faifo-space-2) * 2);
     margin: var(--faifo-space-2);
   }
-  :where([data-faifo-design]) [data-ui="custom-filter-add"] {
+  :where([data-faifo-design]) .fd-custom-filter-add {
     justify-self: start;
     min-block-size: var(--faifo-control-height);
     padding: 0.25rem 0.75rem;
@@ -591,15 +580,15 @@
     font: inherit;
     cursor: pointer;
   }
-  :where([data-faifo-design]) [data-ui="custom-filter-add"]:is(:hover, :focus-visible) {
+  :where([data-faifo-design]) .fd-custom-filter-add:is(:hover, :focus-visible) {
     background: var(--faifo-surface-hover);
   }
-  :where([data-faifo-design]) [data-ui="custom-filter-add"]:disabled {
+  :where([data-faifo-design]) .fd-custom-filter-add:disabled {
     color: var(--faifo-text-disabled);
     cursor: not-allowed;
   }
 
-  :where([data-faifo-design]) [data-ui="favorite-save-toggle"] {
+  :where([data-faifo-design]) .fd-favorite-save-toggle {
     display: flex;
     width: 100%;
     min-height: var(--faifo-control-height);
@@ -613,10 +602,10 @@
     text-align: start;
     cursor: pointer;
   }
-  :where([data-faifo-design]) [data-ui="favorite-save-toggle"]:hover {
+  :where([data-faifo-design]) .fd-favorite-save-toggle:hover {
     background: var(--faifo-interactive-hover);
   }
-  :where([data-faifo-design]) [data-ui="favorite-save"] {
+  :where([data-faifo-design]) .fd-favorite-save {
     display: grid;
     gap: var(--faifo-space-2);
     margin: var(--faifo-space-2) 0;
@@ -624,13 +613,13 @@
     padding-inline: var(--faifo-space-3);
     border-block-end: 1px solid var(--faifo-border-default);
   }
-  :where([data-faifo-design]) [data-ui="favorite-save-row"] {
+  :where([data-faifo-design]) .fd-favorite-save-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--faifo-space-2);
   }
-  :where([data-faifo-design]) [data-ui="favorite-save-row"] > input[type="text"] {
+  :where([data-faifo-design]) .fd-favorite-save-row > input[type="text"] {
     flex: 1 1 10rem;
     min-inline-size: 0;
     min-block-size: var(--faifo-control-height);
@@ -641,7 +630,7 @@
     color: var(--faifo-text-main);
     font: inherit;
   }
-  :where([data-faifo-design]) [data-ui="favorite-save-row"] label {
+  :where([data-faifo-design]) .fd-favorite-save-row label {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
@@ -650,13 +639,13 @@
     line-height: var(--faifo-line-sm);
     white-space: nowrap;
   }
-  :where([data-faifo-design]) [data-ui="favorite-list"] {
+  :where([data-faifo-design]) .fd-favorite-list {
     display: grid;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  :where([data-faifo-design]) [data-ui="search-filter-empty"] {
+  :where([data-faifo-design]) .fd-search-filter-empty {
     margin: 0;
     padding: var(--faifo-space-2) var(--faifo-space-3);
     color: var(--faifo-text-secondary);
@@ -664,16 +653,16 @@
     line-height: var(--faifo-line-sm);
     text-transform: none;
   }
-  :where([data-faifo-design]) [data-ui="favorite-item"] {
+  :where([data-faifo-design]) .fd-favorite-item {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
-  :where([data-faifo-design]) [data-ui="favorite-item"][data-active="true"] [data-ui="menu-item-copy"] {
+  :where([data-faifo-design]) .fd-favorite-item[data-active="true"] .fd-menu-item-copy {
     font-weight: 600;
   }
-  :where([data-faifo-design]) [data-ui="favorite-item-default"],
-  :where([data-faifo-design]) [data-ui="favorite-item-remove"] {
+  :where([data-faifo-design]) .fd-favorite-item-default,
+  :where([data-faifo-design]) .fd-favorite-item-remove {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -688,11 +677,11 @@
     line-height: 1;
     cursor: pointer;
   }
-  :where([data-faifo-design]) [data-ui="favorite-item-default"][data-default="true"] {
+  :where([data-faifo-design]) .fd-favorite-item-default[data-default="true"] {
     color: var(--faifo-text-main);
   }
-  :where([data-faifo-design]) [data-ui="favorite-item-default"]:is(:hover, :focus-visible),
-  :where([data-faifo-design]) [data-ui="favorite-item-remove"]:is(:hover, :focus-visible) {
+  :where([data-faifo-design]) .fd-favorite-item-default:is(:hover, :focus-visible),
+  :where([data-faifo-design]) .fd-favorite-item-remove:is(:hover, :focus-visible) {
     color: var(--faifo-text-main);
   }
 }

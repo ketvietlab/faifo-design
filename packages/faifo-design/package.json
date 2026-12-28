@@ -14,7 +14,8 @@
     "./dist/atlas/island-runtime.mjs",
     "./dist/api-cli.js",
     "./dist/atlas-cli.js",
-    "./dist/layout-audit-cli.js"
+    "./dist/layout-audit-cli.js",
+    "./dist/migrate-classes-cli.js"
   ],
   "repository": {
     "type": "git",
@@ -41,7 +42,8 @@
   "bin": {
     "faifo-design-api": "./dist/api-cli.js",
     "faifo-design-atlas": "./dist/atlas-cli.js",
-    "faifo-design-layout-audit": "./dist/layout-audit-cli.js"
+    "faifo-design-layout-audit": "./dist/layout-audit-cli.js",
+    "faifo-design-migrate-classes": "./dist/migrate-classes-cli.js"
   },
   "exports": {
     ".": {

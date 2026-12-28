@@ -15,6 +15,7 @@ const NativeInput = (props: FieldProps, describedBy: string | null): TemplateRes
         on:change={props.onChange}
         on:blur={props.onBlur}
         data-ui="field-control"
+        class="fd-field-control"
         data-appearance={props.appearance === 'embedded' ? 'embedded' : null}
         id={props.id}
         name={props.name}
@@ -50,6 +51,7 @@ const NativeInput = (props: FieldProps, describedBy: string | null): TemplateRes
           on:change={props.onChange}
           on:blur={props.onBlur}
           data-ui="field-control"
+          class="fd-field-control"
           data-appearance={props.appearance === 'embedded' ? 'embedded' : null}
           id={props.id}
           name={props.name}
@@ -88,6 +90,7 @@ const NativeInput = (props: FieldProps, describedBy: string | null): TemplateRes
       on:change={props.onChange}
       on:blur={props.onBlur}
       data-ui="field-control"
+      class="fd-field-control"
       data-appearance={props.appearance === 'embedded' ? 'embedded' : null}
       id={props.id}
       type={localized ? 'text' : props.type === 'decimal' ? 'number' : (props.type ?? 'text')}
@@ -138,15 +141,25 @@ export const NativeFieldControl = (props: FieldProps, description: string | null
   return (
     <span
       data-ui="field-input"
+      class="fd-field-input"
       data-disabled={props.disabled ? 'true' : null}
       data-invalid={props.error ? 'true' : null}
     >
-      {props.prefix && <span data-ui="field-affix">{props.prefix}</span>}
+      {props.prefix && (
+        <span data-ui="field-affix" class="fd-field-affix">
+          {props.prefix}
+        </span>
+      )}
       {input}
-      {props.suffix && <span data-ui="field-affix">{props.suffix}</span>}
+      {props.suffix && (
+        <span data-ui="field-affix" class="fd-field-affix">
+          {props.suffix}
+        </span>
+      )}
       {props.clearable && (
         <button
           data-ui="field-clear"
+          class="fd-field-clear"
           type="button"
           aria-controls={props.id}
           aria-label={props.clearLabel ?? `Clear ${props.label}`}

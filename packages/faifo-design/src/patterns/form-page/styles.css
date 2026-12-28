@@ -2,7 +2,7 @@
   /* Operational forms read like one working sheet: identity and the primary
      decision stay together, sections use rhythm instead of card nesting, and
      durable context occupies a quiet rail when there is room. */
-  :where([data-faifo-design]) [data-ui="form-page"] {
+  :where([data-faifo-design]) .fd-form-page {
     display: grid;
     min-width: 0;
     background: var(--faifo-page-content-bg);
@@ -10,14 +10,12 @@
 
   /* Operational forms share the same quiet location band as collections. The
      form title remains compact: business fields, not chrome, own the viewport. */
-  :where([data-faifo-design]) [data-ui="form-page"][data-variant="operational"] {
+  :where([data-faifo-design]) .fd-form-page[data-variant="operational"] {
     gap: 0;
     padding: 0 0 var(--faifo-space-10);
   }
 
-  :where([data-faifo-design])
-    [data-ui="form-page"][data-variant="operational"]
-    [data-ui="form-page-context"] {
+  :where([data-faifo-design]) .fd-form-page[data-variant="operational"] .fd-form-page-context {
     display: flex;
     min-width: 0;
     min-height: var(--faifo-table-header-height);
@@ -27,7 +25,7 @@
     background: var(--faifo-page-chrome-bg);
   }
 
-  :where([data-faifo-design]) [data-ui="form-page-header"] {
+  :where([data-faifo-design]) .fd-form-page-header {
     display: grid;
     min-width: 0;
     gap: var(--faifo-space-2);
@@ -35,11 +33,11 @@
     border-bottom: 1px solid var(--faifo-panel-divider);
   }
 
-  :where([data-faifo-design]) [data-ui="form-page"][data-variant="operational"] [data-ui="form-page-header"] {
+  :where([data-faifo-design]) .fd-form-page[data-variant="operational"] .fd-form-page-header {
     background: var(--faifo-page-chrome-bg);
   }
 
-  :where([data-faifo-design]) [data-ui="form-page-title-row"] {
+  :where([data-faifo-design]) .fd-form-page-title-row {
     display: grid;
     min-width: 0;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -47,13 +45,13 @@
     gap: var(--faifo-space-4);
   }
 
-  :where([data-faifo-design]) [data-ui="form-page-heading"] {
+  :where([data-faifo-design]) .fd-form-page-heading {
     display: grid;
     min-width: 0;
     gap: var(--faifo-space-1);
   }
 
-  :where([data-faifo-design]) [data-ui="form-page-title"] {
+  :where([data-faifo-design]) .fd-form-page-title {
     margin: 0;
     overflow-wrap: anywhere;
     color: var(--faifo-text-main);
@@ -63,13 +61,13 @@
     line-height: var(--faifo-page-title-line);
   }
 
-  :where([data-faifo-design]) [data-ui="form-page-status"] {
+  :where([data-faifo-design]) .fd-form-page-status {
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
   }
 
-  :where([data-faifo-design]) [data-ui="form-page-subline"] {
+  :where([data-faifo-design]) .fd-form-page-subline {
     display: flex;
     min-width: 0;
     flex-wrap: wrap;
@@ -77,7 +75,7 @@
     gap: var(--faifo-space-2);
   }
 
-  :where([data-faifo-design]) [data-ui="form-page-actions"] {
+  :where([data-faifo-design]) .fd-form-page-actions {
     display: flex;
     min-width: 0;
     flex-wrap: wrap;
@@ -88,56 +86,52 @@
 
   /* Room for one row of commands, kept with or without any in it: beside the title it holds the title's
      row, and on a narrow page the row of its own. */
-  :where([data-faifo-design])
-    [data-ui="form-page"][data-action-size="default"]
-    [data-ui="form-page-actions"] {
+  :where([data-faifo-design]) .fd-form-page[data-action-size="default"] .fd-form-page-actions {
     min-block-size: var(--faifo-control-height);
   }
 
-  :where([data-faifo-design]) [data-ui="form-page"][data-action-size="large"] [data-ui="form-page-actions"] {
+  :where([data-faifo-design]) .fd-form-page[data-action-size="large"] .fd-form-page-actions {
     min-block-size: var(--faifo-control-height-large);
   }
 
-  :where([data-faifo-design]) [data-ui="form-page-meta"],
-  :where([data-faifo-design]) [data-ui="form-page-path"] {
+  :where([data-faifo-design]) .fd-form-page-meta,
+  :where([data-faifo-design]) .fd-form-page-path {
     min-width: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="form-page-controller"] {
+  :where([data-faifo-design]) .fd-form-page-controller {
     min-width: 0;
     padding-inline: var(--faifo-page-padding-x);
     background: var(--faifo-page-bg);
   }
 
-  :where([data-faifo-design]) [data-ui="form-page-controller"]:empty {
+  :where([data-faifo-design]) .fd-form-page-controller:empty {
     display: none;
   }
 
-  :where([data-faifo-design]) [data-ui="form-page-navigation"] {
+  :where([data-faifo-design]) .fd-form-page-navigation {
     min-width: 0;
     padding-inline: var(--faifo-page-padding-x);
     border-bottom: 1px solid var(--faifo-panel-divider);
     background: var(--faifo-page-bg);
   }
 
-  :where([data-faifo-design]) [data-ui="form-page-layout"] {
+  :where([data-faifo-design]) .fd-form-page-layout {
     display: grid;
     min-width: 0;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     align-items: start;
   }
 
-  :where([data-faifo-design]) [data-ui="form-page"][data-has-aside="false"] [data-ui="form-page-layout"] {
+  :where([data-faifo-design]) .fd-form-page[data-has-aside="false"] .fd-form-page-layout {
     grid-template-columns: minmax(0, 56rem);
   }
 
-  :where([data-faifo-design])
-    [data-ui="form-page"][data-has-aside="false"][data-width="wide"]
-    [data-ui="form-page-layout"] {
+  :where([data-faifo-design]) .fd-form-page[data-has-aside="false"][data-width="wide"] .fd-form-page-layout {
     grid-template-columns: minmax(0, calc(68.75rem + var(--faifo-page-padding-x) * 2));
   }
 
-  :where([data-faifo-design]) [data-ui="form-page-body"] {
+  :where([data-faifo-design]) .fd-form-page-body {
     display: grid;
     min-width: 0;
     gap: var(--faifo-gap-section);
@@ -145,7 +139,7 @@
     background: var(--faifo-page-content-bg);
   }
 
-  :where([data-faifo-design]) [data-ui="form-page-aside"] {
+  :where([data-faifo-design]) .fd-form-page-aside {
     position: sticky;
     top: 0;
     display: grid;
@@ -162,12 +156,12 @@
      rails may stack, but each field retains its inline label/control contract. */
 
   @media (max-width: 63.9375rem) {
-    :where([data-faifo-design]) [data-ui="form-page-layout"] {
+    :where([data-faifo-design]) .fd-form-page-layout {
       grid-template-columns: minmax(0, 1fr);
       row-gap: var(--faifo-space-5);
     }
 
-    :where([data-faifo-design]) [data-ui="form-page-aside"] {
+    :where([data-faifo-design]) .fd-form-page-aside {
       position: static;
       max-height: none;
       padding-top: var(--faifo-space-5);
@@ -178,62 +172,56 @@
   }
 
   @media (max-width: 42rem) {
-    :where([data-faifo-design]) [data-ui="form-page"][data-variant="operational"] {
+    :where([data-faifo-design]) .fd-form-page[data-variant="operational"] {
       padding-bottom: var(--faifo-space-8);
     }
 
-    :where([data-faifo-design])
-      [data-ui="form-page"][data-variant="operational"]
-      [data-ui="form-page-context"] {
+    :where([data-faifo-design]) .fd-form-page[data-variant="operational"] .fd-form-page-context {
       min-height: 2.75rem;
       padding-inline: var(--faifo-page-padding-x);
     }
 
-    :where([data-faifo-design]) [data-ui="form-page-header"] {
+    :where([data-faifo-design]) .fd-form-page-header {
       padding: var(--faifo-space-4) var(--faifo-page-padding-x) var(--faifo-space-3);
     }
 
     /* As on RecordPage: the identity (title, status, meta) reads as one block and the
        commands follow it, never between the title and its status. */
-    :where([data-faifo-design])
-      [data-ui="form-page-header"]
-      :is([data-ui="form-page-heading"], [data-ui="form-page-title-row"]) {
+    :where([data-faifo-design]) .fd-form-page-header :is(.fd-form-page-heading, .fd-form-page-title-row) {
       display: contents;
     }
 
-    :where([data-faifo-design]) [data-ui="form-page-header"] [data-ui="form-page-actions"] {
+    :where([data-faifo-design]) .fd-form-page-header .fd-form-page-actions {
       order: 1;
       justify-content: flex-start;
       margin-top: var(--faifo-space-1);
     }
 
-    :where([data-faifo-design]) [data-ui="form-page"][data-title-lines="2"] [data-ui="form-page-title"] {
+    :where([data-faifo-design]) .fd-form-page[data-title-lines="2"] .fd-form-page-title {
       min-block-size: 2lh;
     }
 
-    :where([data-faifo-design])
-      [data-ui="form-page-actions"]
-      > :is([data-ui="action-group"], [data-ui="form-cluster"]) {
+    :where([data-faifo-design]) .fd-form-page-actions > :is(.fd-action-group, .fd-form-cluster) {
       width: 100%;
     }
 
-    :where([data-faifo-design]) [data-ui="form-page-meta"] {
+    :where([data-faifo-design]) .fd-form-page-meta {
       padding-left: 0;
     }
 
-    :where([data-faifo-design]) [data-ui="form-page-navigation"] {
+    :where([data-faifo-design]) .fd-form-page-navigation {
       padding-inline: var(--faifo-page-padding-x);
     }
 
-    :where([data-faifo-design]) [data-ui="form-page-body"],
-    :where([data-faifo-design]) [data-ui="form-page-aside"],
-    :where([data-faifo-design]) [data-ui="form-page-controller"] {
+    :where([data-faifo-design]) .fd-form-page-body,
+    :where([data-faifo-design]) .fd-form-page-aside,
+    :where([data-faifo-design]) .fd-form-page-controller {
       padding-inline: var(--faifo-page-padding-x);
     }
   }
 
   @container record-form (max-width: 42rem) {
-    :where([data-faifo-design]) [data-ui="form-grid"] {
+    :where([data-faifo-design]) .fd-form-grid {
       grid-template-columns: minmax(0, 1fr);
     }
   }

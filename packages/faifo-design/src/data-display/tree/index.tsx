@@ -35,10 +35,11 @@ const nodes = (items: readonly TreeNode[], level: number, tabbableId: string | u
       items,
       (item) => item.id,
       (item) => (
-        <li data-ui="tree-item" role="none">
+        <li data-ui="tree-item" class="fd-tree-item" role="none">
           {item.href ? (
             <a
               data-ui="tree-link"
+              class="fd-tree-link"
               href={item.href}
               role="treeitem"
               tabindex={item.id === tabbableId ? '0' : '-1'}
@@ -52,6 +53,7 @@ const nodes = (items: readonly TreeNode[], level: number, tabbableId: string | u
             // biome-ignore lint/a11y/useFocusableInteractive: the serialized lowercase tabindex is the explicit focus contract for this treeitem.
             <span
               data-ui="tree-link"
+              class="fd-tree-link"
               role="treeitem"
               tabindex={item.id === tabbableId ? '0' : '-1'}
               aria-level={String(level)}
@@ -71,7 +73,7 @@ const nodes = (items: readonly TreeNode[], level: number, tabbableId: string | u
 )
 
 export const Tree = (props: { label: string; nodes: readonly TreeNode[] }): TemplateResult => (
-  <nav data-ui="tree" aria-label={props.label}>
+  <nav data-ui="tree" class="fd-tree" aria-label={props.label}>
     {nodes(props.nodes, 1, activeNode(props.nodes)?.id ?? props.nodes[0]?.id)}
   </nav>
 )
@@ -90,7 +92,7 @@ export const TreeGrid = <Row,>(props: {
   rowHref?: (row: Row) => string
 }): TemplateResult => (
   // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: ARIA treegrid intentionally augments the native table model with expandable hierarchical rows.
-  <table data-ui="tree-grid" role="treegrid" aria-label={props.label}>
+  <table data-ui="tree-grid" class="fd-tree-grid" role="treegrid" aria-label={props.label}>
     <thead>
       <tr>
         <th scope="col">{props.primaryLabel ?? 'Name'}</th>
@@ -110,6 +112,7 @@ export const TreeGrid = <Row,>(props: {
         (item) => (
           <tr
             data-ui="tree-grid-row"
+            class="fd-tree-grid-row"
             tabindex={
               props.id(item.row) === (props.rows[0] ? props.id(props.rows[0].row) : null) ? '0' : '-1'
             }
@@ -122,7 +125,7 @@ export const TreeGrid = <Row,>(props: {
               data-linked={props.rowHref ? 'true' : null}
             >
               {props.rowHref ? (
-                <a data-ui="tree-grid-link" href={props.rowHref(item.row)}>
+                <a data-ui="tree-grid-link" class="fd-tree-grid-link" href={props.rowHref(item.row)}>
                   {props.primary(item.row)}
                 </a>
               ) : (

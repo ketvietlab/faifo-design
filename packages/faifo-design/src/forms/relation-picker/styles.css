@@ -1,5 +1,5 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="relation-picker"] {
+  :where([data-faifo-design]) .fd-relation-picker {
     display: contents;
   }
 }

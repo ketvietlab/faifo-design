@@ -20,15 +20,15 @@ export type InlineEditProps = {
 }
 
 export const InlineEdit = (props: InlineEditProps): TemplateResult => (
-  <section data-ui="inline-edit" aria-labelledby={`${props.id}-label`}>
+  <section data-ui="inline-edit" class="fd-inline-edit" aria-labelledby={`${props.id}-label`}>
     <strong id={`${props.id}-label`}>{props.label}</strong>
     {!props.editing ? (
-      <span data-ui="inline-edit-value">
+      <span data-ui="inline-edit-value" class="fd-inline-edit-value">
         {props.value}
         <LinkButton href={props.editHref} label={`Edit ${props.label}`} size="compact" />
       </span>
     ) : (
-      <form data-ui="inline-edit-form" action={props.action} method="post">
+      <form data-ui="inline-edit-form" class="fd-inline-edit-form" action={props.action} method="post">
         {props.version && <input type="hidden" name="version" value={props.version} />}
         <input
           id={`${props.id}-input`}
@@ -39,7 +39,7 @@ export const InlineEdit = (props: InlineEditProps): TemplateResult => (
           aria-describedby={props.error ? `${props.id}-error` : null}
         />
         {props.error && <small id={`${props.id}-error`}>{props.error}</small>}
-        <span data-ui="inline-edit-actions">
+        <span data-ui="inline-edit-actions" class="fd-inline-edit-actions">
           <Button type="submit" label={props.saveLabel ?? 'Save'} size="compact" />
           <LinkButton href={props.cancelHref} label={props.cancelLabel ?? 'Cancel'} size="compact" />
         </span>

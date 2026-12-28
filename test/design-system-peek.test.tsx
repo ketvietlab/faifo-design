@@ -28,14 +28,20 @@ const peek = (overrides: Partial<Parameters<typeof Peek>[0]> = {}) => render(pee
 
 test('peek is a labelled, non-modal complementary panel that always leads to the full record', () => {
   const html = peek()
-  assert.match(html, /<aside data-ui="peek" aria-labelledby="reservation-peek-title" tabindex="-1">/)
+  assert.match(
+    html,
+    /<aside data-ui="peek" class="fd-peek" aria-labelledby="reservation-peek-title" tabindex="-1">/,
+  )
   assert.doesNotMatch(html, /role="dialog"|aria-modal/)
   assert.match(
     html,
-    /<div data-ui="peek-heading" aria-live="polite"><p data-ui="peek-eyebrow">R-1042<\/p><h2 data-ui="peek-title" id="reservation-peek-title">Alex Morgan<\/h2>/,
+    /<div data-ui="peek-heading" class="fd-peek-heading" aria-live="polite"><p data-ui="peek-eyebrow" class="fd-peek-eyebrow">R-1042<\/p><h2 data-ui="peek-title" class="fd-peek-title" id="reservation-peek-title">Alex Morgan<\/h2>/,
   )
-  assert.match(html, /data-ui="peek-status"><span data-test="status">/)
-  assert.match(html, /<footer data-ui="peek-foot"><div data-ui="peek-actions"><button type="button">Check in/)
+  assert.match(html, /data-ui="peek-status" class="fd-peek-status"><span data-test="status">/)
+  assert.match(
+    html,
+    /<footer data-ui="peek-foot" class="fd-peek-foot"><div data-ui="peek-actions" class="fd-peek-actions"><button type="button">Check in/,
+  )
   // The way to the full record is the expand tool in the head, so the commands keep the foot.
   const tools = html.slice(html.indexOf('data-ui="peek-tools"'), html.indexOf('data-ui="peek-status"'))
   assert.match(tools, /<a [^>]*href="\/reservations\/R-1042"[^>]*aria-label="Open reservation"[^>]*>/)
@@ -60,10 +66,10 @@ test('peek without a URL closes with a button and loads in place with a skeleton
   })
   assert.match(html, /<button id="reservation-peek-close"[^>]*type="button"[^>]*aria-label="Close"/)
   assert.match(html, /aria-label="Close"[^>]*>.*?data-ui="icon"[^>]*data-size="small"/s)
-  assert.match(html, /<aside data-ui="peek"[^>]*aria-busy="true"/)
+  assert.match(html, /<aside data-ui="peek" class="fd-peek"[^>]*aria-busy="true"/)
   assert.match(
     html,
-    /data-ui="peek-body"><div data-ui="skeleton" role="status" aria-label="Loading reservation">/,
+    /data-ui="peek-body" class="fd-peek-body"><div data-ui="skeleton" class="fd-skeleton" role="status" aria-label="Loading reservation">/,
   )
   // The title stays; status, summary and commands wait for the record.
   assert.match(html, /Alex Morgan/)
@@ -78,7 +84,7 @@ test('peek layout names its peek and docks by default', () => {
   const docked = render(<PeekLayout peekId="reservation-peek" main={<p>View</p>} />)
   assert.match(
     docked,
-    /<div data-ui="peek-layout" data-peek-id="reservation-peek" data-mode="docked"><div data-ui="peek-layout-main"><p>View<\/p><\/div><div data-ui="peek-layout-aside" id="reservation-peek"><\/div><\/div>/,
+    /<div data-ui="peek-layout" class="fd-peek-layout" data-peek-id="reservation-peek" data-mode="docked"><div data-ui="peek-layout-main" class="fd-peek-layout-main"><p>View<\/p><\/div><div data-ui="peek-layout-aside" class="fd-peek-layout-aside" id="reservation-peek"><\/div><\/div>/,
   )
   assert.match(render(<PeekLayout peekId="p" mode="embedded" main="" />), /data-mode="embedded"/)
 })
@@ -100,21 +106,21 @@ test('an invoker’s aria-controls names one element whether the peek is open or
 test('peek layout CSS: a rail beside the view, sticky when docked, a sheet below 64rem', () => {
   assert.match(
     sheet,
-    /\[data-ui="peek-layout"\] \{[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*gap: var\(--faifo-layout-gap\);/,
+    /\.fd-peek-layout \{[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*gap: var\(--faifo-layout-gap\);/,
   )
   assert.match(
     sheet,
-    /\[data-ui="peek-layout"\]:has\(> \[data-ui="peek-layout-aside"\] \[data-ui="peek"\]\) \{[^}]*grid-template-columns: minmax\(0, 1fr\) var\(--faifo-right-rail-width\);/,
+    /\.fd-peek-layout:has\(> \.fd-peek-layout-aside \.fd-peek\) \{[^}]*grid-template-columns: minmax\(0, 1fr\) var\(--faifo-right-rail-width\);/,
   )
-  assert.match(sheet, /\[data-ui="peek-layout-aside"\]:not\(:has\(\[data-ui="peek"\]\)\) \{\s*display: none;/)
+  assert.match(sheet, /\.fd-peek-layout-aside:not\(:has\(\.fd-peek\)\) \{\s*display: none;/)
   assert.match(
     sheet,
-    /\[data-mode="docked"\] \[data-ui="peek"\] \{\s*position: sticky;\s*top: var\(--faifo-layout-gap\);\s*max-height: calc\(100dvh - 2 \* var\(--faifo-layout-gap\)\);/,
+    /\[data-mode="docked"\] \.fd-peek \{\s*position: sticky;\s*top: var\(--faifo-layout-gap\);\s*max-height: calc\(100dvh - 2 \* var\(--faifo-layout-gap\)\);/,
   )
   // The frame is a card at the canvas level: no shadow, no backdrop.
   assert.match(
     sheet,
-    /\[data-ui="peek"\] \{[^}]*border: 1px solid var\(--faifo-panel-border\);[^}]*border-radius: var\(--faifo-radius-md\);[^}]*background: var\(--faifo-panel-bg\);/,
+    /\.fd-peek \{[^}]*border: 1px solid var\(--faifo-panel-border\);[^}]*border-radius: var\(--faifo-radius-md\);[^}]*background: var\(--faifo-panel-bg\);/,
   )
   assert.doesNotMatch(sheet, /backdrop/)
   // Below 64rem (tablet and phone) the rail would starve the view, so the peek is a sheet.
@@ -124,15 +130,15 @@ test('peek layout CSS: a rail beside the view, sticky when docked, a sheet below
   assert.match(phone, /--faifo-peek-sheet-max-height: 60dvh;/)
   assert.match(
     phone,
-    /\[data-mode="docked"\]:has\(> \[data-ui="peek-layout-aside"\] \[data-ui="peek"\]\) \{\s*padding-block-end: var\(--faifo-peek-sheet-max-height\);/,
+    /\[data-mode="docked"\]:has\(> \.fd-peek-layout-aside \.fd-peek\) \{\s*padding-block-end: var\(--faifo-peek-sheet-max-height\);/,
   )
   assert.match(
     phone,
-    /\[data-mode="docked"\]\s+>\s+\[data-ui="peek-layout-aside"\] \{\s*position: fixed;\s*z-index: var\(--faifo-layer-popover\);/,
+    /\[data-mode="docked"\]\s+>\s+\.fd-peek-layout-aside \{\s*position: fixed;\s*z-index: var\(--faifo-layer-popover\);/,
   )
   assert.match(phone, /max-height: var\(--faifo-peek-sheet-max-height\);/)
   assert.match(
     phone,
-    /\[data-mode="docked"\] \[data-ui="peek"\] \{[^}]*max-height: var\(--faifo-peek-sheet-max-height\);[^}]*padding-block-end: env\(safe-area-inset-bottom\);/,
+    /\[data-mode="docked"\] \.fd-peek \{[^}]*max-height: var\(--faifo-peek-sheet-max-height\);[^}]*padding-block-end: env\(safe-area-inset-bottom\);/,
   )
 })

@@ -19,6 +19,7 @@ export type ContextButtonProps = {
 export const ContextButton = (props: ContextButtonProps): TemplateResult => (
   <button
     data-ui="context-button"
+    class="fd-context-button"
     id={props.id}
     type="button"
     name={props.name}
@@ -27,11 +28,11 @@ export const ContextButton = (props: ContextButtonProps): TemplateResult => (
     disabled={props.disabled === true}
   >
     {props.leading !== undefined && (
-      <span data-ui="context-button-leading" aria-hidden="true">
+      <span data-ui="context-button-leading" class="fd-context-button-leading" aria-hidden="true">
         {props.leading}
       </span>
     )}
-    <span data-ui="context-button-copy">
+    <span data-ui="context-button-copy" class="fd-context-button-copy">
       <Text fontWeight="medium">{props.label}</Text>
       {!!props.description && (
         <Text variant="bodySm" tone="muted">

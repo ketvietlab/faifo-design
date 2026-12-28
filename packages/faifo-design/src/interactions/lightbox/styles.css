@@ -1,16 +1,16 @@
 @layer faifo.app {
   /* A Fancybox-style viewer: thumbnails open a full-screen stage above every
      other layer, including a record modal, with zoom, pan and previous/next. */
-  :where([data-faifo-design]) [data-ui="lightbox"] {
+  :where([data-faifo-design]) .fd-lightbox {
     display: contents;
   }
-  :where([data-faifo-design]) [data-ui="lightbox-thumbs"] {
+  :where([data-faifo-design]) .fd-lightbox-thumbs {
     display: flex;
     flex-wrap: wrap;
     gap: var(--faifo-space-2);
   }
-  :where([data-faifo-design]) [data-ui="lightbox-thumb"],
-  :where([data-faifo-design]) [data-ui="lightbox-empty"] {
+  :where([data-faifo-design]) .fd-lightbox-thumb,
+  :where([data-faifo-design]) .fd-lightbox-empty {
     --lightbox-thumb-size: 5.5rem;
     display: inline-grid;
     place-items: center;
@@ -27,27 +27,27 @@
     line-height: var(--faifo-line-sm);
     text-align: center;
   }
-  :where([data-faifo-design]) [data-ui="lightbox-thumb"] {
+  :where([data-faifo-design]) .fd-lightbox-thumb {
     cursor: zoom-in;
   }
-  :where([data-faifo-design]) [data-ui="lightbox-thumb"]:focus-visible {
+  :where([data-faifo-design]) .fd-lightbox-thumb:focus-visible {
     outline: 2px solid var(--faifo-focus-border);
     outline-offset: 2px;
   }
-  :where([data-faifo-design]) [data-ui="lightbox-thumb"] img {
+  :where([data-faifo-design]) .fd-lightbox-thumb img {
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
   }
-  :where([data-faifo-design]) :is([data-ui="lightbox-thumb"], [data-ui="lightbox-empty"])[data-size="small"] {
+  :where([data-faifo-design]) :is(.fd-lightbox-thumb, .fd-lightbox-empty)[data-size="small"] {
     --lightbox-thumb-size: 2.5rem;
     border-radius: var(--faifo-radius-sm);
   }
-  :where([data-faifo-design]) :is([data-ui="lightbox-thumb"], [data-ui="lightbox-empty"])[data-size="large"] {
+  :where([data-faifo-design]) :is(.fd-lightbox-thumb, .fd-lightbox-empty)[data-size="large"] {
     --lightbox-thumb-size: 9rem;
   }
 
-  :where([data-faifo-design]) [data-ui="lightbox-layer"] {
+  :where([data-faifo-design]) .fd-lightbox-layer {
     position: fixed;
     inset: 0;
     z-index: calc(var(--faifo-layer-dialog) + 10);
@@ -55,12 +55,12 @@
     grid-template-rows: auto minmax(0, 1fr) auto;
     color: var(--faifo-panel-bg);
   }
-  :where([data-faifo-design]) [data-ui="lightbox-backdrop"] {
+  :where([data-faifo-design]) .fd-lightbox-backdrop {
     position: absolute;
     inset: 0;
     background: color-mix(in srgb, var(--faifo-text-main) 92%, transparent);
   }
-  :where([data-faifo-design]) [data-ui="lightbox-toolbar"] {
+  :where([data-faifo-design]) .fd-lightbox-toolbar {
     position: relative;
     display: flex;
     align-items: center;
@@ -68,13 +68,13 @@
     gap: var(--faifo-space-1);
     padding: var(--faifo-space-2) var(--faifo-space-3);
   }
-  :where([data-faifo-design]) [data-ui="lightbox-counter"] {
+  :where([data-faifo-design]) .fd-lightbox-counter {
     margin-inline-end: auto;
     font-size: var(--faifo-text-sm);
     line-height: var(--faifo-line-sm);
     font-variant-numeric: tabular-nums;
   }
-  :where([data-faifo-design]) :is([data-ui="lightbox-tool"], [data-ui="lightbox-nav"]) {
+  :where([data-faifo-design]) :is(.fd-lightbox-tool, .fd-lightbox-nav) {
     display: inline-grid;
     place-items: center;
     inline-size: 2.5rem;
@@ -88,18 +88,18 @@
     line-height: 1;
     cursor: pointer;
   }
-  :where([data-faifo-design]) :is([data-ui="lightbox-tool"], [data-ui="lightbox-nav"]):hover {
+  :where([data-faifo-design]) :is(.fd-lightbox-tool, .fd-lightbox-nav):hover {
     background: color-mix(in srgb, var(--faifo-panel-bg) 24%, transparent);
   }
-  :where([data-faifo-design]) :is([data-ui="lightbox-tool"], [data-ui="lightbox-nav"]):focus-visible {
+  :where([data-faifo-design]) :is(.fd-lightbox-tool, .fd-lightbox-nav):focus-visible {
     outline: 2px solid var(--faifo-panel-bg);
     outline-offset: 2px;
   }
-  :where([data-faifo-design]) [data-ui="lightbox-tool"]:disabled {
+  :where([data-faifo-design]) .fd-lightbox-tool:disabled {
     opacity: 0.4;
     cursor: default;
   }
-  :where([data-faifo-design]) [data-ui="lightbox-stage"] {
+  :where([data-faifo-design]) .fd-lightbox-stage {
     position: relative;
     display: grid;
     /* Resolve the image's percentage max sizes against the visible stage. */
@@ -109,7 +109,7 @@
     padding: var(--faifo-space-2) var(--faifo-space-12);
     touch-action: none;
   }
-  :where([data-faifo-design]) [data-ui="lightbox-image"] {
+  :where([data-faifo-design]) .fd-lightbox-image {
     max-inline-size: 100%;
     max-block-size: 100%;
     object-fit: contain;
@@ -118,22 +118,22 @@
     cursor: zoom-in;
     user-select: none;
   }
-  :where([data-faifo-design]) [data-ui="lightbox-stage"][data-zoomed="true"] [data-ui="lightbox-image"] {
+  :where([data-faifo-design]) .fd-lightbox-stage[data-zoomed="true"] .fd-lightbox-image {
     cursor: grab;
     transition: none;
   }
-  :where([data-faifo-design]) [data-ui="lightbox-nav"] {
+  :where([data-faifo-design]) .fd-lightbox-nav {
     position: absolute;
     inset-block-start: 50%;
     translate: 0 -50%;
   }
-  :where([data-faifo-design]) [data-ui="lightbox-nav"][data-direction="previous"] {
+  :where([data-faifo-design]) .fd-lightbox-nav[data-direction="previous"] {
     inset-inline-start: var(--faifo-space-3);
   }
-  :where([data-faifo-design]) [data-ui="lightbox-nav"][data-direction="next"] {
+  :where([data-faifo-design]) .fd-lightbox-nav[data-direction="next"] {
     inset-inline-end: var(--faifo-space-3);
   }
-  :where([data-faifo-design]) [data-ui="lightbox-caption"] {
+  :where([data-faifo-design]) .fd-lightbox-caption {
     position: relative;
     margin: 0;
     padding: var(--faifo-space-2) var(--faifo-space-4) var(--faifo-space-4);
@@ -143,13 +143,13 @@
   }
 
   @media (max-width: 47.9375rem) {
-    :where([data-faifo-design]) [data-ui="lightbox-stage"] {
+    :where([data-faifo-design]) .fd-lightbox-stage {
       padding-inline: var(--faifo-space-2);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :where([data-faifo-design]) [data-ui="lightbox-image"] {
+    :where([data-faifo-design]) .fd-lightbox-image {
       transition: none;
     }
   }

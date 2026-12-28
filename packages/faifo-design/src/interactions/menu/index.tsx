@@ -110,20 +110,24 @@ const menuItem = (item: MenuItem, selectionMode: MenuProps['selectionMode']): Te
   const content = (
     <>
       {item.checked !== undefined && (
-        <span data-ui="menu-item-check" aria-hidden="true">
+        <span data-ui="menu-item-check" class="fd-menu-item-check" aria-hidden="true">
           {item.checked && <Icon icon={iconCheck} size="small" />}
         </span>
       )}
       {item.leading !== undefined && (
-        <span data-ui="menu-item-leading" aria-hidden="true">
+        <span data-ui="menu-item-leading" class="fd-menu-item-leading" aria-hidden="true">
           {item.leading}
         </span>
       )}
-      <span data-ui="menu-item-copy">
+      <span data-ui="menu-item-copy" class="fd-menu-item-copy">
         <span>{item.label}</span>
         {item.description && <small>{item.description}</small>}
       </span>
-      {item.shortcut && <kbd data-ui="menu-item-shortcut">{item.shortcut}</kbd>}
+      {item.shortcut && (
+        <kbd data-ui="menu-item-shortcut" class="fd-menu-item-shortcut">
+          {item.shortcut}
+        </kbd>
+      )}
     </>
   )
   if (item.disabled)
@@ -131,6 +135,7 @@ const menuItem = (item: MenuItem, selectionMode: MenuProps['selectionMode']): Te
       // biome-ignore lint/a11y/useAriaPropsSupportedByRole: `role` is menuitemcheckbox whenever aria-checked is set; otherwise aria-checked is null and not rendered.
       <span
         data-ui="menu-item"
+        class="fd-menu-item"
         data-viewport={item.viewport ?? null}
         role={role}
         aria-checked={item.checked === undefined ? null : String(item.checked)}
@@ -145,6 +150,7 @@ const menuItem = (item: MenuItem, selectionMode: MenuProps['selectionMode']): Te
       // biome-ignore lint/a11y/useAriaPropsSupportedByRole: `role` is menuitemcheckbox whenever aria-checked is set; otherwise aria-checked is null and not rendered.
       <a
         data-ui="menu-item"
+        class="fd-menu-item"
         data-viewport={item.viewport ?? null}
         data-destructive={item.destructive ? 'true' : null}
         role={role}
@@ -158,6 +164,7 @@ const menuItem = (item: MenuItem, selectionMode: MenuProps['selectionMode']): Te
     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: `role` is menuitemcheckbox whenever aria-checked is set; otherwise aria-checked is null and not rendered.
     <button
       data-ui="menu-item"
+      class="fd-menu-item"
       data-viewport={item.viewport ?? null}
       data-destructive={item.destructive ? 'true' : null}
       role={role}
@@ -175,6 +182,7 @@ const menuItem = (item: MenuItem, selectionMode: MenuProps['selectionMode']): Te
 export const Menu = (props: MenuProps): TemplateResult => (
   <details
     data-ui="menu"
+    class="fd-menu"
     data-align={props.align ?? 'start'}
     data-mobile-align={props.mobileAlign}
     data-size={props.size === 'compact' ? 'compact' : null}
@@ -186,6 +194,7 @@ export const Menu = (props: MenuProps): TemplateResult => (
     {/* `details` exposes the open state natively; the runtime mirrors it into aria-expanded on toggle. */}
     <summary
       data-ui="menu-trigger"
+      class="fd-menu-trigger"
       role="button"
       aria-haspopup="menu"
       aria-controls={`${props.id}-panel`}
@@ -194,11 +203,27 @@ export const Menu = (props: MenuProps): TemplateResult => (
       title={props.trigger !== undefined ? props.label : undefined}
     >
       {props.trigger ?? props.label}
-      {!!props.count && <span data-ui="menu-trigger-count">{String(props.count)}</span>}
+      {!!props.count && (
+        <span data-ui="menu-trigger-count" class="fd-menu-trigger-count">
+          {String(props.count)}
+        </span>
+      )}
     </summary>
-    <div data-ui="menu-panel" id={`${props.id}-panel`} role="menu" aria-label={props.label}>
+    <div
+      data-ui="menu-panel"
+      class="fd-menu-panel"
+      id={`${props.id}-panel`}
+      role="menu"
+      aria-label={props.label}
+    >
       {props.search && (
-        <form data-ui="menu-search" role="search" method="get" action={props.search.action}>
+        <form
+          data-ui="menu-search"
+          class="fd-menu-search"
+          role="search"
+          method="get"
+          action={props.search.action}
+        >
           {each(
             Object.entries(props.search.hidden ?? {}),
             ([name]) => name,
@@ -208,6 +233,7 @@ export const Menu = (props: MenuProps): TemplateResult => (
           )}
           <input
             data-ui="menu-search-input"
+            class="fd-menu-search-input"
             type="search"
             name={props.search.name}
             value={props.search.value ?? ''}
@@ -221,11 +247,12 @@ export const Menu = (props: MenuProps): TemplateResult => (
         props.items,
         (item) => item.id,
         (item, index) => {
-          if (item.kind === 'separator') return <hr data-ui="menu-separator" />
+          if (item.kind === 'separator') return <hr data-ui="menu-separator" class="fd-menu-separator" />
           if (item.kind === 'label')
             return (
               <span
                 data-ui="menu-label"
+                class="fd-menu-label"
                 id={`${props.id}-${item.id}-label`}
                 role="presentation"
                 hidden={item.hidden === true ? true : undefined}
@@ -238,9 +265,11 @@ export const Menu = (props: MenuProps): TemplateResult => (
             const previous = props.items[index - 1]
             return (
               <>
-                {previous !== undefined && previous.kind !== 'separator' && <hr data-ui="menu-separator" />}
-                <div data-ui="menu-group" role="group" aria-labelledby={labelId}>
-                  <span data-ui="menu-label" id={labelId} role="presentation">
+                {previous !== undefined && previous.kind !== 'separator' && (
+                  <hr data-ui="menu-separator" class="fd-menu-separator" />
+                )}
+                <div data-ui="menu-group" class="fd-menu-group" role="group" aria-labelledby={labelId}>
+                  <span data-ui="menu-label" class="fd-menu-label" id={labelId} role="presentation">
                     {item.label}
                   </span>
                   {each(

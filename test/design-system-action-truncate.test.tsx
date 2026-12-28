@@ -12,7 +12,7 @@ test('record-value actions truncate without losing their accessible label or ful
   ]) {
     const rendered = renderToString(view)
     assert.ok(rendered.includes(`title="${label}"`))
-    assert.match(rendered, /data-ui="action-label" data-truncate="true"/)
+    assert.match(rendered, /data-ui="action-label" class="fd-action-label" data-truncate="true"/)
     assert.match(rendered, /data-ui="text"[^>]*data-truncate="true"/)
     assert.ok(rendered.includes(label))
   }
@@ -20,6 +20,6 @@ test('record-value actions truncate without losing their accessible label or ful
   const css = readFileSync('packages/faifo-design/src/primitives/actions/styles.css', 'utf8')
   assert.match(
     css,
-    /\[data-ui="action-label"\]\[data-truncate="true"\]\s*\{[^}]*min-width:\s*0;[^}]*overflow:\s*hidden;/,
+    /\.fd-action-label\[data-truncate="true"\]\s*\{[^}]*min-width:\s*0;[^}]*overflow:\s*hidden;/,
   )
 })

@@ -31,15 +31,16 @@ export const DataGrid = <Row,>(props: DataGridProps<Row>): TemplateResult => {
     .map((key) => byKey.get(key))
     .filter((column): column is DataGridColumn<Row> => !!column && column.visible !== false)
   return (
-    <div data-ui="data-grid-scroll" data-density={props.density ?? 'default'}>
+    <div data-ui="data-grid-scroll" class="fd-data-grid-scroll" data-density={props.density ?? 'default'}>
       {props.rows.length > rows.length && (
-        <p data-ui="data-grid-cap" role="status">
+        <p data-ui="data-grid-cap" class="fd-data-grid-cap" role="status">
           {props.capLabel?.(rows.length, props.rows.length) ??
             `Showing ${rows.length} of ${props.rows.length} rows`}
         </p>
       )}
       <table
         data-ui="data-grid"
+        class="fd-data-grid"
         aria-label={props.label}
         style={`--faifo-grid-columns: ${columns.map((column) => column.width ?? 'minmax(9rem, 1fr)').join(' ')}`}
       >
@@ -63,7 +64,7 @@ export const DataGrid = <Row,>(props: DataGridProps<Row>): TemplateResult => {
                 columns,
                 (column) => column.key,
                 (column) => (
-                  <td data-ui="data-grid-cell" data-pinned={column.pinned}>
+                  <td data-ui="data-grid-cell" class="fd-data-grid-cell" data-pinned={column.pinned}>
                     {column.cell(row)}
                   </td>
                 ),

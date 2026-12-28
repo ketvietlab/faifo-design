@@ -6,7 +6,7 @@
    * long for the width available, so nothing is lost for a longer error list;
    * it just stops reading as "one line" for that one case.
    */
-  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"] {
+  :where([data-faifo-design]) .fd-notice[data-pattern="notice"] {
     container: faifo-notice / inline-size;
     display: flex;
     flex-wrap: wrap;
@@ -22,22 +22,22 @@
     background: var(--faifo-color-info-soft);
   }
 
-  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"][data-tone="positive"] {
+  :where([data-faifo-design]) .fd-notice[data-pattern="notice"][data-tone="positive"] {
     border-left-color: var(--faifo-color-positive);
     background: var(--faifo-color-positive-soft);
   }
 
-  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"][data-tone="warning"] {
+  :where([data-faifo-design]) .fd-notice[data-pattern="notice"][data-tone="warning"] {
     border-left-color: var(--faifo-color-warning);
     background: var(--faifo-color-warning-soft);
   }
 
-  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"][data-tone="danger"] {
+  :where([data-faifo-design]) .fd-notice[data-pattern="notice"][data-tone="danger"] {
     border-left-color: var(--faifo-color-danger);
     background: var(--faifo-color-danger-soft);
   }
 
-  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"] [data-ui="notice-mark"] {
+  :where([data-faifo-design]) .fd-notice[data-pattern="notice"] .fd-notice-mark {
     display: inline-flex;
     flex: none;
     width: 1rem;
@@ -48,25 +48,19 @@
     color: var(--faifo-color-info);
   }
 
-  :where([data-faifo-design])
-    [data-ui="notice"][data-pattern="notice"][data-tone="positive"]
-    [data-ui="notice-mark"] {
+  :where([data-faifo-design]) .fd-notice[data-pattern="notice"][data-tone="positive"] .fd-notice-mark {
     color: var(--faifo-color-positive);
   }
 
-  :where([data-faifo-design])
-    [data-ui="notice"][data-pattern="notice"][data-tone="warning"]
-    [data-ui="notice-mark"] {
+  :where([data-faifo-design]) .fd-notice[data-pattern="notice"][data-tone="warning"] .fd-notice-mark {
     color: var(--faifo-color-warning);
   }
 
-  :where([data-faifo-design])
-    [data-ui="notice"][data-pattern="notice"][data-tone="danger"]
-    [data-ui="notice-mark"] {
+  :where([data-faifo-design]) .fd-notice[data-pattern="notice"][data-tone="danger"] .fd-notice-mark {
     color: var(--faifo-color-danger);
   }
 
-  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"] [data-ui="notice-copy"] {
+  :where([data-faifo-design]) .fd-notice[data-pattern="notice"] .fd-notice-copy {
     display: flex;
     flex: 1 1 0%;
     flex-wrap: wrap;
@@ -76,7 +70,7 @@
     overflow-wrap: anywhere;
   }
 
-  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"] [data-ui="notice-title"] {
+  :where([data-faifo-design]) .fd-notice[data-pattern="notice"] .fd-notice-title {
     margin: 0;
     color: var(--faifo-color-ink);
     font-size: var(--faifo-text-sm);
@@ -84,25 +78,23 @@
     font-weight: var(--faifo-weight-semibold);
   }
 
-  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"] [data-ui="notice-title"]::after {
+  :where([data-faifo-design]) .fd-notice[data-pattern="notice"] .fd-notice-title::after {
     content: ":";
   }
 
   /* A notice without a message is its title alone: no colon after it and no empty line. */
   :where([data-faifo-design])
-    [data-ui="notice"][data-pattern="notice"]
-    [data-ui="notice-copy"]:not(:has([data-ui="notice-message"] > :not(:empty)))
-    [data-ui="notice-title"]::after {
+    .fd-notice[data-pattern="notice"]
+    .fd-notice-copy:not(:has(.fd-notice-message > :not(:empty)))
+    .fd-notice-title::after {
     content: none;
   }
 
-  :where([data-faifo-design])
-    [data-ui="notice"][data-pattern="notice"]
-    [data-ui="notice-message"]:not(:has(> :not(:empty))) {
+  :where([data-faifo-design]) .fd-notice[data-pattern="notice"] .fd-notice-message:not(:has(> :not(:empty))) {
     display: none;
   }
 
-  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"] [data-ui="notice-message"] {
+  :where([data-faifo-design]) .fd-notice[data-pattern="notice"] .fd-notice-message {
     margin: 0;
     color: var(--faifo-color-ink-secondary);
     font-size: var(--faifo-text-sm);
@@ -111,7 +103,7 @@
 
   /* The action shares the first line of copy: its box is that line, and a control of any
      height is centred on it without making the notice taller than its text. */
-  :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"] [data-ui="notice-actions"] {
+  :where([data-faifo-design]) .fd-notice[data-pattern="notice"] .fd-notice-actions {
     display: flex;
     flex: none;
     height: var(--faifo-line-sm);
@@ -125,7 +117,7 @@
    * same on the canvas and inside a Surface without stacking a second card border. `[data-visual]`
    * outranks the legacy backend empty rule that shares the hook.
    */
-  :where([data-faifo-design]) [data-ui="empty"][data-visual] {
+  :where([data-faifo-design]) .fd-empty[data-visual] {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     min-width: 0;
@@ -146,7 +138,7 @@
     text-align: center;
   }
 
-  :where([data-faifo-design]) [data-ui="empty"][data-visual] [data-ui="empty-visual"] {
+  :where([data-faifo-design]) .fd-empty[data-visual] .fd-empty-visual {
     position: relative;
     display: block;
     width: 7.5rem;
@@ -154,7 +146,7 @@
     margin-bottom: var(--faifo-space-4);
   }
 
-  :where([data-faifo-design]) [data-ui="empty-art"] {
+  :where([data-faifo-design]) .fd-empty-art {
     display: block;
     width: 100%;
     height: 100%;
@@ -162,37 +154,37 @@
   }
 
   /* SVG presentation attributes cannot read tokens; the parts take their colours here. */
-  :where([data-faifo-design]) [data-ui="empty-art"] [data-part="backdrop"] {
+  :where([data-faifo-design]) .fd-empty-art [data-part="backdrop"] {
     fill: var(--faifo-color-accent-soft);
   }
 
-  :where([data-faifo-design]) [data-ui="empty-art"] :is([data-part="sheet"], [data-part="sheet-back"]) {
+  :where([data-faifo-design]) .fd-empty-art :is([data-part="sheet"], [data-part="sheet-back"]) {
     stroke: var(--faifo-color-line-strong);
     stroke-width: 1.5;
   }
 
-  :where([data-faifo-design]) [data-ui="empty-art"] [data-part="sheet-back"] {
+  :where([data-faifo-design]) .fd-empty-art [data-part="sheet-back"] {
     fill: var(--faifo-color-surface-hover);
   }
 
-  :where([data-faifo-design]) [data-ui="empty-art"] [data-part="sheet"] {
+  :where([data-faifo-design]) .fd-empty-art [data-part="sheet"] {
     fill: var(--faifo-color-surface);
   }
 
-  :where([data-faifo-design]) [data-ui="empty-art"] [data-part="heading"] {
+  :where([data-faifo-design]) .fd-empty-art [data-part="heading"] {
     fill: color-mix(in srgb, var(--faifo-color-accent) 55%, transparent);
   }
 
-  :where([data-faifo-design]) [data-ui="empty-art"] [data-part="text"] {
+  :where([data-faifo-design]) .fd-empty-art [data-part="text"] {
     fill: var(--faifo-color-line-strong);
   }
 
-  :where([data-faifo-design]) [data-ui="empty"][data-visual="locked"] [data-part="heading"] {
+  :where([data-faifo-design]) .fd-empty[data-visual="locked"] [data-part="heading"] {
     fill: var(--faifo-color-line-strong);
   }
 
   /* The badge names the reason; its glyph takes the panel colour so it stays legible in both themes. */
-  :where([data-faifo-design]) [data-ui="empty"][data-visual] [data-ui="empty-mark"] {
+  :where([data-faifo-design]) .fd-empty[data-visual] .fd-empty-mark {
     position: absolute;
     right: 0.875rem;
     bottom: 0.5rem;
@@ -208,15 +200,15 @@
     color: var(--faifo-color-surface);
   }
 
-  :where([data-faifo-design]) [data-ui="empty"][data-visual="done"] [data-ui="empty-mark"] {
+  :where([data-faifo-design]) .fd-empty[data-visual="done"] .fd-empty-mark {
     background: var(--faifo-color-positive);
   }
 
-  :where([data-faifo-design]) [data-ui="empty"][data-visual="locked"] [data-ui="empty-mark"] {
+  :where([data-faifo-design]) .fd-empty[data-visual="locked"] .fd-empty-mark {
     background: var(--faifo-color-ink-muted);
   }
 
-  :where([data-faifo-design]) [data-ui="empty"][data-visual] [data-ui="empty-title"] {
+  :where([data-faifo-design]) .fd-empty[data-visual] .fd-empty-title {
     max-width: 30rem;
     margin: 0 0 var(--faifo-space-1);
     color: var(--faifo-color-ink);
@@ -225,7 +217,7 @@
     line-height: var(--faifo-line-md);
   }
 
-  :where([data-faifo-design]) [data-ui="empty"][data-visual] [data-ui="empty-message"] {
+  :where([data-faifo-design]) .fd-empty[data-visual] .fd-empty-message {
     max-width: 30rem;
     margin: 0;
     color: var(--faifo-color-ink-secondary);
@@ -234,7 +226,7 @@
     line-height: var(--faifo-line-sm);
   }
 
-  :where([data-faifo-design]) [data-ui="empty"][data-visual] [data-ui="empty-actions"] {
+  :where([data-faifo-design]) .fd-empty[data-visual] .fd-empty-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -243,18 +235,18 @@
   }
 
   @media (max-width: 47.9375rem) {
-    :where([data-faifo-design]) [data-ui="empty"][data-visual] {
+    :where([data-faifo-design]) .fd-empty[data-visual] {
       padding: var(--faifo-space-6) var(--faifo-space-4);
     }
   }
 
-  :where([data-faifo-design]) [data-ui="loading"] {
+  :where([data-faifo-design]) .fd-loading {
     display: grid;
     gap: var(--faifo-space-3);
     padding: var(--faifo-space-4);
   }
 
-  :where([data-faifo-design]) [data-ui="loading-label"] {
+  :where([data-faifo-design]) .fd-loading-label {
     color: var(--faifo-color-ink-muted);
     font-size: var(--faifo-text-xs);
     line-height: var(--faifo-line-xs);
@@ -265,7 +257,7 @@
 
   @container faifo-notice (max-width: 28rem) {
     /* Keep the message readable in narrow panels as well as mobile screens. */
-    :where([data-faifo-design]) [data-ui="notice"][data-pattern="notice"] [data-ui="notice-actions"] {
+    :where([data-faifo-design]) .fd-notice[data-pattern="notice"] .fd-notice-actions {
       flex-basis: 100%;
       height: auto;
       margin-left: 0;

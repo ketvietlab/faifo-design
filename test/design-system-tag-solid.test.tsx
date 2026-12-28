@@ -32,7 +32,7 @@ test('design system: an outline tag keeps its markup and a solid tag states vari
   assert.doesNotMatch(outline, /data-variant|data-tone|data-size/)
 
   const solid = renderToString(<Tag label="Regular" variant="solid" />)
-  assert.match(solid, /data-ui="tag" data-variant="solid" data-tone="neutral"/)
+  assert.match(solid, /data-ui="tag" class="fd-tag" data-variant="solid" data-tone="neutral"/)
   assert.doesNotMatch(solid, /data-size/)
 
   for (const tone of tones)
@@ -45,7 +45,10 @@ test('design system: an outline tag keeps its markup and a solid tag states vari
     <Tag label="Regular" variant="solid" tone="positive" size="small" removeHref="/?remove=regular" />,
   )
   assert.match(small, /data-size="small"/)
-  assert.match(small, /<a data-ui="tag-remove" href="\/\?remove=regular" aria-label="Remove Regular"/)
+  assert.match(
+    small,
+    /<a data-ui="tag-remove" class="fd-tag-remove" href="\/\?remove=regular" aria-label="Remove Regular"/,
+  )
 })
 
 test('design system: every solid tag fill keeps 4.5:1 under the white label in both schemes', () => {
@@ -68,7 +71,7 @@ test('design system: solid tag styles read the fill tokens and keep the remove c
     assert.ok(start >= 0, `${selector} has a rule`)
     return styles.slice(start, styles.indexOf('}', start))
   }
-  const solid = ':where([data-faifo-design]) [data-ui="tag"][data-variant="solid"]'
+  const solid = ':where([data-faifo-design]) .fd-tag[data-variant="solid"]'
   assert.match(rule(solid), /background: var\(--faifo-tag-solid-neutral\);/)
   assert.match(rule(solid), /color: var\(--faifo-tag-solid-ink\);/)
   assert.match(rule(solid), /border-color: transparent;/)
@@ -77,10 +80,10 @@ test('design system: solid tag styles read the fill tokens and keep the remove c
       rule(`${solid}[data-tone="${tone}"]`),
       new RegExp(`background: var\\(--faifo-tag-solid-${tone}\\);`),
     )
-  assert.match(rule(`${solid} [data-ui="tag-remove"]`), /color: inherit;/)
+  assert.match(rule(`${solid} .fd-tag-remove`), /color: inherit;/)
   assert.match(rule(`${solid} :where(a, button):focus-visible`), /outline-color: currentcolor;/)
   assert.match(
-    rule(':where([data-faifo-design]) [data-ui="tag"][data-size="small"]'),
+    rule(':where([data-faifo-design]) .fd-tag[data-size="small"]'),
     /font-size: var\(--faifo-text-2xs\);/,
   )
 })

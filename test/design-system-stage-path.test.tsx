@@ -22,20 +22,20 @@ test('a stage path names where one record stands, in words as well as colour', (
     { id: 'proposal', label: 'Proposal', state: 'current', href: '#proposal' },
     { id: 'close', label: 'Close', state: 'upcoming', href: '#close' },
   ])
-  assert.match(html, /^<ol data-ui="stage-path" aria-label="Sales path">/)
+  assert.match(html, /^<ol data-ui="stage-path" class="fd-stage-path" aria-label="Sales path">/)
   // The current step is where the record is, so it is announced and is not a link to itself.
-  assert.match(html, /<span data-ui="stage-path-label" aria-current="step">/)
+  assert.match(html, /<span data-ui="stage-path-label" class="fd-stage-path-label" aria-current="step">/)
   assert.doesNotMatch(html, /href="#proposal"/)
   assert.equal(html.match(/aria-current/g)?.length, 1)
   // A passed step says so, and its check is decoration.
   assert.match(
     html,
-    /<a data-ui="stage-path-label" href="#qualified"><span data-ui="stage-path-marker" aria-hidden="true"><svg data-ui="icon"[^>]*>[\s\S]*?<\/svg><\/span><span data-ui="stage-path-text">Qualified<\/span><span data-ui="text"[^>]*data-visually-hidden="true">, completed<\/span><\/a>/,
+    /<a data-ui="stage-path-label" class="fd-stage-path-label" href="#qualified"><span data-ui="stage-path-marker" class="fd-stage-path-marker" aria-hidden="true"><svg data-ui="icon" class="fd-icon"[^>]*>[\s\S]*?<\/svg><\/span><span data-ui="stage-path-text" class="fd-stage-path-text">Qualified<\/span><span data-ui="text" class="fd-text"[^>]*data-visually-hidden="true">, completed<\/span><\/a>/,
   )
   // A step ahead carries its number for the folded path only.
   assert.match(
     html,
-    /<span data-ui="stage-path-marker" aria-hidden="true">3<\/span><span data-ui="stage-path-text">Close<\/span>/,
+    /<span data-ui="stage-path-marker" class="fd-stage-path-marker" aria-hidden="true">3<\/span><span data-ui="stage-path-text" class="fd-stage-path-text">Close<\/span>/,
   )
   // A path has no counts or percentages, and names are never cut off behind a tooltip.
   assert.doesNotMatch(html, /%|title=/)
@@ -46,35 +46,30 @@ test('a closed outcome takes its tone once it is the current step', () => {
     { id: 'proposal', label: 'Proposal', state: 'complete' },
     { id: 'lost', label: 'Lost', state: 'current', tone: 'danger' },
   ])
-  assert.match(html, /<li data-ui="stage-path-step" data-state="current" data-tone="danger">/)
   assert.match(
-    rule(
-      '[data-ui="stage-path-step"][data-state="current"][data-tone="danger"]\n    [data-ui="stage-path-label"]::before',
-    ),
+    html,
+    /<li data-ui="stage-path-step" class="fd-stage-path-step" data-state="current" data-tone="danger">/,
+  )
+  assert.match(
+    rule('.fd-stage-path-step[data-state="current"][data-tone="danger"]\n    .fd-stage-path-label::before'),
     /background: var\(--faifo-color-danger\);/,
   )
 })
 
 test('the chevron is drawn behind the step, so a focus ring is never clipped', () => {
-  const shape = rule(':where([data-faifo-design]) [data-ui="stage-path-label"]::before')
+  const shape = rule(':where([data-faifo-design]) .fd-stage-path-label::before')
   assert.match(shape, /clip-path: polygon\(/)
   assert.match(shape, /z-index: var\(--faifo-layer-local-below\);/)
-  assert.doesNotMatch(rule(':where([data-faifo-design]) [data-ui="stage-path-label"]'), /clip-path|overflow/)
+  assert.doesNotMatch(rule(':where([data-faifo-design]) .fd-stage-path-label'), /clip-path|overflow/)
   assert.match(
-    rule(':where([data-faifo-design]) a[data-ui="stage-path-label"]:focus-visible'),
+    rule(':where([data-faifo-design]) a.fd-stage-path-label:focus-visible'),
     /outline: 2px solid var\(--faifo-color-focus\);/,
   )
   // The path measures its own width and folds every step but the current one.
-  assert.match(
-    rule(':where([data-faifo-design]) [data-ui="stage-path"]'),
-    /container: stage-path \/ inline-size;/,
-  )
+  assert.match(rule(':where([data-faifo-design]) .fd-stage-path'), /container: stage-path \/ inline-size;/)
   const fold = sheet.slice(sheet.indexOf('@container stage-path (max-width: 47.9375rem)'))
-  assert.match(fold, /\[data-ui="stage-path-step"\]:not\(\[data-state="current"\]\) \{\s*flex: 0 0 2\.75rem;/)
-  assert.match(
-    fold,
-    /:not\(\[data-state="current"\]\)\s*\[data-ui="stage-path-text"\] \{\s*position: absolute;/,
-  )
+  assert.match(fold, /\.fd-stage-path-step:not\(\[data-state="current"\]\) \{\s*flex: 0 0 2\.75rem;/)
+  assert.match(fold, /:not\(\[data-state="current"\]\)\s*\.fd-stage-path-text \{\s*position: absolute;/)
 })
 
 test("a record page carries its path as the header's last row, apart from the working controller", () => {
@@ -91,7 +86,7 @@ test("a record page carries its path as the header's last row, apart from the wo
   // The header owns the gap and the inset around the path, so the path adds none of its own.
   assert.match(
     html,
-    /<header data-ui="record-page-header"[^>]*>[\s\S]*<div data-ui="record-page-meta"[^>]*>OP-1 · Ngọc Linh<\/div><div data-ui="record-page-path"><ol data-ui="stage-path"[\s\S]*<\/ol><\/div><\/header>/,
+    /<header data-ui="record-page-header" class="fd-record-page-header"[^>]*>[\s\S]*<div data-ui="record-page-meta" class="fd-record-page-meta"[^>]*>OP-1 · Ngọc Linh<\/div><div data-ui="record-page-path" class="fd-record-page-path"><ol data-ui="stage-path"[\s\S]*<\/ol><\/div><\/header>/,
   )
   assert.doesNotMatch(html, /record-page-controller/)
   // `margin: 0` only resets the list; no rule spaces the path from its neighbours.

@@ -1003,7 +1003,7 @@ export function createSearchFilterView(
   }
 
   const facetChip = (facet: SearchFacet): TemplateResult => (
-    <li data-ui="search-filter-facet" data-type={facet.type}>
+    <li data-ui="search-filter-facet" class="fd-search-filter-facet" data-type={facet.type}>
       <span>
         {facet.type === 'field'
           ? `${labels.searchGenericLabel}: `
@@ -1014,6 +1014,7 @@ export function createSearchFilterView(
       </span>
       <button
         data-ui="search-filter-facet-remove"
+        class="fd-search-filter-facet-remove"
         type="button"
         aria-label={`${labels.clear}: ${facetLabel(facet)}`}
         title={labels.clear}
@@ -1028,14 +1029,19 @@ export function createSearchFilterView(
     option: SearchFilterOption,
     previous: SearchFilterOption | null,
   ): TemplateResult => {
-    const divider = previous && previous.group !== option.group ? <hr data-ui="menu-separator" /> : null
+    const divider =
+      previous && previous.group !== option.group ? (
+        <hr data-ui="menu-separator" class="fd-menu-separator" />
+      ) : null
     if (option.options?.length)
       return (
         <>
           {divider}
-          <details data-ui="disclosure">
-            <summary data-ui="disclosure-summary">{option.label}</summary>
-            <div data-ui="disclosure-body">
+          <details data-ui="disclosure" class="fd-disclosure">
+            <summary data-ui="disclosure-summary" class="fd-disclosure-summary">
+              {option.label}
+            </summary>
+            <div data-ui="disclosure-body" class="fd-disclosure-body">
               {each(
                 option.options,
                 (entry) => entry.id,
@@ -1055,14 +1061,15 @@ export function createSearchFilterView(
         {divider}
         <button
           data-ui="menu-item"
+          class="fd-menu-item"
           type="button"
           aria-pressed={String(active)}
           onClick={() => toggleFilter(option)}
         >
-          <span data-ui="menu-item-check" aria-hidden="true">
+          <span data-ui="menu-item-check" class="fd-menu-item-check" aria-hidden="true">
             {active && <Icon icon={iconCheck} size="small" />}
           </span>
-          <span data-ui="menu-item-copy">
+          <span data-ui="menu-item-copy" class="fd-menu-item-copy">
             <span>{option.label}</span>
           </span>
         </button>
@@ -1074,14 +1081,19 @@ export function createSearchFilterView(
     option: SearchGroupByOption,
     previous: SearchGroupByOption | null,
   ): TemplateResult => {
-    const divider = previous && previous.group !== option.group ? <hr data-ui="menu-separator" /> : null
+    const divider =
+      previous && previous.group !== option.group ? (
+        <hr data-ui="menu-separator" class="fd-menu-separator" />
+      ) : null
     if (option.options?.length)
       return (
         <>
           {divider}
-          <details data-ui="disclosure">
-            <summary data-ui="disclosure-summary">{option.label}</summary>
-            <div data-ui="disclosure-body">
+          <details data-ui="disclosure" class="fd-disclosure">
+            <summary data-ui="disclosure-summary" class="fd-disclosure-summary">
+              {option.label}
+            </summary>
+            <div data-ui="disclosure-body" class="fd-disclosure-body">
               {each(
                 option.options,
                 (entry) => entry.id,
@@ -1102,12 +1114,13 @@ export function createSearchFilterView(
         {divider}
         <button
           data-ui="menu-item"
+          class="fd-menu-item"
           type="button"
           disabled={groupByFacets().length >= (config.maxGroupBy ?? Infinity)}
           onClick={() => toggleGroupBy(option)}
         >
-          <span data-ui="menu-item-check" aria-hidden="true" />
-          <span data-ui="menu-item-copy">
+          <span data-ui="menu-item-check" class="fd-menu-item-check" aria-hidden="true" />
+          <span data-ui="menu-item-copy" class="fd-menu-item-copy">
             <span>{option.label}</span>
           </span>
         </button>
@@ -1116,16 +1129,21 @@ export function createSearchFilterView(
   }
 
   const favoriteRow = (favorite: SearchFavorite): TemplateResult => (
-    <li data-ui="favorite-item" data-active={String(favorite.id === activeFavoriteId())}>
-      <button data-ui="menu-item" type="button" onClick={() => applyFavorite(favorite)}>
-        <span data-ui="menu-item-copy">
+    <li
+      data-ui="favorite-item"
+      class="fd-favorite-item"
+      data-active={String(favorite.id === activeFavoriteId())}
+    >
+      <button data-ui="menu-item" class="fd-menu-item" type="button" onClick={() => applyFavorite(favorite)}>
+        <span data-ui="menu-item-copy" class="fd-menu-item-copy">
           <span>{favorite.label}</span>
         </span>
       </button>
-      <div data-ui="favorite-item-actions">
+      <div data-ui="favorite-item-actions" class="fd-favorite-item-actions">
         {manager?.setDefaultFavoriteFunction && (
           <button
             data-ui="favorite-item-default"
+            class="fd-favorite-item-default"
             type="button"
             data-default={String(favorite.isDefault)}
             aria-label={labels.favoriteSetDefault}
@@ -1138,6 +1156,7 @@ export function createSearchFilterView(
         {manager?.deleteFavoriteFunction && (
           <button
             data-ui="favorite-item-remove"
+            class="fd-favorite-item-remove"
             type="button"
             aria-label={`${labels.favoriteRemove}: ${favorite.label}`}
             title={labels.favoriteRemove}
@@ -1151,7 +1170,7 @@ export function createSearchFilterView(
   )
 
   const columnTitle = (label: string, count: number): TemplateResult => (
-    <h3 data-ui="search-filter-column-title">
+    <h3 data-ui="search-filter-column-title" class="fd-search-filter-column-title">
       {label}
       {count ? ` (${count})` : ''}
     </h3>
@@ -1161,27 +1180,41 @@ export function createSearchFilterView(
     const grouped = groupByFacets()
     if (!grouped.length) return <></>
     return (
-      <section data-ui="search-filter-grouping" aria-label={labels.groupByApplied}>
-        <div data-ui="search-filter-grouping-head">
+      <section
+        data-ui="search-filter-grouping"
+        class="fd-search-filter-grouping"
+        aria-label={labels.groupByApplied}
+      >
+        <div data-ui="search-filter-grouping-head" class="fd-search-filter-grouping-head">
           <span>{labels.groupByApplied}</span>
           {!expanded || grouped.length > 1 ? (
-            <button data-ui="search-filter-grouping-clear" type="button" onClick={clearGroupBy}>
+            <button
+              data-ui="search-filter-grouping-clear"
+              class="fd-search-filter-grouping-clear"
+              type="button"
+              onClick={clearGroupBy}
+            >
               {labels.groupByClear}
             </button>
           ) : null}
         </div>
-        <ol data-ui="search-filter-grouping-list">
+        <ol data-ui="search-filter-grouping-list" class="fd-search-filter-grouping-list">
           {each(
             grouped,
             (facet) => facet.id,
             (facet, index) => (
-              <li data-ui="search-filter-grouping-item">
-                <span data-ui="search-filter-grouping-order">{String(index + 1)}</span>
-                <span data-ui="search-filter-grouping-label">{facet.label}</span>
-                <span data-ui="search-filter-grouping-actions">
+              <li data-ui="search-filter-grouping-item" class="fd-search-filter-grouping-item">
+                <span data-ui="search-filter-grouping-order" class="fd-search-filter-grouping-order">
+                  {String(index + 1)}
+                </span>
+                <span data-ui="search-filter-grouping-label" class="fd-search-filter-grouping-label">
+                  {facet.label}
+                </span>
+                <span data-ui="search-filter-grouping-actions" class="fd-search-filter-grouping-actions">
                   {index > 0 && (
                     <button
                       data-ui="search-filter-grouping-action"
+                      class="fd-search-filter-grouping-action"
                       type="button"
                       aria-label={`${labels.groupByMoveEarlier}: ${facet.label}`}
                       title={`${labels.groupByMoveEarlier}: ${facet.label}`}
@@ -1193,6 +1226,7 @@ export function createSearchFilterView(
                   {index + 1 < grouped.length && (
                     <button
                       data-ui="search-filter-grouping-action"
+                      class="fd-search-filter-grouping-action"
                       type="button"
                       aria-label={`${labels.groupByMoveLater}: ${facet.label}`}
                       title={`${labels.groupByMoveLater}: ${facet.label}`}
@@ -1203,6 +1237,7 @@ export function createSearchFilterView(
                   )}
                   <button
                     data-ui="search-filter-grouping-action"
+                    class="fd-search-filter-grouping-action"
                     data-action="remove"
                     type="button"
                     aria-label={`${labels.clear}: ${facet.label}`}
@@ -1226,7 +1261,7 @@ export function createSearchFilterView(
     const refused = end ? endRefused : valueRefused
     const errorId = `${props.id}-rule-${end ? 'end' : 'value'}-error`
     return (
-      <span data-ui="custom-filter-value">
+      <span data-ui="custom-filter-value" class="fd-custom-filter-value">
         <input
           type="text"
           inputmode="decimal"
@@ -1251,7 +1286,7 @@ export function createSearchFilterView(
           }}
         />
         {refused() ? (
-          <small data-ui="field-error" id={errorId} role="alert">
+          <small data-ui="field-error" class="fd-field-error" id={errorId} role="alert">
             {labels.customFilterNumberError}
           </small>
         ) : null}
@@ -1348,13 +1383,14 @@ export function createSearchFilterView(
     expand: iconChevronDown,
   } as const
   const icon = (kind: keyof typeof icons): TemplateResult => (
-    <span data-ui="search-filter-icon">
+    <span data-ui="search-filter-icon" class="fd-search-filter-icon">
       <Icon icon={icons[kind]} size="small" />
     </span>
   )
   const sectionTrigger = (kind: 'groupBy' | 'favorite', label: string): TemplateResult => (
     <button
       data-ui="search-filter-section-toggle"
+      class="fd-search-filter-section-toggle"
       data-section={kind}
       type="button"
       aria-expanded={String(menuOpen() && panel() === kind)}
@@ -1368,17 +1404,22 @@ export function createSearchFilterView(
     >
       {icon(kind)}
       <span>{label}</span>
-      {countOf(kind) ? <span data-ui="menu-trigger-count">{String(countOf(kind))}</span> : null}
+      {countOf(kind) ? (
+        <span data-ui="menu-trigger-count" class="fd-menu-trigger-count">
+          {String(countOf(kind))}
+        </span>
+      ) : null}
     </button>
   )
   const panelContent = (section?: 'filter' | 'groupBy' | 'favorite'): TemplateResult => (
     <div
       data-ui="search-filter-columns"
+      class="fd-search-filter-columns"
       data-columns={1 + Number(hasGrouping) + Number(hasFavorites())}
       data-panel={section ?? (sheetOpen() ? 'all' : panel())}
     >
       {(!section || section === 'filter') && (
-        <div data-ui="search-filter-column" data-facet-type="filter">
+        <div data-ui="search-filter-column" class="fd-search-filter-column" data-facet-type="filter">
           {!expanded || section !== 'filter' ? (
             <>
               {columnTitle(labels.filters, countOf('filter'))}
@@ -1391,9 +1432,11 @@ export function createSearchFilterView(
           ) : null}
           {capabilities.customFilters !== false && config.customFilterFields.length > 0 && (
             <>
-              {!expanded || section !== 'filter' ? <hr data-ui="menu-separator" /> : null}
-              <div data-ui="custom-filter">
-                <div data-ui="custom-filter-row">
+              {!expanded || section !== 'filter' ? (
+                <hr data-ui="menu-separator" class="fd-menu-separator" />
+              ) : null}
+              <div data-ui="custom-filter" class="fd-custom-filter">
+                <div data-ui="custom-filter-row" class="fd-custom-filter-row">
                   <select
                     aria-label={labels.customFilterField}
                     onChange={(event) => {
@@ -1444,6 +1487,7 @@ export function createSearchFilterView(
                 </div>
                 <button
                   data-ui="custom-filter-add"
+                  class="fd-custom-filter-add"
                   type="button"
                   disabled={!canAddRule()}
                   onClick={addCustomFilter}
@@ -1456,21 +1500,26 @@ export function createSearchFilterView(
         </div>
       )}
       {hasGrouping && (!section || section === 'groupBy') && (
-        <div data-ui="search-filter-column" data-facet-type="groupBy">
+        <div data-ui="search-filter-column" class="fd-search-filter-column" data-facet-type="groupBy">
           {columnTitle(labels.groupBy, countOf('groupBy'))}
           {groupByPipeline()}
           {config.groupBy.length ? (
-            <p data-ui="search-filter-grouping-add-label">{labels.groupByAdd}</p>
+            <p data-ui="search-filter-grouping-add-label" class="fd-search-filter-grouping-add-label">
+              {labels.groupByAdd}
+            </p>
           ) : null}
           {each(
             config.groupBy,
             (option) => option.id,
             (option, index) => groupByMenuItem(option, index === 0 ? null : config.groupBy[index - 1]),
           )}
-          {!expanded && groupByOptions.length ? <hr data-ui="menu-separator" /> : null}
+          {!expanded && groupByOptions.length ? (
+            <hr data-ui="menu-separator" class="fd-menu-separator" />
+          ) : null}
           {!expanded && groupByOptions.length ? (
             <select
               data-ui="custom-group-by"
+              class="fd-custom-group-by"
               disabled={groupByFacets().length >= (config.maxGroupBy ?? Infinity)}
               aria-label={labels.customGroupByPlaceholder}
               onChange={(event) => {
@@ -1496,15 +1545,16 @@ export function createSearchFilterView(
         </div>
       )}
       {hasFavorites() && (!section || section === 'favorite') && (
-        <div data-ui="search-filter-column" data-facet-type="favorite">
+        <div data-ui="search-filter-column" class="fd-search-filter-column" data-facet-type="favorite">
           {columnTitle(labels.favorites, activeFavoriteId() ? 1 : 0)}
           {config.favoriteHref ? (
-            <a data-ui="menu-item" href={config.favoriteHref}>
+            <a data-ui="menu-item" class="fd-menu-item" href={config.favoriteHref}>
               {labels.saveSearch}
             </a>
           ) : manager?.saveFavoriteFunction ? (
             <button
               data-ui="favorite-save-toggle"
+              class="fd-favorite-save-toggle"
               type="button"
               aria-expanded={String(savingFavorite())}
               aria-controls={`${props.id}-favorite-form`}
@@ -1523,10 +1573,11 @@ export function createSearchFilterView(
             <form
               id={`${props.id}-favorite-form`}
               data-ui="favorite-save"
+              class="fd-favorite-save"
               aria-label={labels.saveSearch}
               onSubmit={saveFavorite}
             >
-              <div data-ui="favorite-save-row">
+              <div data-ui="favorite-save-row" class="fd-favorite-save-row">
                 <input
                   type="text"
                   autocomplete="off"
@@ -1552,6 +1603,7 @@ export function createSearchFilterView(
               </div>
               <button
                 data-ui="action"
+                class="fd-action"
                 data-variant="primary"
                 data-size="compact"
                 type="submit"
@@ -1561,6 +1613,7 @@ export function createSearchFilterView(
               </button>
               <button
                 data-ui="action"
+                class="fd-action"
                 data-variant="secondary"
                 type="button"
                 onClick={(event) => {
@@ -1575,9 +1628,13 @@ export function createSearchFilterView(
             </form>
           ) : null}
           {favorites().length ? (
-            <ul data-ui="favorite-list">{each(favorites(), (favorite) => favorite.id, favoriteRow)}</ul>
+            <ul data-ui="favorite-list" class="fd-favorite-list">
+              {each(favorites(), (favorite) => favorite.id, favoriteRow)}
+            </ul>
           ) : (
-            <p data-ui="search-filter-empty">{labels.noFavorites}</p>
+            <p data-ui="search-filter-empty" class="fd-search-filter-empty">
+              {labels.noFavorites}
+            </p>
           )}
         </div>
       )}
@@ -1628,6 +1685,7 @@ export function createSearchFilterView(
     return (
       <details
         data-ui="menu"
+        class="fd-menu"
         data-variant="search-filter"
         data-section={kind}
         open={isOpen() ? true : undefined}
@@ -1642,6 +1700,7 @@ export function createSearchFilterView(
       >
         <summary
           data-ui="search-filter-section-toggle"
+          class="fd-search-filter-section-toggle"
           data-section={kind}
           role="button"
           aria-expanded={String(isOpen())}
@@ -1670,7 +1729,7 @@ export function createSearchFilterView(
           ) : null}
           {icon('expand')}
         </summary>
-        <div id={`${id}-panel`} data-ui="menu-panel" role="group" aria-label={label}>
+        <div id={`${id}-panel`} data-ui="menu-panel" class="fd-menu-panel" role="group" aria-label={label}>
           {kind === 'filter'
             ? each(
                 options,
@@ -1685,13 +1744,15 @@ export function createSearchFilterView(
 
   const notice = (): TemplateResult | null =>
     error() ? (
-      <aside data-ui="notice" data-pattern="notice" data-tone="danger" role="alert">
-        <div data-ui="notice-copy">
-          <p data-ui="notice-message">{error()}</p>
+      <aside data-ui="notice" class="fd-notice" data-pattern="notice" data-tone="danger" role="alert">
+        <div data-ui="notice-copy" class="fd-notice-copy">
+          <p data-ui="notice-message" class="fd-notice-message">
+            {error()}
+          </p>
         </div>
         {retryDraft() ? (
-          <div data-ui="notice-actions">
-            <button data-ui="action" data-variant="secondary" type="button" onClick={retry}>
+          <div data-ui="notice-actions" class="fd-notice-actions">
+            <button data-ui="action" class="fd-action" data-variant="secondary" type="button" onClick={retry}>
               {labels.retry}
             </button>
           </div>
@@ -1702,6 +1763,7 @@ export function createSearchFilterView(
     view: () => (
       <div
         data-ui="search-filter"
+        class="fd-search-filter"
         id={props.id}
         role="search"
         aria-label={labels.searchLabel}
@@ -1731,11 +1793,12 @@ export function createSearchFilterView(
           queueMicrotask(() => menuOpener?.focus())
         }}
       >
-        <div data-ui="search-filter-bar">
-          <div data-ui="search-filter-field">
+        <div data-ui="search-filter-bar" class="fd-search-filter-bar">
+          <div data-ui="search-filter-field" class="fd-search-filter-field">
             {icon('search')}
             <input
               data-ui="search-filter-input"
+              class="fd-search-filter-input"
               type="search"
               value={query()}
               autocomplete="off"
@@ -1748,8 +1811,18 @@ export function createSearchFilterView(
               }}
             />
             {suggestionsOpen() && query().trim() ? (
-              <div data-ui="search-filter-suggestions" role="group" aria-label={labels.searchGenericLabel}>
-                <button data-ui="search-filter-suggestion" type="button" onClick={selectGenericSuggestion}>
+              <div
+                data-ui="search-filter-suggestions"
+                class="fd-search-filter-suggestions"
+                role="group"
+                aria-label={labels.searchGenericLabel}
+              >
+                <button
+                  data-ui="search-filter-suggestion"
+                  class="fd-search-filter-suggestion"
+                  type="button"
+                  onClick={selectGenericSuggestion}
+                >
                   {labels.searchGenericLabel}: <b>"{query().trim()}"</b>
                 </button>
                 {each(
@@ -1758,6 +1831,7 @@ export function createSearchFilterView(
                   (field) => (
                     <button
                       data-ui="search-filter-suggestion"
+                      class="fd-search-filter-suggestion"
                       type="button"
                       onClick={() => selectFieldSuggestion(field)}
                     >
@@ -1772,6 +1846,7 @@ export function createSearchFilterView(
           {!expanded && (
             <details
               data-ui="menu"
+              class="fd-menu"
               data-variant="search-filter"
               data-align="end"
               data-active={countOf('filter') ? 'true' : null}
@@ -1784,6 +1859,7 @@ export function createSearchFilterView(
             >
               <summary
                 data-ui="search-filter-toggle"
+                class="fd-search-filter-toggle"
                 role="button"
                 aria-expanded={String(sheetOpen() || (menuOpen() && panel() === 'filter'))}
                 aria-label={labels.filters}
@@ -1794,12 +1870,15 @@ export function createSearchFilterView(
                 {icon('filter')}
                 <span>{labels.filters}</span>
                 {countOf('filter') ? (
-                  <span data-ui="menu-trigger-count">{String(countOf('filter'))}</span>
+                  <span data-ui="menu-trigger-count" class="fd-menu-trigger-count">
+                    {String(countOf('filter'))}
+                  </span>
                 ) : null}
               </summary>
               <div
                 id={`${props.id}-panel`}
                 data-ui="menu-panel"
+                class="fd-menu-panel"
                 role="group"
                 aria-label={
                   panel() === 'filter'
@@ -1816,7 +1895,7 @@ export function createSearchFilterView(
           {!expanded && hasGrouping ? sectionTrigger('groupBy', labels.groupBy) : null}
           {!expanded && hasFavorites() ? sectionTrigger('favorite', labels.favorites) : null}
           {expanded && (hasGrouping || hasFavorites()) ? (
-            <div data-ui="search-filter-tools">
+            <div data-ui="search-filter-tools" class="fd-search-filter-tools">
               {hasGrouping ? expandedMenu('groupBy', labels.groupBy) : null}
               {hasFavorites() ? expandedMenu('favorite', labels.favorites) : null}
             </div>
@@ -1824,7 +1903,12 @@ export function createSearchFilterView(
         </div>
         {expanded ? (
           <>
-            <div data-ui="search-filter-expanded" role="group" aria-label={labels.filters}>
+            <div
+              data-ui="search-filter-expanded"
+              class="fd-search-filter-expanded"
+              role="group"
+              aria-label={labels.filters}
+            >
               {each(
                 presetGroups(),
                 (group) => group,
@@ -1839,6 +1923,7 @@ export function createSearchFilterView(
               {capabilities.customFilters !== false && config.customFilterFields.length ? (
                 <button
                   data-ui="search-filter-rule-toggle"
+                  class="fd-search-filter-rule-toggle"
                   type="button"
                   aria-expanded={String(ruleEditorOpen())}
                   aria-controls={`${props.id}-rules`}
@@ -1854,7 +1939,12 @@ export function createSearchFilterView(
                 </button>
               ) : null}
               {facets().some((facet) => facet.type === 'filter' || facet.type === 'favorite') ? (
-                <button data-ui="search-filter-clear" type="button" onClick={clearFilters}>
+                <button
+                  data-ui="search-filter-clear"
+                  class="fd-search-filter-clear"
+                  type="button"
+                  onClick={clearFilters}
+                >
                   {labels.clearFilters}
                 </button>
               ) : null}
@@ -1863,6 +1953,7 @@ export function createSearchFilterView(
               <div
                 id={`${props.id}-rules`}
                 data-ui="search-filter-rule-editor"
+                class="fd-search-filter-rule-editor"
                 role="group"
                 aria-label={labels.customFilterAdd}
               >
@@ -1872,11 +1963,16 @@ export function createSearchFilterView(
           </>
         ) : null}
         {visibleFacets().length ? (
-          <ul data-ui="search-filter-facets">
+          <ul data-ui="search-filter-facets" class="fd-search-filter-facets">
             {each(visibleFacets(), (facet) => facet.id, facetChip)}
             {!expanded && facets().some((facet) => facet.type === 'filter' || facet.type === 'favorite') ? (
               <li>
-                <button data-ui="search-filter-clear" type="button" onClick={clearFilters}>
+                <button
+                  data-ui="search-filter-clear"
+                  class="fd-search-filter-clear"
+                  type="button"
+                  onClick={clearFilters}
+                >
                   {labels.clearFilters}
                 </button>
               </li>
@@ -1886,6 +1982,7 @@ export function createSearchFilterView(
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: Delegates native button clicks; onKeydown and onCancel handle Escape in the KetJS runtime. */}
         <dialog
           data-ui="search-filter-sheet"
+          class="fd-search-filter-sheet"
           aria-label={labels.toggleLabel}
           onKeydown={(event: KeyboardEvent) => {
             if (event.key === 'Escape') {

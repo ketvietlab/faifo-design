@@ -1,5 +1,5 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="help-drawer"] {
+  :where([data-faifo-design]) .fd-help-drawer {
     position: fixed;
     inset: 0 0 0 auto;
     width: min(var(--faifo-help-width), 100vw);
@@ -16,11 +16,11 @@
     z-index: var(--faifo-layer-dialog);
     overflow: hidden;
   }
-  :where([data-faifo-design]) [data-ui="help-drawer"][open] {
+  :where([data-faifo-design]) .fd-help-drawer[open] {
     display: flex;
     flex-direction: column;
   }
-  :where([data-faifo-design]) [data-ui="help-head"] {
+  :where([data-faifo-design]) .fd-help-head {
     display: flex;
     align-items: center;
     gap: var(--faifo-space-3);
@@ -28,31 +28,31 @@
     border-bottom: 1px solid var(--faifo-border-default);
     flex: none;
   }
-  :where([data-faifo-design]) [data-ui="help-head"] > [data-ui="icon"] {
+  :where([data-faifo-design]) .fd-help-head > .fd-icon {
     color: var(--faifo-accent-text);
     width: 1.25rem;
     height: 1.25rem;
     flex: none;
   }
-  :where([data-faifo-design]) [data-ui="help-heading"] {
+  :where([data-faifo-design]) .fd-help-heading {
     flex: 1;
     min-width: 0;
   }
-  :where([data-faifo-design]) [data-ui="help-label"] {
+  :where([data-faifo-design]) .fd-help-label {
     margin: 0 0 var(--faifo-space-1);
     color: var(--faifo-text-secondary);
     font-size: var(--faifo-text-xs);
     line-height: var(--faifo-line-xs);
     font-weight: var(--faifo-weight-medium);
   }
-  :where([data-faifo-design]) [data-ui="help-title"] {
+  :where([data-faifo-design]) .fd-help-title {
     margin: 0;
     font-size: var(--faifo-text-xl);
     line-height: var(--faifo-line-xl);
     font-weight: var(--faifo-weight-semibold);
     overflow-wrap: anywhere;
   }
-  :where([data-faifo-design]) [data-ui="help-close"] {
+  :where([data-faifo-design]) .fd-help-close {
     display: grid;
     place-items: center;
     flex: none;
@@ -65,39 +65,37 @@
     color: var(--faifo-text-secondary);
     cursor: pointer;
   }
-  :where([data-faifo-design]) [data-ui="help-close"]:hover {
+  :where([data-faifo-design]) .fd-help-close:hover {
     background: var(--faifo-interactive-hover);
   }
-  :where([data-faifo-design]) [data-ui="help-body"] {
+  :where([data-faifo-design]) .fd-help-body {
     flex: 1;
     min-height: 0;
     overflow: auto;
     overscroll-behavior: contain;
     padding: var(--faifo-space-6);
   }
-  :where([data-faifo-design]) [data-ui="app-switcher-help"][aria-expanded="true"] {
+  :where([data-faifo-design]) .fd-app-switcher-help[aria-expanded="true"] {
     color: var(--faifo-app-switcher-active);
     background: var(--faifo-app-switcher-selected);
   }
-  :where([data-faifo-design])
-    [data-ui="app-switcher-help"][aria-expanded="true"]
-    [data-ui="app-switcher-tooltip"] {
+  :where([data-faifo-design]) .fd-app-switcher-help[aria-expanded="true"] .fd-app-switcher-tooltip {
     display: none;
   }
   @media (width < 48rem) {
-    :where([data-faifo-design]) [data-ui="help-drawer"] {
+    :where([data-faifo-design]) .fd-help-drawer {
       width: 100vw;
       border: 0;
       border-radius: 0;
       box-shadow: none;
     }
-    :where([data-faifo-design]) [data-ui="help-head"] {
+    :where([data-faifo-design]) .fd-help-head {
       padding: var(--faifo-space-3) var(--faifo-space-4);
     }
-    :where([data-faifo-design]) [data-ui="help-body"] {
+    :where([data-faifo-design]) .fd-help-body {
       padding: var(--faifo-space-4);
     }
-    :where([data-faifo-design]) [data-ui="help-close"] {
+    :where([data-faifo-design]) .fd-help-close {
       width: var(--faifo-touch-target);
       height: var(--faifo-touch-target);
     }

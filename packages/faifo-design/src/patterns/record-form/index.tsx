@@ -65,9 +65,10 @@ export type FormGridProps = {
  * form does without a record form around it.
  */
 export const FormGrid = (props: FormGridProps): TemplateResult => (
-  <div data-ui="form-fields">
+  <div data-ui="form-fields" class="fd-form-fields">
     <div
       data-ui="form-grid"
+      class="fd-form-grid"
       data-columns={props.columns === 3 || props.columns === 4 ? String(props.columns) : undefined}
     >
       {each(
@@ -94,7 +95,7 @@ export type FormActionsProps = {
  * divider and alignment as `RecordForm`'s own row. Put the primary command first.
  */
 export const FormActions = (props: FormActionsProps): TemplateResult => (
-  <div data-ui="form-actions">
+  <div data-ui="form-actions" class="fd-form-actions">
     <ActionGroup actions={props.actions} label={props.label} />
   </div>
 )
@@ -102,6 +103,7 @@ export const FormActions = (props: FormActionsProps): TemplateResult => (
 export const RecordForm = (props: RecordFormProps): TemplateResult => (
   <form
     data-ui="record-form"
+    class="fd-record-form"
     data-field-dependencies={
       [...props.fields, ...(props.groups ?? []).flatMap((group) => group.fields)].some(
         (field) => field.readOnlyWhen || field.hiddenWhen,
@@ -128,7 +130,7 @@ export const RecordForm = (props: RecordFormProps): TemplateResult => (
       )),
     )}
     {!!props.errors?.length && (
-      <ul data-ui="form-errors" role="alert">
+      <ul data-ui="form-errors" class="fd-form-errors" role="alert">
         {each(
           props.errors,
           (error, index) => `${index}:${error}`,
@@ -139,7 +141,7 @@ export const RecordForm = (props: RecordFormProps): TemplateResult => (
       </ul>
     )}
     {props.fields.length > 0 && (
-      <div data-ui="form-grid" data-columns={props.columns === 3 ? '3' : undefined}>
+      <div data-ui="form-grid" class="fd-form-grid" data-columns={props.columns === 3 ? '3' : undefined}>
         {each(
           props.fields,
           (field) => field.id,

@@ -9,8 +9,8 @@ const searchFilter = readFileSync('packages/faifo-design/src/interactions/search
 
 test('design system: popups built on details close on an outside click and on Escape', () => {
   // The period filter and view settings are <details> popups, like the action menu.
-  assert.match(timeframe, /<details data-ui="timeframe-menu">/u)
-  assert.match(listControls, /<details data-ui="view-settings">/u)
+  assert.match(timeframe, /<details data-ui="timeframe-menu" class="fd-timeframe-menu">/u)
+  assert.match(listControls, /<details data-ui="view-settings" class="fd-view-settings">/u)
   const declared = runtime.match(/const DISMISSIBLE_POPUPS = \[([\s\S]*?)\]\n/u)?.[1] ?? ''
   for (const hook of ['timeframe-menu', 'view-settings', 'list-filters'])
     assert.match(declared, new RegExp(`\\[data-ui="${hook}"\\]`, 'u'), `${hook} is dismissible`)

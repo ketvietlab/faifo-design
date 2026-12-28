@@ -41,18 +41,20 @@ export const ResourceList = <Row,>(props: ResourceListProps<Row>): TemplateResul
     )
   return (
     <div>
-      <ul data-ui="resource-list" aria-label={props.label}>
+      <ul data-ui="resource-list" class="fd-resource-list" aria-label={props.label}>
         {each(props.rows, props.id, (row) => {
           const id = props.id(row)
           return (
             <li
               data-ui="resource-list-item"
+              class="fd-resource-list-item"
               data-selected={props.selectedIds?.includes(id) ? 'true' : null}
               data-current={props.currentId === id ? 'true' : null}
             >
               {props.selectedIds !== undefined && (
                 <input
                   data-ui="resource-list-select"
+                  class="fd-resource-list-select"
                   type="checkbox"
                   name={props.selectionName ?? 'ids'}
                   value={id}
@@ -63,6 +65,7 @@ export const ResourceList = <Row,>(props: ResourceListProps<Row>): TemplateResul
               )}
               <a
                 data-ui="resource-list-link"
+                class="fd-resource-list-link"
                 href={props.href(row)}
                 aria-current={props.currentId === id ? 'true' : undefined}
               >

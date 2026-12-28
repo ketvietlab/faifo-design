@@ -44,12 +44,15 @@ test('a workspace with a master puts the list beside the detail it works on, nam
   )
   assert.match(
     html,
-    /<div data-ui="dashboard-page-body"><div data-ui="workspace-split"><section data-ui="workspace-master" aria-label="Unmatched transactions"><div><ul data-ui="resource-list"/,
+    /<div data-ui="dashboard-page-body" class="fd-dashboard-page-body"><div data-ui="workspace-split" class="fd-workspace-split"><section data-ui="workspace-master" class="fd-workspace-master" aria-label="Unmatched transactions"><div><ul data-ui="resource-list"/,
   )
-  assert.match(html, /<div data-ui="workspace-detail"><p>Match area<\/p><\/div>/)
+  assert.match(html, /<div data-ui="workspace-detail" class="fd-workspace-detail"><p>Match area<\/p><\/div>/)
   // Without a master the body is unchanged.
   const single = plain(renderToString(<WorkspacePage title="Defaults" body={<p>Form</p>} />))
-  assert.match(single, /<div data-ui="dashboard-page-body"><p>Form<\/p><\/div>/)
+  assert.match(
+    single,
+    /<div data-ui="dashboard-page-body" class="fd-dashboard-page-body"><p>Form<\/p><\/div>/,
+  )
   assert.doesNotMatch(single, /workspace-split/)
   for (const hook of ['workspace-split', 'workspace-master', 'workspace-detail'])
     assert.ok(HOOKS.includes(hook), hook)
@@ -57,13 +60,13 @@ test('a workspace with a master puts the list beside the detail it works on, nam
 })
 
 test('the split wraps by the room it has, not by viewport, and owns one gap', () => {
-  const split = rule(workspaceSheet, ':where([data-faifo-design]) [data-ui="workspace-split"]')
+  const split = rule(workspaceSheet, ':where([data-faifo-design]) .fd-workspace-split')
   assert.match(split, /flex-wrap: wrap;/)
   assert.match(split, /gap: var\(--faifo-gap-section\);/)
-  const master = rule(workspaceSheet, ':where([data-faifo-design]) [data-ui="workspace-master"]')
+  const master = rule(workspaceSheet, ':where([data-faifo-design]) .fd-workspace-master')
   assert.match(master, /flex: 1 1 20rem;/)
   assert.match(master, /overflow: auto;/)
-  const detail = rule(workspaceSheet, ':where([data-faifo-design]) [data-ui="workspace-detail"]')
+  const detail = rule(workspaceSheet, ':where([data-faifo-design]) .fd-workspace-detail')
   // The detail takes the free space and wraps under the master before it drops below 60% or
   // the 38rem a table needs; nothing later in the rule loosens that floor.
   assert.match(detail, /flex: 999 1 0;/)
@@ -79,21 +82,18 @@ test('a resource list marks the item open beside it as current, by more than col
   const html = plain(renderToString(queue('tx-2')))
   assert.match(
     html,
-    /<li data-ui="resource-list-item" data-current="true"><a data-ui="resource-list-link" href="\?id=tx-2" aria-current="true">/,
+    /<li data-ui="resource-list-item" class="fd-resource-list-item" data-current="true"><a data-ui="resource-list-link" class="fd-resource-list-link" href="\?id=tx-2" aria-current="true">/,
   )
   assert.equal(html.match(/aria-current/g)?.length, 1)
   assert.equal(html.match(/data-current/g)?.length, 1)
   assert.doesNotMatch(plain(renderToString(queue())), /aria-current|data-current/)
-  const current = rule(
-    listSheet,
-    ':where([data-faifo-design]) [data-ui="resource-list-item"][data-current="true"]',
-  )
+  const current = rule(listSheet, ':where([data-faifo-design]) .fd-resource-list-item[data-current="true"]')
   assert.match(current, /background: var\(--faifo-nav-selected\);/)
   assert.match(current, /box-shadow: inset 3px 0 0 var\(--faifo-color-accent\);/)
   // Without selection boxes the link takes the free column, not the leading auto one.
   const unselectable = rule(
     listSheet,
-    ':where([data-faifo-design]) [data-ui="resource-list-item"]:not(:has(> [data-ui="resource-list-select"]))',
+    ':where([data-faifo-design]) .fd-resource-list-item:not(:has(> .fd-resource-list-select))',
   )
   assert.match(unselectable, /grid-template-columns: minmax\(0, 1fr\) auto;/)
 })

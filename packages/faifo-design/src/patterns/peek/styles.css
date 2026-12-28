@@ -3,28 +3,28 @@
    * The view and its peek are two cards on the canvas: the layout owns the gap between them,
    * the peek owns its frame. The aside column appears only while it holds a peek.
    */
-  :where([data-faifo-design]) [data-ui="peek-layout"] {
+  :where([data-faifo-design]) .fd-peek-layout {
     display: grid;
     min-width: 0;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--faifo-layout-gap);
   }
 
-  :where([data-faifo-design]) [data-ui="peek-layout"]:has(> [data-ui="peek-layout-aside"] [data-ui="peek"]) {
+  :where([data-faifo-design]) .fd-peek-layout:has(> .fd-peek-layout-aside .fd-peek) {
     /* A peek is a rail beside the work, not a record form: it takes the right-rail width. */
     grid-template-columns: minmax(0, 1fr) var(--faifo-right-rail-width);
   }
 
-  :where([data-faifo-design]) [data-ui="peek-layout-main"],
-  :where([data-faifo-design]) [data-ui="peek-layout-aside"] {
+  :where([data-faifo-design]) .fd-peek-layout-main,
+  :where([data-faifo-design]) .fd-peek-layout-aside {
     min-width: 0;
   }
 
-  :where([data-faifo-design]) [data-ui="peek-layout-aside"]:not(:has([data-ui="peek"])) {
+  :where([data-faifo-design]) .fd-peek-layout-aside:not(:has(.fd-peek)) {
     display: none;
   }
 
-  :where([data-faifo-design]) [data-ui="peek"] {
+  :where([data-faifo-design]) .fd-peek {
     display: grid;
     min-width: 0;
     grid-template-rows: auto minmax(0, 1fr) auto;
@@ -35,23 +35,23 @@
   }
 
   /* Docked, the peek stays in view while the work beside it scrolls. */
-  :where([data-faifo-design]) [data-ui="peek-layout"][data-mode="docked"] [data-ui="peek"] {
+  :where([data-faifo-design]) .fd-peek-layout[data-mode="docked"] .fd-peek {
     position: sticky;
     top: var(--faifo-layout-gap);
     max-height: calc(100dvh - 2 * var(--faifo-layout-gap));
   }
 
   /* Opening moves focus to the panel for keyboard users; the frame itself shows no ring. */
-  :where([data-faifo-design]) [data-ui="peek"]:focus {
+  :where([data-faifo-design]) .fd-peek:focus {
     outline: none;
   }
 
-  :where([data-faifo-design]) [data-ui="peek"]:focus-visible {
+  :where([data-faifo-design]) .fd-peek:focus-visible {
     border-color: var(--faifo-focus-border);
     box-shadow: var(--faifo-focus-ring);
   }
 
-  :where([data-faifo-design]) [data-ui="peek-head"] {
+  :where([data-faifo-design]) .fd-peek-head {
     display: grid;
     min-width: 0;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -61,14 +61,14 @@
     border-bottom: 1px solid var(--faifo-color-line);
   }
 
-  :where([data-faifo-design]) [data-ui="peek-heading"] {
+  :where([data-faifo-design]) .fd-peek-heading {
     display: grid;
     min-width: 0;
     align-content: start;
     gap: var(--faifo-space-1);
   }
 
-  :where([data-faifo-design]) [data-ui="peek-eyebrow"] {
+  :where([data-faifo-design]) .fd-peek-eyebrow {
     margin: 0;
     overflow: hidden;
     color: var(--faifo-text-secondary);
@@ -80,7 +80,7 @@
     white-space: nowrap;
   }
 
-  :where([data-faifo-design]) [data-ui="peek-title"] {
+  :where([data-faifo-design]) .fd-peek-title {
     min-width: 0;
     margin: 0;
     color: var(--faifo-color-ink);
@@ -92,13 +92,13 @@
     overflow-wrap: anywhere;
   }
 
-  :where([data-faifo-design]) [data-ui="peek-tools"] {
+  :where([data-faifo-design]) .fd-peek-tools {
     display: flex;
     align-items: center;
     gap: var(--faifo-space-1);
   }
 
-  :where([data-faifo-design]) [data-ui="peek-status"] {
+  :where([data-faifo-design]) .fd-peek-status {
     display: flex;
     min-width: 0;
     grid-column: 1 / -1;
@@ -107,7 +107,7 @@
     gap: var(--faifo-space-2);
   }
 
-  :where([data-faifo-design]) [data-ui="peek-body"] {
+  :where([data-faifo-design]) .fd-peek-body {
     min-width: 0;
     min-height: 0;
     overflow: auto;
@@ -115,14 +115,14 @@
     overscroll-behavior: contain;
   }
 
-  :where([data-faifo-design]) [data-ui="peek-foot"] {
+  :where([data-faifo-design]) .fd-peek-foot {
     display: grid;
     min-width: 0;
     padding: var(--faifo-space-3) var(--faifo-surface-inset);
     border-top: 1px solid var(--faifo-color-line);
   }
 
-  :where([data-faifo-design]) [data-ui="peek-actions"] {
+  :where([data-faifo-design]) .fd-peek-actions {
     display: flex;
     min-width: 0;
     flex-wrap: wrap;
@@ -136,28 +136,26 @@
    * row equal to the sheet's cap, so any item can be brought above the sheet.
    */
   @media (max-width: 63.9375rem) {
-    :where([data-faifo-design]) [data-ui="peek-layout"] {
+    :where([data-faifo-design]) .fd-peek-layout {
       --faifo-peek-sheet-max-height: 60dvh;
     }
 
-    :where([data-faifo-design])
-      [data-ui="peek-layout"]:has(> [data-ui="peek-layout-aside"] [data-ui="peek"]) {
+    :where([data-faifo-design]) .fd-peek-layout:has(> .fd-peek-layout-aside .fd-peek) {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    :where([data-faifo-design])
-      [data-ui="peek-layout"][data-mode="docked"]:has(> [data-ui="peek-layout-aside"] [data-ui="peek"]) {
+    :where([data-faifo-design]) .fd-peek-layout[data-mode="docked"]:has(> .fd-peek-layout-aside .fd-peek) {
       padding-block-end: var(--faifo-peek-sheet-max-height);
     }
 
-    :where([data-faifo-design]) [data-ui="peek-layout"][data-mode="docked"] > [data-ui="peek-layout-aside"] {
+    :where([data-faifo-design]) .fd-peek-layout[data-mode="docked"] > .fd-peek-layout-aside {
       position: fixed;
       z-index: var(--faifo-layer-popover);
       inset-inline: 0;
       bottom: 0;
     }
 
-    :where([data-faifo-design]) [data-ui="peek-layout"][data-mode="docked"] [data-ui="peek"] {
+    :where([data-faifo-design]) .fd-peek-layout[data-mode="docked"] .fd-peek {
       position: relative;
       top: auto;
       max-height: var(--faifo-peek-sheet-max-height);

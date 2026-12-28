@@ -53,21 +53,26 @@ export const Dock = (props: DockProps): TemplateResult => {
   return (
     <section
       data-ui="dock"
+      class="fd-dock"
       id={props.id}
       aria-labelledby={`${props.id}-title`}
       data-tone={props.tone ?? 'default'}
       data-collapsed={collapsed ? 'true' : 'false'}
     >
-      <header data-ui="dock-head">
+      <header data-ui="dock-head" class="fd-dock-head">
         {/* Announced when the task changes state; the status beside it (a timer) is not. */}
-        <div data-ui="dock-heading" aria-live="polite">
-          {!!props.eyebrow && <p data-ui="dock-eyebrow">{props.eyebrow}</p>}
-          <h2 data-ui="dock-title" id={`${props.id}-title`}>
+        <div data-ui="dock-heading" class="fd-dock-heading" aria-live="polite">
+          {!!props.eyebrow && (
+            <p data-ui="dock-eyebrow" class="fd-dock-eyebrow">
+              {props.eyebrow}
+            </p>
+          )}
+          <h2 data-ui="dock-title" class="fd-dock-title" id={`${props.id}-title`}>
             {props.title}
           </h2>
         </div>
         {(props.tools !== undefined || (props.toggle && props.body !== undefined)) && (
-          <div data-ui="dock-tools">
+          <div data-ui="dock-tools" class="fd-dock-tools">
             {props.tools}
             {props.toggle && props.body !== undefined && (
               <IconButton
@@ -80,16 +85,22 @@ export const Dock = (props: DockProps): TemplateResult => {
             )}
           </div>
         )}
-        {props.status !== undefined && <div data-ui="dock-status">{props.status}</div>}
+        {props.status !== undefined && (
+          <div data-ui="dock-status" class="fd-dock-status">
+            {props.status}
+          </div>
+        )}
       </header>
       {props.body !== undefined && (
-        <div data-ui="dock-body" id={`${props.id}-body`} hidden={collapsed}>
+        <div data-ui="dock-body" class="fd-dock-body" id={`${props.id}-body`} hidden={collapsed}>
           {props.body}
         </div>
       )}
       {props.actions !== undefined && (
-        <footer data-ui="dock-foot">
-          <div data-ui="dock-actions">{props.actions}</div>
+        <footer data-ui="dock-foot" class="fd-dock-foot">
+          <div data-ui="dock-actions" class="fd-dock-actions">
+            {props.actions}
+          </div>
         </footer>
       )}
     </section>
@@ -114,7 +125,7 @@ export type DockRegionProps = {
  * it empty until a dock opens.
  */
 export const DockRegion = (props: DockRegionProps): TemplateResult => (
-  <div data-ui="dock-region" data-placement={props.placement ?? 'fixed'}>
+  <div data-ui="dock-region" class="fd-dock-region" data-placement={props.placement ?? 'fixed'}>
     {props.docks}
   </div>
 )

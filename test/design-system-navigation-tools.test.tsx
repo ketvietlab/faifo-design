@@ -39,7 +39,10 @@ test('navigation tools are SSR chrome with associated search and a separate rail
     output,
     /data-ui="navigation-search-toggle"[^>]*aria-controls="sales-drawer-search"[^>]*aria-expanded="false"/,
   )
-  assert.match(output, /data-ui="navigation-search" id="sales-drawer-search" hidden/)
+  assert.match(
+    output,
+    /data-ui="navigation-search" class="fd-navigation-search" id="sales-drawer-search" hidden/,
+  )
   assert.match(output, /data-ui="navigation-search-input"[^>]*aria-label="Search menu"/)
   assert.match(output, /data-ui="navigation-search-empty"[^>]*role="status"[^>]*hidden/)
 })

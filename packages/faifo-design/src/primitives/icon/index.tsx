@@ -86,6 +86,7 @@ export const Icon = (props: IconProps): TemplateResult => {
   return (
     <svg
       data-ui="icon"
+      class="fd-icon"
       data-size={size}
       data-tone={props.tone ?? 'inherit'}
       viewBox={`0 0 ${geometry} ${geometry}`}

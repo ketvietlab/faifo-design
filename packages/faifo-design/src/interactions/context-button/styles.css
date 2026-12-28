@@ -1,5 +1,5 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="context-button"] {
+  :where([data-faifo-design]) .fd-context-button {
     display: inline-flex;
     align-items: center;
     gap: var(--faifo-space-2);
@@ -14,27 +14,27 @@
     cursor: pointer;
     font: inherit;
   }
-  :where([data-faifo-design]) [data-ui="context-button"]:hover:not(:disabled),
-  :where([data-faifo-design]) [data-ui="context-button"][aria-pressed="true"] {
+  :where([data-faifo-design]) .fd-context-button:hover:not(:disabled),
+  :where([data-faifo-design]) .fd-context-button[aria-pressed="true"] {
     background: var(--faifo-color-accent-soft);
     border-color: var(--faifo-color-accent);
   }
-  :where([data-faifo-design]) [data-ui="context-button"]:disabled {
+  :where([data-faifo-design]) .fd-context-button:disabled {
     cursor: default;
     color: var(--faifo-text-disabled);
   }
-  :where([data-faifo-design]) [data-ui="context-button-copy"] {
+  :where([data-faifo-design]) .fd-context-button-copy {
     display: flex;
     flex-direction: column;
     min-inline-size: 0;
     gap: var(--faifo-space-0-5);
   }
-  :where([data-faifo-design]) [data-ui="context-button-copy"] > [data-ui="text"] {
+  :where([data-faifo-design]) .fd-context-button-copy > .fd-text {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  :where([data-faifo-design]) [data-ui="context-button-leading"] {
+  :where([data-faifo-design]) .fd-context-button-leading {
     display: flex;
     flex-shrink: 0;
   }

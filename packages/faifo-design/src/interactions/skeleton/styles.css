@@ -1,10 +1,10 @@
 @layer faifo.app {
-  :where([data-faifo-design]) [data-ui="skeleton"] {
+  :where([data-faifo-design]) .fd-skeleton {
     display: grid;
     gap: var(--faifo-space-2);
   }
 
-  :where([data-faifo-design]) [data-ui="skeleton-line"] {
+  :where([data-faifo-design]) .fd-skeleton-line {
     height: 0.7rem;
     border-radius: var(--faifo-radius-xs);
     background: linear-gradient(
@@ -21,10 +21,10 @@
       faifo-skeleton-wait 0s step-start var(--faifo-skeleton-delay) backwards;
   }
 
-  :where([data-faifo-design]) [data-ui="skeleton-line"][data-line="2"] {
+  :where([data-faifo-design]) .fd-skeleton-line[data-line="2"] {
     width: 82%;
   }
-  :where([data-faifo-design]) [data-ui="skeleton-line"][data-line="3"] {
+  :where([data-faifo-design]) .fd-skeleton-line[data-line="3"] {
     width: 58%;
   }
 

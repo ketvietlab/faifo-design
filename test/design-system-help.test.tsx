@@ -75,7 +75,7 @@ test('screen guidance renders GFM on the server while HTML and unsafe links rema
   assert.match(html, /&lt;script&gt;/)
   assert.doesNotMatch(html, /<script|href="javascript:/)
   assert.match(html, /href="\/records"/)
-  assert.match(html, /data-ui="mermaid-source" open/)
+  assert.match(html, /data-ui="mermaid-source" class="fd-mermaid-source" open/)
   assert.match(html, /flowchart TD/)
 })
 test('Markdown URLs reject executable, protocol-relative and control-character destinations', () => {
@@ -95,7 +95,10 @@ test('help drawer is closed SSR chrome', () => {
   const html = renderToString(
     <HelpDrawer id="guide" label="Help" title="Sales" closeLabel="Close" body="Content" />,
   )
-  assert.match(html, /<dialog data-ui="help-drawer" id="guide" aria-labelledby="guide-title">/)
+  assert.match(
+    html,
+    /<dialog data-ui="help-drawer" class="fd-help-drawer" id="guide" aria-labelledby="guide-title">/,
+  )
   assert.doesNotMatch(html, / open/)
   assert.match(html, /data-ui="help-close"/)
 })

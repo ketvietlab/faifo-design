@@ -311,17 +311,15 @@ test('FaifoTable marks the row the reader came back to on the row and its link, 
   )
   const bar = 'box-shadow: inset var(--faifo-space-0-5) 0 0 var(--faifo-accent);'
   const mirrored = 'box-shadow: inset calc(-1 * var(--faifo-space-0-5)) 0 0 var(--faifo-accent);'
-  assert.ok(css.includes(`[data-ui="ft-row"][data-current="true"] > :first-child { ${bar} }`))
-  assert.ok(css.includes(`[data-ui="ft-row"][data-current="true"]:dir(rtl) > :first-child { ${mirrored} }`))
-  assert.ok(css.includes(`[data-responsive="stack"] [data-ui="ft-row"][data-current="true"] { ${bar} }`))
+  assert.ok(css.includes(`.fd-ft-row[data-current="true"] > :first-child { ${bar} }`))
+  assert.ok(css.includes(`.fd-ft-row[data-current="true"]:dir(rtl) > :first-child { ${mirrored} }`))
+  assert.ok(css.includes(`[data-responsive="stack"] .fd-ft-row[data-current="true"] { ${bar} }`))
   assert.ok(
-    css.includes(
-      `[data-responsive="stack"] [data-ui="ft-row"][data-current="true"]:dir(rtl) { ${mirrored} }`,
-    ),
+    css.includes(`[data-responsive="stack"] .fd-ft-row[data-current="true"]:dir(rtl) { ${mirrored} }`),
   )
   assert.ok(
     css.includes(
-      `[data-responsive="stack"] [data-ui="ft-row"][data-current="true"] > :first-child { box-shadow: none; }`,
+      `[data-responsive="stack"] .fd-ft-row[data-current="true"] > :first-child { box-shadow: none; }`,
     ),
   )
   assert.doesNotMatch(css, /\[data-current="true"\]::?before/)

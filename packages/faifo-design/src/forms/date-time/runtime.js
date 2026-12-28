@@ -426,15 +426,18 @@ const enhance = (picker) => {
       if (!current) continue
       const section = document.createElement('section')
       section.dataset.ui = 'date-month'
+      section.classList.add('fd-date-month')
       section.dataset.dateMonth = current
       const title = document.createElement('h4')
       title.dataset.ui = 'date-month-title'
+      title.classList.add('fd-date-month-title')
       title.id = `${popup.id}-month-${index}`
       title.textContent = monthFormat.format(civil(current))
       if (!isMobile()) title.setAttribute('aria-live', 'polite')
       section.append(title)
       const table = document.createElement('table')
       table.dataset.ui = 'date-grid'
+      table.classList.add('fd-date-grid')
       table.setAttribute('role', 'grid')
       table.setAttribute('aria-labelledby', title.id)
       if (range) table.setAttribute('aria-multiselectable', 'true')
@@ -442,6 +445,7 @@ const enhance = (picker) => {
       for (let column = 0; column < 7; column++) {
         const th = document.createElement('th')
         th.dataset.ui = 'date-weekday'
+        th.classList.add('fd-date-weekday')
         th.scope = 'col'
         th.textContent = weekdayFormat.format(civil(addDays('2026-09-06', (column + weekStart) % 7)))
         head.append(th)
@@ -455,6 +459,7 @@ const enhance = (picker) => {
         for (let column = 0; column < 7; column++) {
           const cell = tr.insertCell()
           cell.dataset.ui = 'date-cell'
+          cell.classList.add('fd-date-cell')
           const number = row * 7 + column - offset + 1
           if (number < 1 || number > days) {
             cell.setAttribute('aria-hidden', 'true')
@@ -464,6 +469,7 @@ const enhance = (picker) => {
           const button = document.createElement('button')
           button.type = 'button'
           button.dataset.ui = 'date-day'
+          button.classList.add('fd-date-day')
           button.dataset.date = value
           button.textContent = String(number)
           button.setAttribute('aria-label', formatter.format(civil(value)))

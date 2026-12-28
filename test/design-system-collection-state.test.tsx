@@ -50,14 +50,14 @@ test('collection state: loading clamps rows to 1..100, owns line height and pres
   ]) {
     const output = renderToString(FaifoTable({ ...props, loading: { rows: requested, lines: { work: 2 } } }))
     assert.equal((output.match(/data-ui="ft-row"/g) ?? []).length, expected)
-    assert.match(output, /data-ui="ft-placeholder" data-lines="2"/)
+    assert.match(output, /data-ui="ft-placeholder" class="fd-ft-placeholder" data-lines="2"/)
     assert.match(output, /data-ui="ft-select-col"/)
   }
   const css = readFileSync(
     new URL('../packages/faifo-design/src/interactions/faifo-table/styles.css', import.meta.url),
     'utf8',
   )
-  assert.match(css, /\[data-ui="ft-placeholder"\][\s\S]*?min-block-size: var\(--faifo-line-sm\)/)
+  assert.match(css, /\.fd-ft-placeholder[\s\S]*?min-block-size: var\(--faifo-line-sm\)/)
   assert.match(css, /\[data-loading="true"\][\s\S]*?visibility: hidden/)
 })
 
@@ -122,7 +122,7 @@ test('collection state: filter menus wrap inside their available canvas at deskt
     new URL('../packages/faifo-design/src/patterns/list-chrome/styles.css', import.meta.url),
     'utf8',
   )
-  const rule = css.match(/\[data-ui="list-filter-menus"\]\s*\{([^}]+)\}/)?.[1]
+  const rule = css.match(/\.fd-list-filter-menus\s*\{([^}]+)\}/)?.[1]
   assert.ok(rule, 'the public filter group owns its layout')
   assert.match(rule, /flex:\s*0 1 auto/)
   assert.match(rule, /flex-wrap:\s*wrap/)
@@ -153,9 +153,7 @@ test('collection state: danger badge has AA small-text contrast on dark table an
     new URL('../packages/faifo-design/src/primitives/status/styles.css', import.meta.url),
     'utf8',
   )
-  const rule = styles.match(
-    /\[data-ui="badge"\]\[data-pattern="badge"\]\[data-tone="danger"\]\s*\{([^}]+)\}/,
-  )?.[1]
+  const rule = styles.match(/\.fd-badge\[data-pattern="badge"\]\[data-tone="danger"\]\s*\{([^}]+)\}/)?.[1]
   assert.match(rule ?? '', /color: var\(--faifo-badge-danger-text\)/)
   assert.match(
     tokens,
@@ -187,11 +185,11 @@ test('collection state: danger badge has AA small-text contrast on dark table an
 
 test('the selection column fills only its header cell, not the body cells under its <col>', () => {
   const css = readFileSync('packages/faifo-design/src/interactions/faifo-table/styles.css', 'utf8')
-  assert.match(css, /th\[data-ui="ft-select-col"\] \{[^}]*background: var\(--faifo-table-header-bg\);/)
+  assert.match(css, /th\.fd-ft-select-col \{[^}]*background: var\(--faifo-table-header-bg\);/)
   // The <col> shares the hook; a background there paints the whole column.
   for (const rule of css.matchAll(/([^{}]*)\{([^}]*)\}/g)) {
     const selectors = rule[1]!.split(',').map((selector) => selector.trim())
-    if (selectors.some((selector) => /(^|\s)\[data-ui="ft-select-col"\]/.test(selector)))
+    if (selectors.some((selector) => /(^|\s)\.fd-ft-select-col/.test(selector)))
       assert.doesNotMatch(rule[2]!, /background/, `${rule[1]!.trim()} must not fill the <col>`)
   }
 })

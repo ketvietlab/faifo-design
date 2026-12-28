@@ -9,6 +9,7 @@ export const ChoiceControls = (props: FieldProps): TemplateResult => {
     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: both group and radiogroup support aria-labelledby.
     <div
       data-ui="field-options"
+      class="fd-field-options"
       data-orientation={props.optionsOrientation === 'vertical' ? 'vertical' : null}
       role={radio ? 'radiogroup' : 'group'}
       aria-labelledby={`${props.id}-label`}
@@ -19,9 +20,10 @@ export const ChoiceControls = (props: FieldProps): TemplateResult => {
         props.options ?? [],
         (option) => option.name ?? option.value,
         (option) => (
-          <label data-ui="field-option">
+          <label data-ui="field-option" class="fd-field-option">
             <input
               data-ui="field-option-input"
+              class="fd-field-option-input"
               type={radio ? 'radio' : 'checkbox'}
               name={radio ? props.name : (option.name ?? `${props.name}[]`)}
               value={option.value}

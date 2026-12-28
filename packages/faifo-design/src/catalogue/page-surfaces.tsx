@@ -116,7 +116,7 @@ export const PageSurfacePreview = (props: PageSurfaceProps): TemplateResult => {
     />
   )
   const form = (
-    <form data-ui="record-form" id="specimen-form">
+    <form data-ui="record-form" class="fd-record-form" id="specimen-form">
       <Surface
         title={props.tab === 'details' ? labels.section : labels.activity}
         body={
@@ -238,7 +238,12 @@ export const PageSurfacePreview = (props: PageSurfaceProps): TemplateResult => {
       <WorkspacePage {...common} layout={canvas ? 'canvas' : 'flow'} controls={controls} />
     )
   return (
-    <div data-faifo-design data-ui="catalogue-surface-preview" data-theme={props.theme}>
+    <div
+      data-faifo-design
+      data-ui="catalogue-surface-preview"
+      class="fd-catalogue-surface-preview"
+      data-theme={props.theme}
+    >
       <AppShell
         applications={exampleApplications}
         mode="viewport"

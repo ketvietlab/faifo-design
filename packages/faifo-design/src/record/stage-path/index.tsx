@@ -41,7 +41,7 @@ export const StagePath = (props: {
   completeLabel: string
   steps: readonly StagePathStep[]
 }): TemplateResult => (
-  <ol data-ui="stage-path" aria-label={props.label}>
+  <ol data-ui="stage-path" class="fd-stage-path" aria-label={props.label}>
     {each(
       props.steps,
       (step) => step.id,
@@ -50,22 +50,33 @@ export const StagePath = (props: {
         const content = (
           <>
             {!current && (
-              <span data-ui="stage-path-marker" aria-hidden="true">
+              <span data-ui="stage-path-marker" class="fd-stage-path-marker" aria-hidden="true">
                 {step.state === 'complete' ? <Icon icon={iconCheck} size="small" /> : String(index + 1)}
               </span>
             )}
-            <span data-ui="stage-path-text">{step.label}</span>
+            <span data-ui="stage-path-text" class="fd-stage-path-text">
+              {step.label}
+            </span>
             {step.state === 'complete' && <Text visuallyHidden>{`, ${props.completeLabel}`}</Text>}
           </>
         )
         return (
-          <li data-ui="stage-path-step" data-state={step.state} data-tone={step.tone ?? null}>
+          <li
+            data-ui="stage-path-step"
+            class="fd-stage-path-step"
+            data-state={step.state}
+            data-tone={step.tone ?? null}
+          >
             {step.href && !current ? (
-              <a data-ui="stage-path-label" href={step.href}>
+              <a data-ui="stage-path-label" class="fd-stage-path-label" href={step.href}>
                 {content}
               </a>
             ) : (
-              <span data-ui="stage-path-label" aria-current={current ? 'step' : null}>
+              <span
+                data-ui="stage-path-label"
+                class="fd-stage-path-label"
+                aria-current={current ? 'step' : null}
+              >
                 {content}
               </span>
             )}
