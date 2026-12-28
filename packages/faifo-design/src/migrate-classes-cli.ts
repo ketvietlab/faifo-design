@@ -5,8 +5,9 @@
 //   faifo-design-migrate-classes src styles            rewrite the files under these paths
 //   faifo-design-migrate-classes --check src styles    write nothing; fail while something is left
 //
-// Markup gets `class="fd-<hook>"` beside `data-ui`; stylesheets select the class instead of the
-// attribute. Selectors in scripts and tests stay: `data-ui` is still in the markup. Only hooks of
+// Plain tags get `class="fd-<hook>"` beside `data-ui`; stylesheets select the class instead of the
+// attribute. Every other place is named, not edited: type-check and read the diff afterwards.
+// Selectors in scripts and tests stay: `data-ui` is still in the markup. Only hooks of
 // this design system are touched, read from the contract and the stylesheets this package ships.
 
 import { globSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'

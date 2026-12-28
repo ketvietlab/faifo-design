@@ -23,7 +23,8 @@ element that has the attribute, so a large page recalculates its styles faster.
   `<button data-ui="action">` becomes `<button class="fd-action" data-ui="action">`. The same holds for HTML
   saved or cached from 0.8 and served with the 0.9 stylesheet, a sanitizer that drops `class`, and a script
   that assigns `className` on a component's element and so removes its classes.
-- `faifo-design-migrate-classes` rewrites markup and stylesheets and lists what it cannot rewrite.
+- `faifo-design-migrate-classes` rewrites stylesheet selectors and plain HTML and JSX tags, and lists every
+  other place with the class it needs.
   [Upgrade from 0.8.3](https://design.faifo.app/develop/migration/#upgrade-from-0-8-3-to-0-9-0) has the steps.
 - `designSystemHookRestyles`, the hook ratchet and `faifo-design-layout-audit` count a rule written with
   `.fd-<hook>` as one written with `[data-ui="<hook>"]`. A hook ratchet report now shows the selector as

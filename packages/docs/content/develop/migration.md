@@ -61,15 +61,20 @@ Commit first, then run it over the folders that hold markup and stylesheets:
 npx faifo-design-migrate-classes src styles
 ```
 
-It adds the class beside `data-ui` in TSX, JSX, HTML strings, templates, attribute objects and
-`dataset.ui` assignments, and rewrites `[data-ui="x"]` to `.fd-x` in stylesheets. An existing class is
-kept. It touches only hooks of this package, and a second run changes nothing. Read the diff.
+It edits only what the text alone decides:
+
+- a `[data-ui="x"]` selector in a stylesheet becomes `.fd-x`;
+- a lowercase HTML or JSX tag, also inside a string, with a literal `data-ui`, no spread or template hole, and
+  no class or a literal one, gets the class beside `data-ui`.
+
+It touches only hooks of this package, and a second run changes nothing. Type-check and read the diff.
 
 ### Find what is left
 
-The codemod lists, with file and line, what it cannot rewrite safely: a hook computed at run time, a
-hook passed as a prop to a component, and a selector that matches several hooks (`[data-ui^="x"]` or a
-bare `[data-ui]`). Change those by hand. Then check, which writes nothing and exits 1 while something is left:
+Every other place is left as it is and listed with its file, line and the class it needs: an attribute object
+with a `data-ui` key, a component, a computed hook or class, a tag with a spread, a script that sets
+`dataset.ui` or `data-ui`, and a selector that matches several hooks (`[data-ui^="x"]` or a bare
+`[data-ui]`). Change those by hand. Then check, which writes nothing and exits 1 while something is left:
 
 ```bash
 npx faifo-design-migrate-classes --check src styles
@@ -79,9 +84,15 @@ It reads `.js`, `.ts`, `.jsx`, `.tsx`, `.html`, `.vue`, `.svelte`, `.astro`, `.c
 files, and skips `node_modules`, `dist` and `build`. Markup in other template languages, or built from
 pieces of strings, is yours to find.
 
-It leaves a place to you, and names its line, when a rewrite could change what the code does: a tag or an
-object with a spread that no `class` follows, a tag with a template hole, a `data-ui` assigned in an `if` or
-a loop without braces, and an object it cannot tell from a type.
+A place counts as done when it names its class: in the tag's `class`, in the object's `class` after any
+spread, or in `classList.add` on the line after the script sets the hook. For a place that needs no class,
+such as a type that only describes `data-ui`, or one whose class is added elsewhere, say why on the line
+above it:
+
+```ts
+// faifo-migrate-ignore: a type, no element
+type BadgeHook = { 'data-ui': 'badge' }
+```
 
 **The codemod cannot catch code that compares rendered HTML as a string.** A regular expression, a
 `replace` or a snapshot that expects `<div data-ui="inline"` stops matching, because the tag now begins

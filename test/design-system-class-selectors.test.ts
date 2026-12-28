@@ -43,7 +43,7 @@ test('no stylesheet of the design system selects a component by data-ui', () => 
 /** `data-ui` written without its class, as the codemod reads the source. */
 const missingClass = (source: string) => {
   // The package types its spreads, and none of them carries a class.
-  const options = { isHook: () => true, dynamic: true, spreadsWithoutClass: true }
+  const options = { isHook: () => true, spreadsWithoutClass: true }
   const result = migrateMarkup(source, options)
   return [...(result.changes ? [`${result.changes} element(s)`] : []), ...result.manual.map((m) => m.text)]
 }
