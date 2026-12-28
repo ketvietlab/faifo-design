@@ -74,7 +74,7 @@ behavior in the design system itself.
    Asking before a hard-to-undo action (delete, archive, remove, discard, reset)
    uses ConfirmDialog: a small centred dialog on desktop and mobile.
    Side sheets are for record and picker content, not for a question.
-3. A component owns DOM, data-ui hooks, labels and associations, state attributes,
+3. A component owns DOM, data-ui hooks and their fd- classes, labels and associations, state attributes,
    inside spacing, type and responsive behavior. A parent layout owns gaps between
    siblings. Product modules supply translated content, data, permissions, URLs and
    callbacks. They do not reconstruct the component or style its private descendants.

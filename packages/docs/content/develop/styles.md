@@ -220,7 +220,7 @@ not a restyle, and the [ratchet](/develop/contract/#hook-ownership-ratchet) does
   }
 
   /* The hook itself, with nothing but a token. */
-  [data-ui="table"] {
+  .fd-table {
     --faifo-table-header-height: 3rem;
   }
 }
@@ -240,12 +240,12 @@ A rule may mention a component as long as what it styles is yours:
 ```css
 @layer faifo.user {
   /* Yours inside a component. */
-  [data-ui="surface"] .order-summary-note {
+  .fd-surface .order-summary-note {
     margin-block-start: var(--faifo-space-2);
   }
 
   /* Yours around a component. */
-  .order-row:has([data-ui="badge"][data-tone="danger"]) {
+  .order-row:has(.fd-badge[data-tone="danger"]) {
     background: var(--faifo-danger-bg);
   }
 }
@@ -263,14 +263,14 @@ is a second definition of that component:
 
 ```css
 /* Do not: the look of a badge is decided in the design system. */
-[data-ui="badge"] {
+.fd-badge {
   border-radius: 0;
   text-transform: uppercase;
 }
 ```
 
 It works today, because your layer wins. It breaks later: the component's markup and rules
-change between versions, and only its props, its tokens and its `data-ui` names are public.
+change between versions, and only its props, its tokens, its `data-ui` names and their `fd-` classes are public.
 When a component looks wrong on your screen, it is missing a variant or has a defect: change
 it in the design system, with a specimen and a test, and every screen gets the fix. The
 [contract](/develop/contract/) describes the ratchet that keeps such rules from growing, and

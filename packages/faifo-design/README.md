@@ -38,7 +38,7 @@ import {
 ```
 
 Load `faifo-design/styles.css` and put `data-faifo-design` on the
-application root. Components own their markup and `data-ui` hooks; applications
+application root. Components own their markup, `data-ui` hooks and `fd-` classes; applications
 provide business data and translated labels.
 
 ### CSS API
@@ -79,7 +79,8 @@ component's: its look is decided in the design system, never a second time in a 
 stylesheet. `designSystemHookRestyles(css, HOOKS)` reports every rule outside the
 design system whose subject is such a hook and that declares anything on it; custom
 properties (tokens the component reads) and rules whose subject is the application's
-own element (`[data-ui="x"] .mine`, `.row:has([data-ui="x"])`) are not counted.
+own element (`.fd-x .mine`, `.row:has(.fd-x)`) are not counted. A hook is
+recognised by its class `.fd-x` and by `[data-ui="x"]` alike.
 
 Existing restyles are frozen in a baseline, one sorted hook list per stylesheet, and
 `hookRestyleRatchet` + `formatHookRatchet` fail on both directions: a (file, hook)
@@ -100,7 +101,7 @@ baseline, the reference is the fixed copy at the commit that introduced it
 missing reference fails instead of passing. Merge that commit with a merge commit so
 it stays reachable.
 
-A hook is selected by any attribute form that matches it: `[data-ui="x"]`, the `i`
+A hook is selected by its class `.fd-x` and by any attribute form that matches it: `[data-ui="x"]`, the `i`
 flag, `~=`, `|=`, `^=`, `$=`, `*=` and a bare `[data-ui]` (every hook). The conditions
 of one compound hold at once, so `[data-ui][data-ui="app-widget"]` selects only the
 application's `app-widget`. The arguments of `:is()`, `:where()` and the `of` list of
@@ -163,6 +164,18 @@ capitals are 40% of the height of the mark and the gap is 27% of that height.
 `brand/faifo-app-icon.png` at the package root is the app icon at its full resolution (824 px,
 transparent corners). It is the master the marks above are scaled from, kept for later work on
 products of the same family, and is not part of the published package.
+
+### Hook classes
+
+The stylesheets select a component by the class `fd-<hook>`, and every element a component or the
+runtime renders carries it beside `data-ui="<hook>"`. Markup an application writes itself with a hook
+of this package needs both. `faifo-design-migrate-classes` adds the class to markup and rewrites
+`[data-ui="x"]` selectors in stylesheets to `.fd-x`; `--check` writes nothing and exits 1 while
+something is left. See [Upgrade from 0.8.3](https://design.faifo.app/develop/migration/#upgrade-from-0-8-3-to-0-9-0).
+
+```bash
+npx faifo-design-migrate-classes --check src styles
+```
 
 ### Changelog
 

@@ -38,7 +38,7 @@ The [layout rules](/design/layout/) turn these levels into concrete decisions, a
 
 ## Who decides what
 
-A component owns its markup, its `data-ui` hooks, its labels and associations, its inside
+A component owns its markup, its `data-ui` hooks and `fd-` classes, its labels and associations, its inside
 spacing, its type and its responsive behaviour. The parent layout owns the gaps between
 siblings. An application supplies translated content, data, permissions, URLs and callbacks.
 It does not rebuild a component, and it does not restyle one.

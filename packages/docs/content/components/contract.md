@@ -9,7 +9,8 @@ specimens: []
 readme:
   - Hook ownership ratchet
 ---
-Every element a component renders carries a `data-ui` hook. `HOOKS` lists them all and `OWNERS`
+Every element a component renders carries a `data-ui` hook and the class `fd-<hook>` that styles it.
+`HOOKS` lists the hooks and `OWNERS`
 names the component each belongs to. A hook's look is decided in the design system, never a second
 time in a host stylesheet.
 

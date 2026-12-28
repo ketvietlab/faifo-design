@@ -10,6 +10,27 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### Components are styled by `fd-` classes (breaking)
+
+The stylesheets select a component by a class, `.fd-action`, where they selected `[data-ui="action"]`.
+A browser finds the rules of a class directly, while a rule keyed on an attribute is tried against every
+element that has the attribute, so a large page recalculates its styles faster.
+
+- Every element a component or the runtime renders carries `fd-<hook>` beside `data-ui="<hook>"`.
+- `data-ui` and every state and variant attribute are unchanged. Selectors in application code, tests and
+  stylesheets still match. Specificity and cascade layers are unchanged.
+- **Markup an application writes itself with a hook of this package loses its style** until it has the class:
+  `<button data-ui="action">` becomes `<button class="fd-action" data-ui="action">`. The same holds for HTML
+  saved or cached from 0.8 and served with the 0.9 stylesheet, a sanitizer that drops `class`, and a script
+  that assigns `className` on a component's element and so removes its classes.
+- `faifo-design-migrate-classes` rewrites markup and stylesheets and lists what it cannot rewrite.
+  [Upgrade from 0.8.3](https://design.faifo.app/develop/migration/#upgrade-from-0-8-3-to-0-9-0) has the steps.
+- `designSystemHookRestyles`, the hook ratchet and `faifo-design-layout-audit` count a rule written with
+  `.fd-<hook>` as one written with `[data-ui="<hook>"]`. A hook ratchet report now shows the selector as
+  written. `hookClass` and `HOOK_CLASS_PREFIX` are new exports of `faifo-design/contract`.
+
+## 0.8.3
+
 ### Use KetJS View 1.2.0-rc.3
 
 Faifo Design pins `@faifoapp/ketjs-view` to `1.2.0-rc.3`. An application that uses this package pins KetJS,
