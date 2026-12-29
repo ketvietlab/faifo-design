@@ -124,7 +124,8 @@ test('design system: every converted stacking site keeps its former computed lay
 
 test('design system: every converted colour keeps its former value in light and dark', () => {
   // Every declaration that now reads a component colour role, per sheet in source order, with the
-  // value it had before: [property, light before, dark before].
+  // value it had before: [property, light before, dark before]. The grouped lines, table bands and
+  // hover fills carry the values of 0.8.6, which made them stronger.
   const white = 'var(--faifo-ref-white)'
   const before: Record<string, [string, string, string][]> = {
     'layouts/grouped/styles.css': [
@@ -136,15 +137,15 @@ test('design system: every converted colour keeps its former value in light and 
       ['--faifo-nav-selected-hover', 'var(--faifo-ref-primary-100)', 'var(--faifo-ref-nav-selected-hover)'],
       ['--faifo-panel-bg-subtle', '#f3f3f5', 'var(--faifo-ref-surface-0)'],
       ['--faifo-surface-raised', '#fcfcfd', 'var(--faifo-ref-surface-2)'],
-      ['--faifo-surface-hover', '#f0f1f3', 'var(--faifo-ref-surface-3)'],
-      ['--faifo-panel-border', '#e2e4e8', 'var(--faifo-ref-border-subtle)'],
-      ['--faifo-sidebar-border', '#e9e7e8', 'rgb(255 255 255 / 7%)'],
-      ['--faifo-table-header-bg', '#f0f1f3', '#282d34'],
-      ['--faifo-table-row-hover', '#f2f2f4', 'rgb(255 255 255 / 2.7%)'],
+      ['--faifo-surface-hover', '#e8e9ec', 'var(--faifo-ref-surface-3)'],
+      ['--faifo-panel-border', '#d7d9de', 'var(--faifo-ref-border-subtle)'],
+      ['--faifo-sidebar-border', '#dddbdc', 'rgb(255 255 255 / 10%)'],
+      ['--faifo-table-header-bg', '#ebecef', '#2d333b'],
+      ['--faifo-table-row-hover', '#eeeff1', 'rgb(255 255 255 / 4.5%)'],
       // Dark moved with the field fill when the dark canvas and panel were lifted.
       ['--faifo-input-bg-hover', '#fdfdfe', '#292f36'],
-      ['--faifo-interactive-hover', '#f2f2f4', 'var(--faifo-ref-control-hover)'],
-      ['--faifo-interactive-active', '#f0f1f3', 'var(--faifo-ref-control-active)'],
+      ['--faifo-interactive-hover', '#eeeff1', 'var(--faifo-ref-control-hover)'],
+      ['--faifo-interactive-active', '#e2e3e7', 'var(--faifo-ref-control-active)'],
       ['--faifo-interactive-disabled', '#f0f1f3', 'var(--faifo-ref-control-disabled)'],
     ],
     'layouts/flat/styles.css': [
@@ -183,6 +184,75 @@ test('design system: every converted colour keeps its former value in light and 
       assert.equal(colour(current, 'dark'), colour(dark, 'dark'), `${path} ${property} #${index} dark`)
     }
   }
+})
+
+// A colour with alpha is measured over the surface it is drawn on.
+const over = (value: string, theme: 'light' | 'dark', base: number[] = []): number[] => {
+  const resolved = colour(value, theme)
+  const hex = resolved.match(/^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/u)
+  if (hex) return hex.slice(1).map((part) => parseInt(part, 16))
+  const rgb = resolved.match(/^rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)%\)$/u)
+  assert.ok(rgb && base.length === 3, `${value} resolves to a measurable colour in ${theme}: ${resolved}`)
+  const alpha = Number(rgb[4]) / 100
+  return base.map((part, index) => part * (1 - alpha) + Number(rgb[index + 1]) * alpha)
+}
+
+const contrast = (first: number[], second: number[]) => {
+  const [light, dark] = [first, second]
+    .map((rgb) => {
+      const [r, g, b] = rgb.map((part) => {
+        const channel = part / 255
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+      })
+      return r! * 0.2126 + g! * 0.7152 + b! * 0.0722
+    })
+    .sort((a, b) => b - a)
+  return (light! + 0.05) / (dark! + 0.05)
+}
+
+test('design system: lines and control borders stand clear of the surface they sit on', () => {
+  // [line, surface, least contrast]. A field needs more than a frame: its border is all that marks it.
+  const lines: [string, string, number][] = [
+    ['--faifo-panel-border', '--faifo-panel-bg', 1.25],
+    ['--faifo-grouped-panel-border', '--faifo-grouped-panel-bg', 1.25],
+    ['--faifo-border-default', '--faifo-panel-bg', 1.45],
+    ['--faifo-input-border', '--faifo-input-bg', 1.5],
+  ]
+  for (const theme of ['light', 'dark'] as const)
+    for (const [line, surface, least] of lines) {
+      const base = over(`var(${surface})`, theme)
+      const ratio = contrast(over(`var(${line})`, theme, base), base)
+      assert.ok(ratio >= least, `${theme}: ${line} on ${surface} is ${ratio.toFixed(2)}:1`)
+    }
+})
+
+test('design system: quiet text and tone text keep AA contrast on their fills', () => {
+  const surfaces = ['--faifo-panel-bg', '--faifo-surface-raised', '--faifo-grouped-panel-bg']
+  const pairs: [string, string][] = [
+    ...['--faifo-text-secondary', '--faifo-text-muted'].flatMap((text) =>
+      [
+        ...surfaces,
+        '--faifo-surface-hover',
+        '--faifo-table-row-hover',
+        '--faifo-grouped-surface-hover',
+        '--faifo-grouped-table-row-hover',
+      ].map((fill): [string, string] => [text, fill]),
+    ),
+    ['--faifo-input-placeholder', '--faifo-input-bg'],
+    ['--faifo-table-header-text', '--faifo-table-header-bg'],
+    ['--faifo-table-header-text', '--faifo-grouped-table-header-bg'],
+    ['--faifo-positive', '--faifo-positive-bg'],
+    ['--faifo-warning', '--faifo-warning-bg'],
+    ['--faifo-badge-danger-text', '--faifo-danger-bg'],
+    ['--faifo-info', '--faifo-info-bg'],
+  ]
+  for (const theme of ['light', 'dark'] as const)
+    for (const surface of surfaces)
+      for (const [text, fill] of pairs) {
+        const background = over(`var(${fill})`, theme, over(`var(${surface})`, theme))
+        const ratio = contrast(over(`var(${text})`, theme), background)
+        assert.ok(ratio >= 4.5, `${theme}: ${text} on ${fill} over ${surface} is ${ratio.toFixed(2)}:1`)
+      }
 })
 
 test('design system: component CSS uses only the layer scale and semantic colour tokens', () => {

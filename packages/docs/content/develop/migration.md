@@ -37,6 +37,13 @@ These are defined by another project and keep its spelling:
   `data-ket-slot`, `data-ket-reload` and `data-ket-preserve-context`, the events
   `ket:navigation-start` and `ket:navigation-complete`, and the `_ket/fn` route.
 
+## Upgrade from 0.8.5 to 0.8.6
+
+0.8.6 makes lines, control borders, table bands, status fills and secondary text stronger in both themes.
+Token names and sizes stay, so a screen that reads tokens follows without a change. Look again at a hex
+colour copied from an earlier version to match a Faifo Design line or fill, and replace it with the token.
+Refresh screenshot baselines.
+
 ## Upgrade from 0.8.2 to 0.8.3
 
 0.8.3 moves the renderer from 1.2.0-rc.2 to 1.2.0-rc.3. The renderer's code is the same in both, and Faifo
