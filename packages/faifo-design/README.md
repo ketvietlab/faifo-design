@@ -994,6 +994,12 @@ blue family; success, warning and danger keep their semantic colours. Supporting
 swatches `--faifo-ref-azure`, `--faifo-ref-cyan` and `--faifo-ref-deep` belong to identity and
 illustration, not white-labelled small controls. Components use semantic/component roles.
 
+Lines have two strengths. `--faifo-panel-border` frames and divides; `--faifo-border-default` and
+`--faifo-input-border` are stronger, because they show where a control is.
+`test/design-system-layer-colour-tokens.test.ts` holds a least contrast for each line against its
+surface, and 4.5:1 for secondary text, muted text, placeholders, table headers and tone text on
+their fills, in both themes and in the `grouped` presentation.
+
 ### Token tiers and the layer scale
 
 Tokens come in three tiers, all declared in `src/foundations/tokens.css`:
