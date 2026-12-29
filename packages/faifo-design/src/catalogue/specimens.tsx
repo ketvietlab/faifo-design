@@ -5050,6 +5050,23 @@ export const componentGroups: readonly ComponentGroup[] = [
         ),
       },
       {
+        id: 'planned-activities-flush',
+        name: 'Planned activities, flush',
+        description: 'Inside a column that draws the surface, the blocks lie flat with a rule between.',
+        render: () => (
+          <div>
+            {['Planned activities', 'Follow-ups'].map((title) => (
+              <section data-ui="activity-record" data-surface="flush" data-state="ready" aria-label={title}>
+                <header data-ui="activity-head">
+                  <h2 data-ui="activity-title">{title}</h2>
+                </header>
+                <p data-ui="activity-empty">No activities yet.</p>
+              </section>
+            ))}
+          </div>
+        ),
+      },
+      {
         id: 'attachments-media',
         name: 'Attachments and media',
         description:

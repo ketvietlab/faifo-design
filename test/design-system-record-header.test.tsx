@@ -74,6 +74,17 @@ test('the header, lock and activity hooks are owned and styled by the design sys
   )
 })
 
+test('a flush activity block drops the card and keeps a rule between blocks', () => {
+  const css = source('record/activity/styles.css')
+  const flush = '\\[data-ui="activity-record"\\]\\[data-surface="flush"\\]'
+  assert.match(
+    css,
+    new RegExp(`${flush} \\{[^}]*border: 0;[^}]*background: transparent;[^}]*box-shadow: none;`),
+  )
+  assert.match(css, new RegExp(`${flush}:first-child \\{\\s*padding-block-start: 0;`))
+  assert.match(css, new RegExp(`${flush}:last-child \\{[^}]*border-block-end: 0;`))
+})
+
 test('the narrow dialog widths apply from 768px and only to their own size', async () => {
   const html = await renderToString(
     <ModalSheet id="m" title="T" body="b" closeLabel="Close" mode="client" size="narrow" />,

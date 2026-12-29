@@ -8,6 +8,7 @@ sources:
 specimens:
   - record-workspace/activity-audit
   - record-workspace/planned-activities
+  - record-workspace/planned-activities-flush
 ---
 `ActivityTimeline` shows the events of a record in order; `AuditLog` shows field-level changes with
 their author and time.
@@ -25,7 +26,7 @@ application renders it, with `data-faifo-design` on the block or an ancestor:
 
 | `data-ui` | Element |
 | --- | --- |
-| `activity-record` | The block. |
+| `activity-record` | The block. A card; `data-surface="flush"` drops the card inside a column that already draws the surface, such as a record aside. |
 | `activity-head`, `activity-title` | Its heading row. |
 | `activity-schedule-trigger`, `activity-schedule-close`, `activity-submit` | Wrappers around the form's buttons. |
 | `activity-schedule`, `activity-field`, `activity-attachment`, `activity-schedule-actions` | The scheduling form. |

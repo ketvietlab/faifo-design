@@ -52,6 +52,27 @@
     box-shadow: var(--faifo-shadow-xs);
   }
 
+  /* Inside a column that already draws the surface, such as a record aside: no card, only a rule between
+     one block and the next. */
+  :where([data-faifo-design]) [data-ui="activity-record"][data-surface="flush"] {
+    max-inline-size: none;
+    padding: var(--faifo-gap-section) 0;
+    border: 0;
+    border-block-end: 1px solid var(--faifo-panel-divider);
+    border-radius: var(--faifo-radius-app-region);
+    background: transparent;
+    box-shadow: none;
+  }
+
+  :where([data-faifo-design]) [data-ui="activity-record"][data-surface="flush"]:first-child {
+    padding-block-start: 0;
+  }
+
+  :where([data-faifo-design]) [data-ui="activity-record"][data-surface="flush"]:last-child {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+
   :where([data-ui="activity-record"]) [data-ui="activity-head"],
   :where([data-ui="activity-record"]) [data-ui="activity-item-head"],
   :where([data-ui="activity-record"]) [data-ui="activity-schedule-actions"] {
