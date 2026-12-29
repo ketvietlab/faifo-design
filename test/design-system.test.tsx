@@ -757,10 +757,10 @@ test('design system: grouped workspace keeps a grey canvas and borderless contex
     assert.match(grouped, new RegExp(`--faifo-${role}: var\\(--faifo-grouped-${role}\\);`))
   assert.match(groupedTokens, /--faifo-grouped-page-bg: light-dark\(#efeff1,/)
   assert.match(groupedTokens, /--faifo-grouped-sidebar-bg: light-dark\(#f7f5f5,/)
-  assert.match(groupedTokens, /--faifo-grouped-sidebar-border: light-dark\(#e9e7e8,/)
+  assert.match(groupedTokens, /--faifo-grouped-sidebar-border: light-dark\(#dddbdc,/)
   assert.match(groupedTokens, /--faifo-grouped-nav-selected: light-dark\(var\(--faifo-ref-primary-50\),/)
   assert.match(groupedTokens, /--faifo-ref-accent-100: #dde6ff/)
-  assert.match(groupedTokens, /--faifo-grouped-panel-border: light-dark\(#e2e4e8,/)
+  assert.match(groupedTokens, /--faifo-grouped-panel-border: light-dark\(#d7d9de,/)
   assert.match(grouped, /background: var\(--faifo-page-bg\)/)
   assert.match(grouped, /--faifo-page-chrome-bg: var\(--faifo-page-bg\)/)
   // Presentation may change colour, never the shared geometry roles.

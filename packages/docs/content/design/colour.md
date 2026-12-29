@@ -22,10 +22,16 @@ surface, each a step lighter than the one below.
 | Working surface | `--faifo-panel-bg`, with `--faifo-panel-bg-subtle` for a tinted well |
 | Raised surface and hover | `--faifo-surface-raised`, `--faifo-surface-hover` |
 | Frame and divider | `--faifo-panel-border`, `--faifo-panel-divider` |
+| Control and field border | `--faifo-border-default`, `--faifo-border-strong`, `--faifo-input-border` |
+| Table header and rows | `--faifo-table-header-bg`, `--faifo-table-row-hover`, `--faifo-table-row-selected` |
 | Control | `--faifo-interactive-bg` with `-hover`, `-active` and `-disabled` |
 
 `--faifo-interactive-disabled` is a translucent white in the dark theme, so a disabled control
 stays visible on the canvas and on a panel alike. It is not a surface colour.
+
+Lines have two strengths. A frame or divider is the quieter one, because space and headings already
+separate the groups. The border of a field or a button is stronger, because it is what shows where the
+control is. Tests hold a least contrast for both against their surface, in both themes.
 
 ## Text
 

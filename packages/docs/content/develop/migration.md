@@ -53,6 +53,13 @@ components changes nothing.
 `data-ui` stays in the markup. Selectors in your scripts, tests and stylesheets keep matching, and a
 rule written with `.fd-<hook>` has the specificity the attribute selector had.
 
+### Check colours you matched by hand
+
+0.9.0 also makes lines, control borders, table bands, status fills and secondary text stronger in both
+themes. Token names and sizes stay, so a screen that reads tokens follows without a change. Look again at
+a hex colour copied from 0.8 to match a Faifo Design line or fill, and replace it with the token. Refresh
+screenshot baselines.
+
 ### Run the codemod
 
 Commit first, then run it over the folders that hold markup and stylesheets:

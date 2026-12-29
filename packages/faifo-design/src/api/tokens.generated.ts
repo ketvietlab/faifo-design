@@ -220,7 +220,7 @@ export const shadowRecipes: Readonly<Record<string, string>> = {
   '--faifo-shadow-float': 'var(--faifo-shadow-popover)',
   '--faifo-shadow-dialog':
     '0 4px 12px -4px light-dark(rgb(24 26 31 / 12%), rgb(0 0 0 / 42%)), 0 24px 56px -12px light-dark(rgb(24 26 31 / 30%), rgb(0 0 0 / 64%))',
-  '--faifo-shadow-control': '0 1px 1px light-dark(rgb(24 26 31 / 6%), rgb(0 0 0 / 26%))',
+  '--faifo-shadow-control': '0 1px 1px light-dark(rgb(24 26 31 / 10%), rgb(0 0 0 / 32%))',
   '--faifo-shadow-control-highlight': 'inset 0 1px 0 rgb(255 255 255 / 14%)',
   '--faifo-inset-shadow-2xs': 'inset 0 1px 0 var(--faifo-color-line)',
   '--faifo-inset-shadow-xs': 'inset 0 1px 1px var(--faifo-color-line)',
