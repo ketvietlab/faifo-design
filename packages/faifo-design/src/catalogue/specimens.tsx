@@ -5067,6 +5067,33 @@ export const componentGroups: readonly ComponentGroup[] = [
         ),
       },
       {
+        id: 'activity-cards',
+        name: 'Activity timeline, cards',
+        description: 'Each entry of the history as a tinted card.',
+        render: () => (
+          <ActivityTimeline
+            label="Activity"
+            surface="card"
+            items={[
+              {
+                id: 'created',
+                actor: 'Minh Tam Pham',
+                action: 'Created the record',
+                datetime: '2026-09-08',
+                timeLabel: '8 Sep',
+              },
+              {
+                id: 'relabelled',
+                actor: 'Minh Tam Pham',
+                action: 'Changed the label',
+                datetime: '2026-09-09',
+                timeLabel: '9 Sep',
+              },
+            ]}
+          />
+        ),
+      },
+      {
         id: 'attachments-media',
         name: 'Attachments and media',
         description:

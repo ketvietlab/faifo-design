@@ -14,6 +14,13 @@
     gap: var(--faifo-space-3);
   }
 
+  :where([data-faifo-design]) [data-ui="activity-timeline"][data-surface="card"] [data-ui="activity-item"] {
+    padding: var(--faifo-space-3);
+    border-inline-start: 3px solid var(--faifo-accent);
+    border-radius: 0 var(--faifo-radius-sm) var(--faifo-radius-sm) 0;
+    background: var(--faifo-surface-raised);
+  }
+
   :where([data-faifo-design]) [data-ui="activity-marker"] {
     width: 0.625rem;
     height: 0.625rem;

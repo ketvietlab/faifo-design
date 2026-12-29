@@ -11,6 +11,7 @@ import {
   Button,
   LockReason,
 } from '../packages/faifo-design/src/primitives/actions/index.tsx'
+import { ActivityTimeline } from '../packages/faifo-design/src/record/activity/index.tsx'
 
 const source = (path: string) =>
   readFileSync(new URL(`../packages/faifo-design/src/${path}`, import.meta.url), 'utf8')
@@ -83,6 +84,22 @@ test('a flush activity block drops the card and keeps a rule between blocks', ()
   )
   assert.match(css, new RegExp(`${flush}:first-child \\{\\s*padding-block-start: 0;`))
   assert.match(css, new RegExp(`${flush}:last-child \\{[^}]*border-block-end: 0;`))
+})
+
+test('a timeline draws cards only when asked', async () => {
+  const items = [{ id: 'a', actor: 'A', action: 'Created', datetime: '2026-09-08', timeLabel: '8 Sep' }]
+  assert.doesNotMatch(
+    await renderToString(<ActivityTimeline label="History" items={items} />),
+    /data-surface/,
+  )
+  assert.match(
+    await renderToString(<ActivityTimeline label="History" items={items} surface="card" />),
+    /data-ui="activity-timeline" data-surface="card"/,
+  )
+  assert.match(
+    source('record/activity/styles.css'),
+    /data-ui="activity-timeline"\]\[data-surface="card"\] \[data-ui="activity-item"\] \{[^}]*border-inline-start: 3px solid/,
+  )
 })
 
 test('the narrow dialog widths apply from 768px and only to their own size', async () => {

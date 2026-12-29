@@ -9,9 +9,13 @@ specimens:
   - record-workspace/activity-audit
   - record-workspace/planned-activities
   - record-workspace/planned-activities-flush
+  - record-workspace/activity-cards
 ---
 `ActivityTimeline` shows the events of a record in order; `AuditLog` shows field-level changes with
 their author and time.
+
+`ActivityTimeline` takes `surface="card"` to draw each entry as a tinted card with an accent edge; the
+default is the plain list.
 
 ## When to use
 

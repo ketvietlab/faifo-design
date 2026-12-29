@@ -77,11 +77,16 @@ const state = (props: FeedProps): TemplateResult | null => {
   return null
 }
 
-export const ActivityTimeline = (props: FeedProps): TemplateResult => {
+type TimelineProps = FeedProps & {
+  /** `card` draws each entry as a tinted card with an accent edge. */
+  surface?: 'card'
+}
+
+export const ActivityTimeline = (props: TimelineProps): TemplateResult => {
   const placeholder = state(props)
   if (placeholder) return placeholder
   return (
-    <ol data-ui="activity-timeline" aria-label={props.label}>
+    <ol data-ui="activity-timeline" data-surface={props.surface ?? null} aria-label={props.label}>
       {each(
         props.items,
         (item) => item.id,

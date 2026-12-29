@@ -19,6 +19,7 @@ Additive. A page or dialog that uses none of these renders the same markup and l
 - `ActionGroup` takes `overflow` (with `overflowViewport="phone"`) and `primary` for a page header. Below
   768px the primary command takes its own row and the overflow menu moves to the header's top corner.
 - A planned-activity block takes `data-surface="flush"` to lie flat inside a column that draws the surface.
+- `ActivityTimeline` takes `surface="card"` to draw each entry as a tinted card.
 - `LockReason` says what unlocks a disabled command, on its own line under a record header.
 - `ModalSheet` and `Dialog` take `size="narrow"` (400px) and `size="compact"` (440px); full screen below 768px.
 - Planned activities: the `activity-record` family of `data-ui` hooks, and `activity-indicator`, are styled
