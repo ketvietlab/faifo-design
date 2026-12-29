@@ -25,6 +25,8 @@ Additive. A page or dialog that uses none of these renders the same markup and l
 - Planned activities: the `activity-record` family of `data-ui` hooks, and `activity-indicator`, are styled
   for an application island. They are now part of `HOOKS`, so a host stylesheet that restyles them is
   reported by the hook ratchet.
+- A planned activity stacks its note, due date, assignee and attachments under its title. Markup that
+  inherited the two-column grid of the timeline entry squeezed them into a second column.
 
 ## 0.8.6
 
