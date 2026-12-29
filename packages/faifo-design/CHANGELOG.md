@@ -30,6 +30,17 @@ element that has the attribute, so a large page recalculates its styles faster.
   `.fd-<hook>` as one written with `[data-ui="<hook>"]`. A hook ratchet report now shows the selector as
   written. `hookClass` and `HOOK_CLASS_PREFIX` are new exports of `faifo-design/contract`.
 
+## 0.8.5
+
+### DataTable rows can stack as compact cards
+
+A column may name its place in a stacked row with `stack`: `title`, `aside`, `line`, `start`, `end`
+or `hidden`. Below 48rem a `responsive: 'stack'` table that names any role draws each row as a short
+card: no visible column names, no line for an empty cell, the whole row still opening its record.
+Column names remain available to assistive technology. A renderer with
+its own markup gets the same result by setting `data-stack` on its cells. Tables that name no role,
+and all tables on wider screens, render as in 0.8.4.
+
 ## 0.8.4
 
 ### FaifoGrid choices stay beside the cell being edited
