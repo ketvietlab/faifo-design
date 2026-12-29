@@ -125,7 +125,7 @@ test('design system: every converted stacking site keeps its former computed lay
 test('design system: every converted colour keeps its former value in light and dark', () => {
   // Every declaration that now reads a component colour role, per sheet in source order, with the
   // value it had before: [property, light before, dark before]. The grouped lines, table bands and
-  // hover fills carry the values of 0.9.0, which made them stronger.
+  // hover fills carry the values of 0.8.6, which made them stronger.
   const white = 'var(--faifo-ref-white)'
   const before: Record<string, [string, string, string][]> = {
     'layouts/grouped/styles.css': [
