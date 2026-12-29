@@ -9,6 +9,7 @@ sources:
 specimens:
   - patterns/modal-sheet
   - patterns/workspace-modal
+  - patterns/narrow-modal
 ---
 `ModalSheet` presents a record, a picker or a short task over the current page, as a centred dialog
 or a sheet at the end edge. It has a title, a scrolling body and a footer for actions.
@@ -23,3 +24,8 @@ or a sheet at the end edge. It has a title, a scrolling body and a footer for ac
 
 `attachClientModalInteractions` manages the focus lifetime of a sheet that a client island opens and
 closes.
+
+## Narrow dialogs
+
+`size="narrow"` is 400px and `size="compact"` is 440px wide, for a dialog that asks only a few
+things. Below 768px both are full screen like every other size.

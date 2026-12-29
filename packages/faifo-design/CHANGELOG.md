@@ -8,6 +8,22 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## 0.8.7
+
+### Record headers, planned activities and narrow dialogs
+
+Additive. A page or dialog that uses none of these renders the same markup and looks as it did in 0.8.6.
+
+- `RecordPage` takes `back`: the arrow, the title, the status badges and the actions share one wrapping
+  row, and long states wrap inside the header. `BackAction` is the arrow.
+- `ActionGroup` takes `overflow` (with `overflowViewport="phone"`) and `primary` for a page header. Below
+  768px the primary command takes its own row and the overflow menu moves to the header's top corner.
+- `LockReason` says what unlocks a disabled command, on its own line under a record header.
+- `ModalSheet` and `Dialog` take `size="narrow"` (400px) and `size="compact"` (440px); full screen below 768px.
+- Planned activities: the `activity-record` family of `data-ui` hooks, and `activity-indicator`, are styled
+  for an application island. They are now part of `HOOKS`, so a host stylesheet that restyles them is
+  reported by the hook ratchet.
+
 ## 0.8.6
 
 ### Lines, status fills and secondary text are stronger

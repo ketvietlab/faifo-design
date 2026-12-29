@@ -72,9 +72,11 @@ const render =
 
 export const Icon = /* @__PURE__ */ render(icon.Icon)
 export const ActionGroup = /* @__PURE__ */ render(actions.ActionGroup)
+export const BackAction = /* @__PURE__ */ render(actions.BackAction)
 export const Button = /* @__PURE__ */ render(actions.Button)
 export const IconButton = /* @__PURE__ */ render(actions.IconButton)
 export const LinkButton = /* @__PURE__ */ render(actions.LinkButton)
+export const LockReason = /* @__PURE__ */ render(actions.LockReason)
 export const Link = /* @__PURE__ */ render(actions.Link)
 export const Avatar = /* @__PURE__ */ render(status.Avatar)
 export const Badge = /* @__PURE__ */ render(status.Badge)

@@ -1,6 +1,6 @@
 {
   "name": "faifo-design",
-  "version": "0.8.6",
+  "version": "0.8.7",
   "description": "Faifo Design: a public, server-rendered operational design system for ketjs-view.",
   "type": "module",
   "license": "MIT AND ISC AND OFL-1.1",

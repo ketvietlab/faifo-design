@@ -7,6 +7,7 @@ sources:
   - record/activity
 specimens:
   - record-workspace/activity-audit
+  - record-workspace/planned-activities
 ---
 `ActivityTimeline` shows the events of a record in order; `AuditLog` shows field-level changes with
 their author and time.
@@ -15,3 +16,23 @@ their author and time.
 
 - The application owns permission, redaction and queries. The components render every result state:
   loading, empty, partial and error.
+
+## Planned activities
+
+`ActivityTimeline` is what happened. Planned activities are what is still to be done, scheduled and
+completed in place by an island the application owns. Faifo Design styles that markup; the
+application renders it, with `data-faifo-design` on the block or an ancestor:
+
+| `data-ui` | Element |
+| --- | --- |
+| `activity-record` | The block. |
+| `activity-head`, `activity-title` | Its heading row. |
+| `activity-schedule-trigger`, `activity-schedule-close`, `activity-submit` | Wrappers around the form's buttons. |
+| `activity-schedule`, `activity-field`, `activity-attachment`, `activity-schedule-actions` | The scheduling form. |
+| `activity-list`, `activity-item` | The list and one activity; `data-state` is `overdue`, `today`, `planned`, `done` or `canceled`. |
+| `activity-item-head`, `activity-item-title`, `activity-type-name`, `activity-state` | The activity's heading. |
+| `activity-item-note`, `activity-meta`, `activity-attachments` | Its details. |
+| `activity-actions`, `activity-action-trigger`, `activity-cancel` | Its commands. |
+| `activity-complete`, `activity-reschedule`, `activity-action-field`, `activity-action-label` | The inline forms. |
+| `activity-loading`, `activity-empty`, `activity-error` | The list's states. |
+| `activity-indicator`, `activity-indicator-icon`, `activity-indicator-count` | A top-bar link with the number due; `data-overdue="true"` marks late ones. |

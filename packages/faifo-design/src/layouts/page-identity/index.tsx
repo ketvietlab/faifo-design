@@ -18,6 +18,8 @@ export type PageIdentityProps = {
   description?: JSXChild
   status?: JSXChild
   actions?: JSXChild
+  /** The way back, drawn ahead of the title. Only `RecordPage` offers it. */
+  back?: JSXChild
   /** Retain action content while removing an empty or conditional identity slot from layout. */
   actionsHidden?: boolean
   meta?: JSXChild
@@ -34,6 +36,7 @@ export const pageIdentityContent = (kind: PageIdentityKind, props: PageIdentityP
           {props.eyebrow}
         </p>
       )}
+      {!!props.back && <div data-ui={`${kind}-back`}>{props.back}</div>}
       <div data-ui={`${kind}-title-row`} data-faifo-page-identity="title-row">
         <h1 data-ui={`${kind}-title`} data-faifo-page-identity="title">
           {props.titleContent ?? props.title}
