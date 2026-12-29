@@ -661,5 +661,192 @@
       [data-ui="cell"][data-kind="actions"]::before {
       display: none;
     }
+
+    /* Compact cards: a column that names its place in the stacked row (`data-stack`) turns the
+       labelled list into a card. Rows without one are untouched. */
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack]) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--faifo-space-3);
+      row-gap: var(--faifo-space-0-5);
+      padding: var(--faifo-space-2-5) var(--faifo-space-3);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack])
+      > [data-ui="cell"] {
+      display: block;
+      order: 3;
+      grid-column: 1 / -1;
+      padding: 0;
+      font-weight: var(--faifo-weight-normal);
+      text-align: start;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack])
+      > [data-ui="cell"]
+      [data-ui="row-link"] {
+      display: block;
+      padding: 0;
+      text-align: start;
+    }
+
+    /* Column names leave the screen and stay in the accessibility tree: the header row is gone. */
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack])
+      > [data-ui="cell"]::before {
+      display: block;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      content: attr(data-label) ": ";
+    }
+
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack])
+      > [data-stack="title"] {
+      order: 1;
+      grid-column: 1;
+      font-weight: var(--faifo-weight-medium);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack])
+      > [data-stack="aside"] {
+      order: 2;
+      grid-column: 2;
+      text-align: end;
+      white-space: nowrap;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack])
+      > [data-stack="line"]
+      ~ [data-stack="line"] {
+      color: var(--faifo-text-muted);
+      font-size: var(--faifo-text-xs);
+      line-height: var(--faifo-line-xs);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack])
+      > [data-stack="start"] {
+      order: 4;
+      grid-column: 1;
+      font-size: var(--faifo-text-xs);
+      line-height: var(--faifo-line-xs);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack])
+      > [data-stack="end"] {
+      order: 5;
+      grid-column: 2;
+      font-weight: var(--faifo-weight-medium);
+      text-align: end;
+      white-space: nowrap;
+    }
+
+    /* A selectable card keeps its checkbox in a narrow column of its own. */
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack]):has(> [data-ui="select-cell"]) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack])
+      > [data-ui="select-cell"] {
+      order: 0;
+      grid-column: 1;
+      width: auto;
+      padding: 0;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack]):has(> [data-ui="select-cell"])
+      > :is([data-ui="cell"]) {
+      grid-column: 2 / -1;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack]):has(> [data-ui="select-cell"])
+      > :is([data-stack="title"], [data-stack="start"]) {
+      grid-column: 2;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack]):has(> [data-ui="select-cell"])
+      > :is([data-stack="aside"], [data-stack="end"]) {
+      grid-column: 3;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack])
+      > [data-ui="cell"]:is([data-stack="hidden"], :empty) {
+      display: none;
+    }
+
+    /* The card is one surface: its row carries hover and selection so the gaps do not stripe. */
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack]) {
+      align-items: baseline;
+      background: var(--faifo-table-row-bg);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack]):hover {
+      background: var(--faifo-table-row-hover);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack])[data-selected="true"]:not(:has([data-ui="row-select"])),
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack]):has([data-ui="row-select"]:checked) {
+      background: var(--faifo-table-row-selected);
+    }
+
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack])
+      > :is([data-ui="cell"], [data-ui="select-cell"]),
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack]):hover
+      > :is([data-ui="cell"], [data-ui="select-cell"]),
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack])[data-selected="true"]
+      > :is([data-ui="cell"], [data-ui="select-cell"]),
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack]):has([data-ui="row-select"]:checked)
+      > :is([data-ui="cell"], [data-ui="select-cell"]) {
+      background: transparent;
+    }
   }
 }

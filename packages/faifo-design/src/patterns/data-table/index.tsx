@@ -17,6 +17,12 @@ export type TablePager = {
   nextHref?: string | null
 }
 
+/**
+ * Where a cell stands in a stacked row drawn as a compact card: the title, what stands beside it,
+ * a full-width line, the two ends of the last line, or nowhere.
+ */
+type StackRole = 'title' | 'aside' | 'line' | 'start' | 'end' | 'hidden'
+
 export type Column<Row> = {
   key: string
   label: string
@@ -27,6 +33,12 @@ export type Column<Row> = {
   priority?: 'primary' | 'secondary' | 'tertiary'
   width?: 'narrow' | 'medium' | 'wide'
   hidden?: boolean
+  /**
+   * With `responsive: 'stack'`, naming a role on any shown column draws each row as a compact card
+   * without visible column names; a column without one is a full-width line. A table that names none
+   * keeps the labelled list. No effect on wider screens.
+   */
+  stack?: StackRole
   optional?: boolean
   sort?: {
     href: string
@@ -214,6 +226,7 @@ const rowCells = <Row,>(
           data-kind={column.kind ?? 'text'}
           data-priority={column.priority ?? 'secondary'}
           data-label={props.responsive === 'stack' ? column.label : null}
+          data-stack={props.responsive === 'stack' ? (column.stack ?? null) : null}
         >
           {props.rowHref && column === columns[0] ? (
             <a data-ui="row-link" href={props.rowHref(row)}>

@@ -264,6 +264,11 @@ and inside spacing. This also covers a Field composed inside Stack with a price
 hint, whose intrinsic flex width otherwise reduced a purchase price input to
 24px. Read-only cells and desktop table geometry retain their existing layout.
 
+A DataTable column may name its place in the stacked row with `stack` (`title`, `aside`, `line`,
+`start`, `end` or `hidden`), written on the cell as `data-stack`. A row with any role draws as a
+compact card without visible column names; the names stay available to assistive technology, and an
+empty or `hidden` cell takes no line. A table that names no role keeps the labelled list.
+
 AppTopbar's location strip lets the context shrink before its navigation, search
 and account controls. Context copy should use Text's `breakWord` for long names.
 
