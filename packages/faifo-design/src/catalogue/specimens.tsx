@@ -2465,6 +2465,62 @@ export const componentGroups: readonly ComponentGroup[] = [
         ),
       },
       {
+        id: 'data-table-stacked-card',
+        name: 'Data table: compact cards on a phone',
+        description:
+          'Columns name their place in the stacked row with `stack`, so a phone shows each record as a short card and a wider screen shows the usual table.',
+        render: () => (
+          <DataTable
+            label="Open tasks"
+            rows={[
+              {
+                id: 'SO-1051',
+                detail: 'Desk lamp × 2',
+                shop: 'Harbour store',
+                since: '12 Mar',
+                age: '3 days',
+                amount: '184.00',
+                where: 'Sales order',
+              },
+              {
+                id: 'DN-0007',
+                detail: 'Courier has not confirmed the outcome of this delivery',
+                shop: 'Harbour store',
+                since: '15 Mar',
+                age: 'Today',
+                amount: '',
+                where: 'Delivery note',
+              },
+            ]}
+            id={(row) => row.id}
+            rowHref={(row) => `#${row.id}`}
+            responsive="stack"
+            columns={[
+              { key: 'id', label: 'Document', stack: 'title', cell: (row) => row.id, kind: 'identifier' },
+              { key: 'detail', label: 'Detail', stack: 'line', cell: (row) => row.detail },
+              { key: 'shop', label: 'Store', stack: 'line', cell: (row) => row.shop },
+              { key: 'since', label: 'Since', stack: 'hidden', cell: (row) => row.since, kind: 'date' },
+              {
+                key: 'age',
+                label: 'Open for',
+                stack: 'aside',
+                kind: 'status',
+                cell: (row) => <Badge label={row.age} tone={row.age === 'Today' ? 'neutral' : 'danger'} />,
+              },
+              {
+                key: 'amount',
+                label: 'Amount',
+                stack: 'end',
+                align: 'end',
+                kind: 'currency',
+                cell: (row) => row.amount,
+              },
+              { key: 'where', label: 'Handled in', stack: 'start', cell: (row) => row.where },
+            ]}
+          />
+        ),
+      },
+      {
         id: 'form-page',
         name: 'Form page',
         description:
