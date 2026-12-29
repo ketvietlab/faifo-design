@@ -667,7 +667,7 @@
     :where([data-faifo-design])
       [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
       [data-ui="row"]:has(> [data-stack]) {
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) fit-content(50%);
       column-gap: var(--faifo-space-3);
       row-gap: var(--faifo-space-0-5);
       padding: var(--faifo-space-2-5) var(--faifo-space-3);
@@ -728,7 +728,6 @@
       order: 2;
       grid-column: 2;
       text-align: end;
-      white-space: nowrap;
     }
 
     :where([data-faifo-design])
@@ -759,14 +758,13 @@
       grid-column: 2;
       font-weight: var(--faifo-weight-medium);
       text-align: end;
-      white-space: nowrap;
     }
 
     /* A selectable card keeps its checkbox in a narrow column of its own. */
     :where([data-faifo-design])
       [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
       [data-ui="row"]:has(> [data-stack]):has(> [data-ui="select-cell"]) {
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-columns: auto minmax(0, 1fr) fit-content(50%);
     }
 
     :where([data-faifo-design])
@@ -847,6 +845,18 @@
       [data-ui="row"]:has(> [data-stack]):has([data-ui="row-select"]:checked)
       > :is([data-ui="cell"], [data-ui="select-cell"]) {
       background: transparent;
+    }
+
+    /* A long status wraps inside its place instead of widening the card past the screen. */
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="row"]:has(> [data-stack])
+      > [data-ui="cell"]
+      [data-ui="badge"] {
+      max-width: 100%;
+      border-radius: var(--faifo-radius-md);
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
   }
 }

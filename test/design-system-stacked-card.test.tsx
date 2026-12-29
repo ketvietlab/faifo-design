@@ -58,3 +58,9 @@ test('column names are hidden from view, not from assistive technology', () => {
 test('an empty or hidden cell takes no line', () => {
   assert.match(block(' > [data-ui="cell"]:is([data-stack="hidden"], :empty)'), /display: none;/u)
 })
+
+test('a long value at the end of a card wraps in at most half of it', () => {
+  assert.match(block(''), /grid-template-columns: minmax\(0, 1fr\) fit-content\(50%\);/u)
+  for (const role of ['aside', 'end']) assert.doesNotMatch(block(` > [data-stack="${role}"]`), /nowrap/u)
+  assert.match(block(' > [data-ui="cell"] [data-ui="badge"]'), /white-space: normal;/u)
+})

@@ -38,6 +38,7 @@ card below 48rem. Wider screens show the usual table.
 | `hidden`   | Not shown and not announced on a phone               |
 
 - A shown column without a role is a full-width line. An empty cell takes no line.
+- `aside` and `end` take at most half of the card and wrap beyond that.
 - Column names are not drawn. They stay before each value for assistive technology.
 - With `rowHref`, the whole card opens the record; make the first column the `title`.
 - Keep fields out of cards: a field that hides its label relies on the visible column name.
