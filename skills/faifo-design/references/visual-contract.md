@@ -234,7 +234,9 @@ Keep title and body on the same inset. Use the relevant semantic tokens for each
 
 Focus, selection and error must not shift geometry. Use component-owned rings or
 reserved borders, Faifo state tokens and accessible state attributes. A control border
-does not count as an extra working surface. A shadow expresses overlay elevation;
+does not count as an extra working surface. It is stronger than a frame or divider
+(`--faifo-border-default`, `--faifo-input-border` against `--faifo-panel-border`); do not
+swap the roles to make a line lighter or heavier. A shadow expresses overlay elevation;
 do not add shadows to make ordinary groups look more important.
 
 Elevation comes only from the `--faifo-shadow-*` tokens, which are layered and pick

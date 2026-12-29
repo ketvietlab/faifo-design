@@ -18,8 +18,8 @@ order: 8
 - **State in more than colour.** A tone always comes with a label or an icon. A selected row has
   `aria-selected`, a current item `aria-current`, an invalid control `aria-invalid`.
 - **Contrast.** Semantic text colours are chosen for AA contrast on the surfaces they belong to,
-  in both themes. Tests hold the cases that regressed before, such as the danger badge on dark
-  table and record surfaces.
+  in both themes. Tests hold secondary and muted text, placeholders, table headers and the text of
+  every tone at 4.5:1 or more on their fills.
 - **Motion.** Transitions are short, and their durations collapse under
   `prefers-reduced-motion: reduce`.
 

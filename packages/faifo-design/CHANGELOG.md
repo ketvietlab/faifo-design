@@ -8,6 +8,24 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## 0.8.6
+
+### Lines, status fills and secondary text are stronger
+
+Frames, field borders and tinted fills were so close to the surface under them that screens looked faint.
+Their colours now stand further from it, in the light and dark themes and in the `grouped` presentation.
+
+- Frames and dividers (`--faifo-panel-border`, `--faifo-sidebar-border`) and control borders
+  (`--faifo-border-default`, `--faifo-border-strong`, `--faifo-input-border`) are darker in light and
+  brighter in dark. In light, a field's border goes from 1.37:1 to 1.68:1 against its fill.
+- The backgrounds of the positive, warning, danger and info tones are more saturated, and so are their
+  borders in light. Warning text is darker in light; the text of a danger badge is lighter in dark.
+- Table headers, hovered and selected rows, and hovered and pressed controls have a more visible fill.
+- Secondary text, muted text, placeholders and column names have more contrast.
+- `--faifo-surface-raised` is white in light, and the depth under a resting Button is slightly stronger.
+
+No token is renamed or removed, and no size, spacing or font changes. Screenshot baselines need a refresh.
+
 ## 0.8.5
 
 ### DataTable rows can stack as compact cards
