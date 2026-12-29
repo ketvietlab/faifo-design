@@ -30,6 +30,8 @@ element that has the attribute, so a large page recalculates its styles faster.
   `.fd-<hook>` as one written with `[data-ui="<hook>"]`. A hook ratchet report now shows the selector as
   written. `hookClass` and `HOOK_CLASS_PREFIX` are new exports of `faifo-design/contract`.
 
+## 0.8.6
+
 ### Lines, status fills and secondary text are stronger
 
 Frames, field borders and tinted fills were so close to the surface under them that screens looked faint.
