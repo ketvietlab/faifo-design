@@ -141,3 +141,17 @@ test('on a phone the menu of a header with a way back is on the title line, flus
     /\.fd-record-page\[data-back\]\s+\.fd-record-page-header\s+\.fd-action-group-overflow \{\s+inset-block-start: calc\(\(var\(--faifo-touch-target\) - var\(--faifo-control-height-md\)\) \/ 2\);\s+inset-inline-end: 0;/u,
   )
 })
+
+test('at exactly 61.25rem a full-width page has two columns, the default page still stacks', () => {
+  const boundary =
+    /@container record-page \(width < 61\.25rem\) or \( ?\(width <= 61\.25rem\) and \(not style\(--faifo-record-page-full: true\) ?\) ?\) \{/u
+  for (const css of [recordCss, read('layouts/grouped/styles.css')])
+    assert.match(css.replace(/\s+/gu, ' '), boundary)
+  assert.match(recordCss, /\.fd-record-page\[data-width="full"\] \{\s+--faifo-record-page-full: true;/u)
+})
+
+test('a page stacked by a new option keeps the layout gap between its cards', () => {
+  assert.match(recordCss, /(?:\[data-width="full"\]){5}\s+\.fd-record-page-layout \{\s+row-gap: 0;/u)
+  const window = block(recordCss, '@media (width < 110rem) {')
+  assert.doesNotMatch(window, /row-gap: var\(--faifo-space-5\)/u)
+})

@@ -53,7 +53,9 @@
     background: var(--faifo-panel-bg);
   }
 
-  @container record-page (max-width: 61.25rem) {
+  @container record-page (width < 61.25rem) or (
+    (width <= 61.25rem) and (not style(--faifo-record-page-full: true))
+  ) {
     [data-faifo-design][data-presentation="grouped"] .fd-record-page-aside {
       margin: 0 var(--faifo-page-padding-x) var(--faifo-gap-section);
     }

@@ -178,6 +178,19 @@
     max-width: 120rem;
   }
 
+  /* At exactly 61.25rem a full-width page already has its two columns. */
+  :where([data-faifo-design]) .fd-record-page[data-width="full"] {
+    --faifo-record-page-full: true;
+  }
+
+  /* Stacked, the record's own inset is the gap before the rail's card. The repeated attribute outweighs
+     the stacking rules. */
+  :where([data-faifo-design])
+    .fd-record-page[data-width="full"][data-width="full"][data-width="full"][data-width="full"][data-width="full"]
+    .fd-record-page-layout {
+    row-gap: 0;
+  }
+
   :where([data-faifo-design])
     .fd-record-page[data-has-aside="false"][data-width="full"]
     .fd-record-page-layout {
@@ -221,7 +234,9 @@
   }
 
   /* Stack the rail once the record column would fall below 40rem beside it. */
-  @container record-page (max-width: 61.25rem) {
+  @container record-page (width < 61.25rem) or (
+    (width <= 61.25rem) and (not style(--faifo-record-page-full: true))
+  ) {
     :where([data-faifo-design]) .fd-record-page-layout {
       grid-template-columns: minmax(0, 1fr);
       row-gap: var(--faifo-space-5);
@@ -344,7 +359,7 @@
           0,
           calc(var(--faifo-record-page-column, 68.75rem) + var(--faifo-page-padding-x) * 2)
         );
-      row-gap: var(--faifo-space-5);
+      row-gap: 0;
     }
 
     :where([data-faifo-design])
