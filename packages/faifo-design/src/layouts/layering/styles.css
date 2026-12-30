@@ -75,6 +75,15 @@
     line-height: var(--faifo-line-sm);
   }
 
+  /* With the large type scale the cards of the grouped record rail keep the card title size. */
+  [data-faifo-design][data-presentation="grouped"]:is([data-type-scale="large"], [data-type-scale="large"] *)
+    .fd-record-page-aside
+    .fd-surface
+    .fd-surface-title {
+    font-size: var(--faifo-text-md);
+    line-height: var(--faifo-line-md);
+  }
+
   [data-faifo-design]
     :is(.fd-surface, .fd-modal-sheet, .fd-dialog, .fd-popover-panel, .fd-content-card, .fd-kanban-card)
     :is(.fd-table-scroll[data-pattern="data-table"], .fd-ft-scroll),

@@ -88,6 +88,24 @@
     }
   }
 
+  @media (width < 110rem) {
+    [data-faifo-design][data-presentation="grouped"]
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide-window"][data-aside-breakpoint="wide-window"]
+      .fd-record-page-aside {
+      margin: 0 var(--faifo-page-padding-x) var(--faifo-gap-section);
+      padding: var(--faifo-surface-inset);
+      border: 1px solid var(--faifo-panel-border);
+    }
+
+    [data-faifo-design][data-presentation="grouped"]
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide-window"][data-aside-breakpoint="wide-window"][data-aside-stacked="before"]
+      .fd-record-page-aside {
+      margin: var(--faifo-gap-section) var(--faifo-page-padding-x) 0;
+      padding: var(--faifo-surface-inset);
+      border: 1px solid var(--faifo-panel-border);
+    }
+  }
+
   @container record-page (max-width: 91.5rem) and style(--faifo-record-page-measure: wide) {
     [data-faifo-design][data-presentation="grouped"]
       .fd-record-page[data-has-aside="true"][data-has-aside="true"][data-has-aside="true"]

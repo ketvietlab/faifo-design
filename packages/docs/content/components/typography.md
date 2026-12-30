@@ -14,7 +14,9 @@ only:
 specimens:
   - status/typography-icons
   - status/code-block
+  - status/type-scale-large
 readme:
+  - A larger type scale
   - Code blocks
 ---
 `Text` applies a typography role (`headingLg`, `bodyMd`, `bodySm`…) independently of the element it
