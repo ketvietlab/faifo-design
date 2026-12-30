@@ -12,6 +12,11 @@ only:
 specimens:
   - record-workspace/record-display
   - record-workspace/record-facts-fill
+  - record-workspace/record-facts-pairs
+wide:
+  - record-workspace/record-facts-pairs
+readme:
+  - Short facts in two columns
 ---
 `DescriptionList` shows label and value pairs: in columns, or as one strip divided by hairlines
 under a record title. `KeyValue` is a single pair.

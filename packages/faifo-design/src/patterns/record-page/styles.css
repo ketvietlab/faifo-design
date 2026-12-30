@@ -150,9 +150,10 @@
   :where([data-faifo-design]) .fd-record-page-layout {
     display: grid;
     min-width: 0;
-    grid-template-columns: minmax(0, calc(68.75rem + var(--faifo-page-padding-x) * 2)) var(
-        --faifo-right-rail-width
-      );
+    grid-template-columns: minmax(
+        0,
+        calc(var(--faifo-record-page-column, 68.75rem) + var(--faifo-page-padding-x) * 2)
+      ) var(--faifo-right-rail-width);
     align-items: start;
   }
 
@@ -163,7 +164,41 @@
   :where([data-faifo-design])
     .fd-record-page[data-has-aside="false"][data-width="wide"]
     .fd-record-page-layout {
-    grid-template-columns: minmax(0, calc(68.75rem + var(--faifo-page-padding-x) * 2));
+    grid-template-columns: minmax(
+        0,
+        calc(var(--faifo-record-page-column, 68.75rem) + var(--faifo-page-padding-x) * 2)
+      );
+  }
+
+  /* `width="full"`: the page's width up to 120rem, with a wider rail. The header keeps its commands
+     inside the same measure, so the rail ends where they do. */
+  :where([data-faifo-design]) .fd-record-page[data-width="full"] .fd-record-page-layout {
+    --faifo-record-page-column: 120rem;
+    --faifo-right-rail-width: 22.5rem;
+    max-width: 120rem;
+  }
+
+  /* At exactly 61.25rem a full-width page already has its two columns. */
+  :where([data-faifo-design]) .fd-record-page[data-width="full"] {
+    --faifo-record-page-full: true;
+  }
+
+  /* Stacked, the record's own inset is the gap before the rail's card. The repeated attribute outweighs
+     the stacking rules. */
+  :where([data-faifo-design])
+    .fd-record-page[data-width="full"][data-width="full"][data-width="full"][data-width="full"][data-width="full"]
+    .fd-record-page-layout {
+    row-gap: 0;
+  }
+
+  :where([data-faifo-design])
+    .fd-record-page[data-has-aside="false"][data-width="full"]
+    .fd-record-page-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :where([data-faifo-design]) .fd-record-page[data-width="full"] .fd-record-page-header {
+    padding-inline-end: max(var(--faifo-page-padding-x), calc(100% - 120rem + var(--faifo-page-padding-x)));
   }
 
   :where([data-faifo-design]) .fd-record-page-body {
@@ -199,7 +234,9 @@
   }
 
   /* Stack the rail once the record column would fall below 40rem beside it. */
-  @container record-page (max-width: 61.25rem) {
+  @container record-page (width < 61.25rem) or (
+    (width <= 61.25rem) and (not style(--faifo-record-page-full: true))
+  ) {
     :where([data-faifo-design]) .fd-record-page-layout {
       grid-template-columns: minmax(0, 1fr);
       row-gap: var(--faifo-space-5);
@@ -251,7 +288,9 @@
      doubled and tripled attributes keep the weight of the `:is(…, :has(…))` condition these rules
      replace, so they win over the same rules as before. */
   :where([data-faifo-design])
-  .fd-record-page[data-has-aside="true"]:has(.fd-record-page-body .fd-faifo-grid-island) {
+  .fd-record-page[data-has-aside="true"]:not([data-width="full"]):has(
+    .fd-record-page-body .fd-faifo-grid-island
+  ) {
     --faifo-record-page-measure: wide;
   }
 
@@ -259,7 +298,10 @@
     :where([data-faifo-design])
       .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide"][data-aside-breakpoint="wide"]
       .fd-record-page-layout {
-      grid-template-columns: minmax(0, calc(68.75rem + var(--faifo-page-padding-x) * 2));
+      grid-template-columns: minmax(
+          0,
+          calc(var(--faifo-record-page-column, 68.75rem) + var(--faifo-page-padding-x) * 2)
+        );
       row-gap: var(--faifo-space-5);
     }
 
@@ -308,11 +350,71 @@
     }
   }
 
+  /* The same stacked page below a 1760px window (`asideBreakpoint="wide-window"`). */
+  @media (width < 110rem) {
+    :where([data-faifo-design])
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide-window"][data-aside-breakpoint="wide-window"]
+      .fd-record-page-layout {
+      grid-template-columns: minmax(
+          0,
+          calc(var(--faifo-record-page-column, 68.75rem) + var(--faifo-page-padding-x) * 2)
+        );
+      row-gap: 0;
+    }
+
+    :where([data-faifo-design])
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide-window"][data-aside-breakpoint="wide-window"]
+      .fd-record-page-aside {
+      position: static;
+      max-height: none;
+      padding-top: var(--faifo-space-5);
+      overflow: visible;
+      border-top: 1px solid var(--faifo-panel-divider);
+      border-left: 0;
+    }
+
+    :where([data-faifo-design])
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide-window"][data-aside-breakpoint="wide-window"][data-aside-stacked="before"]
+      .fd-record-page-layout {
+      row-gap: 0;
+    }
+
+    :where([data-faifo-design])
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide-window"][data-aside-breakpoint="wide-window"][data-aside-stacked="before"]
+      .fd-record-page-body,
+    :where([data-faifo-design])
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide-window"][data-aside-breakpoint="wide-window"][data-aside-stacked="before"]
+      .fd-record-page-aside {
+      grid-row: auto;
+      grid-column: auto;
+    }
+
+    :where([data-faifo-design])
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide-window"][data-aside-breakpoint="wide-window"][data-aside-stacked="before"]
+      .fd-record-page-aside {
+      padding-bottom: var(--faifo-space-5);
+      border-top: 0;
+      border-bottom: 1px solid var(--faifo-panel-divider);
+    }
+
+    :where([data-faifo-design])
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide-window"][data-aside-breakpoint="wide-window"]
+      .fd-record-page-aside
+      > .fd-stack[data-pattern="stack"] {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+      align-items: start;
+      column-gap: var(--faifo-space-8);
+    }
+  }
+
   @container record-page (max-width: 91.5rem) and style(--faifo-record-page-measure: wide) {
     :where([data-faifo-design])
       .fd-record-page[data-has-aside="true"][data-has-aside="true"][data-has-aside="true"]
       .fd-record-page-layout {
-      grid-template-columns: minmax(0, calc(68.75rem + var(--faifo-page-padding-x) * 2));
+      grid-template-columns: minmax(
+          0,
+          calc(var(--faifo-record-page-column, 68.75rem) + var(--faifo-page-padding-x) * 2)
+        );
       row-gap: var(--faifo-space-5);
     }
 
@@ -487,6 +589,13 @@
       .fd-record-page[data-back]
       .fd-record-page-heading:has(.fd-action-group-overflow) {
       padding-inline-end: calc(var(--faifo-touch-target) + var(--faifo-space-2));
+    }
+
+    /* The menu sits on the title's line, flush with the command below it. It is placed in the heading
+       here, so the offsets a header without a way back uses would drop it onto the states. */
+    :where([data-faifo-design]) .fd-record-page[data-back] .fd-record-page-header .fd-action-group-overflow {
+      inset-block-start: calc((var(--faifo-touch-target) - var(--faifo-control-height-md)) / 2);
+      inset-inline-end: 0;
     }
 
     :where([data-faifo-design])
