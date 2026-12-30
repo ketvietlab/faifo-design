@@ -113,6 +113,17 @@
     width: min(34rem, 100%);
   }
 
+  /* Narrower than `small`, in every presentation. A phone keeps the full screen. */
+  @media (min-width: 48rem) {
+    :where([data-faifo-design]) [data-ui="modal-layer"] [data-ui="modal-sheet"][data-size="narrow"] {
+      width: min(25rem, 100%);
+    }
+
+    :where([data-faifo-design]) [data-ui="modal-layer"] [data-ui="modal-sheet"][data-size="compact"] {
+      width: min(27.5rem, 100%);
+    }
+  }
+
   /* A tabbed dialog keeps one height so switching tabs never resizes it; the body scrolls. */
   :where([data-faifo-design])
     [data-ui="modal-layer"][data-presentation="dialog"]

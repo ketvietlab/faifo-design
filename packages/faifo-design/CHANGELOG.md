@@ -8,6 +8,29 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## 0.8.7
+
+### Record headers, planned activities and narrow dialogs
+
+Additive. A page or dialog that uses none of these renders the same markup and looks as it did in 0.8.6.
+
+- `RecordPage` takes `back`: the arrow, the title, the status badges and the actions share one wrapping
+  row, and long states wrap inside the header. `BackAction` is the arrow.
+- `ActionGroup` takes `overflow` (with `overflowViewport="phone"`) and `primary` for a page header. Below
+  768px the primary command takes its own row and the overflow menu moves to the header's top corner.
+- `ActivityTimeline` takes `surface="card"` to draw each entry as a tinted card.
+- `LockReason` says what unlocks a disabled command, on its own line under a record header.
+- `ModalSheet` and `Dialog` take `size="narrow"` (400px) and `size="compact"` (440px); full screen below 768px.
+- Planned activities: the `activity-record` family of `data-ui` hooks, and `activity-indicator`, are styled
+  for an application island. They are now part of `HOOKS`, so a host stylesheet that restyles them is
+  reported by the hook ratchet.
+- A planned activity stacks its note, due date, assignee and attachments under its title. Markup that
+  inherited the two-column grid of the timeline entry squeezed them into a second column.
+- On a phone, a long group title of a `DataTable` with `responsive="stack"` wraps beside its count, also
+  where a host stylesheet keeps header cells on one line.
+- The runtime scrolls a `Tabs` bar that does not fit so the active tab is in view. The page does not move,
+  and a bar the person scrolled stays put until another tab becomes active.
+
 ## 0.8.6
 
 ### Lines, status fills and secondary text are stronger

@@ -158,4 +158,72 @@
     > :is([data-faifo-page-identity="header"], [data-ui="record-page-header"]) {
     padding-block: var(--faifo-space-2);
   }
+
+  /* The next step and the overflow menu of a header (`ActionGroup`'s `primary` and `overflow`). */
+  @media (max-width: 47.9375rem) {
+    /* A screen that keeps hidden forms beside its commands wraps both in an inline row: it gives way. */
+    :where([data-faifo-design])
+      :is([data-faifo-page-identity="actions"], [data-ui="record-page-actions"])
+      [data-ui="inline"]:has([data-ui="action-group-primary"]) {
+      display: contents;
+    }
+
+    :where([data-faifo-design])
+      :is([data-faifo-page-identity="actions"], [data-ui="record-page-actions"])
+      [data-ui="action-group"]:has(> [data-ui="action-group-primary"]) {
+      flex: 1 0 100%;
+      inline-size: 100%;
+    }
+
+    :where([data-faifo-design])
+      :is([data-faifo-page-identity="actions"], [data-ui="record-page-actions"])
+      [data-ui="action-group-primary"]
+      > [data-ui="action"][data-variant="primary"] {
+      order: -1;
+      flex: 1 0 100%;
+    }
+
+    :where([data-faifo-design]) [data-ui$="-page-header"]:has([data-ui="action-group-overflow"]) {
+      position: relative;
+    }
+
+    :where([data-faifo-design]) [data-ui$="-page-header"] [data-ui="action-group-overflow"] {
+      display: inline-flex;
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: var(--faifo-space-2);
+    }
+
+    :where([data-faifo-design])
+      :is([data-ui="record-page-header"], [data-ui="dashboard-page-header"])
+      [data-ui="action-group-overflow"] {
+      inset-block-start: var(--faifo-space-3);
+    }
+
+    /* A list page's header starts flush; give it the air a record page's has. */
+    :where([data-faifo-design]) [data-ui="dashboard-page-header"]:has([data-ui="action-group-overflow"]) {
+      padding-block-start: var(--faifo-space-3);
+    }
+
+    /* The title keeps clear of the menu beside it, and is as tall as it, so the primary below does too. */
+    :where([data-faifo-design])
+      :is([data-ui="dashboard-page-header"], [data-ui="record-page-header"]):has(
+        [data-ui="action-group-overflow"]
+      ) {
+      --faifo-header-menu-room: calc(var(--faifo-touch-target) + var(--faifo-space-2));
+    }
+
+    :where([data-faifo-design]) [data-ui="dashboard-page-header"] h1,
+    :where([data-faifo-design]) [data-ui="record-page"]:not([data-back]) [data-ui="record-page-title"] {
+      padding-inline-end: var(--faifo-header-menu-room, 0);
+      padding-block: calc((var(--faifo-header-menu-height, 1lh) - 1lh) / 2);
+    }
+
+    :where([data-faifo-design])
+      :is([data-ui="dashboard-page-header"], [data-ui="record-page-header"]):has(
+        [data-ui="action-group-overflow"]
+      ) {
+      --faifo-header-menu-height: 2.25rem;
+    }
+  }
 }

@@ -502,6 +502,26 @@
 
     :where([data-faifo-design])
       [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="group-cell"] {
+      /* A group title is a header cell and host table styles often hold those to one fixed-height line.
+         In a card list the title wraps and its count stays beside it. */
+      position: static;
+      display: flex;
+      box-sizing: border-box;
+      align-items: center;
+      block-size: auto;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
+      [data-ui="group-count"] {
+      flex: none;
+    }
+
+    :where([data-faifo-design])
+      [data-ui="table-scroll"][data-pattern="data-table"][data-responsive="stack"]
       [data-ui="cell"] {
       display: flex;
       flex-wrap: wrap;

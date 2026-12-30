@@ -34,6 +34,8 @@ export const componentRegistry: readonly ComponentRegistration[] = [
   entry('Link', 'Actions', 'primitives/actions', 'actions', 'button'),
   entry('ReorderList', 'Forms', 'interactions/reorder-list', 'fields', 'reorder-list'),
   entry('ActionGroup', 'Actions', 'primitives/actions', 'actions', 'button'),
+  entry('BackAction', 'Actions', 'primitives/actions', 'actions', 'back-action'),
+  entry('LockReason', 'Actions', 'primitives/actions', 'actions', 'back-action'),
   entry('Button', 'Actions', 'primitives/actions', 'actions', 'button', 'stable', [
     'default',
     'disabled',

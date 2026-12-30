@@ -32,8 +32,12 @@ export const ModalSheet = (props: {
   status?: JSXChild
   actions?: JSXChild
   presentation?: 'sheet' | 'dialog'
-  /** Workspace dialogs use the available viewport width, with the same overlay margin. */
-  size?: 'small' | 'default' | 'large' | 'workspace'
+  /**
+   * `narrow` (400px) and `compact` (440px) are for a dialog that asks only a few things. Workspace
+   * dialogs use the available viewport width, with the same overlay margin. Every size is full screen
+   * below 768px.
+   */
+  size?: 'narrow' | 'compact' | 'small' | 'default' | 'large' | 'workspace'
   /**
    * `content` (default) lets a dialog grow with its body up to the viewport cap. `fixed`
    * holds the dialog at that cap so switching between tabs of different heights does not
