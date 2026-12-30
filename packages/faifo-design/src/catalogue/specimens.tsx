@@ -570,6 +570,34 @@ export const componentGroups: readonly ComponentGroup[] = [
         ),
       },
       {
+        id: 'type-scale-large',
+        name: 'Large type scale',
+        description:
+          'data-type-scale="large" moves text one step up and leaves control heights. An application sets it once on the root element; this block sets it on its own scope.',
+        render: () => (
+          <div data-faifo-design data-type-scale="large">
+            <Surface
+              title="Delivery"
+              body={
+                <Stack
+                  items={[
+                    <Text as="p">Values, tables and controls read at 14px; labels at 13px.</Text>,
+                    <Field id="type-scale-reference" name="reference" label="Reference" value="SO-1042" />,
+                    <Inline
+                      items={[
+                        <Button label="Confirm" variant="primary" />,
+                        <Button label="Print" />,
+                        <Badge label="Ready" tone="positive" />,
+                      ]}
+                    />,
+                  ]}
+                />
+              }
+            />
+          </div>
+        ),
+      },
+      {
         id: 'badges',
         name: 'Badge and tag',
         description:
@@ -1813,6 +1841,107 @@ export const componentGroups: readonly ComponentGroup[] = [
                     body={<Text as="p">Customer, delivery and lines.</Text>}
                   />
                 }
+              />
+            }
+          />
+        ),
+      },
+      {
+        id: 'record-page-full',
+        name: 'Record page at full width',
+        description:
+          'width="full" uses up to 120rem with a 22.5rem rail from 61.25rem of page width, flush with the header commands. On a phone the menu stays on the title line and the next step takes its own row.',
+        render: () => (
+          <DemoShell
+            id="record-page-full"
+            active="record"
+            main={
+              <RecordPage
+                variant="operational"
+                width="full"
+                title="Northwind Trading and Distribution Company Limited"
+                status={<Badge label="Customer" tone="positive" />}
+                actions={
+                  <ActionGroup
+                    label="Partner actions"
+                    actions={[<Button label="Edit" viewport="wide" />]}
+                    overflow={
+                      <Menu
+                        id="record-page-full-menu"
+                        label="More actions"
+                        trigger={<span aria-hidden="true">⋯</span>}
+                        align="end"
+                        items={[
+                          { id: 'record-page-full-edit', label: 'Edit', viewport: 'phone' },
+                          { id: 'record-page-full-archive', label: 'Archive', destructive: true },
+                        ]}
+                      />
+                    }
+                    primary={<Button label="Create order" variant="primary" />}
+                  />
+                }
+                body={
+                  <Stack
+                    items={[
+                      <Surface
+                        title="Main information"
+                        body={
+                          <DescriptionList
+                            columns="auto"
+                            narrowColumns={2}
+                            items={[
+                              { id: 'code', label: 'Code', value: 'C-1043' },
+                              { id: 'tax', label: 'Tax number', value: '0100000000' },
+                              { id: 'phone', label: 'Phone', value: '0900 000 000' },
+                              { id: 'since', label: 'Customer since', value: '04/09/2026' },
+                              {
+                                id: 'address',
+                                label: 'Address',
+                                value: '12 Harbour Street, Riverside Ward, Central District',
+                                long: true,
+                              },
+                            ]}
+                          />
+                        }
+                      />,
+                      <Surface title="Contacts" body={<Text as="p">Two contacts.</Text>} />,
+                    ]}
+                  />
+                }
+                aside={
+                  <Surface
+                    title="Balance"
+                    body={
+                      <Metric label="Receivable" value="42,000,000 ₫" detail="Credit limit 80,000,000 ₫" />
+                    }
+                  />
+                }
+                asideLabel="Partner context"
+              />
+            }
+          />
+        ),
+      },
+      {
+        id: 'record-page-document',
+        name: 'Document that stacks below a 1760px window',
+        description:
+          'asideBreakpoint="wide-window" keeps the rail below the record until the window is 110rem wide, so the lines keep their room.',
+        render: () => (
+          <DemoShell
+            id="record-page-document"
+            active="record"
+            main={
+              <RecordPage
+                variant="operational"
+                width="full"
+                asideBreakpoint="wide-window"
+                title="Order SO-1043"
+                status={<Badge label="Confirmed" tone="positive" />}
+                actions={<Button label="Ship order" variant="primary" />}
+                body={<Surface title="Lines" body={<Text as="p">Twelve products.</Text>} />}
+                aside={<Surface title="Totals" body={<Metric label="Total" value="18,450,000 ₫" />} />}
+                asideLabel="Order totals"
               />
             }
           />
@@ -4790,6 +4919,35 @@ export const componentGroups: readonly ComponentGroup[] = [
                 ]}
               />,
             ]}
+          />
+        ),
+      },
+      {
+        id: 'record-facts-pairs',
+        name: 'Short facts in two columns on a narrow list',
+        description:
+          'narrowColumns={2} keeps short facts in two columns under 34rem; an item marked long takes the row.',
+        render: () => (
+          <RecordPage
+            title="Guest stay"
+            body={
+              <DescriptionList
+                columns="auto"
+                narrowColumns={2}
+                items={[
+                  { id: 'arrival', label: 'Arrival', value: <FormattedDate value="2026-09-04" /> },
+                  { id: 'departure', label: 'Departure', value: <FormattedDate value="2026-09-06" /> },
+                  { id: 'nights', label: 'Nights', value: <FormattedNumber value={2} /> },
+                  { id: 'guests', label: 'Guests', value: '2 adults' },
+                  {
+                    id: 'note',
+                    label: 'Note',
+                    value: 'Arrives on the late flight and asks for a quiet room away from the lift.',
+                    long: true,
+                  },
+                ]}
+              />
+            }
           />
         ),
       },

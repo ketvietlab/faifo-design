@@ -114,6 +114,15 @@
     line-height: var(--faifo-line-sm);
   }
 
+  /* With the large type scale the cards of the grouped record rail keep the card title size. */
+  [data-faifo-design][data-presentation="grouped"]:is([data-type-scale="large"], [data-type-scale="large"] *)
+    [data-ui="record-page-aside"]
+    [data-ui="surface"]
+    [data-ui="surface-title"] {
+    font-size: var(--faifo-text-md);
+    line-height: var(--faifo-line-md);
+  }
+
   [data-faifo-design]
     :is(
       [data-ui="surface"],

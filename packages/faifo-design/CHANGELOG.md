@@ -8,6 +8,27 @@ recorded entry.
 Releases up to 0.1.44 were published as `@ketvietlab/design-system`. Their entries are shown
 with today's identifiers, so a name below can be searched for in the current source.
 
+## 0.8.8
+
+### The phone menu of a record header with a way back
+
+- Below 768px the "⋯" menu of a `RecordPage` with `back` sits on the title's line and ends where the
+  command below it does. It was 12px low, over the status badges, and 8px short of the edge.
+
+### Wider record pages, a larger type scale and paired facts
+
+Additive and opt-in. A page that uses none of these renders the same markup and looks as it did.
+
+- `data-type-scale="large"` on the root element (or a `data-faifo-design` scope) raises `2xs` to 12px,
+  `xs` to 13px, `sm` and `base` to 14px, `md` to 15px and `lg` to 16px. Control heights stay, and a
+  phone's inputs keep 16px.
+- `RecordPage` takes `width="full"`: up to 120rem, a 22.5rem rail beside the record from 61.25rem of
+  page width, header commands flush with it.
+- `RecordPage` takes `asideBreakpoint="wide-window"`: the rail stacks in a window narrower than
+  110rem (1760px).
+- `DescriptionList` takes `narrowColumns={2}`: two columns under 34rem. An item takes `long` to use
+  the whole row.
+
 ## 0.8.7
 
 ### Record headers, planned activities and narrow dialogs

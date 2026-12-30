@@ -1450,6 +1450,69 @@ what blocks the record (unpaid balance, missing guarantee, unassigned room) in t
   variant) links to that card's `Surface.id` as `#id`; every entry of one list is
   then the same compact tertiary `LinkButton`, so the list keeps one edge.
 
+### A wider record page
+
+`RecordPage width="full"` uses the width there is, up to 120rem, with a 22.5rem rail:
+
+- The rail stands beside the record from 61.25rem of page width, measured on the page itself, so a
+  navigation sidebar counts. Narrower, it follows the record (or leads it, with
+  `asideWhenStacked="before"`).
+- Past 120rem the header keeps its commands inside the same measure, so they end where the rail does.
+- A page without an `aside` has one column; no rail space is reserved.
+- A `FaifoGrid` in the body does not move the breakpoint on a full-width page.
+
+A document whose lines need more room chooses its own breakpoint. `asideBreakpoint="wide-window"`
+stacks the rail in a window narrower than 110rem (1760px); `"wide"` stacks it through 91.5rem of
+page width.
+
+```tsx
+<RecordPage width="full" title="Order SO-1042" body={lines} aside={totals} asideBreakpoint="wide-window" />
+```
+
+### Short facts in two columns
+
+A `DescriptionList` narrower than 34rem stacks its facts in one column. `narrowColumns={2}` keeps two
+there, and an item marked `long` (an address, a note) takes the whole row at any width:
+
+```tsx
+<DescriptionList
+  columns="auto"
+  narrowColumns={2}
+  items={[
+    { id: 'code', label: 'Code', value: 'C-1043' },
+    { id: 'phone', label: 'Phone', value: '0900 000 000' },
+    { id: 'address', label: 'Address', value: address, long: true },
+  ]}
+/>
+```
+
+The 34rem is the width of the nearest container, such as a record page or the application's main
+area. A list of one column (`columns={1}`) and a `strip` are unchanged.
+
+### A larger type scale
+
+An application whose readers need larger text turns it on once, on the root element:
+
+```html
+<html data-type-scale="large">
+```
+
+| Token | Default | Large |
+| --- | --- | --- |
+| `--faifo-text-2xs` | 11px | 12px |
+| `--faifo-text-xs` | 12px | 13px |
+| `--faifo-text-sm`, `--faifo-text-base` | 13px | 14px |
+| `--faifo-text-md` | 14px | 15px |
+| `--faifo-text-lg` | 14px | 16px |
+
+- Control heights and spacing do not change.
+- From 768px, fields and their labels follow the scale. Below it an input keeps 16px.
+- Dialogs, menus and popovers inherit it, the ones drawn in the top layer included.
+- Surface titles use `--faifo-text-md`, those of a grouped record rail included.
+- A `data-faifo-design` element can carry the attribute for its own area. A dialog or menu that a host
+  renders outside that area does not get it, which is why the root element is the usual place.
+- A page sets no sizes of its own.
+
 ### A record page that waits for its record
 
 `RecordPage` drops the header rows it has no content for. A page that shows its frame first and fills it
