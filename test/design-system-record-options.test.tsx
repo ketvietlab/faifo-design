@@ -161,3 +161,23 @@ test('a page stacked by a new option keeps the layout gap between its cards', ()
   const window = block(recordCss, '@media (width < 110rem) {')
   assert.doesNotMatch(window, /row-gap: var\(--faifo-space-5\)/u)
 })
+
+test('a stacked wide-window page with a FaifoGrid keeps the record inset as its only gap', () => {
+  // The measure rule comes later in the sheet, so the window rule has to outweigh it, not tie with it.
+  const rowGapRule = (head: string, gap: string): number => {
+    const body = block(recordCss, head)
+    const rule = [...body.matchAll(/([^{}]+)\{([^{}]*)\}/gu)].find(
+      ([, selector, rules]) =>
+        !selector?.includes('data-aside-stacked') && rules?.includes(`row-gap: ${gap};`),
+    )
+    assert.ok(rule?.[1], `${head} sets no row-gap: ${gap}`)
+    // Everything inside `:where()` weighs nothing; the rest are attribute selectors.
+    return rule[1].replace(':where([data-faifo-design])', '').match(/\[data-[^\]]+\]/gu)?.length ?? 0
+  }
+  const window = rowGapRule('@media (width < 110rem) {', '0')
+  const measure = rowGapRule(
+    '@container record-page (max-width: 91.5rem) and style(--faifo-record-page-measure: wide) {',
+    'var(--faifo-space-5)',
+  )
+  assert.ok(window > measure, `wide-window weighs ${window}, the measure rule ${measure}`)
+})
