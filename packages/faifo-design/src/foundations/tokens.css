@@ -701,6 +701,37 @@
     --faifo-row-height: var(--faifo-density-row-height);
   }
 
+  /* Opt-in type scale, one step up for text, turned on once on the root element (or on a scope).
+     Control heights stay. A token that reads a text size is resolved where it is declared, so it is
+     declared again here. */
+  :root[data-type-scale="large"],
+  [data-faifo-design][data-type-scale="large"] {
+    --faifo-text-2xs: 0.75rem;
+    --faifo-text-xs: 0.8125rem;
+    --faifo-text-sm: 0.875rem;
+    --faifo-text-base: 0.875rem;
+    --faifo-text-md: 0.9375rem;
+    --faifo-text-lg: 1rem;
+    --faifo-action-font-size: var(--faifo-text-sm);
+  }
+
+  /* Fields and their labels follow the scale from md. Below it the input keeps its 16px, so a phone
+     does not zoom on focus, and the label keeps the small text size. */
+  @media (min-width: 48rem) {
+    :root[data-type-scale="large"],
+    [data-faifo-design][data-type-scale="large"] {
+      --faifo-input-font-size: var(--faifo-text-sm);
+      --faifo-label-font-size: calc(var(--faifo-input-font-size) - 1px);
+    }
+  }
+
+  @media (max-width: 47.9375rem) {
+    :root[data-type-scale="large"],
+    [data-faifo-design][data-type-scale="large"] {
+      --faifo-label-font-size: var(--faifo-text-sm);
+    }
+  }
+
   /* Responsive dimensions at md (768px). Page identity is compact on phones;
      ordinary body text is unchanged and editable text grows to 16px. */
   @media (max-width: 47.9375rem) {

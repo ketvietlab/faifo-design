@@ -41,6 +41,10 @@ through rem-based tokens so user text scaling remains possible.
 | Default button label | 13/20/500 | 13/20/500 | Button |
 | Compact button label | 12/16/500 | 12/16/500 | Button |
 
+The sizes above are the default scale. An application may turn on `data-type-scale="large"` once
+on its root element, which moves text one step up and keeps control heights; a screen never sets
+sizes of its own.
+
 Polaris low-level Text sizes remain: bodyXs=11/12, bodySm=12/16, bodyMd=13/20,
 bodyLg=14/20; headingXs=12/16, headingSm=13/20, headingMd=14/20, headingLg=20/24.
 Large headings are 24/32, 30/40, 36/48 desktop and 20/24, 24/32, 30/40 mobile.

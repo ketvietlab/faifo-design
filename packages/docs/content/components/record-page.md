@@ -14,8 +14,12 @@ specimens:
   - application-structure/record-page-stacked-rail
   - record-workspace/record-composition
   - application-structure/record-page-back
+  - application-structure/record-page-full
+  - application-structure/record-page-document
 wide:
   - application-structure/record-page-back
+  - application-structure/record-page-full
+  - application-structure/record-page-document
   - application-structure/record-page
   - application-structure/record-page-loading
   - application-structure/record-page-loading-commands
@@ -23,6 +27,7 @@ wide:
   - application-structure/record-page-stacked-rail
 readme:
   - Facts and the rail on a record page
+  - A wider record page
   - A record page that waits for its record
 ---
 `RecordPage` is the full page of one record: create, edit, inspect or advance its workflow.

@@ -13,9 +13,15 @@ export const HOOKS = [
   'status',
 ] as const
 
-export type KeyValueProps = { label: JSXChild; value: JSXChild; emptyLabel?: string }
+export type KeyValueProps = {
+  label: JSXChild
+  value: JSXChild
+  emptyLabel?: string
+  /** A long value, an address or a note: in a grid list it takes the whole row. */
+  long?: boolean
+}
 export const KeyValue = (props: KeyValueProps): TemplateResult => (
-  <div data-ui="key-value">
+  <div data-ui="key-value" data-long={props.long ? 'true' : null}>
     <dt data-ui="key-value-label">{props.label}</dt>
     <dd data-ui="key-value-value">{props.value ?? props.emptyLabel ?? '—'}</dd>
   </div>
@@ -27,17 +33,21 @@ export const KeyValue = (props: KeyValueProps): TemplateResult => (
  * It has no box around it; `columns` applies to the grid layout only.
  * `columns="auto"` fits as many 12rem columns as the list's own width holds, at most four:
  * the facts of a wide record page fill the row instead of leaving half of it empty.
+ * `narrowColumns={2}` keeps short facts in two columns under 34rem, where a list otherwise
+ * stacks them in one; mark an item `long` to give it the row. A one-column list stays one.
  */
 export const DescriptionList = (props: {
   label?: string
   items: readonly (KeyValueProps & { id: string })[]
   columns?: 1 | 2 | 3 | 'auto'
+  narrowColumns?: 2
   layout?: 'grid' | 'strip'
 }): TemplateResult => (
   <dl
     data-ui="description-list"
     aria-label={props.label}
     data-columns={String(props.columns ?? 2)}
+    data-narrow-columns={props.narrowColumns ? String(props.narrowColumns) : null}
     data-layout={props.layout === 'strip' ? 'strip' : null}
   >
     {each(

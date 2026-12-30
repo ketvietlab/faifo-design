@@ -78,6 +78,9 @@ right-aligned by their column.
 Weights are `--faifo-weight-normal` (400), `-medium` (500), `-semibold` (600) and `-bold` (700).
 The system applies no global negative tracking.
 
+An application can move this scale one step up with `data-type-scale="large"` on its root element;
+see [Typography](/components/typography) for the sizes and what follows them.
+
 ## Machine text
 
 {{readme:Code blocks}}

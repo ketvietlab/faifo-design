@@ -49,7 +49,11 @@ export type RecordPageProps = {
   body: JSXChild
   context?: JSXChild
   variant?: 'operational'
-  width?: 'default' | 'wide'
+  /**
+   * `wide` widens a page without a rail to the record measure. `full` uses the page's width up to
+   * 120rem, with a 22.5rem rail flush with the header's commands.
+   */
+  width?: 'default' | 'wide' | 'full'
   scope?: string | null
   status?: JSXChild
   actions?: JSXChild
@@ -75,8 +79,11 @@ export type RecordPageProps = {
    * still places it in the rail column.
    */
   asideWhenStacked?: 'after' | 'before'
-  /** Keep a wide editing region: stack the rail through 91.5rem of page width. */
-  asideBreakpoint?: 'wide'
+  /**
+   * Keep a wide editing region. `wide` stacks the rail through 91.5rem of page width; `wide-window`
+   * stacks it in a window narrower than 110rem (1760px), for a document whose lines need the room.
+   */
+  asideBreakpoint?: 'wide' | 'wide-window'
   slots?: RecordPageSlots
   /**
    * The record is still being read. The header holds a row for each named slot the page has no content for
