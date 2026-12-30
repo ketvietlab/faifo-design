@@ -18,7 +18,6 @@ Additive. A page or dialog that uses none of these renders the same markup and l
   row, and long states wrap inside the header. `BackAction` is the arrow.
 - `ActionGroup` takes `overflow` (with `overflowViewport="phone"`) and `primary` for a page header. Below
   768px the primary command takes its own row and the overflow menu moves to the header's top corner.
-- A planned-activity block takes `data-surface="flush"` to lie flat inside a column that draws the surface.
 - `ActivityTimeline` takes `surface="card"` to draw each entry as a tinted card.
 - `LockReason` says what unlocks a disabled command, on its own line under a record header.
 - `ModalSheet` and `Dialog` take `size="narrow"` (400px) and `size="compact"` (440px); full screen below 768px.
@@ -27,6 +26,10 @@ Additive. A page or dialog that uses none of these renders the same markup and l
   reported by the hook ratchet.
 - A planned activity stacks its note, due date, assignee and attachments under its title. Markup that
   inherited the two-column grid of the timeline entry squeezed them into a second column.
+- On a phone, a long group title of a `DataTable` with `responsive="stack"` wraps beside its count, also
+  where a host stylesheet keeps header cells on one line.
+- The runtime scrolls a `Tabs` bar that does not fit so the active tab is in view. The page does not move,
+  and a bar the person scrolled stays put until another tab becomes active.
 
 ## 0.8.6
 

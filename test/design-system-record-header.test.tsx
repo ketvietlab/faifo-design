@@ -75,17 +75,6 @@ test('the header, lock and activity hooks are owned and styled by the design sys
   )
 })
 
-test('a flush activity block drops the card and keeps a rule between blocks', () => {
-  const css = source('record/activity/styles.css')
-  const flush = '\\[data-ui="activity-record"\\]\\[data-surface="flush"\\]'
-  assert.match(
-    css,
-    new RegExp(`${flush} \\{[^}]*border: 0;[^}]*background: transparent;[^}]*box-shadow: none;`),
-  )
-  assert.match(css, new RegExp(`${flush}:first-child \\{\\s*padding-block-start: 0;`))
-  assert.match(css, new RegExp(`${flush}:last-child \\{[^}]*border-block-end: 0;`))
-})
-
 test('a timeline draws cards only when asked', async () => {
   const items = [{ id: 'a', actor: 'A', action: 'Created', datetime: '2026-09-08', timeLabel: '8 Sep' }]
   assert.doesNotMatch(
