@@ -352,8 +352,10 @@
 
   /* The same stacked page below a 1760px window (`asideBreakpoint="wide-window"`). */
   @media (width < 110rem) {
+    /* A third attribute: a FaifoGrid in the body brings the measure rule below, which comes later and
+       would otherwise add its row gap to the record inset. */
     :where([data-faifo-design])
-      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide-window"][data-aside-breakpoint="wide-window"]
+      .fd-record-page[data-has-aside="true"][data-aside-breakpoint="wide-window"][data-aside-breakpoint="wide-window"][data-aside-breakpoint="wide-window"]
       .fd-record-page-layout {
       grid-template-columns: minmax(
           0,
