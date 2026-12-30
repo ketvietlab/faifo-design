@@ -28,6 +28,8 @@ By default a stacked row lists every cell with its column name. For a list that 
 edited, give columns a `stack` role together with `responsive: 'stack'`, and each row becomes a short
 card below 48rem. Wider screens show the usual table.
 
+The title of a row group wraps in a stacked list and its count stays beside it.
+
 | `stack`    | Place in the card                                    |
 | ---------- | ---------------------------------------------------- |
 | `title`    | First line, start side                               |

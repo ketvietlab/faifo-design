@@ -1,7 +1,7 @@
 import { each, type RenderChild as JSXChild, type RenderResult as TemplateResult } from '../../renderer.ts'
 import { Spinner } from '../../interactions/spinner/index.tsx'
 import { Icon } from '../icon/index.tsx'
-import { iconCheck } from '../icon/symbols.generated.ts'
+import { iconCheck, iconChevronLeft, iconTriangleAlert } from '../icon/symbols.generated.ts'
 import type { IconSource } from '../icon/index.tsx'
 import { Text } from '../status/index.tsx'
 
@@ -13,6 +13,10 @@ export const HOOKS = [
   'action-logo',
   'action-selection',
   'action-group',
+  'action-group-primary',
+  'action-group-overflow',
+  'back-action',
+  'lock-reason',
   'link',
 ] as const
 
@@ -217,6 +221,15 @@ export const LinkButton = (props: LinkButtonProps): TemplateResult =>
 export const ActionGroup = (props: {
   actions: readonly JSXChild[]
   label?: string | null
+  /**
+   * The overflow menu of a page header. It follows `actions`; on a phone it moves to the header's top
+   * corner, so the group's other commands keep their width.
+   */
+  overflow?: JSXChild
+  /** `phone` for an overflow that only repeats commands already shown on a wide screen. */
+  overflowViewport?: 'phone'
+  /** The next step of a page header. It comes last; on a phone it takes a row of its own, above the rest. */
+  primary?: JSXChild
 }): TemplateResult => (
   <div data-ui="action-group" class="fd-action-group" role="group" aria-label={props.label ?? null}>
     {each(
@@ -226,7 +239,68 @@ export const ActionGroup = (props: {
         <>{action}</>
       ),
     )}
+    {!!props.overflow && (
+      <span
+        data-ui="action-group-overflow"
+        class="fd-action-group-overflow"
+        data-viewport={props.overflowViewport ?? null}
+      >
+        {props.overflow}
+      </span>
+    )}
+    {!!props.primary && (
+      <span data-ui="action-group-primary" class="fd-action-group-primary">
+        {props.primary}
+      </span>
+    )}
   </div>
+)
+
+/**
+ * The way back from a record, as an arrow left of its title. With `href` it is a link; without one it is a
+ * button, for a page whose owner closes it.
+ */
+export const BackAction = (props: {
+  /** The accessible name and the hint; only the arrow is drawn. */
+  label: string
+  href?: string
+  /** Load `href` natively, as a return to an anchor in a list needs under a fragment host. */
+  reload?: boolean
+}): TemplateResult => {
+  const face = (
+    <>
+      <Icon icon={iconChevronLeft} />
+      <span data-ui="visually-hidden" class="fd-visually-hidden">
+        {props.label}
+      </span>
+    </>
+  )
+  return props.href ? (
+    <a
+      data-ui="back-action"
+      class="fd-back-action"
+      href={props.href}
+      title={props.label}
+      data-ket-reload={props.reload ? '' : null}
+    >
+      {face}
+    </a>
+  ) : (
+    <button data-ui="back-action" class="fd-back-action" type="button" title={props.label}>
+      {face}
+    </button>
+  )
+}
+
+/**
+ * Why a command is locked and what unlocks it. Inside a page header's actions it takes a line of its own
+ * under the header. Point the disabled command's `describedBy` at `id`.
+ */
+export const LockReason = (props: { id: string; message: string }): TemplateResult => (
+  <p data-ui="lock-reason" class="fd-lock-reason" id={props.id}>
+    <Icon icon={iconTriangleAlert} />
+    <span>{props.message}</span>
+  </p>
 )
 
 export type LinkProps = {

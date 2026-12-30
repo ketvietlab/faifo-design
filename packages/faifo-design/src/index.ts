@@ -7,7 +7,15 @@ export type {
   IconProps,
   IconSource,
 } from './primitives/icon/index.tsx'
-export { ActionGroup, Button, IconButton, LinkButton, Link } from './primitives/actions/index.tsx'
+export {
+  ActionGroup,
+  BackAction,
+  Button,
+  IconButton,
+  LinkButton,
+  Link,
+  LockReason,
+} from './primitives/actions/index.tsx'
 export type {
   ActionSize,
   ActionTone,

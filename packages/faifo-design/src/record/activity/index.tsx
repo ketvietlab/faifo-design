@@ -8,6 +8,38 @@ export const HOOKS = [
   'activity-marker',
   'audit-log',
   'audit-item',
+  // Planned activities: markup that an application island renders.
+  'activity-record',
+  'activity-head',
+  'activity-title',
+  'activity-schedule-trigger',
+  'activity-schedule',
+  'activity-field',
+  'activity-schedule-actions',
+  'activity-attachment',
+  'activity-submit',
+  'activity-schedule-close',
+  'activity-error',
+  'activity-list',
+  'activity-loading',
+  'activity-empty',
+  'activity-item-head',
+  'activity-item-title',
+  'activity-type-name',
+  'activity-state',
+  'activity-item-note',
+  'activity-meta',
+  'activity-attachments',
+  'activity-actions',
+  'activity-action-trigger',
+  'activity-action-field',
+  'activity-action-label',
+  'activity-complete',
+  'activity-reschedule',
+  'activity-cancel',
+  'activity-indicator',
+  'activity-indicator-icon',
+  'activity-indicator-count',
 ] as const
 
 export type ActivityItem = {
@@ -45,11 +77,21 @@ const state = (props: FeedProps): TemplateResult | null => {
   return null
 }
 
-export const ActivityTimeline = (props: FeedProps): TemplateResult => {
+type TimelineProps = FeedProps & {
+  /** `card` draws each entry as a tinted card with an accent edge. */
+  surface?: 'card'
+}
+
+export const ActivityTimeline = (props: TimelineProps): TemplateResult => {
   const placeholder = state(props)
   if (placeholder) return placeholder
   return (
-    <ol data-ui="activity-timeline" class="fd-activity-timeline" aria-label={props.label}>
+    <ol
+      data-ui="activity-timeline"
+      class="fd-activity-timeline"
+      data-surface={props.surface ?? null}
+      aria-label={props.label}
+    >
       {each(
         props.items,
         (item) => item.id,
