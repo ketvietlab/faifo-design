@@ -10,6 +10,11 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### A stacked wide-window record page with a grid
+
+- A `RecordPage` with `asideBreakpoint="wide-window"` and a `FaifoGrid` in its body has 12px between
+  the record and the rail stacked under it. It had 32px.
+
 ### The phone menu of a record header with a way back
 
 - Below 768px the "⋯" menu of a `RecordPage` with `back` sits on the title's line and ends where the
