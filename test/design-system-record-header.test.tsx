@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { JSDOM } from 'jsdom'
 import { test } from 'node:test'
 import { renderToString } from '@faifoapp/ketjs-view'
 import { designSystemHookRestyles, HOOKS } from '../packages/faifo-design/src/contract/index.ts'
@@ -71,7 +72,7 @@ test('the header, lock and activity hooks are owned and styled by the design sys
   // A planned activity stacks its parts; the two-column grid belongs to the timeline entry.
   assert.match(
     source('record/activity/styles.css'),
-    /activity-record"\]\) \[data-ui="activity-item"\] \{\s*display: block;/,
+    /data-ui="activity-record"\]\)\s*\[data-ui="activity-item"\] \{\s*display: block;/,
   )
 })
 
@@ -107,4 +108,20 @@ test('the narrow dialog widths apply from 768px and only to their own size', asy
         `@media \\(min-width: 48rem\\)[\\s\\S]*data-size="${size}"\\] \\{\\s*width: min\\(${width}, 100%\\)`,
       ),
     )
+})
+
+test('planned-activity styles reach a block inside the design scope or carrying it, and no other', () => {
+  const css = source('record/activity/styles.css')
+  const scopes = [...css.matchAll(/:where\(([^()]*"activity-record"[^()]*)\)/g)].map(([, list = '']) => list)
+  assert.ok(scopes.length > 30)
+  const { document } = new JSDOM(`
+    <main data-faifo-design><section id="inside" data-ui="activity-record"></section></main>
+    <section id="itself" data-faifo-design data-ui="activity-record"></section>
+    <section id="outside" data-ui="activity-record"></section>`).window
+  const matched = (id: string, list: string) => document.getElementById(id)?.matches(list)
+  for (const list of scopes) {
+    assert.equal(matched('inside', list), true, list)
+    assert.equal(matched('itself', list), true, list)
+    assert.equal(matched('outside', list), false, list)
+  }
 })
