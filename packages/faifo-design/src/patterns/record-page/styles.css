@@ -384,6 +384,119 @@
     }
   }
 
+  /* With a way back: arrow, title and status on one wrapping row, actions at the end of it. */
+  :where([data-faifo-design]) .fd-record-page[data-back] .fd-record-page-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--faifo-space-2);
+  }
+
+  :where([data-faifo-design]) .fd-record-page[data-back] .fd-record-page-title-row {
+    display: contents;
+  }
+
+  :where([data-faifo-design]) .fd-record-page[data-back] .fd-record-page-title {
+    min-inline-size: 0;
+  }
+
+  /* Several states wrap among themselves: none runs past the edge. */
+  :where([data-faifo-design]) .fd-record-page[data-back] .fd-record-page-status {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    gap: var(--faifo-space-2);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  :where([data-faifo-design]) .fd-record-page[data-back] .fd-record-page-status * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  :where([data-faifo-design]) .fd-record-page[data-back] .fd-record-page-status .fd-badge {
+    block-size: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :where([data-faifo-design]) .fd-record-page[data-back] .fd-record-page-subline {
+    order: 1;
+  }
+
+  :where([data-faifo-design]) .fd-record-page[data-back] .fd-record-page-actions {
+    order: 2;
+    margin-inline-start: auto;
+  }
+
+  @container record-page (min-width: 48rem) {
+    /* A lock reason takes the whole width under the header. Kept inside the actions' box it would be as
+       narrow as they are, grow the header and push the title down. */
+    :where([data-faifo-design])
+      .fd-record-page[data-back]
+      :is(
+        .fd-record-page-actions:has(.fd-lock-reason),
+        .fd-record-page-actions .fd-inline:has(> .fd-lock-reason)
+      ) {
+      display: contents;
+    }
+
+    :where([data-faifo-design])
+      .fd-record-page[data-back]
+      .fd-record-page-actions
+      .fd-action-group:has(~ .fd-lock-reason) {
+      order: 2;
+      margin-inline-start: auto;
+    }
+  }
+
+  @container record-page (max-width: 47.9375rem) {
+    /* The arrow stands in a column of its own: the title, and a state that does not fit beside it, wrap
+       inside the title's column. */
+    :where([data-faifo-design]) .fd-record-page[data-back] .fd-record-page-heading {
+      position: relative;
+      padding-inline-start: calc(var(--faifo-touch-target) + var(--faifo-space-2));
+    }
+
+    :where([data-faifo-design]) .fd-record-page[data-back] .fd-record-page-back {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+    }
+
+    :where([data-faifo-design]) .fd-record-page[data-back] .fd-record-page-title {
+      display: flex;
+      align-items: center;
+      min-block-size: var(--faifo-touch-target);
+    }
+
+    :where([data-faifo-design]) .fd-record-page[data-back] .fd-record-page-meta {
+      padding-inline-start: calc(var(--faifo-touch-target) + var(--faifo-space-2));
+    }
+
+    /* The actions and the lock reason still take the whole width. The basis adds back what the negative
+       margin takes away, or a short state would fit on the actions' row and lie under them. */
+    :where([data-faifo-design]) .fd-record-page[data-back] .fd-record-page-actions {
+      flex: 1 0 calc(100% + var(--faifo-touch-target) + var(--faifo-space-2));
+      margin-inline-start: calc(-1 * var(--faifo-touch-target) - var(--faifo-space-2));
+    }
+  }
+
+  @media (max-width: 47.9375rem) {
+    :where([data-faifo-design])
+      .fd-record-page[data-back]
+      .fd-record-page-heading:has(.fd-action-group-overflow) {
+      padding-inline-end: calc(var(--faifo-touch-target) + var(--faifo-space-2));
+    }
+
+    :where([data-faifo-design])
+      .fd-record-page[data-back]
+      .fd-record-page-actions:has(.fd-action-group-overflow) {
+      flex-basis: calc(100% + 2 * var(--faifo-touch-target) + 2 * var(--faifo-space-2));
+      margin-inline-end: calc(-1 * var(--faifo-touch-target) - var(--faifo-space-2));
+    }
+  }
+
   @media (max-width: 42rem) {
     :where([data-faifo-design]) .fd-record-page[data-variant="operational"] {
       padding-bottom: var(--faifo-space-8);

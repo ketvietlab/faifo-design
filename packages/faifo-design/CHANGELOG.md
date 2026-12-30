@@ -22,13 +22,36 @@ element that has the attribute, so a large page recalculates its styles faster.
 - **Markup an application writes itself with a hook of this package loses its style** until it has the class:
   `<button data-ui="action">` becomes `<button class="fd-action" data-ui="action">`. The same holds for HTML
   saved or cached from 0.8 and served with the 0.9 stylesheet, a sanitizer that drops `class`, and a script
-  that assigns `className` on a component's element and so removes its classes.
+  that assigns `className` on a component's element and so removes its classes. It holds too for the
+  planned-activity markup of 0.8.7 (`activity-record`, `activity-indicator`).
 - `faifo-design-migrate-classes` rewrites stylesheet selectors and plain HTML and JSX tags, and lists every
   other place with the class it needs.
   [Upgrade from 0.8.3](https://design.faifo.app/develop/migration/#upgrade-from-0-8-3-to-0-9-0) has the steps.
 - `designSystemHookRestyles`, the hook ratchet and `faifo-design-layout-audit` count a rule written with
   `.fd-<hook>` as one written with `[data-ui="<hook>"]`. A hook ratchet report now shows the selector as
   written. `hookClass` and `HOOK_CLASS_PREFIX` are new exports of `faifo-design/contract`.
+## 0.8.7
+
+### Record headers, planned activities and narrow dialogs
+
+Additive. A page or dialog that uses none of these renders the same markup and looks as it did in 0.8.6.
+
+- `RecordPage` takes `back`: the arrow, the title, the status badges and the actions share one wrapping
+  row, and long states wrap inside the header. `BackAction` is the arrow.
+- `ActionGroup` takes `overflow` (with `overflowViewport="phone"`) and `primary` for a page header. Below
+  768px the primary command takes its own row and the overflow menu moves to the header's top corner.
+- `ActivityTimeline` takes `surface="card"` to draw each entry as a tinted card.
+- `LockReason` says what unlocks a disabled command, on its own line under a record header.
+- `ModalSheet` and `Dialog` take `size="narrow"` (400px) and `size="compact"` (440px); full screen below 768px.
+- Planned activities: the `activity-record` family of `data-ui` hooks, and `activity-indicator`, are styled
+  for an application island. They are now part of `HOOKS`, so a host stylesheet that restyles them is
+  reported by the hook ratchet.
+- A planned activity stacks its note, due date, assignee and attachments under its title. Markup that
+  inherited the two-column grid of the timeline entry squeezed them into a second column.
+- On a phone, a long group title of a `DataTable` with `responsive="stack"` wraps beside its count, also
+  where a host stylesheet keeps header cells on one line.
+- The runtime scrolls a `Tabs` bar that does not fit so the active tab is in view. The page does not move,
+  and a bar the person scrolled stays put until another tab becomes active.
 
 ## 0.8.6
 

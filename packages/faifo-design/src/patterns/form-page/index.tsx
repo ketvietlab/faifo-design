@@ -21,7 +21,7 @@ export const HOOKS = [
 ] as const
 
 export type FormPageSlots = RecordPageSlots
-export type FormPageProps = RecordPageProps
+export type FormPageProps = Omit<RecordPageProps, 'back'>
 
 /** @deprecated Use RecordPage. Retained while application call sites migrate. */
 export const FormPage = (props: FormPageProps): TemplateResult => recordPage(props, 'form-page')

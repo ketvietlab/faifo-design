@@ -14,6 +14,13 @@
     gap: var(--faifo-space-3);
   }
 
+  :where([data-faifo-design]) .fd-activity-timeline[data-surface="card"] .fd-activity-item {
+    padding: var(--faifo-space-3);
+    border-inline-start: 3px solid var(--faifo-accent);
+    border-radius: 0 var(--faifo-radius-sm) var(--faifo-radius-sm) 0;
+    background: var(--faifo-surface-raised);
+  }
+
   :where([data-faifo-design]) .fd-activity-marker {
     width: 0.625rem;
     height: 0.625rem;
@@ -35,5 +42,305 @@
     gap: var(--faifo-space-3);
     padding-block: var(--faifo-space-2);
     border-bottom: 1px solid var(--faifo-panel-border);
+  }
+
+  /* Planned activities: what is to be done on a record, scheduled and completed in place. The application
+     renders this markup and owns its state; the look is decided here. `:where()` keeps each rule at one
+     attribute of weight, over the timeline rules above for the `activity-item` they share. */
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record) {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--faifo-space-2);
+    max-inline-size: 52rem;
+    padding: var(--faifo-layout-gap);
+    border: 1px solid var(--faifo-panel-divider);
+    border-radius: var(--faifo-radius-md);
+    background: var(--faifo-panel-bg);
+    box-shadow: var(--faifo-shadow-xs);
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record) .fd-activity-head,
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-item-head,
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-schedule-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--faifo-space-2);
+    flex-wrap: wrap;
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-actions {
+    display: flex;
+    min-inline-size: 0;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: flex-end;
+    gap: var(--faifo-space-2);
+    padding-block-start: var(--faifo-space-2);
+    border-block-start: 1px solid var(--faifo-border-default);
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record) .fd-activity-title {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-attachment {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-schedule-trigger,
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record) .fd-activity-submit,
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-schedule-close,
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-action-trigger,
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-cancel {
+    display: inline-flex;
+    flex: 0 0 auto;
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    :is(.fd-activity-action-trigger, .fd-activity-cancel)
+    > .fd-action {
+    flex: 1 1 auto;
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-schedule {
+    display: grid;
+    gap: var(--faifo-space-2);
+    padding: var(--faifo-space-3);
+    border-radius: var(--faifo-radius-md);
+    background: var(--faifo-surface-raised);
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record) .fd-activity-field {
+    display: grid;
+    grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--faifo-space-2);
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-md);
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-field
+    > :is(input, select, textarea) {
+    grid-column: 2;
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-field:has(textarea) {
+    align-items: start;
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-schedule-actions
+    > div {
+    margin-inline-start: auto;
+    display: inline-flex;
+    gap: var(--faifo-space-1);
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record) .fd-activity-list {
+    display: grid;
+    gap: var(--faifo-space-2);
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record) .fd-activity-item {
+    display: block;
+    padding: var(--faifo-space-3);
+    border-inline-start: 3px solid var(--faifo-accent);
+    border-radius: 0 var(--faifo-radius-sm) var(--faifo-radius-sm) 0;
+    background: var(--faifo-surface-raised);
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-item[data-state="overdue"] {
+    border-inline-start-color: var(--faifo-danger);
+    background: var(--faifo-danger-bg);
+    color: var(--faifo-text-main);
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-item[data-state="today"] {
+    border-inline-start-color: light-dark(var(--faifo-text-main), var(--faifo-warning));
+    background: var(--faifo-warning-bg);
+    color: var(--faifo-text-main);
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-item:is([data-state="done"], [data-state="canceled"]) {
+    border-inline-start-color: var(--faifo-border-strong);
+    opacity: 0.78;
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-item-title {
+    display: block;
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-type-name,
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record) .fd-activity-meta,
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-loading,
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record) .fd-activity-empty {
+    color: var(--faifo-text-muted);
+    font-size: var(--faifo-text-sm);
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record) .fd-activity-state {
+    padding: 0.2rem var(--faifo-space-2);
+    border-radius: var(--faifo-radius-full);
+    background: color-mix(in srgb, var(--faifo-text-main) 7%, transparent);
+    color: var(--faifo-text-main);
+    font-size: var(--faifo-text-sm);
+    font-weight: var(--faifo-weight-bold);
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-item-note {
+    margin-block: var(--faifo-space-1);
+    white-space: pre-wrap;
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record) .fd-activity-meta {
+    margin-block: var(--faifo-space-1);
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-attachments {
+    margin: var(--faifo-space-2) 0;
+    padding-inline-start: 1.25rem;
+    font-size: var(--faifo-text-md);
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-complete,
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-reschedule {
+    display: grid;
+    min-inline-size: 0;
+    grid-template-columns: minmax(8rem, 1fr) auto;
+    align-items: end;
+    gap: var(--faifo-space-2);
+    margin-block-start: var(--faifo-space-2);
+    padding-block-start: var(--faifo-space-2);
+    border-block-start: 1px solid var(--faifo-border-default);
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-action-field {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--faifo-space-1);
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+    .fd-activity-action-label {
+    color: var(--faifo-text-secondary);
+    font-size: var(--faifo-text-sm);
+    font-weight: var(--faifo-weight-semibold);
+  }
+
+  :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record) .fd-activity-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--faifo-space-2);
+    padding: var(--faifo-space-2);
+    border-radius: var(--faifo-radius-sm);
+    background: var(--faifo-danger-bg);
+    color: var(--faifo-danger);
+  }
+
+  @media (max-width: 42rem) {
+    :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+      .fd-activity-actions {
+      align-items: stretch;
+    }
+
+    :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+      .fd-activity-complete,
+    :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+      .fd-activity-reschedule {
+      min-inline-size: 100%;
+      flex-basis: 100%;
+    }
+
+    :where([data-faifo-design] .fd-activity-record, [data-faifo-design].fd-activity-record)
+      .fd-activity-cancel {
+      inline-size: 100%;
+    }
+  }
+
+  /* The count of activities due, a link for the application's top bar. */
+  :where([data-faifo-design]) .fd-activity-indicator {
+    display: inline-flex;
+    min-inline-size: var(--faifo-control-height-md);
+    block-size: var(--faifo-control-height-md);
+    order: 2;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding-inline: var(--faifo-space-2);
+    border: 1px solid var(--faifo-border-strong);
+    border-radius: var(--faifo-radius-sm);
+    background: var(--faifo-panel-bg);
+    color: var(--faifo-text-secondary);
+    text-decoration: none;
+    transition:
+      border-color var(--faifo-motion-normal),
+      background-color var(--faifo-motion-normal),
+      color var(--faifo-motion-normal);
+  }
+
+  :where([data-faifo-design]) .fd-activity-indicator:hover {
+    border-color: var(--faifo-text-muted);
+    background: var(--faifo-interactive-hover);
+    color: var(--faifo-text-main);
+  }
+
+  :where([data-faifo-design]) .fd-activity-indicator[data-overdue="true"] {
+    color: var(--faifo-danger);
+  }
+
+  :where([data-faifo-design]) .fd-activity-indicator-icon {
+    display: inline-flex;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    flex: 0 0 auto;
+  }
+
+  :where([data-faifo-design]) .fd-activity-indicator-icon > .fd-icon {
+    width: 100%;
+    height: 100%;
+  }
+
+  :where([data-faifo-design]) .fd-activity-indicator-count {
+    min-inline-size: 0.75rem;
+    color: currentColor;
+    font-size: var(--faifo-text-sm);
+    font-weight: var(--faifo-weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    text-align: center;
+  }
+
+  @media (max-width: 47.9375rem) {
+    :where([data-faifo-design]) .fd-activity-indicator {
+      min-inline-size: var(--faifo-control-height-large);
+      block-size: var(--faifo-control-height-large);
+    }
   }
 }

@@ -76,7 +76,7 @@ export const primitiveSections = [
   {
     id: 'actions',
     label: 'Actions',
-    components: ['ActionGroup', 'Button', 'IconButton', 'LinkButton', 'Link'],
+    components: ['ActionGroup', 'BackAction', 'Button', 'IconButton', 'LinkButton', 'Link', 'LockReason'],
   },
   {
     id: 'status',

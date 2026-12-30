@@ -7,6 +7,7 @@ export const HOOKS = [
   'record-page-header',
   'record-page-title-row',
   'record-page-heading',
+  'record-page-back',
   'record-page-title',
   'record-page-subline',
   'record-page-status',
@@ -52,6 +53,11 @@ export type RecordPageProps = {
   scope?: string | null
   status?: JSXChild
   actions?: JSXChild
+  /**
+   * The way back (a `BackAction`), left of the title. With it the arrow, the title, the status badges and
+   * the actions share one wrapping row, and on a phone the arrow stands in a column of its own.
+   */
+  back?: JSXChild
   meta?: JSXChild
   /**
    * Where the record stands in its process (a `StagePath`). It belongs to the record's identity, so it is
@@ -165,6 +171,7 @@ export const recordPage = (given: RecordPageProps, compatibilityKind?: RecordPag
       data-width={props.width ?? 'default'}
       data-title-lines={props.titleLines ? String(props.titleLines) : null}
       data-action-size={props.actionSize ?? null}
+      data-back={props.back ? 'true' : null}
       data-pattern="record"
       aria-busy={props.loading ? 'true' : null}
     >

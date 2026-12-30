@@ -11,8 +11,17 @@ import { lightboxUpdateDemo } from './lightbox-update-demo.tsx'
 import { timelineBoardDemo } from './timeline-board-demo.tsx'
 import { disabledPictureGridDemo, pictureGridDemo } from './picture-grid-demo.tsx'
 import { Icon } from '../primitives/icon/index.tsx'
+import { iconClock } from '../primitives/icon/symbols.generated.ts'
 import { ReorderList } from '../interactions/reorder-list/index.tsx'
-import { ActionGroup, Button, IconButton, LinkButton, Link } from '../primitives/actions.tsx'
+import {
+  ActionGroup,
+  BackAction,
+  Button,
+  IconButton,
+  LinkButton,
+  Link,
+  LockReason,
+} from '../primitives/actions.tsx'
 import {
   Avatar,
   Badge,
@@ -486,6 +495,19 @@ export const componentGroups: readonly ComponentGroup[] = [
                 }}
                 pressed
               />,
+            ]}
+          />
+        ),
+      },
+      {
+        id: 'back-action',
+        name: 'Way back and lock reason',
+        description: 'The arrow of a record header, and the line that says what unlocks a disabled command.',
+        render: () => (
+          <Stack
+            items={[
+              <BackAction label="Back to list" href="#back-action" />,
+              <LockReason id="back-action-lock" message="Add a delivery address to confirm the order." />,
             ]}
           />
         ),
@@ -1732,6 +1754,67 @@ export const componentGroups: readonly ComponentGroup[] = [
                 }
                 asideLabel="Needs attention"
                 asideWhenStacked="before"
+              />
+            }
+          />
+        ),
+      },
+      {
+        id: 'record-page-back',
+        name: 'Record header with a way back',
+        description:
+          'Arrow, title and states on one wrapping row; on a phone the next step takes its own row, the menu sits in the corner and the lock reason has a line.',
+        render: () => (
+          <DemoShell
+            id="record-page-back"
+            active="record"
+            main={
+              <RecordPage
+                variant="operational"
+                title="Order SO-1043"
+                back={<BackAction label="Back to orders" href="#record-page-back" />}
+                status={
+                  <>
+                    <Badge label="Confirmed" tone="positive" />
+                    <Badge label="Awaiting payment" tone="warning" />
+                    <Badge label="Partly delivered to the second warehouse" />
+                  </>
+                }
+                actions={
+                  <>
+                    <ActionGroup
+                      label="Order actions"
+                      actions={[<Button label="Print" viewport="wide" />]}
+                      overflow={
+                        <Menu
+                          id="record-page-back-menu"
+                          label="More actions"
+                          trigger={<span aria-hidden="true">⋯</span>}
+                          align="end"
+                          items={[
+                            { id: 'record-page-back-print', label: 'Print', viewport: 'phone' },
+                            { id: 'record-page-back-archive', label: 'Archive', destructive: true },
+                          ]}
+                        />
+                      }
+                      primary={
+                        <Button
+                          label="Ship order"
+                          variant="primary"
+                          disabled
+                          describedBy="record-page-back-lock"
+                        />
+                      }
+                    />
+                    <LockReason id="record-page-back-lock" message="Record the payment to ship the order." />
+                  </>
+                }
+                body={
+                  <Surface
+                    title="Main information"
+                    body={<Text as="p">Customer, delivery and lines.</Text>}
+                  />
+                }
               />
             }
           />
@@ -3217,6 +3300,29 @@ export const componentGroups: readonly ComponentGroup[] = [
                 ]}
               />
             }
+          />
+        ),
+      },
+      {
+        id: 'narrow-modal',
+        name: 'Narrow dialogs',
+        description:
+          'The 400px and 440px widths for a dialog that asks only a few things; full screen on a phone.',
+        render: () => (
+          <Stack
+            items={(['narrow', 'compact'] as const).map((size) => (
+              <ModalSheet
+                id={`narrow-modal-${size}`}
+                title={size === 'narrow' ? 'Cancel the order' : 'Record a payment'}
+                presentation="dialog"
+                size={size}
+                mode="embedded"
+                closeHref="#narrow-modal"
+                closeLabel="Close"
+                body={<Text as="p">A short question with one or two fields.</Text>}
+                actions={<Button label="Confirm" variant="primary" />}
+              />
+            ))}
           />
         ),
       },
@@ -4857,6 +4963,149 @@ export const componentGroups: readonly ComponentGroup[] = [
             />
           )
         },
+      },
+      {
+        id: 'planned-activities',
+        name: 'Planned activities',
+        description: 'The markup an application island renders for what is still to be done on a record.',
+        render: () => (
+          <section
+            data-ui="activity-record"
+            class="fd-activity-record"
+            data-state="ready"
+            aria-label="Planned activities"
+          >
+            <header data-ui="activity-head" class="fd-activity-head">
+              <h2 data-ui="activity-title" class="fd-activity-title">
+                Planned activities
+              </h2>
+              <span data-ui="activity-schedule-trigger" class="fd-activity-schedule-trigger">
+                <Button label="Activity" size="compact" pressed />
+              </span>
+            </header>
+            <form data-ui="activity-schedule" class="fd-activity-schedule">
+              <label data-ui="activity-field" class="fd-activity-field">
+                What needs to be done
+                <input data-ui="form-control" class="fd-form-control" name="summary" autocomplete="off" />
+              </label>
+              <label data-ui="activity-field" class="fd-activity-field">
+                Note
+                <textarea data-ui="form-control" class="fd-form-control" name="note" />
+              </label>
+              <div data-ui="activity-schedule-actions" class="fd-activity-schedule-actions">
+                <div>
+                  <span data-ui="activity-schedule-close" class="fd-activity-schedule-close">
+                    <Button label="Close" variant="tertiary" size="compact" />
+                  </span>
+                  <span data-ui="activity-submit" class="fd-activity-submit">
+                    <Button label="Schedule" variant="primary" size="compact" />
+                  </span>
+                </div>
+              </div>
+            </form>
+            <div data-ui="activity-error" class="fd-activity-error" role="alert">
+              The list could not be refreshed. <Button label="Retry" size="compact" />
+            </div>
+            <div data-ui="activity-list" class="fd-activity-list">
+              {(['overdue', 'today', 'planned', 'done'] as const).map((state) => (
+                <article data-ui="activity-item" class="fd-activity-item" data-state={state}>
+                  <header data-ui="activity-item-head" class="fd-activity-item-head">
+                    <div>
+                      <strong data-ui="activity-item-title" class="fd-activity-item-title">
+                        Call the customer
+                      </strong>
+                      <span data-ui="activity-type-name" class="fd-activity-type-name">
+                        To do
+                      </span>
+                    </div>
+                    <span data-ui="activity-state" class="fd-activity-state">
+                      {state}
+                    </span>
+                  </header>
+                  <p data-ui="activity-item-note" class="fd-activity-item-note">
+                    Confirm the delivery window.
+                  </p>
+                  <p data-ui="activity-meta" class="fd-activity-meta">
+                    Due date: 2026-09-08 · Assigned to: Minh Tam Pham
+                  </p>
+                  <ul data-ui="activity-attachments" class="fd-activity-attachments">
+                    <li>
+                      <a href="#planned-activities">brief.pdf</a>
+                    </li>
+                  </ul>
+                  <div data-ui="activity-actions" class="fd-activity-actions">
+                    <span data-ui="activity-action-trigger" class="fd-activity-action-trigger">
+                      <Button label="Complete" variant="primary" size="compact" />
+                    </span>
+                    <span data-ui="activity-cancel" class="fd-activity-cancel">
+                      <Button label="Cancel" variant="destructive" size="compact" />
+                    </span>
+                  </div>
+                  {state === 'overdue' && (
+                    <form data-ui="activity-complete" class="fd-activity-complete">
+                      <label data-ui="activity-action-field" class="fd-activity-action-field">
+                        <span data-ui="activity-action-label" class="fd-activity-action-label">
+                          Completion feedback
+                        </span>
+                        <input
+                          data-ui="form-control"
+                          class="fd-form-control"
+                          name="feedback"
+                          autocomplete="off"
+                        />
+                      </label>
+                      <Button label="Complete" variant="primary" size="compact" />
+                    </form>
+                  )}
+                </article>
+              ))}
+            </div>
+            <p data-ui="activity-empty" class="fd-activity-empty">
+              No activities yet.
+            </p>
+            <a
+              data-ui="activity-indicator"
+              class="fd-activity-indicator"
+              data-overdue="true"
+              href="#planned-activities"
+              aria-label="My activities"
+            >
+              <span data-ui="activity-indicator-icon" class="fd-activity-indicator-icon" aria-hidden="true">
+                <Icon icon={iconClock} size="small" />
+              </span>
+              <span data-ui="activity-indicator-count" class="fd-activity-indicator-count">
+                3
+              </span>
+            </a>
+          </section>
+        ),
+      },
+      {
+        id: 'activity-cards',
+        name: 'Activity timeline, cards',
+        description: 'Each entry of the history as a tinted card.',
+        render: () => (
+          <ActivityTimeline
+            label="Activity"
+            surface="card"
+            items={[
+              {
+                id: 'created',
+                actor: 'Minh Tam Pham',
+                action: 'Created the record',
+                datetime: '2026-09-08',
+                timeLabel: '8 Sep',
+              },
+              {
+                id: 'relabelled',
+                actor: 'Minh Tam Pham',
+                action: 'Changed the label',
+                datetime: '2026-09-09',
+                timeLabel: '9 Sep',
+              },
+            ]}
+          />
+        ),
       },
       {
         id: 'attachments-media',

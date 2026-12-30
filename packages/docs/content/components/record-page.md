@@ -13,7 +13,9 @@ specimens:
   - application-structure/record-page-leading-rail
   - application-structure/record-page-stacked-rail
   - record-workspace/record-composition
+  - application-structure/record-page-back
 wide:
+  - application-structure/record-page-back
   - application-structure/record-page
   - application-structure/record-page-loading
   - application-structure/record-page-loading-commands
@@ -35,3 +37,10 @@ aside of facts beside the record.
 - Pass sections to the rail directly; do not wrap them in another stack or card.
 - A rail of several cards is one `Stack` of `Surface`s: once the rail stacks, the cards sit side by
   side in 16rem columns, and a phone keeps one column.
+
+## A way back
+
+Pass `back={<BackAction label="Back to list" href="/orders" />}` and the arrow, the title, the status
+badges and the actions share one wrapping row. Below 768px the arrow stands in a column of its own
+and the actions take the whole width. Long states wrap inside the header. See
+[Button](/components/button) for the header commands and the lock reason. A page without `back` is unchanged.
