@@ -315,15 +315,10 @@
     aspect-ratio: 1;
   }
 
+  /* `addTile="compact"`: a low add tile on a narrow screen, in either layout. */
   @media (max-width: 47.9375rem) {
-    :where([data-faifo-design]) .fd-picture-grid[data-layout="cover"] .fd-picture-grid-add {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      grid-column: 1 / -1;
+    :where([data-faifo-design]) .fd-picture-grid[data-add-tile="compact"] .fd-picture-grid-add {
       min-block-size: var(--faifo-control-height-lg);
-      padding-block: 0;
     }
   }
 

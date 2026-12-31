@@ -1209,11 +1209,15 @@ test('design system: the cover picture layout is opt-in and lays the pictures ou
     ),
   )
   assert.match(css, new RegExp(`${scope} \\.fd-picture-grid-thumbnail \\{ aspect-ratio: 1; \\}`, 'u'))
+  // The compact add tile is its own option: it lowers the height and touches nothing else.
+  const compact = await renderToStaticString(
+    <DropZone {...gallery} variant="picture-grid" addTile="compact" />,
+  )
+  assert.match(compact, /class="fd-picture-grid" data-add-tile="compact"/u)
+  assert.doesNotMatch(compact, /data-layout/u)
+  assert.doesNotMatch(cover, /data-add-tile/u)
   assert.match(
     css,
-    new RegExp(
-      `@media \\(max-width: 47\\.9375rem\\) \\{ :where\\(\\[data-faifo-design\\]\\) ${scope} \\.fd-picture-grid-add \\{[^}]*min-block-size: var\\(--faifo-control-height-lg\\);`,
-      'u',
-    ),
+    /@media \(max-width: 47\.9375rem\) \{ :where\(\[data-faifo-design\]\) \.fd-picture-grid\[data-add-tile="compact"\] \.fd-picture-grid-add \{ min-block-size: var\(--faifo-control-height-lg\); \} \}/u,
   )
 })
