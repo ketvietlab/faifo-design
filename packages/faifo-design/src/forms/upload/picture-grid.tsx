@@ -144,6 +144,13 @@ export type DropZonePictureGridProps = {
    * Unlike `disabled`, each picture keeps the actions the host passes (preview, remove).
    */
   readOnly?: boolean
+  /**
+   * `cover` shows the first picture across the whole row and the rest as square pictures in three
+   * columns, for a gallery in a narrow column such as a record rail or a phone. The add tile takes the
+   * row while there are no pictures, and is one low row on a narrow screen. Default: cards as wide as
+   * fit, at least 10rem each.
+   */
+  pictureLayout?: 'cover'
 }
 
 type PictureGridProps = FileUploadProps & DropZonePictureGridProps & { dragging?: boolean }
@@ -285,6 +292,7 @@ export function pictureGridControl(props: PictureGridProps, fieldError: string |
     <div
       data-ui="picture-grid"
       class="fd-picture-grid"
+      data-layout={props.pictureLayout ?? null}
       data-drag={props.dragging && adding && !props.disabled && !full ? 'true' : null}
       data-disabled={props.disabled ? 'true' : null}
       role="group"

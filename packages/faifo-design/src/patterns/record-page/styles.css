@@ -276,6 +276,10 @@
       align-items: start;
       column-gap: var(--faifo-space-8);
     }
+
+    :where([data-faifo-design]) .fd-record-page[data-aside-stacked="hidden"] .fd-record-page-aside {
+      display: none;
+    }
   }
 
   /* A record whose body holds a FaifoGrid (a document's lines, as on a sales order) keeps the wide
@@ -348,6 +352,12 @@
       align-items: start;
       column-gap: var(--faifo-space-8);
     }
+
+    :where([data-faifo-design])
+      .fd-record-page[data-aside-breakpoint="wide"][data-aside-stacked="hidden"]
+      .fd-record-page-aside {
+      display: none;
+    }
   }
 
   /* The same stacked page below a 1760px window (`asideBreakpoint="wide-window"`). */
@@ -407,6 +417,12 @@
       align-items: start;
       column-gap: var(--faifo-space-8);
     }
+
+    :where([data-faifo-design])
+      .fd-record-page[data-aside-breakpoint="wide-window"][data-aside-stacked="hidden"]
+      .fd-record-page-aside {
+      display: none;
+    }
   }
 
   @container record-page (max-width: 91.5rem) and style(--faifo-record-page-measure: wide) {
@@ -462,6 +478,10 @@
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
       align-items: start;
       column-gap: var(--faifo-space-8);
+    }
+
+    :where([data-faifo-design]) .fd-record-page[data-aside-stacked="hidden"] .fd-record-page-aside {
+      display: none;
     }
   }
 

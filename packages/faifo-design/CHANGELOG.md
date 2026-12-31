@@ -10,6 +10,14 @@ with today's identifiers, so a name below can be searched for in the current sou
 
 ## Unreleased
 
+### A cover picture grid and a rail hidden when stacked
+
+- `DropZone variant="picture-grid"` takes `pictureLayout="cover"`: the first picture spans the row,
+  the rest are square in three columns, the add tile spans the row while there are no pictures and
+  is one low row below 48rem.
+- `RecordPage` takes `asideWhenStacked="hidden"`: the rail stays beside a wide record and is hidden
+  once the page stacks. Both are opt-in; the defaults are unchanged.
+
 ### A stacked wide-window record page with a grid
 
 - A `RecordPage` with `asideBreakpoint="wide-window"` and a `FaifoGrid` in its body has 12px between

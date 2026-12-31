@@ -27,6 +27,10 @@ actions.
   items when viewers can browse the existing pictures. Preview and the item actions
   supplied by the application stay available. The grid omits the picker and accepts no drops.
   The visible field label names the read-only group through `aria-labelledby`.
+- Pass `pictureLayout="cover"` to a picture grid in a narrow column: the first picture spans the row,
+  the rest are square in three columns, and the add tile spans the row while there are no pictures.
+  On a screen narrower than 48rem the add tile is one low row. In a wide column keep the default cards,
+  or the first picture grows as wide as the column.
 - Pass `partial` when a mixed batch should keep its valid files. A picture grid then takes
   each file that matches `accept`, fits `maxFileSize` and fits under `maxItems`, in the order
   chosen, and passes the others to `onRejected` with the reason for each. `accept` still filters

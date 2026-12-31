@@ -47,6 +47,7 @@ export const pictureGridDemo = (props: IslandProps): IslandController => {
     }
   }
   const partial = props.partial === true
+  const cover = props.cover === true ? 'cover' : undefined
   const items = signal<readonly DropZonePictureItem[]>(props.empty || partial ? [] : sample)
   const rejected = signal<readonly DropZoneRejectedFile[]>([])
   const localUrls = new Map<string, string>()
@@ -73,8 +74,19 @@ export const pictureGridDemo = (props: IslandProps): IslandController => {
         <DropZone
           id={id}
           name={id}
-          label={partial ? 'Partial gallery' : props.empty ? 'Empty gallery' : 'Product gallery'}
+          label={
+            cover
+              ? props.empty
+                ? 'Empty cover gallery'
+                : 'Cover gallery'
+              : partial
+                ? 'Partial gallery'
+                : props.empty
+                  ? 'Empty gallery'
+                  : 'Product gallery'
+          }
           variant="picture-grid"
+          pictureLayout={cover}
           items={items()}
           multiple
           maxItems={partial ? 4 : 6}

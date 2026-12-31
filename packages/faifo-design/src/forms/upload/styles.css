@@ -300,6 +300,33 @@
     cursor: not-allowed;
   }
 
+  /* `pictureLayout="cover"`: a full-row first picture over three columns of square ones. */
+  :where([data-faifo-design]) .fd-picture-grid[data-layout="cover"] .fd-picture-grid-items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  :where([data-faifo-design])
+    .fd-picture-grid[data-layout="cover"]
+    :is(.fd-picture-grid-item:first-child, .fd-picture-grid-add:only-child) {
+    grid-column: 1 / -1;
+  }
+
+  :where([data-faifo-design]) .fd-picture-grid[data-layout="cover"] .fd-picture-grid-thumbnail {
+    aspect-ratio: 1;
+  }
+
+  @media (max-width: 47.9375rem) {
+    :where([data-faifo-design]) .fd-picture-grid[data-layout="cover"] .fd-picture-grid-add {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      grid-column: 1 / -1;
+      min-block-size: var(--faifo-control-height-lg);
+      padding-block: 0;
+    }
+  }
+
   :where([data-faifo-design]) .fd-picture-grid-preview {
     position: fixed;
     inset: 0;
