@@ -1788,6 +1788,28 @@ export const componentGroups: readonly ComponentGroup[] = [
         ),
       },
       {
+        id: 'record-page-hidden-rail',
+        name: 'Rail hidden when stacked',
+        description:
+          'The caller knows the rail only repeats what a narrow page already shows: it stays beside a wide record and is hidden once the page stacks.',
+        render: () => (
+          <DemoShell
+            id="record-page-hidden-rail"
+            active="record"
+            main={
+              <RecordPage
+                variant="operational"
+                title="Order SO-1044"
+                body={<Surface title="Delivery" body={<Text as="p">Ships from the first warehouse.</Text>} />}
+                aside={<Surface title="Summary" body={<Text as="p">Ships from the first warehouse.</Text>} />}
+                asideLabel="Summary"
+                asideWhenStacked="hidden"
+              />
+            }
+          />
+        ),
+      },
+      {
         id: 'record-page-back',
         name: 'Record header with a way back',
         description:
@@ -4346,6 +4368,26 @@ export const componentGroups: readonly ComponentGroup[] = [
                 }),
               ),
               disabledPictureGridDemo(),
+              trustedMarkup(
+                renderIsland('design-system.picture-grid-demo', pictureGridDemo, {
+                  id: 'catalogue-gallery-cover',
+                  cover: true,
+                }),
+              ),
+              trustedMarkup(
+                renderIsland('design-system.picture-grid-demo', pictureGridDemo, {
+                  id: 'catalogue-gallery-cover-empty',
+                  cover: true,
+                  empty: true,
+                }),
+              ),
+              trustedMarkup(
+                renderIsland('design-system.picture-grid-demo', pictureGridDemo, {
+                  id: 'catalogue-gallery-compact-add',
+                  compact: true,
+                  empty: true,
+                }),
+              ),
             ]}
           />
         ),
