@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { createRoot, domHost, renderToStaticString } from '@faifoapp/ketjs-view'
 import { DropZone, FileUpload, ImageDropZone, sortUploadFiles } from 'faifo-design'
@@ -1174,4 +1175,43 @@ test('dragging a Move handle drops the picture before or after the one under the
   drag('a', [{ over: 'c', x: 80 }], 'pointercancel')
   drag('a', [{ over: 'c', x: 80 }], 'escape')
   assert.equal(calls.length, 2)
+})
+
+test('design system: the cover picture layout is opt-in and lays the pictures out', async () => {
+  const items = [{ id: 'a', name: 'A.jpg', status: 'done' as const }]
+  const plain = await renderToStaticString(<DropZone {...gallery} variant="picture-grid" items={items} />)
+  const cover = await renderToStaticString(
+    <DropZone {...gallery} variant="picture-grid" pictureLayout="cover" items={items} />,
+  )
+  assert.doesNotMatch(plain, /data-layout/u)
+  assert.match(cover, /data-ui="picture-grid" data-layout="cover"/u)
+
+  const css = readFileSync('packages/faifo-design/src/forms/upload/styles.css', 'utf8').replace(/\s+/gu, ' ')
+  const scope = String.raw`\[data-ui="picture-grid"\]\[data-layout="cover"\]`
+  assert.match(
+    css,
+    new RegExp(`${scope} \\[data-ui="picture-grid-items"\\] \\{ grid-template-columns: repeat\\(3,`, 'u'),
+  )
+  assert.match(
+    css,
+    new RegExp(
+      `${scope} :is\\(\\[data-ui="picture-grid-item"\\]:first-child, \\[data-ui="picture-grid-add"\\]:only-child\\) \\{ grid-column: 1 / -1;`,
+      'u',
+    ),
+  )
+  assert.match(
+    css,
+    new RegExp(`${scope} \\[data-ui="picture-grid-thumbnail"\\] \\{ aspect-ratio: 1; \\}`, 'u'),
+  )
+  // The compact add tile is its own option: it lowers the height and touches nothing else.
+  const compact = await renderToStaticString(
+    <DropZone {...gallery} variant="picture-grid" addTile="compact" />,
+  )
+  assert.match(compact, /data-ui="picture-grid" data-add-tile="compact"/u)
+  assert.doesNotMatch(compact, /data-layout/u)
+  assert.doesNotMatch(cover, /data-add-tile/u)
+  assert.match(
+    css,
+    /@media \(max-width: 47\.9375rem\) \{ :where\(\[data-faifo-design\]\) \[data-ui="picture-grid"\]\[data-add-tile="compact"\] \[data-ui="picture-grid-add"\] \{ min-block-size: var\(--faifo-control-height-lg\); \} \}/u,
+  )
 })

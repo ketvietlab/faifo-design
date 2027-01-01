@@ -3902,3 +3902,33 @@ test('design system: a bounded table keeps scrolling and headings in the table o
   assert.match(css, /\[data-bounded="true"\][^{]*\{[^}]*overflow-y: auto/s)
   assert.match(css, /\[data-bounded="true"\][^{]*\[data-ui="ft-col"\][^{]*\{[^}]*position: sticky/s)
 })
+
+test('design system: RecordPage hides the rail when stacked only when asked', async () => {
+  const hidden = await renderToString(
+    <RecordPage title="Order" body="Record fields" aside="Summary" asideWhenStacked="hidden" />,
+  )
+  assert.match(hidden, /data-aside-stacked="hidden"/u)
+  assert.match(hidden, /data-ui="record-page-body"[\s\S]*?data-ui="record-page-aside"/u)
+  assert.doesNotMatch(
+    await renderToString(<RecordPage title="Order" body="Record fields" aside="Summary" />),
+    /data-aside-stacked/u,
+  )
+
+  const css = readFileSync('packages/faifo-design/src/patterns/record-page/styles.css', 'utf8').replace(
+    /\s+/gu,
+    ' ',
+  )
+  const rules = [
+    ...css.matchAll(
+      /\[data-ui="record-page"\]((?:\[data-aside-breakpoint="[\w-]+"\])?)\[data-aside-stacked="hidden"\] \[data-ui="record-page-aside"\] \{ display: none; \}/gu,
+    ),
+  ]
+  // The default stacking width, the grid's measure and both asideBreakpoint values.
+  assert.deepEqual(rules.map((rule) => rule[1]).sort(), [
+    '',
+    '',
+    '[data-aside-breakpoint="wide"]',
+    '[data-aside-breakpoint="wide-window"]',
+  ])
+  assert.ok(rules[0]!.index > css.indexOf('@container record-page (width < 61.25rem)'))
+})

@@ -304,6 +304,32 @@
     cursor: not-allowed;
   }
 
+  /* `pictureLayout="cover"`: a full-row first picture over three columns of square ones. */
+  :where([data-faifo-design]) [data-ui="picture-grid"][data-layout="cover"] [data-ui="picture-grid-items"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  :where([data-faifo-design])
+    [data-ui="picture-grid"][data-layout="cover"]
+    :is([data-ui="picture-grid-item"]:first-child, [data-ui="picture-grid-add"]:only-child) {
+    grid-column: 1 / -1;
+  }
+
+  :where([data-faifo-design])
+    [data-ui="picture-grid"][data-layout="cover"]
+    [data-ui="picture-grid-thumbnail"] {
+    aspect-ratio: 1;
+  }
+
+  /* `addTile="compact"`: a low add tile on a narrow screen, in either layout. */
+  @media (max-width: 47.9375rem) {
+    :where([data-faifo-design])
+      [data-ui="picture-grid"][data-add-tile="compact"]
+      [data-ui="picture-grid-add"] {
+      min-block-size: var(--faifo-control-height-lg);
+    }
+  }
+
   :where([data-faifo-design]) [data-ui="picture-grid-preview"] {
     position: fixed;
     inset: 0;

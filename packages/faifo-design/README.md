@@ -1331,6 +1331,11 @@ fields or a generic `Grid`:
 Use `<DropZone variant="picture-grid" id="gallery" name="photos" label="Gallery" multiple />`
 to show an image field as a responsive list of cards with a native picker. The default
 `accept` is `image/*`. Pass `span="full"` when the field should take a whole form row.
+Pass `pictureLayout="cover"` for a gallery in a narrow column (a record rail, a phone): the first
+picture spans the row, the rest are square in three columns, and the add tile spans the row while
+there are no pictures. Upload, order and keyboard behaviour are those of the default layout.
+Pass `addTile="compact"`, with either layout, to lower the add tile's least height to
+`--faifo-control-height-lg` below 48rem.
 `FileUpload` and both `DropZone` variants accept `form`, the ID of the form that owns the
 native input. Use it to submit the file with a separate form. Omit it to use the enclosing form.
 
@@ -1431,6 +1436,9 @@ what blocks the record (unpaid balance, missing guarantee, unassigned room) in t
   still draws it in the rail column. The default `after` keeps the rail below the
   record; use `before` only for a rail of things to act on, not for reference
   facts.
+- `RecordPage.asideWhenStacked="hidden"` keeps the rail beside a wide record and hides it at every
+  breakpoint where the page stacks. The caller decides that nothing is left to show there; the
+  component does not inspect the rail.
 - A stacked rail has the page's width, so the cards of the `Stack` it holds sit side
   by side in as many 16rem columns as fit rather than in one narrow column beside an
   empty row; a phone keeps one column. Nothing to set: give the rail one `Stack` of
