@@ -12,6 +12,7 @@ specimens:
   - application-structure/record-page-loading-commands
   - application-structure/record-page-leading-rail
   - application-structure/record-page-stacked-rail
+  - application-structure/record-page-hidden-rail
   - record-workspace/record-composition
   - application-structure/record-page-back
   - application-structure/record-page-full
@@ -25,6 +26,7 @@ wide:
   - application-structure/record-page-loading-commands
   - application-structure/record-page-leading-rail
   - application-structure/record-page-stacked-rail
+  - application-structure/record-page-hidden-rail
 readme:
   - Facts and the rail on a record page
   - A wider record page
@@ -42,6 +44,8 @@ aside of facts beside the record.
 - Pass sections to the rail directly; do not wrap them in another stack or card.
 - A rail of several cards is one `Stack` of `Surface`s: once the rail stacks, the cards sit side by
   side in 16rem columns, and a phone keeps one column.
+- Pass `asideWhenStacked="hidden"` only when you know the rail has nothing a narrow page still needs,
+  for example when its one card moved into the body. The component does not inspect the rail's content.
 
 ## A way back
 

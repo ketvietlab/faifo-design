@@ -76,9 +76,10 @@ export type RecordPageProps = {
    * Where the rail goes once the page stacks into one column. `after` (default) follows the record;
    * `before` leads it, for a rail of blockers the reader must see first. A leading rail also comes
    * first in the document, so focus and reading order match what a narrow screen shows; a wide page
-   * still places it in the rail column.
+   * still places it in the rail column. `hidden` drops the rail once the page stacks, for a caller that
+   * knows the rail has nothing left to show on a narrow page; a wide page keeps it.
    */
-  asideWhenStacked?: 'after' | 'before'
+  asideWhenStacked?: 'after' | 'before' | 'hidden'
   /**
    * Keep a wide editing region. `wide` stacks the rail through 91.5rem of page width; `wide-window`
    * stacks it in a window narrower than 110rem (1760px), for a document whose lines need the room.
@@ -160,7 +161,11 @@ export const recordPage = (given: RecordPageProps, compatibilityKind?: RecordPag
       data-ui={kind}
       data-scope={props.scope ?? null}
       data-has-aside={String(props.aside !== undefined)}
-      data-aside-stacked={props.aside !== undefined && props.asideWhenStacked === 'before' ? 'before' : null}
+      data-aside-stacked={
+        props.aside !== undefined && props.asideWhenStacked && props.asideWhenStacked !== 'after'
+          ? props.asideWhenStacked
+          : null
+      }
       data-aside-breakpoint={props.asideBreakpoint ?? null}
       data-variant={props.variant ?? null}
       data-width={props.width ?? 'default'}
